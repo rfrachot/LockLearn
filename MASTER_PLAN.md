@@ -135,6 +135,7 @@
 - **UX-R.0** — Decisions, spec amendment and ADRs
 - **UX-R.1** — Design system foundation
 - **UX-R.2** — App shell and navigation
+- **UX-R.2b** — Learning orientation
 - **UX-R.3** — Home
 - **UX-R.4** — Learn, Quiz and Exam screens
 - **UX-R.5** — Progress

@@ -26,11 +26,14 @@ mainteneur avant toute mise en œuvre.
 
 | # | Sujet | Décision |
 |---|---|---|
-| 1 | Direction graphique | **C, « Veilleuse », par défaut.** A et B restent disponibles comme thèmes au choix. |
+| 1 | Direction graphique | **C, « Veilleuse ».** On ne développe que C pour l'instant ; A et B viendront plus tard comme thèmes. |
 | 2 | Intégration | Panneau Home Assistant **et** application autonome installable, à condition de partager le même moteur et le même code. |
-| 3 | Effet du dessin sur la progression | Réglage utilisateur ; valeur par défaut : le choix le plus pertinent pour l'apprentissage (voir `02-fonctionnalites.md`). |
+| 3 | Effet du dessin sur la progression | Réglage utilisateur, dont la valeur initiale dépend de l'orientation d'apprentissage du profil (ligne 6). |
 | 4 | Périmètre avant la 1.0 | **Tout** : tracé, saisie de la lecture, révision ciblée, objectif et série, mini-jeux, bibliothèque de kanji, hors connexion. |
 | 5 | Kanji par niveau JLPT | Après avoir testé la publication signée des jeux de données. |
+| 6 | Orientation d'apprentissage | À la première utilisation, quelques questions indirectes déduisent l'objectif du profil et préremplissent ses réglages. Tout reste modifiable. Pour un enfant, les questions s'adressent à lui, même si un adulte répond pour lui. |
+| 7 | Mini-jeux | Sans limite de durée. |
+| 8 | Temps passé | L'application peut signaler qu'une séance trop longue devient contre-productive ; l'utilisateur reste libre de continuer. Pour un profil enfant, le propriétaire peut fixer une vraie limite. |
 
 Restent exclus : classements, monnaie ou boutique, application native,
 reconnaissance libre de l'écriture.

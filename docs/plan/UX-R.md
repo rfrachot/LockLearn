@@ -14,7 +14,7 @@ up: read `AGENTS.md`, `PROJECT.md`, this file and the files it names.
 ## UX-R.0 — Decisions, spec amendment and ADRs
 
 ### Deliverables
-- [x] Visual direction: C "Veilleuse" by default; A and B kept as themes.
+- [x] Visual direction: C "Veilleuse" only for now; A and B are later themes.
 - [x] Feature scope for 1.0: everything in this plan.
 - [ ] Amend `SPEC_V1.md`: own design system instead of HA theme inheritance;
       guided stroke tracing; §131 wording (tracing against a known model is not
@@ -25,6 +25,9 @@ up: read `AGENTS.md`, `PROJECT.md`, this file and the files it names.
       dedicated writing card; guided drawing never counts).
 - [ ] ADR: one frontend, two entry points (HA panel and standalone app).
 - [ ] ADR: offline answering (queue, replay, multi-device conflicts).
+- [ ] Spec + ADR: learning orientation (first-use questionnaire, deterministic
+      preset table, which settings it drives, child profiles) and the advisory
+      long-session notice.
 - [ ] Update `docs/REQUIREMENTS_TRACEABILITY.md`.
 
 ### Exit criteria
@@ -37,17 +40,16 @@ up: read `AGENTS.md`, `PROJECT.md`, this file and the files it names.
 ### Deliverables
 - [ ] Design tokens (colour, type, spacing, radius, motion) as CSS custom
       properties, independent of Home Assistant theme variables.
-- [ ] One structure (layout, navigation, components) taken from mock-up C, and
-      three themes on top of it: "Veilleuse" (default), "Cahier d'encre" and
-      "Touche !", each light and dark. Theme is a per-Profile preference; a
-      theme's fonts load only when it is used.
+- [ ] Structure and look taken from mock-up C "Veilleuse", light and dark.
+      Colours, fonts and shapes stay in tokens so that themes A and B can be
+      added later; they are not built or tested now.
 - [ ] Bundled open-licence fonts with recorded licences; Japanese text strategy
       (subset or system fallback) that respects the agreed bundle budget.
 - [ ] Shared Lit components: button, card, chip, progress, sheet, navigation.
-- [ ] Screenshot-based visual regression in Playwright for the six variants.
+- [ ] Screenshot-based visual regression in Playwright for light and dark.
 
 ### Exit criteria
-- [ ] WCAG AA contrast in all six variants; visible focus; `prefers-reduced-motion`.
+- [ ] WCAG AA contrast in light and dark; visible focus; `prefers-reduced-motion`.
 - [ ] No runtime CDN request; `npm run check:bundle` passes with the new budget.
 
 ## UX-R.2 — App shell and navigation
@@ -60,6 +62,22 @@ up: read `AGENTS.md`, `PROJECT.md`, this file and the files it names.
 
 ### Exit criteria
 - [ ] Keyboard navigation and existing E2E flows pass.
+
+## UX-R.2b — Learning orientation
+
+### Deliverables
+- [ ] First-use questionnaire with indirect questions; deterministic mapping to
+      an orientation and to preset settings, stored per Profile through
+      WebSocket commands with backend ACL.
+- [ ] A screen showing what was deduced and why; every setting stays editable
+      and the questionnaire can be retaken.
+- [ ] Child Profiles get a child-worded questionnaire about the child's own
+      goals and tastes, even when an adult enters the answers.
+- [ ] Existing Profiles keep their current behaviour until they opt in.
+
+### Exit criteria
+- [ ] Same answers always give the same settings; no pedagogical invariant is
+      configurable through an orientation.
 
 ## UX-R.3 — Home
 
@@ -134,8 +152,10 @@ one signed build verified); today it is untested.
 ## UX-R.9 — Standalone app entry point (spike, then build)
 
 ### Deliverables
-- [ ] Real-instance spike of the points listed in
-      `docs/ux/redesign/03-integration.md`, with recorded evidence.
+- [x] Harness check of the login and command chain (2026-12-26, recorded in
+      `docs/ux/redesign/03-integration.md`).
+- [ ] Real-instance and device checks of the remaining points listed there.
+- [ ] Entry page and service worker served without the 31-day static cache.
 - [ ] Installable standalone entry point that reuses the whole frontend; only the
       connection module differs from the panel. If the spike fails, stop and
       report to the maintainer instead of working around it.
@@ -155,7 +175,12 @@ one signed build verified); today it is untested.
 ## UX-R.11 — Mini-games
 
 ### Deliverables
-- [ ] Timed practice games on already-introduced cards, starting with two.
+- [ ] Practice games on already-introduced cards, starting with two, playable
+      without a session limit.
+- [ ] Advisory long-session notice with a per-Profile threshold; the user can
+      always continue.
+- [ ] For child Profiles, an optional hard time limit set by the Profile owner
+      and enforced by the backend.
 
 ### Exit criteria
 - [ ] Games record practice events only and never change SRS state.
