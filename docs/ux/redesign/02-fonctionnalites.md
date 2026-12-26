@@ -102,3 +102,53 @@ demeurent, indépendantes du calendrier :
 - le hors connexion change une règle actuelle (une réponse non confirmée par le
   serveur n'est pas enregistrée). Il lui faut un ADR : file d'attente, rejeu,
   conflits entre appareils. Il n'a de sens que dans l'application installée.
+
+## Orientation d'apprentissage (décision du 2026-12-26)
+
+Constat du mainteneur : tous les apprenants n'ont pas le même but. Pour les
+kanji, par exemple, savoir les lire lui paraît plus utile au début que savoir
+les écrire ; d'autres pensent l'inverse.
+
+**Principe.** Les mécanismes de LockLearn s'adaptent au profil : ses objectifs,
+ses goûts, sa façon d'apprendre.
+
+**À la première utilisation**, le profil répond à une courte série de questions
+indirectes (par exemple « Qu'aimerais-tu savoir faire dans trois mois ? » plutôt
+que « Veux-tu des cartes d'écriture ? »). Les réponses donnent une orientation,
+qui prérègle l'application. Exemples de réglages concernés :
+
+| Réglage | Lire d'abord | Écrire aussi | Préparer un examen |
+|---|---|---|---|
+| Cartes de reconnaissance et de lecture | Oui | Oui | Oui |
+| Cartes d'écriture (tracé de mémoire) | Désactivées | Activées et comptées | Selon le niveau visé |
+| Tracé guidé | Disponible, en entraînement | Mis en avant | Disponible |
+| Mini-jeux | Selon le goût exprimé | Selon le goût exprimé | En retrait |
+| Rythme et longueur des séances | Selon le temps annoncé | Selon le temps annoncé | Soutenu |
+
+Ce tableau est une illustration ; la liste exacte des orientations et des
+réglages est à fixer dans la spec.
+
+**Règles proposées.**
+
+- Le préréglage est une table fixe et lisible, pas une boîte noire : mêmes
+  réponses, mêmes réglages. Aucun modèle d'IA n'intervient (la spec l'exclut).
+- L'application montre ce qu'elle a déduit et pourquoi ; tout réglage reste
+  modifiable, et le questionnaire peut être refait.
+- Les règles de fond ne sont pas des réglages : une réponse déjà visible ne fait
+  jamais progresser une carte, quelle que soit l'orientation.
+- Un profil enfant reçoit un questionnaire adapté ; qui choisit pour lui (lui ou
+  le propriétaire du profil) reste à décider.
+
+Cela règle la question de la valeur par défaut du dessin : elle dépend de
+l'orientation, et non d'un choix unique pour tous.
+
+## Mini-jeux sans limite et temps passé (décision du 2026-12-26)
+
+- Les mini-jeux peuvent se jouer sans fin. Ils restent de l'entraînement et ne
+  modifient jamais le SRS.
+- L'application peut prévenir qu'une séance très longue risque d'être
+  contre-productive. C'est un conseil : l'utilisateur peut continuer, et le seuil
+  dépend du profil. La spec demande déjà de ne pas transformer la fatigue en
+  échecs ; ce message en est le prolongement.
+- Question ouverte : pour un profil enfant, le propriétaire peut-il fixer une
+  vraie limite plutôt qu'un simple conseil ?

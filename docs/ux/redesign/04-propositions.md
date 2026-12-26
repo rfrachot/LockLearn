@@ -61,3 +61,11 @@ Conséquence à accepter : six variantes à tester à chaque changement d'écran
 (trois thèmes, deux modes). Les éléments propres à A et B qui ne sont pas un
 simple habillage (les cases du cahier, les touches épaisses) seront repris quand
 le système de composants le permet, sans garantie de fidélité complète.
+
+## Mise à jour du 2026-12-26 : C seule pour l'instant
+
+Le mainteneur concentre le développement sur C, « Veilleuse ». A et B seront
+développés plus tard. Le système de design doit rester prêt à accueillir d'autres
+thèmes (couleurs, polices et formes en variables), mais aucun travail ni test
+n'est dû pour A et B avant la 1.0 : deux variantes à tester (clair et sombre),
+et non six.

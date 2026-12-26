@@ -74,3 +74,32 @@ surcoût d'entretien se limite au module de connexion, à la gestion du cache de
 l'application installée et à une série de tests supplémentaire.
 
 L'essai technique décrit plus haut reste obligatoire avant de s'engager.
+
+## Vérification du 2026-12-26
+
+La chaîne complète a été exécutée sur le banc de test du projet (Home Assistant
+2026.9.3, intégration LockLearn chargée, vraies requêtes HTTP et WebSocket) par
+un test temporaire, non conservé dans le dépôt. Les six étapes ont réussi :
+
+1. un fichier livré par l'intégration est accessible avant toute connexion ;
+2. HA accepte une page de l'intégration comme adresse de retour après connexion,
+   et refuse une adresse d'un autre site ;
+3. la connexion standard de HA délivre un jeton d'accès (30 minutes) et un jeton
+   de renouvellement ;
+4. sans jeton valide, l'API WebSocket refuse la connexion ;
+5. avec le jeton, la commande `locklearn/bootstrap` répond comme dans le panneau ;
+6. le jeton de renouvellement redonne un accès sans nouvelle connexion.
+
+**Conclusion : c'est possible, avec le même moteur.** L'application autonome
+utilise exactement les mêmes commandes que le panneau, et le backend garde le
+contrôle des droits.
+
+Un point technique relevé : les fichiers de l'intégration sont aujourd'hui servis
+avec un cache de 31 jours. La page d'entrée et le service de mise en cache de
+l'application installée devront être servis sans ce cache, sinon une mise à jour
+ne serait pas vue.
+
+**Non vérifié**, à faire sur l'instance réelle et sur des appareils :
+l'installation sur Android et iPad, l'accès à distance, le comportement dans
+l'application mobile de Home Assistant, et la revue de sécurité du stockage du
+jeton dans le navigateur.
