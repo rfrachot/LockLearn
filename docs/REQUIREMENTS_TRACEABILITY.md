@@ -1,6 +1,6 @@
 # REQUIREMENTS_TRACEABILITY.md
 
-> Generated from `SPEC_V1.md` Draft v0.6 (2026-09-15).  
+> Generated from `SPEC_V1.md` Draft v0.6 (2026-09-15); amendments §0.1 to §0.3 added by hand (last: 2026-12-27).  
 > This file is a coverage index, not a replacement for the specification.  
 > A row means “this work package is responsible for proving this section”; it does not mean every sentence in the section is complete.
 
@@ -197,6 +197,27 @@
 | §136 | Objectif produit final de V1 | V1 / cross-cutting | P6.11 |
 | §137 | Philosophie finale | V1 / cross-cutting | P6.11 |
 
+## 2b. Normative amendments (§0.x)
+
+The amendments at the head of the spec override older wording. They are not
+numbered sections of the original draft, so they are traced here.
+
+| Spec | Title | Disposition | Owning work package(s) |
+|---|---|---|---|
+| §0.1 | Amendement UX no-dead-end | V1 / cross-cutting | UX-B5 |
+| §0.2 | Amendement tracé des caractères | V1 / cross-cutting | UX-R.7, UX-R.8, UX-R.10 |
+| §0.3 Apparence | Own design system, light and dark themes, bundled fonts (ADR-0059) | V1 / cross-cutting | UX-R.1, UX-R.2, UX-R.3–UX-R.6, UX-R.14 |
+| §0.3 Portes d'entrée | One frontend, panel and standalone app (ADR-0060) | V1 / cross-cutting | UX-R.2, UX-R.9 |
+| §0.3 Réponses hors connexion | Prepared offline sessions, ordered replay (ADR-0061) | V1 / cross-cutting | UX-R.12 |
+| §0.3 Orientation d'apprentissage | Questionnaire and fixed preset table (ADR-0062) | V1 / cross-cutting | UX-R.2b |
+| §0.3 Temps passé | Advisory long-session notice, enforced child daily limit (ADR-0062) | V1 / cross-cutting | UX-R.2b, UX-R.11 |
+| §0.3 Jeu à deux | Same-device two-player game; networked multiplayer stays out | V1 / cross-cutting | UX-R.11 |
+| §0.3 Contenu rédigé avec l'aide de l'IA | No AI model at run time; reviewed build-time texts allowed | V1 / cross-cutting | UX-R.13 |
+
+Sections whose wording §0.3 overrides in part: §2.1, §45, §46, §79, §91, §113
+and §131. Their rows below keep their original owners; the redesign work
+packages above own the amended behaviour.
+
 ## 3. Architectural invariant coverage (§133)
 
 These 32 invariants are release gates. They must stay true even if the implementation changes.
@@ -274,4 +295,4 @@ These are intentionally tracked but must not expand the 1.0 critical path:
 
 ## 6. Coverage sanity check
 
-At generation time this matrix covers **all numbered headings/subheadings present in SPEC_V1 v0.6** and expands all 32 explicit §133 invariants. When the spec changes, coverage must be re-audited rather than assuming section-number stability.
+At generation time this matrix covers **all numbered headings/subheadings present in SPEC_V1 v0.6** and expands all 32 explicit §133 invariants. The normative amendments §0.1, §0.2 and §0.3 are traced in section 2b. When the spec changes, coverage must be re-audited rather than assuming section-number stability.

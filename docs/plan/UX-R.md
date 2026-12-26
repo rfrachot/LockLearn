@@ -2,8 +2,9 @@
 
 > Draft work packages for `MASTER_PLAN.md`. `SPEC_V1.md` remains normative.
 > Study and mock-ups: `docs/ux/redesign/`. Status: **scope decided by the
-> maintainer on 2026-12-26** (`docs/ux/redesign/README.md`). Do not start
-> UX-R.1+ before the spec amendment and ADRs of UX-R.0 are merged.
+> maintainer on 2026-12-26** (`docs/ux/redesign/README.md`). UX-R.0 is
+> written (spec amendment 0.3, ADR-0059 to ADR-0062); UX-R.1+ may start once it
+> is merged.
 
 Deliver the work packages in order, each as its own reviewed and merged change.
 The whole scope ships before 1.0, but not as one branch.
@@ -29,24 +30,31 @@ up: read `AGENTS.md`, `PROJECT.md`, this file and the files it names.
       high; then practice may be evaluated in the client.
 - [x] Mnemonics are reviewed by another language model; vocabulary and mnemonic
       proposals are exported in an exchange format.
-- [ ] Amend `SPEC_V1.md`: own design system instead of HA theme inheritance;
-      a same-device two-player game enters the scope; networked multiplayer
-      stays out. Drawing and free recognition are already covered by
-      amendment 0.2.
-- [ ] ADR: design system, theming and font bundling (licences, bundle budget).
+- [x] Amend `SPEC_V1.md` (amendment 0.3): own design system instead of HA
+      theme inheritance; two entry points; offline answering; learning
+      orientation; time spent; a same-device two-player game enters the scope
+      and networked multiplayer stays out. Drawing and free recognition are
+      already covered by amendment 0.2.
+- [x] ADR-0059: design system, theming and font bundling (licences, budgets).
 - [x] ADR-0058 and spec amendment 0.2: drawing practice, stroke validation and
       its SRS signal (per-Track setting; unguided drawing may count on a
       dedicated writing card; guided drawing never counts), where the evaluator
       runs, the defect list and the A to D grade.
-- [ ] ADR: one frontend, two entry points (HA panel and standalone app).
-- [ ] ADR: offline answering (queue, replay, multi-device conflicts).
-- [ ] Spec + ADR: learning orientation (first-use questionnaire, deterministic
-      preset table, which settings it drives, child profiles) and the advisory
-      long-session notice.
-- [ ] Update `docs/REQUIREMENTS_TRACEABILITY.md`.
+- [x] ADR-0060: one frontend, two entry points (HA panel and standalone app).
+- [x] ADR-0061: offline answering (prepared session, ordered idempotent
+      replay, first commit wins between devices).
+- [x] Spec + ADR-0062: learning orientation (first-use questionnaire,
+      deterministic preset table, which settings it drives, child profiles),
+      the advisory long-session notice and the enforced child daily limit.
+- [x] Update `docs/REQUIREMENTS_TRACEABILITY.md` (section 2b).
 
 ### Exit criteria
-- [ ] No UX-R work package depends on an undecided question.
+- [x] No UX-R work package depends on an undecided question. Values marked
+      proposed or provisional in ADR-0059 to ADR-0062 have a default and a
+      named package that confirms them; the maintainer may still adjust them:
+      font list and font caps (UX-R.1), token storage review (UX-R.9), offline
+      limits and the default of "offline answers count" (UX-R.12), question
+      list and preset table version 1 (UX-R.2b).
 
 ## UX-R.1 — Design system foundation
 
@@ -237,7 +245,7 @@ Study and recommendation: `docs/ux/redesign/06-moteur-de-dessin.md`.
 ## UX-R.12 — Offline answering (standalone app only)
 
 ### Deliverables
-- [ ] Implementation of the UX-R.0 offline ADR: local queue, idempotent replay,
+- [ ] Implementation of ADR-0061: prepared offline session, local queue, idempotent replay,
       visible "not yet saved" state.
 
 ### Exit criteria

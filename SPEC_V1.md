@@ -1,12 +1,12 @@
 # LockLearn — Spécification fonctionnelle et technique V1
 
-**Statut :** Draft v0.6 + amendement UX no-dead-end v0.3 validé + amendement tracé des caractères v0.1  
-**Date :** 15 septembre 2026 — amendement UX validé le 30 septembre 2026 — amendement tracé décidé le 26 décembre 2026  
+**Statut :** Draft v0.6 + amendement UX no-dead-end v0.3 validé + amendement tracé des caractères v0.1 + amendement refonte de l'interface v0.1  
+**Date :** 15 septembre 2026 — amendement UX validé le 30 septembre 2026 — amendement tracé décidé le 26 décembre 2026 — amendement refonte rédigé le 27 décembre 2026  
 **Nom de travail :** LockLearn  
 **Plateforme cible :** Home Assistant / HACS  
 **Architecture :** locale, self-hosted, local-first  
 **Backend :** Python / Home Assistant custom integration  
-**Frontend :** TypeScript + Lit, panneau Home Assistant dédié  
+**Frontend :** TypeScript + Lit, panneau Home Assistant dédié et application autonome installable (amendement 0.3)  
 **Stockage :** SQLite  
 **Distribution :** GitHub + HACS
 
@@ -105,6 +105,63 @@ Décidé par le mainteneur le 26 décembre 2026. En cas de conflit avec une form
 ### Core agnostique
 
 Le moteur ne manipule que des traits, c'est-à-dire des suites de points. Rien de propre au japonais n'entre dans le core.
+
+---
+
+## 0.3 Amendement refonte de l'interface v0.1 — normatif
+
+Décidé par le mainteneur le 26 décembre 2026, rédigé le 27 décembre 2026. En cas de conflit avec une formulation plus ancienne du présent document, les règles ci-dessous prévalent. Le détail technique est dans `docs/adr/ADR-0059-design-system-theming-fonts.md`, `ADR-0060-one-frontend-two-entry-points.md`, `ADR-0061-offline-answering.md` et `ADR-0062-learning-orientation-session-time.md`.
+
+Aucun invariant du §133 n'est levé : le frontend n'est toujours pas une autorité de sécurité, le core reste indépendant du japonais, et une réponse déjà visible ne fait jamais progresser une carte.
+
+### Apparence
+
+- LockLearn possède son propre système de design. Ses couleurs, typographies, formes et animations ne dépendent plus des variables de thème de Home Assistant. Cela remplace « respecter autant que possible le thème HA » (§79) et « stylés via les CSS custom properties/thèmes Home Assistant » (§113).
+- Un thème clair et un thème sombre sont fournis. Le choix suit par défaut le réglage du système de l'appareil ; l'utilisateur peut l'imposer. La direction graphique de la 1.0 est « Veilleuse » ; d'autres thèmes pourront s'ajouter sans changer les composants.
+- Les exigences d'accessibilité du §79 restent entières : contraste WCAG AA dans les deux thèmes, focus visible, navigation clavier, `prefers-reduced-motion`, métadonnée `lang` sur tout contenu en langue apprise.
+- Les polices sont embarquées, sous licence ouverte enregistrée dans `LICENSING.md`, et servies par l'intégration. Aucune ressource n'est chargée depuis un CDN. Le texte reste lisible avec les polices du système si une police embarquée manque.
+- Le budget du bundle JavaScript reste de 500 Kio compressés. Les polices ont un budget séparé, fixé par l'ADR-0059.
+
+### Portes d'entrée
+
+- Il existe un seul frontend et un seul backend. Le frontend a deux portes d'entrée : le panneau Home Assistant et une application autonome installable, servie par l'intégration. Cela complète la ligne « Frontend » de l'en-tête et les §45, §46 et §91.
+- Les deux portes d'entrée utilisent exactement les mêmes commandes WebSocket. Seul diffère le module qui obtient la connexion à Home Assistant. L'authentification reste celle de Home Assistant ; LockLearn ne crée ni compte ni mot de passe.
+- Toute décision d'autorisation reste prise par le backend, quelle que soit la porte d'entrée.
+- L'application autonome n'est pas une application native Android ou iOS : celle-ci reste hors scope (§131).
+
+### Réponses hors connexion
+
+- La règle « aucune file offline n'est créée » (§0.1, robustesse client) et la formule « local-first, pas offline-first » sont amendées pour un seul cas : dans l'application autonome installée, un profil peut préparer une séance hors connexion, bornée, puis y répondre sans réseau.
+- Le serveur fait toujours autorité. Les réponses mises en file sont rejouées dans l'ordre à la reconnexion, chacune une seule fois, et le backend les corrige lui-même. La correction affichée hors connexion est provisoire.
+- Une réponse rejouée ne modifie la progression d'une carte que si cette carte n'a pas changé sur le serveur depuis la préparation de la séance. Sinon elle est conservée comme entraînement, sans effet sur le SRS, et l'utilisateur en est informé.
+- L'effet des réponses hors connexion sur la progression est un réglage du profil. Les épreuves d'examen, les tracés qui comptent et les mini-jeux à deux ne sont pas proposés hors connexion.
+- En dehors de ce cas, la règle du §0.1 reste inchangée : aucune mutation optimiste, l'interface n'avance qu'après accusé du backend.
+
+### Orientation d'apprentissage
+
+- À la première utilisation, un profil répond à un court questionnaire formulé en termes d'objectifs et de goûts, pas en termes de réglages. Les réponses déterminent une orientation, qui préremplit des réglages du profil et de ses parcours.
+- La correspondance est une table fixe, versionnée et documentée : les mêmes réponses donnent toujours les mêmes réglages. Aucun modèle d'IA n'intervient.
+- L'application montre ce qu'elle a déduit et pourquoi. Chaque réglage reste modifiable ensuite, et le questionnaire peut être refait. Refaire le questionnaire ne modifie jamais la progression acquise.
+- Une orientation ne règle que des préférences. Aucune règle de fond, aucun invariant du §133 et aucune autorisation ne dépend d'elle.
+- Un profil enfant reçoit un questionnaire formulé pour l'enfant et portant sur ses propres objectifs et goûts, même quand un adulte saisit les réponses.
+- Les profils existants gardent leurs réglages tant qu'ils n'ont pas choisi de répondre au questionnaire.
+- L'orientation complète les presets du §18 ; elle ne les supprime pas.
+
+### Temps passé
+
+- Les mini-jeux peuvent se jouer sans limite de durée. Ils sont enregistrés comme entraînement et ne modifient jamais le SRS.
+- Au-delà d'un seuil propre au profil, l'application signale qu'une séance très longue risque d'être contre-productive. C'est un conseil : l'utilisateur peut continuer. Ce message prolonge le §53.1.
+- Pour un profil enfant, un propriétaire du profil peut remplacer le conseil par une limite de temps quotidienne. Cette limite est appliquée par le backend, pas seulement par l'interface, et elle n'interrompt jamais une question en cours.
+
+### Jeu à deux
+
+- Un mini-jeu à deux joueurs sur le même appareil entre dans le périmètre. Il n'échange rien sur le réseau entre joueurs et ne modifie pas le SRS.
+- Le multijoueur en réseau, les classements publics, la monnaie et la boutique virtuelles restent hors scope (§131). L'objectif quotidien et la série du §58 ne sont pas de la « gamification complexe ».
+
+### Contenu rédigé avec l'aide de l'IA
+
+- L'exclusion des contenus et réponses générés par IA (§131) vise l'exécution : aucun modèle d'IA n'est appelé par LockLearn, ni par le backend ni par le frontend.
+- Un texte d'un jeu de données, par exemple un moyen mnémotechnique, peut avoir été rédigé avec l'aide de l'IA avant publication, à condition d'être relu, d'avoir une provenance enregistrée et de respecter la politique de licences.
 
 ---
 
@@ -5922,7 +5979,7 @@ FSRS optimisé
 native Android/iOS LockLearn app
 ```
 
-`handwriting recognition` et `kanji stroke recognition` ont été retirés de cette liste par l'amendement 0.2. L'OCR et la reconnaissance d'un texte manuscrit de plusieurs caractères restent hors scope.
+`handwriting recognition` et `kanji stroke recognition` ont été retirés de cette liste par l'amendement 0.2. L'amendement 0.3 précise la portée de `real-time multiplayer`, `gamification complexe`, `AI-generated …` et `native Android/iOS LockLearn app` sans les retirer de la liste. L'OCR et la reconnaissance d'un texte manuscrit de plusieurs caractères restent hors scope.
 
 ---
 
