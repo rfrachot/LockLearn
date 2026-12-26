@@ -21,7 +21,8 @@ export LOCKLEARN_DATASET_SIGNING_KEY_B64='<ephemeral qualification key>'
 
 .venv/bin/python -m scripts.p5_6_realistic_scale \
   datasets/dist/p5-6/locklearn-dataset-jmdict-scale-2026.09.zip \
-  --public-key-b64 '<ephemeral qualification public key>' \
+  --public-key-b64 '<ephemeral qualification Ed25519 public key>' \
+  --ml-dsa-65-public-key-b64 '<ephemeral qualification ML-DSA-65 public key>' \
   --repository-root .
 ```
 

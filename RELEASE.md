@@ -46,8 +46,9 @@ backup or move forward to a fixed beta.
 
 ## Home Assistant compatibility
 
-- HACS advertises the accepted monthly floor `2025.2.0`, as fixed by ADR-0003.
-- The minimum full CI lane is the tested patch `2025.2.5` on Python 3.13.
+- HACS advertises the accepted monthly floor `2026.6.0`, as fixed by ADR-0063
+  (it was `2025.2.0` under ADR-0003 up to 1.0.0-beta.4).
+- The minimum full CI lane is the tested patch `2026.6.4` on Python 3.14.
 - The current full harness lane is HA `2026.9.3`.
 - HA `2026.9.4` is covered by the latest-stable import and isolated release-payload
   smoke while the matching pytest Home Assistant harness is unavailable.
@@ -143,7 +144,7 @@ The GitHub Actions candidate must also pass:
 - P6.10 isolated payload + real v0.0.2 upgrade contracts;
 - dataset schema/licence/provenance/signature/reproducibility gates;
 - frontend lint/typecheck/Vitest/no-polling/build/bundle/Playwright;
-- HA 2025.2.5 minimum and 2026.9.3 current full harness lanes;
+- HA 2026.6.4 minimum and 2026.9.3 current full harness lanes;
 - HA 2026.9.4 latest-stable smoke;
 - hassfest and HACS validation;
 - the documented P6.7 normative performance qualification.

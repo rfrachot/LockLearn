@@ -109,8 +109,8 @@ upstream network access.
 | Contract | Current V1 hardening value |
 |---|---|
 | LockLearn runtime | 1.0.0-beta.4 field-validation prerelease |
-| HACS minimum Home Assistant | 2025.2.0 |
-| Minimum full CI lane | 2025.2.5 |
+| HACS minimum Home Assistant | 2026.6.0 |
+| Minimum full CI lane | 2026.6.4 |
 | Current full harness lane | 2026.9.3 |
 | Latest stable smoke tested | 2026.9.4 |
 | Config Entry schema | 1 |

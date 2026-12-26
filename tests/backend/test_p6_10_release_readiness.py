@@ -105,15 +105,15 @@ def test_v1_candidate_uses_one_authoritative_runtime_version() -> None:
 
 def test_hacs_floor_and_tested_patch_are_deliberately_distinct() -> None:
     hacs = json.loads(HACS_PATH.read_text(encoding="utf-8"))
-    assert hacs["homeassistant"] == "2025.2.0"
+    assert hacs["homeassistant"] == "2026.6.0"
 
     ci = CI_PATH.read_text(encoding="utf-8")
-    assert 'home_assistant: "2025.2.5"' in ci
+    assert 'home_assistant: "2026.6.4"' in ci
     assert "homeassistant==2026.9.4" in ci
 
     release_doc = RELEASE_PATH.read_text(encoding="utf-8")
-    assert "2025.2.0" in release_doc
-    assert "2025.2.5" in release_doc
+    assert "2026.6.0" in release_doc
+    assert "2026.6.4" in release_doc
 
 
 def test_release_payload_smoke_is_permanent_ci_gate() -> None:

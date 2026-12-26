@@ -10,6 +10,7 @@ A dataset package is a bounded ZIP containing at minimum:
 ```text
 manifest.json
 SIGNATURE.ed25519
+SIGNATURE.ml-dsa-65
 dataset.db
 ```
 
@@ -28,7 +29,19 @@ limits and unlisted payloads.
 
 `manifest.json` describes dataset identity/version, content schema compatibility,
 source snapshots, files/checksums, signing key and activation requirements.
-The exact manifest bytes are verified using Ed25519.
+The exact manifest bytes carry a hybrid signature (ADR-0063):
+
+| Member | Content |
+|---|---|
+| `SIGNATURE.ed25519` | 64 raw bytes, Ed25519 |
+| `SIGNATURE.ml-dsa-65` | 3,309 raw bytes, ML-DSA-65 (FIPS 204), context `locklearn/dataset-manifest/v1` |
+
+Both must verify against the same trusted key of the bundled registry. Which
+scheme is required comes from that key, never from the package.
+
+The only exception is a legacy key that has an Ed25519 part only: it is accepted
+without `SIGNATURE.ml-dsa-65`, and only for a manifest whose SHA-256 is pinned in
+the registry. The bundled starter 1.0.0 is the one such package.
 
 External release discovery metadata is not trusted: runtime separately checks
 artifact size and SHA-256 before validating the signed package.

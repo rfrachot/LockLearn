@@ -206,7 +206,7 @@ def test_ci_release_matrix_contains_every_normative_gate() -> None:
         "npm run test:e2e",
         "home-assistant/actions/hassfest@master",
         "hacs/action@22.5.0",
-        'home_assistant: "2025.2.5"',
+        'home_assistant: "2026.6.4"',
         'home_assistant: "2026.9.3"',
         "homeassistant==2026.9.4",
         "scripts/p6_8_ha_smoke.py",
@@ -220,7 +220,7 @@ def test_ci_release_matrix_contains_every_normative_gate() -> None:
 
 def test_declared_minimum_home_assistant_matches_hacs_contract() -> None:
     hacs = json.loads(HACS_PATH.read_text(encoding="utf-8"))
-    assert hacs["homeassistant"] == "2025.2.0"
+    assert hacs["homeassistant"] == "2026.6.0"
 
 
 def test_shared_runner_performance_is_telemetry_not_reference_gate() -> None:

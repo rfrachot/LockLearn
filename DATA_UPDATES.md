@@ -8,7 +8,7 @@ upstream source
 → normalized intermediate data
 → semantic + license validation
 → prebuilt SQLite dataset package
-→ manifest + canonical content hash + Ed25519 signature
+→ manifest + canonical content hash + hybrid signature (Ed25519 + ML-DSA-65)
 → release artifact
 → LockLearn DatasetManager staging
 → local validation
@@ -76,15 +76,41 @@ local/test rebuild is not published.
 
 ### Signing key
 
-Production signing uses the CI secret:
+Production signing uses two secrets of the `dataset-release` environment
+(ADR-0063). Each holds exactly 32 raw bytes encoded as base64:
 
-```text
-LOCKLEARN_DATASET_SIGNING_KEY_B64
+| Secret | Content |
+|---|---|
+| `LOCKLEARN_DATASET_SIGNING_KEY_B64` | Ed25519 private key |
+| `LOCKLEARN_DATASET_SIGNING_KEY_MLDSA65_B64` | ML-DSA-65 seed |
+
+The private values are never stored in repository files or in the Home
+Assistant integration, and are never printed.
+
+To create a production key, on a trusted machine:
+
+```bash
+.venv/bin/python datasets/tools/generate_signing_key.py \
+  --key-id locklearn-datasets-2027-01 \
+  --valid-from 2027-01-01T00:00:00Z --valid-until 2029-01-01T00:00:00Z \
+  --secrets-dir "$HOME/locklearn-signing-key"
+
+gh secret set LOCKLEARN_DATASET_SIGNING_KEY_B64 --env dataset-release \
+  < "$HOME/locklearn-signing-key/ed25519.b64"
+gh secret set LOCKLEARN_DATASET_SIGNING_KEY_MLDSA65_B64 --env dataset-release \
+  < "$HOME/locklearn-signing-key/ml-dsa-65.b64"
+shred -u "$HOME/locklearn-signing-key"/*.b64 && rmdir "$HOME/locklearn-signing-key"
 ```
 
-It contains exactly 32 raw Ed25519 private-key bytes encoded as base64. The
-private key is never stored in repository files or the Home Assistant
-integration.
+The tool prints the public registry row only. Add it to
+`custom_components/locklearn/datasets/resources/signing_keys.json` through a
+reviewed pull request; a dataset can be published only by an integration
+release that already contains the key. Do not open, display or copy the two
+`.b64` files. Whether an offline copy is kept is the maintainer's decision: if
+the secrets are lost, a new key and a new integration release are needed.
+
+A release build passes `--require-registered-key` and fails if the bundled
+registry does not accept the new signatures.
 
 
 ## P1.9 runtime update path
@@ -100,7 +126,7 @@ bounded ZIP download
         ↓
 external SHA-256 + size
         ↓
-Ed25519 manifest trust
+hybrid manifest signature trust
         ↓
 source/license/schema/package validation
         ↓
@@ -166,7 +192,8 @@ public-key trust, source/license policy, SQLite package and generation before
 activation.
 
 The starter signing key `locklearn-starter-2026-01` is retained as a
-**deprecated public key only**. Its ephemeral private key was destroyed after
+**deprecated, Ed25519-only public key**, pinned to the SHA-256 of the starter
+1.0.0 manifest: it cannot vouch for anything else (ADR-0063). Its ephemeral private key was destroyed after
 the immutable 1.0.0 artifact was generated. Future builds must use new reviewed
 signing material and a new dataset version.
 

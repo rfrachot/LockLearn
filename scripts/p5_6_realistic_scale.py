@@ -16,8 +16,6 @@ from pathlib import Path
 from statistics import median
 from typing import Any
 
-from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
-
 from custom_components.locklearn.core.presentation import CardPresentationService
 from custom_components.locklearn.core.profiles import ProfileService
 from custom_components.locklearn.core.selection import SelectionConstraintService
@@ -62,27 +60,33 @@ async def _sample(
     return _stats(values)
 
 
-def _trust_store(public_key_b64: str) -> TrustStore:
+def _trust_store(public_key_b64: str, ml_dsa_65_public_key_b64: str) -> TrustStore:
     try:
         public_key = base64.b64decode(public_key_b64, validate=True)
-        Ed25519PublicKey.from_public_bytes(public_key)
-    except (ValueError, binascii.Error) as err:
-        raise ValueError("--public-key-b64 must contain 32 raw Ed25519 public-key bytes") from err
-    return TrustStore(
-        (
-            TrustedKey(
-                key_id="locklearn-qualification-2026-09",
-                public_key=public_key,
-                valid_from=datetime(2026, 1, 1, tzinfo=UTC),
-                valid_until=datetime(2027, 1, 1, tzinfo=UTC),
-                status=KeyStatus.ACTIVE,
-            ),
+        ml_dsa_65_public_key = base64.b64decode(ml_dsa_65_public_key_b64, validate=True)
+        key = TrustedKey(
+            key_id="locklearn-qualification-2026-09",
+            public_key=public_key,
+            valid_from=datetime(2026, 1, 1, tzinfo=UTC),
+            valid_until=datetime(2027, 1, 1, tzinfo=UTC),
+            status=KeyStatus.ACTIVE,
+            ml_dsa_65_public_key=ml_dsa_65_public_key,
         )
-    )
+    except (ValueError, binascii.Error) as err:
+        raise ValueError(
+            "--public-key-b64 must contain 32 raw Ed25519 public-key bytes and "
+            "--ml-dsa-65-public-key-b64 1952 raw ML-DSA-65 public-key bytes"
+        ) from err
+    return TrustStore((key,))
 
 
-async def _qualify(package: Path, public_key_b64: str, repository_root: Path) -> dict[str, Any]:
-    trust_store = _trust_store(public_key_b64)
+async def _qualify(
+    package: Path,
+    public_key_b64: str,
+    ml_dsa_65_public_key_b64: str,
+    repository_root: Path,
+) -> dict[str, Any]:
+    trust_store = _trust_store(public_key_b64, ml_dsa_65_public_key_b64)
     started = time.perf_counter()
     validated = validate_dataset_package(
         package,
@@ -245,12 +249,14 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("package", type=Path)
     parser.add_argument("--public-key-b64", required=True)
+    parser.add_argument("--ml-dsa-65-public-key-b64", required=True)
     parser.add_argument("--repository-root", type=Path, default=Path.cwd())
     arguments = parser.parse_args()
     result = asyncio.run(
         _qualify(
             arguments.package.resolve(),
             arguments.public_key_b64,
+            arguments.ml_dsa_65_public_key_b64,
             arguments.repository_root.resolve(),
         )
     )

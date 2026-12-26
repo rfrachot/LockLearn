@@ -1,9 +1,13 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "keys": [
     {
       "key_id": "locklearn-starter-2026-01",
+      "algorithm": "ed25519",
       "public_key_b64": "EeS9VF4cq2mCWM2ciVxDWVwup1f9Nsg7dp2HsUPQy1Y=",
+      "pinned_manifest_sha256": [
+        "af010264153c1b4f9d8c59c6ce7333fefd023e83e17fba713f26e07928f621bf"
+      ],
       "valid_from": "2026-09-22T00:00:00Z",
       "valid_until": "2036-01-01T00:00:00Z",
       "status": "deprecated"

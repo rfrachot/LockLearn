@@ -32,9 +32,9 @@ Frontend:
 Development Python:
 - use the newest stable interpreter installed on the dev VM that is compatible
   with the supported Home Assistant versions;
-- current HA development requires Python 3.14.2+, but the V1 HA floor remains a
-  P0 confirmed HA >= 2025.2; CI tests HA 2025.2.5/Python 3.13 and the current
-  full harness HA 2026.9.3/Python 3.14, plus a latest-stable HA 2026.9.4 smoke
+- Home Assistant requires Python 3.14.2+; the V1 HA floor is HA >= 2026.6
+  (ADR-0063); CI tests HA 2026.6.4 and the current
+  full harness HA 2026.9.3, both on Python 3.14, plus a latest-stable HA 2026.9.4 smoke
   until a matching pytest Home Assistant harness is available.
 
 Verified P0 development environment (2026-09-21):

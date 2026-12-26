@@ -14,10 +14,11 @@ from pathlib import Path, PurePosixPath
 from ..core.security_content import MAX_SVG_BYTES, ContentSecurityError, sanitize_svg_bytes
 from .manifest import DatasetManifest, parse_manifest
 from .policy import OfficialRegistryPolicy
-from .trust import KeyUsage, TrustedKey, TrustStore
+from .trust import ML_DSA_65_SIGNATURE_BYTES, KeyUsage, TrustedKey, TrustStore
 
 _MANIFEST_PATH = "manifest.json"
 _SIGNATURE_PATH = "SIGNATURE.ed25519"
+_ML_DSA_SIGNATURE_PATH = "SIGNATURE.ml-dsa-65"
 _DATABASE_PATH = "dataset.db"
 _DIRECTORY_ENTRIES = frozenset({"assets/", "LICENSES/"})
 _SUPPORTED_COMPRESSION = frozenset({zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED})
@@ -98,12 +99,23 @@ def validate_dataset_package(
                 maximum=limits.max_signature_bytes,
                 label=_SIGNATURE_PATH,
             )
+            ml_dsa_signature = (
+                _bounded_read(
+                    archive,
+                    members[_ML_DSA_SIGNATURE_PATH],
+                    maximum=ML_DSA_65_SIGNATURE_BYTES,
+                    label=_ML_DSA_SIGNATURE_PATH,
+                )
+                if _ML_DSA_SIGNATURE_PATH in members
+                else None
+            )
             manifest = parse_manifest(manifest_bytes)
             signing_key = trust_store.verify(
                 key_id=manifest.signing_key_id,
                 built_at=manifest.built_at,
                 manifest_bytes=manifest_bytes,
                 signature=signature,
+                ml_dsa_65_signature=ml_dsa_signature,
                 usage=key_usage,
             )
             _validate_membership(manifest, members)
@@ -166,6 +178,9 @@ def _inspect_archive(archive: zipfile.ZipFile, limits: ArchiveLimits) -> dict[st
         raise ArchiveStructureError("manifest.json exceeds its bounded-read limit")
     if members[_SIGNATURE_PATH].file_size != limits.max_signature_bytes:
         raise ArchiveStructureError("SIGNATURE.ed25519 must be a raw 64-byte signature")
+    ml_dsa = members.get(_ML_DSA_SIGNATURE_PATH)
+    if ml_dsa is not None and (ml_dsa.is_dir() or ml_dsa.file_size != ML_DSA_65_SIGNATURE_BYTES):
+        raise ArchiveStructureError("SIGNATURE.ml-dsa-65 must be a raw 3309-byte signature")
     return members
 
 
@@ -190,7 +205,7 @@ def _validate_member_name(info: zipfile.ZipInfo) -> str:
         if name not in _DIRECTORY_ENTRIES:
             raise ArchiveStructureError(f"unexpected directory entry: {name}")
         return name
-    if name in {_MANIFEST_PATH, _SIGNATURE_PATH, _DATABASE_PATH}:
+    if name in {_MANIFEST_PATH, _SIGNATURE_PATH, _ML_DSA_SIGNATURE_PATH, _DATABASE_PATH}:
         return name
     if name.startswith("assets/") and len(path.parts) > 1:
         return name
@@ -229,7 +244,8 @@ def _validate_membership(manifest: DatasetManifest, members: dict[str, zipfile.Z
     archive_payloads = {
         path
         for path, info in members.items()
-        if path not in {_MANIFEST_PATH, _SIGNATURE_PATH} and not info.is_dir()
+        if path not in {_MANIFEST_PATH, _SIGNATURE_PATH, _ML_DSA_SIGNATURE_PATH}
+        and not info.is_dir()
     }
     declared_payloads = {item.path for item in manifest.files}
     extra = sorted(archive_payloads - declared_payloads)

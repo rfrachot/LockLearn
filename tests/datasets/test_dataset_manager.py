@@ -12,6 +12,7 @@ from pathlib import Path
 import pytest
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+from cryptography.hazmat.primitives.asymmetric.mldsa import MLDSA65PrivateKey
 
 from custom_components.locklearn.datasets import (
     KeyStatus,
@@ -35,10 +36,15 @@ from datasets.pipeline import (
     SourceInput,
     build_dataset,
 )
+from datasets.signing import DatasetSigner
 
 ROOT = Path(__file__).resolve().parents[2]
 _BUILT_AT = datetime(2026, 9, 22, 12, tzinfo=UTC)
 _PRIVATE_KEY = Ed25519PrivateKey.from_private_bytes(bytes(range(1, 33)))
+_SIGNER = DatasetSigner(
+    ed25519=_PRIVATE_KEY,
+    ml_dsa_65=MLDSA65PrivateKey.from_seed_bytes(bytes(range(1, 33))),
+)
 _PUBLIC_KEY = _PRIVATE_KEY.public_key().public_bytes(
     encoding=serialization.Encoding.Raw,
     format=serialization.PublicFormat.Raw,
@@ -142,7 +148,7 @@ def _artifact(tmp_path: Path, version: str) -> Path:
             required_free_disk=1024,
         ),
         PackRecipe(version),
-        private_key=_PRIVATE_KEY,
+        signer=_SIGNER,
         output_directory=tmp_path / f"dist-{version}",
         repository_root=ROOT,
         workspace=tmp_path / f"workspace-{version}",
@@ -172,6 +178,7 @@ def _trust_store() -> TrustStore:
             TrustedKey(
                 key_id="manager-test-2026",
                 public_key=_PUBLIC_KEY,
+                ml_dsa_65_public_key=_SIGNER.ml_dsa_65_public_bytes,
                 valid_from=datetime(2026, 1, 1, tzinfo=UTC),
                 valid_until=datetime(2027, 1, 1, tzinfo=UTC),
                 status=KeyStatus.ACTIVE,

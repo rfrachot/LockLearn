@@ -45,7 +45,7 @@
     },
     "dataset_signature_invalid": {
       "title": "Dataset signature is invalid",
-      "description": "LockLearn rejected the signed dataset {dataset_id} because its signing key or Ed25519 signature could not be trusted. The last valid installed generation remains active."
+      "description": "LockLearn rejected the signed dataset {dataset_id} because its signing key or signature could not be trusted. The last valid installed generation remains active."
     },
     "backup_cache_anomaly": {
       "title": "Unexpected reconstructible cache under persistent state",

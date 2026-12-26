@@ -21,8 +21,6 @@ from pathlib import Path
 from types import MappingProxyType
 from typing import Protocol
 
-from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
-
 from custom_components.locklearn.const import CONTENT_SCHEMA_VERSION
 from custom_components.locklearn.core.assets import Asset, AssetKind, validate_asset_path
 from custom_components.locklearn.core.content import make_stable_id
@@ -50,6 +48,7 @@ from custom_components.locklearn.storage import (
 )
 
 from .adapters import NormalizedRecord, SourceAdapter, adapter_for_id
+from .signing import DatasetSigner
 
 _STREAM_CHUNK_SIZE = 1024 * 1024
 _FIXED_ZIP_TIMESTAMP = (1980, 1, 1, 0, 0, 0)
@@ -440,7 +439,7 @@ def build_dataset(
     spec: DatasetBuildSpec,
     recipe: DatasetRecipe,
     *,
-    private_key: Ed25519PrivateKey,
+    signer: DatasetSigner,
     output_directory: Path,
     repository_root: Path,
     workspace: Path | None = None,
@@ -657,13 +656,13 @@ def build_dataset(
         )
         policy.validate(manifest)
         manifest_bytes = serialize_manifest(manifest)
-        signature = private_key.sign(manifest_bytes)
+        signatures = signer.sign(manifest_bytes)
         archive_name = f"{_safe_name(spec.dataset_id)}-{spec.dataset_version}.zip"
         archive_path = output_directory / archive_name
         _write_archive(
             archive_path,
             manifest_bytes=manifest_bytes,
-            signature=signature,
+            signatures=signatures,
             database_path=database_path,
             license_files=license_files,
             prepared_assets=prepared_assets,
@@ -1086,7 +1085,7 @@ def _write_archive(
     path: Path,
     *,
     manifest_bytes: bytes,
-    signature: bytes,
+    signatures: Mapping[str, bytes],
     database_path: Path,
     license_files: Mapping[str, bytes],
     prepared_assets: tuple[PreparedAsset, ...],
@@ -1104,7 +1103,8 @@ def _write_archive(
                     prepared.metadata.path,
                     prepared.source_path.read_bytes(),
                 )
-            _zip_write(archive, "SIGNATURE.ed25519", signature)
+            for name, signature in sorted(signatures.items()):
+                _zip_write(archive, name, signature)
         os.replace(temporary, path)
     finally:
         temporary.unlink(missing_ok=True)

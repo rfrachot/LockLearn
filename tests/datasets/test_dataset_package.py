@@ -16,6 +16,7 @@ from typing import Any
 import pytest
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+from cryptography.hazmat.primitives.asymmetric.mldsa import MLDSA65PrivateKey
 
 from custom_components.locklearn.datasets import (
     DEFAULT_ARCHIVE_LIMITS,
@@ -42,9 +43,15 @@ from custom_components.locklearn.datasets.policy import (
     LicensePolicyRecord,
     SourcePolicyRecord,
 )
+from custom_components.locklearn.datasets.trust import ML_DSA_65_CONTEXT
+from datasets.signing import DatasetSigner
 
 # Deterministic test-only key. Production/runtime code contains no private keys.
 _TEST_PRIVATE_KEY = Ed25519PrivateKey.from_private_bytes(bytes(range(1, 33)))
+_TEST_SIGNER = DatasetSigner(
+    ed25519=_TEST_PRIVATE_KEY,
+    ml_dsa_65=MLDSA65PrivateKey.from_seed_bytes(bytes(range(1, 33))),
+)
 _TEST_PUBLIC_KEY = _TEST_PRIVATE_KEY.public_key().public_bytes(
     encoding=serialization.Encoding.Raw,
     format=serialization.PublicFormat.Raw,
@@ -149,6 +156,8 @@ def _write_zip(
     *,
     include_manifest: bool = True,
     include_signature: bool = True,
+    ml_dsa_signature: bytes | None = None,
+    include_ml_dsa_signature: bool = True,
 ) -> Path:
     with zipfile.ZipFile(path, "w", compression=zipfile.ZIP_DEFLATED) as archive:
         if include_manifest:
@@ -157,6 +166,13 @@ def _write_zip(
             archive.writestr(name, value)
         if include_signature:
             archive.writestr("SIGNATURE.ed25519", signature)
+        if include_ml_dsa_signature:
+            archive.writestr(
+                "SIGNATURE.ml-dsa-65",
+                ml_dsa_signature
+                if ml_dsa_signature is not None
+                else _TEST_SIGNER.ml_dsa_65.sign(manifest, ML_DSA_65_CONTEXT),
+            )
     return path
 
 
@@ -192,6 +208,7 @@ def _key(
     return TrustedKey(
         key_id=key_id,
         public_key=_TEST_PUBLIC_KEY,
+        ml_dsa_65_public_key=_TEST_SIGNER.ml_dsa_65_public_bytes,
         valid_from=valid_from,
         valid_until=valid_until,
         status=status,
