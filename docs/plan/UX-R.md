@@ -143,7 +143,9 @@ one signed build verified); today it is untested.
 - [ ] KanjiVG stroke asset package for kana and the taught kanji, sanitized at
       build, kept as a separate CC BY-SA 3.0 boundary with attribution. Strokes
       are converted to point lists; the same data yields the reference patterns
-      for draw-to-search and the component breakdown used by mnemonics.
+      for draw-to-search and the component breakdown used by mnemonics. The
+      converter exists (`datasets/tools/stroke_models.py`); the recipe, the
+      content schema for stroke models and the signed package remain.
 - [ ] Stable mapping from CardDefinition to stroke asset.
 
 ### Exit criteria
@@ -155,16 +157,25 @@ one signed build verified); today it is untested.
 Study and recommendation: `docs/ux/redesign/06-moteur-de-dessin.md`.
 
 ### Deliverables
-- [ ] Preliminary trial with the measurements listed in the study; the
-      maintainer accepts the results before the build starts.
-- [ ] Pointer-based drawing surface (finger, stylus, mouse) with three guide
+- [x] Pointer-based drawing surface (finger, stylus, mouse) with three guide
       levels: none, outline, outline with stroke numbers. Stylus pressure only
-      changes ink width; palm contact is ignored while a stylus is in use.
-- [ ] Per-stroke validation against the model with documented tolerances and a
-      test corpus. Reported defects: order, direction, position, length, shape,
-      missing, extra and merged strokes, each shown on the drawing.
-- [ ] A to D grade computed from the defects by a documented, deterministic
-      rule, with wider shape tolerance for child Profiles.
+      changes ink width; palm contact is ignored while a stylus is in use
+      (`frontend/src/draw-surface.ts`).
+- [x] Backend stroke evaluator, in stroke mode and whole-character mode.
+      Reported defects: order, direction, position, length, shape, missing,
+      extra and merged strokes (`custom_components/locklearn/core/drawing.py`).
+- [x] A to D grade computed from the defects by a deterministic rule, with a
+      wider tolerance profile for child Profiles.
+- [x] Development playground to try the engine with real input
+      (`DEVELOPMENT.md`).
+- [ ] Trial with real drawings (finger and stylus, adults and children) and
+      with the real Home Assistant host: defects, thresholds and per-stroke
+      delay against the ADR-0058 budget. The maintainer accepts the results
+      before a drawing is allowed to count.
+- [ ] WebSocket commands for stroke and character evaluation with backend ACL,
+      reading stroke models from the active content generation (needs UX-R.7).
+- [ ] Drawing practice screens in Learn and Review; labels moved to the shared
+      catalog.
 - [ ] Practice events recorded through WebSocket commands with backend ACL; SRS
       effect exactly as decided in the UX-R.0 ADR, behind the per-Track setting.
 - [ ] Measured false-acceptance rate of the validator on the test corpus before
@@ -195,7 +206,9 @@ Study and recommendation: `docs/ux/redesign/06-moteur-de-dessin.md`.
 - [ ] Browsable, searchable library of the Track's cards with readings,
       meanings, stroke order, mnemonic and personal progress.
 - [ ] Draw-to-search: the user draws an unknown kanji and picks it from a short
-      candidate list. Recognition runs on the device, with no network call.
+      candidate list. Recognition runs on the device, with no network call. The
+      recogniser exists (`frontend/src/draw-recognizer.ts`); the screen and the
+      delivery of reference patterns remain.
 - [ ] Personal mnemonic stored as a private annotation.
 
 ### Exit criteria

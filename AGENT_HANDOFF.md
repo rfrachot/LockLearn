@@ -41,6 +41,12 @@ Earlier mission logs are in the Git history of this file (up to `2a105509`).
   to be written now, ahead of the other UX-R packages. The rest of UX-R.0
   (design system, entry points, offline, learning orientation, same-device
   duel) is still to write.
+- Drawing engine state: evaluator, KanjiVG converter, drawing surface, free
+  recognition and a development playground are written and tested. Nothing is
+  reachable from the panel yet. Remaining work and first measurements:
+  `docs/ux/redesign/06-moteur-de-dessin.md` and UX-R.7, UX-R.8, UX-R.10 in
+  `docs/plan/UX-R.md`. Tolerances are provisional: they were tuned on simulated
+  drawings only, so no drawing may count for SRS before a trial with real ones.
 - `tests/backend/test_config_flow.py::test_options_flow_persists_explicit_uninstall_policy`
   failed once at teardown in CI on the HA minimum job ("Lingering timer", a
   delayed storage write) on a documentation-only change and passed on rerun.

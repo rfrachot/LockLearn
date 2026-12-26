@@ -128,19 +128,53 @@ sinon).
    dans le périmètre, cette dernière pour la recherche dans la bibliothèque
    uniquement.
 
-## Essai préalable
+## État au 2026-12-26
 
-À faire en tête du lot UX-R.8, avant d'engager le développement :
+Écrit et testé :
 
-- convertir une vingtaine de caractères KanjiVG en modèles de tracé ;
-- évaluer des tracés réels et vérifier que les défauts annoncés sont les bons ;
-- mesurer le délai par trait sur l'hôte Home Assistant réel ;
-- mesurer, sur 200 caractères, la part des tracés dont le bon kanji figure dans
-  les cinq premiers candidats ;
-- mesurer la taille des données pour les kana et les 2 136 kanji d'usage courant.
+- l'évaluateur côté serveur, en mode trait par trait et en mode caractère entier,
+  avec les huit défauts et la note de A à D
+  (`custom_components/locklearn/core/drawing.py`) ;
+- la conversion des tracés KanjiVG en modèles de traits
+  (`datasets/tools/stroke_models.py`) ;
+- la surface de dessin, son guide et l'affichage des défauts
+  (`frontend/src/draw-surface.ts`) ;
+- la reconnaissance libre pour la recherche (`frontend/src/draw-recognizer.ts`) ;
+- une page d'essai pour dessiner au doigt, au stylet ou à la souris, décrite
+  dans `DEVELOPMENT.md`.
 
-Le développement ne commence que si ces mesures sont jugées suffisantes par le
-mainteneur.
+Pas encore fait : le branchement dans l'application. Il attend la publication
+signée des données de tracé (lot UX-R.7) et les écrans du lot UX-R.8.
+
+### Premières mesures
+
+Elles ont été prises sur la machine de développement, avec des tracés simulés
+par programme. Elles ne remplacent pas des tracés faits par des personnes.
+
+| Mesure | Résultat |
+|---|---|
+| Conversion de KanjiVG `r20260714` | 6 589 caractères convertis sans échec en 6 secondes |
+| Kana et kanji d'usage courant | Tous présents dans KanjiVG |
+| Taille des modèles pour 2 311 caractères | 1,7 Mo, 0,5 Mo une fois compressés |
+| Calcul de l'évaluateur | Environ 0,1 ms par trait et 0,8 ms par caractère |
+| Aller-retour par la page d'essai, sur la même machine | 4 à 14 ms |
+| Tracé recopié sur le modèle, avec tremblement | Note A pour les 21 caractères d'essai |
+| Mauvais caractère tracé à la place du bon | Note D pour les 420 paires essayées |
+| Recherche parmi 2 311 caractères, sur 1 156 tracés déformés de cinq façons | Bon caractère en tête dans 97 à 99,6 % des cas, dans les cinq premiers dans au moins 99,7 % |
+| Durée d'une recherche | Environ 14 ms |
+
+Le calcul côté serveur est négligeable. Le délai ressenti dépendra donc du
+réseau entre l'appareil et Home Assistant, qui n'a pas été mesuré.
+
+### Reste à vérifier avec de vrais tracés
+
+- Les défauts annoncés sont-ils les bons pour des tracés faits au doigt et au
+  stylet, par des adultes et des enfants ? Les seuils sont provisoires.
+- Le délai par trait sur l'hôte Home Assistant réel, à comparer au budget de
+  100 ms en médiane et 250 ms au 95e centile.
+- Le taux de réussite de la recherche sur des tracés réels.
+
+Un tracé ne doit pas compter pour la progression avant ces vérifications.
 
 ## Sources consultées
 
