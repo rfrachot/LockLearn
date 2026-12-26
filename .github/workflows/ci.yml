@@ -141,11 +141,13 @@ jobs:
             harness: "0.13.215"
             home_assistant: "2025.2.5"
             frontend: "20250221.0"
+            constraints: ""
           - name: current-harness
             python: "3.14"
             harness: "0.13.366"
             home_assistant: "2026.9.3"
             frontend: "20260826.7"
+            constraints: "-c constraints-ha-2026.9.3.txt"
     name: HA ${{ matrix.name }} (${{ matrix.home_assistant }})
     runs-on: [self-hosted, locklearn-dev]
     timeout-minutes: 90
@@ -165,7 +167,7 @@ jobs:
       - run: python -m pip install --upgrade pip
       - name: Install pinned Home Assistant lane
         run: >-
-          python -m pip install
+          python -m pip install ${{ matrix.constraints }}
           pytest-homeassistant-custom-component==${{ matrix.harness }}
           homeassistant==${{ matrix.home_assistant }}
           home-assistant-frontend==${{ matrix.frontend }}

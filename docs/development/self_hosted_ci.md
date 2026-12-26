@@ -146,7 +146,7 @@ contaminer un job frontend.
 Les caches GitHub Actions de `setup-python` ne sont pas utilisés. Chaque job
 Python crée un venv neuf sous `RUNNER_TEMP` après `setup-python`; aucun paquet
 Python ne s'installe dans le site global ou dans un autre job.
-`requirements-dev.txt`, les versions HA explicites,
+`requirements-dev.txt`, `constraints-ha-2026.9.3.txt`, les versions HA explicites,
 `frontend/package-lock.json` et `npm ci` restent les sources de
 reproductibilité.
 
