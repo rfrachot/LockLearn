@@ -1,10 +1,12 @@
 """Local try-out server for the drawing engine (ADR-0058). Development only.
 
 It exposes the backend stroke evaluator over HTTP so that the playground page
-of the frontend dev server can be used with a finger, a stylus or a mouse:
+of the frontend dev server can be used with a finger, a stylus or a mouse.
+``npm run playground``, from the ``frontend`` folder, starts this server and
+the page together.
 
-    python scripts/drawing_playground.py
-    cd frontend && npm run playground
+It needs the standard library only, so it also runs with a Python that does not
+have Home Assistant installed.
 
 It listens on 127.0.0.1 unless told otherwise, reads stroke models from one
 JSON file and never stores or logs a drawing. It has no authentication: keep it
@@ -14,27 +16,57 @@ on the loopback address and let the frontend dev server relay the requests.
 from __future__ import annotations
 
 import argparse
+import importlib
+import importlib.util
 import json
 import sys
 import time
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from typing import Any
+from types import ModuleType
+from typing import TYPE_CHECKING, Any
 from urllib.parse import parse_qs, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from custom_components.locklearn.core.drawing import (  # noqa: E402
-    DrawingError,
-    StrokeModel,
-    drawing_from_payload,
-    evaluate_character,
-    evaluate_stroke,
-    tolerance_profile,
-)
+EVALUATOR_MODULE = "custom_components.locklearn.core.drawing"
+EVALUATOR_FILE = ROOT / "custom_components" / "locklearn" / "core" / "drawing.py"
+
+
+def load_evaluator_from_file() -> ModuleType:
+    """Load the evaluator module on its own, without importing the integration."""
+    spec = importlib.util.spec_from_file_location("locklearn_drawing_standalone", EVALUATOR_FILE)
+    if spec is None or spec.loader is None:
+        raise ImportError(f"cannot load {EVALUATOR_FILE}")
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+def load_evaluator() -> ModuleType:
+    """Import the evaluator, with or without Home Assistant installed.
+
+    Importing it through its package runs the integration's ``__init__``, which
+    needs Home Assistant. The evaluator itself is pure standard library.
+    """
+    try:
+        return importlib.import_module(EVALUATOR_MODULE)
+    except ModuleNotFoundError as err:
+        if not (err.name or "").startswith("homeassistant"):
+            raise
+    return load_evaluator_from_file()
+
+
+if TYPE_CHECKING:
+    from custom_components.locklearn.core import drawing
+else:
+    drawing = load_evaluator()
+
+DrawingError = drawing.DrawingError
 
 DEFAULT_MODELS = ROOT / "tests" / "fixtures" / "kanjivg" / "stroke_models.json"
 MAX_BODY_BYTES = 4 * 1024 * 1024
@@ -50,11 +82,11 @@ class Playground:
         self.source: dict[str, Any] = document.get("source", {})
         self.payloads: dict[str, Any] = document["models"]
         self.models = {
-            character: StrokeModel.from_payload(payload)
+            character: drawing.StrokeModel.from_payload(payload)
             for character, payload in self.payloads.items()
         }
 
-    def model(self, character: object) -> StrokeModel:
+    def model(self, character: object) -> drawing.StrokeModel:
         if not isinstance(character, str) or character not in self.models:
             raise DrawingError("unknown character")
         return self.models[character]
@@ -63,20 +95,20 @@ class Playground:
         index = body.get("index")
         if isinstance(index, bool) or not isinstance(index, int):
             raise DrawingError("index must be an integer")
-        (stroke,) = drawing_from_payload([body.get("stroke")])
-        verdict = evaluate_stroke(
+        (stroke,) = drawing.drawing_from_payload([body.get("stroke")])
+        verdict = drawing.evaluate_stroke(
             self.model(body.get("character")),
             index,
             stroke,
-            profile=tolerance_profile(str(body.get("profile", "standard"))),
+            profile=drawing.tolerance_profile(str(body.get("profile", "standard"))),
         )
         return verdict.to_payload()
 
     def character(self, body: dict[str, Any]) -> dict[str, Any]:
-        result = evaluate_character(
+        result = drawing.evaluate_character(
             self.model(body.get("character")),
-            drawing_from_payload(body.get("strokes")),
-            profile=tolerance_profile(str(body.get("profile", "standard"))),
+            drawing.drawing_from_payload(body.get("strokes")),
+            profile=drawing.tolerance_profile(str(body.get("profile", "standard"))),
             guided=body.get("guided") is True,
         )
         return result.to_payload()
@@ -161,7 +193,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--port", type=int, default=8765)
     arguments = parser.parse_args(argv)
 
-    playground = Playground(arguments.models)
+    try:
+        playground = Playground(arguments.models)
+    except (OSError, ValueError, KeyError) as err:
+        print(f"Cannot load stroke models from {arguments.models}: {err!r}", file=sys.stderr)
+        return 2
     if arguments.host not in LOOPBACK_HOSTS:
         print(
             f"Warning: {arguments.host} is not a loopback address and this server "
@@ -171,7 +207,8 @@ def main(argv: list[str] | None = None) -> int:
     server = ThreadingHTTPServer((arguments.host, arguments.port), make_handler(playground))
     print(
         f"Drawing playground API on http://{arguments.host}:{arguments.port} "
-        f"with {len(playground.models)} characters. Ctrl+C to stop."
+        f"with {len(playground.models)} characters. Ctrl+C to stop.",
+        flush=True,
     )
     try:
         server.serve_forever()

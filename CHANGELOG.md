@@ -12,6 +12,12 @@ All notable changes will be documented here.
   lookup. It is not reachable from the panel yet: stroke data still has to be
   published as a signed dataset.
 
+### Fixed
+- Start the drawing engine playground with one command, `npm run playground`,
+  which runs the evaluator and the page together. The evaluator no longer needs
+  Home Assistant to be installed, and the page says so when it is missing
+  instead of showing an empty drawing area.
+
 ## [1.0.0-beta.4] - 2026-12-26
 
 ### Added
