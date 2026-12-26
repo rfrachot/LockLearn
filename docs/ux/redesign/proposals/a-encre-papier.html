@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LockLearn, proposition A : Cahier d'encre</title>
+<style>
+/* ---------- Jetons ---------- */
+:root, [data-theme="light"] {
+  color-scheme: light;
+  --table: #dfe2db;        /* la table sous le cahier */
+  --papier: #f3f4ef;       /* fond de l'application */
+  --feuille: #fdfdfa;      /* surface posée sur le papier */
+  --creux: #e7eae3;        /* zone enfoncée */
+  --encre: #1a1d21;        /* texte, glyphes, mémoire solide */
+  --encre-2: #4a5056;      /* texte secondaire */
+  --lavis: #a3aaab;        /* encre diluée : en apprentissage */
+  --trait: #d2d7cf;        /* filets décoratifs */
+  --trait-fort: #7b827e;   /* contour des contrôles, 3:1 */
+  --case: #9dbaa9;         /* quadrillage céladon */
+  --sceau: #b8301d;        /* action principale, position actuelle */
+  --sceau-appui: #97230f;
+  --sceau-texte: #a92a18;
+  --sur-sceau: #ffffff;
+  --pin: #1f5c44;          /* juste */
+  --pin-voile: #dfebe2;
+  --ombre: 0 1px 0 rgba(26,29,33,.05), 0 18px 40px -22px rgba(26,29,33,.35);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --table: #0b0d0f; --papier: #14171a; --feuille: #1c2024; --creux: #272c31;
+    --encre: #f0eee5; --encre-2: #b7bbb8; --lavis: #6c7476; --trait: #333a3e;
+    --trait-fort: #7f878a; --case: #42604f; --sceau: #c9402b; --sceau-appui: #a93220;
+    --sceau-texte: #f4907a; --sur-sceau: #ffffff; --pin: #93d0b0; --pin-voile: #1d3429;
+    --ombre: 0 18px 40px -22px rgba(0,0,0,.8);
+  }
+}
+[data-theme="dark"] {
+  color-scheme: dark;
+  --table: #0b0d0f; --papier: #14171a; --feuille: #1c2024; --creux: #272c31;
+  --encre: #f0eee5; --encre-2: #b7bbb8; --lavis: #6c7476; --trait: #333a3e;
+  --trait-fort: #7f878a; --case: #42604f; --sceau: #c9402b; --sceau-appui: #a93220;
+  --sceau-texte: #f4907a; --sur-sceau: #ffffff; --pin: #93d0b0; --pin-voile: #1d3429;
+  --ombre: 0 18px 40px -22px rgba(0,0,0,.8);
+}
+:root {
+  --f-titre: "Shippori Mincho", "Noto Serif JP", "Noto Serif CJK JP", serif;
+  --f-ui: "Zen Kaku Gothic New", "Noto Sans JP", "Noto Sans CJK JP", system-ui, sans-serif;
+  --f-main: "Klee One", "Noto Serif JP", "Noto Serif CJK JP", serif;
+  --t-1: 13px; --t-2: 14px; --t-3: 16px; --t-4: 20px; --t-5: 26px; --t-6: 36px; --t-7: 68px;
+  --coin: 5px 7px 6px 8px; /* angles d'un sceau taillé à la main */
+}
+
+/* ---------- Base ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; background: var(--table); color: var(--encre); font: 400 var(--t-3)/1.45 var(--f-ui); -webkit-font-smoothing: antialiased; }
+h1, h2, h3, p, ul, ol, dl, dd, figure { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+svg { display: block; }
+.ic { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.serif { font-family: var(--f-titre); font-weight: 500; }
+[lang="ja"] { font-family: var(--f-titre); }
+.doux { color: var(--encre-2); }
+.petit { font-size: var(--t-2); }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+:focus-visible, .focus-demo { outline: 3px solid var(--sceau-texte); outline-offset: 3px; }
+
+/* ---------- La case : unité de tout le système ---------- */
+.case {
+  --c: 56px;
+  width: var(--c); height: var(--c); flex: none;
+  display: grid; place-items: center;
+  font: 400 calc(var(--c) * .78)/1 var(--f-titre);
+  border: 1px solid var(--case);
+  background:
+    repeating-linear-gradient(90deg, var(--case) 0 3px, transparent 3px 7px) center / 100% 1px no-repeat,
+    repeating-linear-gradient(0deg, var(--case) 0 3px, transparent 3px 7px) center / 1px 100% no-repeat,
+    var(--feuille);
+}
+/* feuille quadrillée, écrite de haut en bas et de droite à gauche */
+.genko { --c: 52px; writing-mode: vertical-rl; display: grid; grid-template-columns: repeat(4, var(--c)); gap: 6px 0; flex: none; }
+.genko .case { --c: inherit; height: calc(var(--c) + 1px); }
+:is(.famille, .compare, .difficiles) .case { background: var(--feuille); } /* petite case : pas de croix, le glyphe reste net */
+
+/* petites cases de comptage */
+.cases { display: flex; gap: 3px; }
+.cases i { flex: 1; max-width: 22px; aspect-ratio: 1; border: 1px solid var(--trait-fort); border-radius: 1px; }
+.cases i.ok { background: var(--encre); border-color: var(--encre); }
+.cases i.rate, .hachure { background: repeating-linear-gradient(135deg, var(--encre) 0 1.5px, transparent 1.5px 4.5px); }
+.cases i.ici { border: 2px solid var(--sceau-texte); }
+.cases i.neuf { animation: poser .28s ease-out both; }
+@keyframes poser { from { transform: scale(.3); opacity: 0; } }
+
+/* ---------- Boutons, puces ---------- */
+.btn { min-height: 52px; padding: 0 20px; border-radius: var(--coin); font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 10px; text-align: center; line-height: 1.2; transition: background .15s, transform .15s; }
+.btn:active { transform: translateY(1px); }
+.btn.sceau { background: var(--sceau); color: var(--sur-sceau); }
+.btn.sceau:hover { background: var(--sceau-appui); }
+.btn.contour { border: 1.5px solid var(--trait-fort); background: var(--feuille); }
+.btn.contour:hover { background: var(--creux); }
+.btn.discret { min-height: 44px; padding: 0 10px; color: var(--encre); text-decoration: underline; text-decoration-color: var(--trait-fort); text-underline-offset: 4px; font-weight: 500; }
+.btn[disabled] { background: var(--creux); color: var(--encre-2); cursor: not-allowed; }
+.puce { display: inline-flex; align-items: center; gap: 6px; min-height: 28px; padding: 0 10px; border-radius: 4px; background: var(--creux); font-size: var(--t-1); }
+.puce.juste { background: var(--pin-voile); color: var(--pin); font-weight: 700; }
+.rond { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 6px; }
+.rond:hover { background: var(--creux); }
+.feuille { background: var(--feuille); border: 1px solid var(--trait); border-radius: 6px; }
+
+/* ---------- Cadres de présentation ---------- */
+.page { width: min(1340px, 100% - 32px); margin: 0 auto; padding: 56px 0 96px; }
+.intro { display: grid; grid-template-columns: 1fr auto; gap: 40px; align-items: end; margin-bottom: 56px; }
+.intro h1 { font: 500 56px/1.05 var(--f-titre); letter-spacing: -.01em; }
+.intro p { max-width: 62ch; margin-top: 16px; font-size: 18px; }
+.ecrans { display: grid; grid-template-columns: repeat(auto-fit, 390px); justify-content: space-between; gap: 56px 40px; }
+.ecran > h2, .large > h2, .systeme > h2 { font: 500 22px/1.2 var(--f-titre); }
+.ecran > p, .large > p { color: var(--encre-2); font-size: var(--t-2); min-height: 42px; margin: 4px 0 16px; }
+.tel { width: 390px; height: 844px; background: var(--papier); border-radius: 34px; box-shadow: 0 0 0 9px var(--encre), var(--ombre); overflow: hidden; display: flex; flex-direction: column; }
+[data-theme="dark"] .tel, [data-theme="dark"] .bureau { box-shadow: 0 0 0 1px var(--trait-fort), 0 0 0 9px #000; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) :is(.tel, .bureau) { box-shadow: 0 0 0 1px var(--trait-fort), 0 0 0 9px #000; } }
+.corps { flex: 1; min-height: 0; padding: 0 20px 14px; display: flex; flex-direction: column; gap: 12px; }
+
+/* ---------- Barres ---------- */
+.haut { display: flex; align-items: center; justify-content: space-between; padding: 14px 12px 8px 20px; flex: none; }
+.profil { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 8px 0 0; font-weight: 700; }
+.pastille { width: 34px; height: 34px; display: grid; place-items: center; border-radius: var(--coin); background: var(--encre); color: var(--papier); font: 500 18px/1 var(--f-titre); flex: none; }
+.pastille.b { background: var(--pin); color: var(--feuille); }
+.nav { flex: none; display: grid; grid-template-columns: repeat(5, 1fr); padding: 6px 4px 14px; border-top: 1px solid var(--trait); background: var(--feuille); }
+.nav button { min-height: 54px; padding: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 12px; color: var(--encre-2); }
+.nav .ic { width: 34px; height: 30px; padding: 4px; }
+.nav [aria-current] { color: var(--encre); font-weight: 700; }
+.nav [aria-current] .ic { background: var(--sceau); color: var(--sur-sceau); border-radius: var(--coin); }
+.session { display: grid; grid-template-columns: 44px 1fr auto; align-items: center; gap: 10px; padding: 14px 20px 8px 10px; flex: none; }
+.session .cases { justify-content: center; }
+.session .cases i { max-width: 15px; }
+.session span { font-size: var(--t-2); color: var(--encre-2); }
+
+/* ---------- 1. Accueil ---------- */
+.invite { padding: 18px 16px 16px; }
+.invite .rang { display: flex; justify-content: space-between; gap: 14px; }
+.invite .dit { display: flex; flex-direction: column; }
+.nombre { font: 500 var(--t-7)/.9 var(--f-titre); letter-spacing: -.03em; }
+.invite h1 { font: 500 var(--t-5)/1.15 var(--f-titre); }
+.invite h1 .nombre { display: block; margin-bottom: 6px; }
+.invite .doux { margin-top: 8px; }
+.invite .discret { margin: auto 0 0 -10px; align-self: flex-start; font-size: var(--t-2); }
+.invite .sceau { width: 100%; margin-top: 16px; }
+.ligne { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 6px 0; text-align: left; }
+.ligne > span:nth-of-type(1) { flex: 1; min-width: 0; }
+.ligne b { display: block; }
+.ligne small { font-size: var(--t-1); color: var(--encre-2); }
+.liste > * + * { border-top: 1px solid var(--trait); }
+.liste { border-block: 1px solid var(--trait); }
+.titre-ligne { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; }
+.semaine { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.semaine li { text-align: center; font-size: 12px; color: var(--encre-2); }
+.semaine li i { display: block; height: 14px; margin-bottom: 2px; border: 1px solid var(--trait-fort); border-radius: 1px; }
+.semaine .ok i { background: var(--encre); border-color: var(--encre); }
+.semaine .auj { color: var(--sceau-texte); font-weight: 700; }
+.semaine .auj i { border: 2px solid var(--sceau-texte); }
+
+/* variante enfant : mêmes composants, lecture plus grande */
+.enfant { --t-1: 15px; --t-2: 16px; --t-3: 18px; --t-5: 30px; font-size: var(--t-3); }
+.enfant .btn { min-height: 60px; font-size: 20px; }
+.enfant .genko { --c: 124px; grid-template-columns: repeat(2, var(--c)); }
+.enfant .cases i { max-width: none; }
+.trois { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.trois button { padding: 0; }
+.trois .case { --c: 110px; font-family: var(--f-main); width: 100%; }
+
+/* ---------- 2. Apprendre ---------- */
+.heros { display: grid; place-items: center; }
+.heros .case { --c: 350px; }
+.sens { display: flex; justify-content: space-between; align-items: end; }
+.sens h1 { font: 500 var(--t-6)/1.1 var(--f-titre); }
+.lecture { text-align: right; }
+.lecture b { display: block; font: 500 var(--t-5)/1.1 var(--f-titre); }
+.exemple { padding: 4px 0 2px 14px; border-left: 2px solid var(--case); }
+.exemple p:first-child { font-size: 23px; line-height: 1.9; }
+rt { font-size: .5em; color: var(--encre-2); }
+.famille { display: flex; align-items: center; gap: 8px; font-size: var(--t-2); color: var(--encre-2); }
+.famille .case { --c: 40px; color: var(--encre); }
+.famille div { display: flex; align-items: center; gap: 7px; flex: 1; }
+.duo { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: auto; }
+.note { font-size: var(--t-1); color: var(--encre-2); text-align: center; }
+
+/* ---------- 3. Quiz ---------- */
+.mot { display: flex; justify-content: center; }
+.mot .case { --c: 124px; }
+.mot .case + .case { border-left: 0; }
+.choix { display: grid; gap: 8px; }
+.choix li { min-height: 52px; padding: 0 14px; display: flex; align-items: center; gap: 12px; border: 1px solid var(--trait); border-radius: 6px; background: var(--feuille); color: var(--encre-2); }
+.choix li span { flex: 1; }
+.choix small { font-size: var(--t-1); }
+.choix .juste { border: 2px solid var(--pin); background: var(--pin-voile); color: var(--pin); font-weight: 700; }
+.choix .faux { border: 2px dashed var(--trait-fort); color: var(--encre); }
+.retour { margin: auto -20px -14px; padding: 16px 20px 20px; background: var(--feuille); border-top: 1px solid var(--trait); display: grid; gap: 12px; }
+.retour h2 { font: 500 var(--t-4)/1.25 var(--f-titre); }
+.compare { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.compare > div { display: flex; gap: 10px; align-items: center; font-size: var(--t-2); line-height: 1.35; }
+.compare b { display: block; font-size: var(--t-3); }
+
+/* ---------- 4. Dessiner ---------- */
+.consigne { display: flex; justify-content: space-between; align-items: end; }
+.consigne h1 { font: 500 var(--t-5)/1.1 var(--f-titre); }
+.toile { position: relative; touch-action: none; }
+.toile svg { width: 100%; height: 350px; background: var(--feuille); border: 1px solid var(--trait-fort); }
+.toile .grille { stroke: var(--case); stroke-dasharray: 4 5; }
+.g-bord { stroke: var(--lavis); stroke-width: 25; }
+.g-fond { stroke: var(--creux); stroke-width: 22; }
+.os { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.encre { fill: var(--encre); }
+.suite { stroke: var(--sceau-texte); stroke-width: 3; stroke-dasharray: 7 8; }
+.toile text { font: 700 14px var(--f-ui); fill: var(--encre-2); text-anchor: middle; }
+.dessin:has(.g0:checked) .guide, .dessin:not(:has(.g2:checked)) .numeros { display: none; }
+.ordre { display: flex; align-items: center; justify-content: space-between; }
+.ordre ol { display: flex; gap: 6px; }
+.ordre li { width: 44px; height: 44px; border: 1px solid var(--case); background: var(--feuille); }
+.ordre li svg { width: 100%; height: 100%; }
+.ordre path { fill: none; stroke: var(--encre); stroke-width: 20; stroke-linecap: round; }
+.ordre li[aria-current] { border: 2px solid var(--sceau-texte); }
+.ordre li[aria-current] path:last-child { stroke: var(--sceau-texte); }
+.avis { display: flex; gap: 12px; align-items: center; padding: 10px 14px; background: var(--pin-voile); border-radius: 6px; font-size: var(--t-2); line-height: 1.35; }
+.avis .ic, .avis b { color: var(--pin); }
+.avis b { display: block; font-size: var(--t-3); }
+.guides { border: 0; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.guides legend { font-size: var(--t-2); color: var(--encre-2); margin-bottom: 6px; padding: 0; }
+.guides label { position: relative; min-height: 48px; display: flex; align-items: center; justify-content: center; gap: 5px; border: 1px solid var(--trait-fort); border-radius: 6px; font-size: var(--t-2); background: var(--feuille); cursor: pointer; }
+.guides input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+.guides label:has(:checked) { background: var(--encre); border-color: var(--encre); color: var(--papier); font-weight: 700; }
+.guides label:has(:focus-visible) { outline: 3px solid var(--sceau-texte); outline-offset: 3px; }
+.guides label { --fond: var(--feuille); }
+.guides label:has(:checked) { --fond: var(--encre); }
+.guides svg { width: 26px; height: 26px; overflow: visible; fill: none; stroke-linecap: round; }
+.guides .ext { stroke: currentColor; stroke-width: 54; }
+.guides .int { stroke: var(--fond); stroke-width: 26; }
+.guides text { font: 700 150px var(--f-ui); fill: currentColor; stroke: var(--fond); stroke-width: 36; paint-order: stroke; }
+.outils { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: auto; }
+
+/* ---------- 5. Progression ---------- */
+.constat h1 { font: 500 28px/1.2 var(--f-titre); text-wrap: balance; }
+.constat svg { width: 100%; margin: 12px 0 8px; }
+.c-plein { fill: var(--encre); } .c-lavis { fill: var(--lavis); } .c-hach { fill: url(#hach); } .c-vide { fill: none; }
+.c-vide, .c-hach, .c-lavis { stroke: var(--trait-fort); stroke-width: 1; }
+.faits { display: grid; grid-template-columns: 1fr 1.35fr; border-block: 1px solid var(--trait); }
+.faits > div { padding: 10px 0; display: flex; gap: 12px; align-items: center; font-size: var(--t-2); line-height: 1.3; }
+.faits > div + div { border-left: 1px solid var(--trait); padding-left: 16px; }
+.faits b { font: 500 var(--t-6)/1 var(--f-titre); }
+.bloc { padding: 14px 14px 12px; }
+.bloc h2, h2.sous { font: 500 var(--t-4)/1.2 var(--f-titre); }
+.bloc > svg { width: 100%; margin: 10px 0; }
+.legende { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 18px; font-size: var(--t-2); }
+.legende li { display: flex; align-items: center; gap: 8px; }
+.legende b { margin-left: auto; }
+.legende i { width: 14px; height: 14px; border: 1px solid var(--trait-fort); border-radius: 1px; }
+.difficiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 8px; }
+.difficiles li { display: flex; align-items: center; gap: 8px; font-size: var(--t-1); line-height: 1.3; }
+.difficiles .case { --c: 54px; }
+
+/* ---------- 6. Bureau ---------- */
+.large { margin-top: 72px; }
+.defile { overflow-x: auto; padding: 10px; margin: -10px; }
+.bureau { width: 1280px; height: 800px; margin: 0 auto; background: var(--papier); border-radius: 12px; box-shadow: 0 0 0 9px var(--encre), var(--ombre); overflow: hidden; display: grid; grid-template-columns: 236px 1fr; }
+/* la marge rouge du cahier sépare la navigation de la page */
+.marge { border-right: 2px solid var(--sceau); padding: 26px 16px 20px 20px; display: flex; flex-direction: column; }
+.marque { font: 500 26px/1 var(--f-titre); padding-left: 10px; margin-bottom: 26px; }
+.marge button { width: 100%; display: flex; align-items: center; gap: 12px; min-height: 46px; padding: 0 10px; border-radius: 6px; text-align: left; color: var(--encre-2); }
+.marge button:hover { background: var(--creux); }
+.marge .ic { width: 32px; height: 32px; padding: 5px; }
+.marge [aria-current] { color: var(--encre); font-weight: 700; }
+.marge [aria-current="page"] .ic { background: var(--sceau); color: var(--sur-sceau); border-radius: var(--coin); }
+.marge .gens { margin-top: auto; padding-bottom: 10px; margin-bottom: 8px; border-bottom: 1px solid var(--trait); }
+.marge .gens p { font-size: var(--t-1); color: var(--encre-2); padding: 0 10px 4px; }
+.marge .gens [aria-pressed="true"] { color: var(--encre); font-weight: 700; }
+.marge .gens .ic { width: 20px; height: 20px; padding: 0; margin-left: auto; }
+.plan { padding: 40px; display: grid; grid-template-columns: 1fr 280px; grid-template-rows: auto 1fr; gap: 36px; }
+.plan .invite { padding: 28px; }
+.plan .invite .rang { height: 100%; gap: 28px; }
+.plan .genko { --c: 102px; }
+.plan .nombre { font-size: 116px; }
+.plan .invite h1 { font-size: 34px; }
+.plan .invite .sceau { margin-top: 24px; }
+.plan .invite .discret { margin-top: auto; }
+.cote { display: flex; flex-direction: column; gap: 28px; }
+.cote .cases { display: grid; grid-template-columns: repeat(10, 1fr); gap: 5px; }
+.cote .cases i { max-width: none; }
+.cote .semaine li i { height: 26px; }
+.plan h2.sous { margin-bottom: 10px; }
+
+/* ---------- Système ---------- */
+.systeme { margin-top: 88px; }
+.systeme > h2 { font-size: 36px; margin-bottom: 24px; }
+.grille-s { display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 24px; }
+.panneau { background: var(--papier); color: var(--encre); padding: 24px; border-radius: 6px; }
+.panneau h3 { font: 500 var(--t-4)/1.2 var(--f-titre); margin-bottom: 16px; }
+.tons { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px 10px; font-size: var(--t-1); line-height: 1.3; }
+.tons i { display: block; height: 72px; border: 1px solid var(--trait-fort); border-radius: 3px; margin-bottom: 5px; }
+.tons code { font: 12px/1.3 ui-monospace, monospace; color: var(--encre-2); }
+.echelle li { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 7px 0; border-top: 1px solid var(--trait); }
+.echelle small { font-size: var(--t-1); color: var(--encre-2); white-space: nowrap; }
+.rangee { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.rangee + .rangee { margin-top: 16px; }
+.etats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; font-size: var(--t-1); }
+.etats i { display: block; width: 44px; height: 44px; border: 1px solid var(--trait-fort); margin-bottom: 6px; }
+.panneau .nav { border: 1px solid var(--trait); max-width: 390px; }
+.principes li + li { margin-top: 8px; }
+
+@media (max-width: 800px) { .intro { grid-template-columns: 1fr; } .grille-s { grid-template-columns: 1fr; } .ecrans { justify-content: center; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <pattern id="hach" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="1.6" height="4" style="fill:var(--encre)"/></pattern>
+    <symbol id="i-accueil" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></symbol>
+    <symbol id="i-apprendre" viewBox="0 0 24 24"><path d="M12 6.500C10 5 7 4.500 3.500 4.500v13.500c3.500 0 6.500.5 8.500 2 2-1.500 5-2 8.500-2V4.500C17 4.500 14 5 12 6.500zM12 6.500V20"/></symbol>
+    <symbol id="i-reviser" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.400-5.700M20 3.500v5h-5"/></symbol>
+    <symbol id="i-dessiner" viewBox="0 0 24 24"><path d="M20 4L10.500 13.500M9 13c-3 0-4 2-4 4 0 1.500-1 2.500-2 3 4 1 8.500 0 8.500-4C11.500 14.500 10.500 13 9 13z"/></symbol>
+    <symbol id="i-progres" viewBox="0 0 24 24"><path d="M4 20h16M7 16v-3M12 16V9M17 16V5"/></symbol>
+    <symbol id="i-gerer" viewBox="0 0 24 24"><path d="M4 7h8M18 7h2M4 17h2M12 17h8"/><circle cx="15" cy="7" r="2.600"/><circle cx="9" cy="17" r="2.600"/></symbol>
+    <symbol id="i-bas" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+    <symbol id="i-droite" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+    <symbol id="i-ok" viewBox="0 0 24 24"><path d="M4.500 12.500l5 5L20 6.500"/></symbol>
+    <symbol id="i-non" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="i-annuler" viewBox="0 0 24 24"><path d="M9 5L4 10l5 5M4 10h10a6 6 0 0 1 0 12h-3" transform="translate(0 -1.500)"/></symbol>
+    <symbol id="i-voir" viewBox="0 0 24 24"><path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="2.800"/></symbol>
+    <!-- 木, quatre traits écrits à la main pour cette maquette -->
+    <path id="k1" d="M58 119C120 116 200 110 262 107"/>
+    <path id="k2" d="M160 44C161 110 161 200 160 284"/>
+    <path id="k3" d="M155 118C138 168 100 214 46 244"/>
+    <path id="k4" d="M165 118C186 164 226 208 278 236"/>
+    <g id="ki"><use href="#k1"/><use href="#k2"/><use href="#k3"/><use href="#k4"/></g>
+  </defs>
+</svg>
+
+<main class="page">
+  <header class="intro">
+    <div>
+      <h1>Cahier d’encre</h1>
+      <p>Proposition A pour LockLearn. Tout part de la case du cahier d’écriture japonais. Le caractère l’habite, l’encre y fonce à mesure que le souvenir tient, et le rouge du sceau montre toujours la même chose : où aller maintenant.</p>
+    </div>
+    <button class="btn contour" id="theme" type="button">Changer de thème</button>
+  </header>
+
+  <div class="ecrans">
+
+    <!-- 1. ACCUEIL -->
+    <section class="ecran">
+      <h2>1. Accueil</h2>
+      <p>Une seule action rouge. La phrase du jour est écrite avec des cartes déjà rencontrées, sens caché.</p>
+      <div class="tel">
+        <div class="haut">
+          <button class="profil" aria-label="Profil actif : Camille. Changer de profil"><span class="pastille" aria-hidden="true">C</span>Camille<svg class="ic" style="width:18px"><use href="#i-bas"/></svg></button>
+          <button class="rond" aria-label="Gérer : profils, parcours, packs, sources, réglages"><svg class="ic"><use href="#i-gerer"/></svg></button>
+        </div>
+        <div class="corps">
+          <div class="feuille invite">
+            <div class="rang">
+              <div class="dit">
+                <h1><span class="nombre">12</span>cartes à revoir</h1>
+                <p class="doux petit">Environ 6 minutes</p>
+                <button class="btn discret">Sens de la phrase</button>
+              </div>
+              <div class="genko" lang="ja" role="img" aria-label="駅で友達を待つ。"><span class="case">駅</span><span class="case">で</span><span class="case">友</span><span class="case">達</span><span class="case">を</span><span class="case">待</span><span class="case">つ</span><span class="case">。</span></div>
+            </div>
+            <button class="btn sceau">Commencer la révision</button>
+          </div>
+
+          <div>
+            <div class="titre-ligne"><b>Objectif du jour</b><span class="petit doux">8 cartes sur 20</span></div>
+            <div class="cases" role="img" aria-label="8 cartes faites sur 20"><i class="ok"></i><i class="ok"></i><i class="ok"></i><i class="ok"></i><i class="ok"></i><i class="ok"></i><i class="ok"></i><i class="ok neuf"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          </div>
+          <div>
+            <div class="titre-ligne"><b>9 jours de suite</b><span class="petit doux">Répit utilisé mercredi</span></div>
+            <ol class="semaine"><li class="ok"><i></i>L</li><li class="ok"><i></i>M</li><li><i class="hachure"></i>M</li><li class="ok"><i></i>J</li><li class="ok"><i></i>V</li><li class="auj"><i></i>S</li><li><i></i>D</li></ol>
+          </div>
+
+          <div class="liste" style="margin-top:auto">
+            <button class="ligne"><span><b>5 nouvelles cartes</b><small>À découvrir quand tu veux</small></span><svg class="ic"><use href="#i-droite"/></svg></button>
+            <button class="ligne"><span><b>Japonais débutant</b><small>ja → fr</small></span><span class="petit">9 à revoir</span><svg class="ic"><use href="#i-droite"/></svg></button>
+            <button class="ligne"><span><b>Kanji du quotidien</b><small>ja → fr</small></span><span class="petit">3 à revoir</span><svg class="ic"><use href="#i-droite"/></svg></button>
+          </div>
+        </div>
+        <nav class="nav" aria-label="Navigation principale">
+          <button aria-current="page"><svg class="ic"><use href="#i-accueil"/></svg>Accueil</button>
+          <button><svg class="ic"><use href="#i-apprendre"/></svg>Apprendre</button>
+          <button><svg class="ic"><use href="#i-reviser"/></svg>Réviser</button>
+          <button><svg class="ic"><use href="#i-dessiner"/></svg>Dessiner</button>
+          <button><svg class="ic"><use href="#i-progres"/></svg>Progression</button>
+        </nav>
+      </div>
+    </section>
+
+    <!-- 2. APPRENDRE -->
+    <section class="ecran">
+      <h2>2. Apprendre</h2>
+      <p>En session, la navigation s’efface. Il reste la carte, l’avancée et deux réponses possibles.</p>
+      <div class="tel">
+        <div class="session">
+          <button class="rond" aria-label="Quitter la session"><svg class="ic"><use href="#i-non"/></svg></button>
+          <div class="cases" aria-hidden="true"><i class="ok"></i><i class="ok"></i><i class="ici"></i><i></i><i></i></div>
+          <span>3 sur 5</span>
+        </div>
+        <div class="corps">
+          <div class="heros"><span class="case" lang="ja">森</span></div>
+          <div class="sens">
+            <div><h1>la forêt</h1><p class="petit doux">Nom, 12 traits</p></div>
+            <div class="lecture"><b lang="ja">もり</b><span class="petit doux">mori</span></div>
+          </div>
+          <div class="famille">
+            <div><span class="case" lang="ja">木</span>arbre</div>
+            <div><span class="case" lang="ja">林</span>bosquet</div>
+            <div><span class="case" lang="ja">森</span>forêt</div>
+          </div>
+          <div class="exemple">
+            <p lang="ja"><ruby>森<rt>もり</rt></ruby>の<ruby>中<rt>なか</rt></ruby>を<ruby>歩<rt>ある</rt></ruby>きます。</p>
+            <p>Je marche dans la forêt.</p>
+          </div>
+          <div class="duo">
+            <button class="btn contour">Je connais déjà</button>
+            <button class="btn sceau">Continuer</button>
+          </div>
+          <p class="note">Si tu la connais déjà, un quiz le vérifiera plus tard.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. QUIZ -->
+    <section class="ecran">
+      <h2>3. Réviser, quiz corrigé</h2>
+      <p>L’erreur n’est jamais rouge : elle est hachurée, expliquée, puis replanifiée.</p>
+      <div class="tel">
+        <div class="session">
+          <button class="rond" aria-label="Quitter la session"><svg class="ic"><use href="#i-non"/></svg></button>
+          <div class="cases" role="img" aria-label="Six réponses données, dont une fausse. Question 7 en cours"><i class="ok"></i><i class="ok"></i><i class="ok"></i><i class="rate"></i><i class="ok"></i><i class="ok"></i><i class="ici"></i><i></i><i></i><i></i><i></i><i></i></div>
+          <span>7 sur 12</span>
+        </div>
+        <div class="corps">
+          <h1 class="serif" style="font-size:var(--t-4);text-align:center">Que veut dire ce mot ?</h1>
+          <div class="mot" lang="ja" role="img" aria-label="待つ"><span class="case">待</span><span class="case">つ</span></div>
+          <ul class="choix">
+            <li><span>acheter</span></li>
+            <li class="faux"><svg class="ic" aria-hidden="true"><use href="#i-non"/></svg><span>tenir</span><small>Ta réponse</small></li>
+            <li class="juste"><svg class="ic" aria-hidden="true"><use href="#i-ok"/></svg><span>attendre</span><small>Bonne réponse</small></li>
+            <li><span>écrire</span></li>
+          </ul>
+          <div class="retour" role="status">
+            <h2>Deux kanji qui se ressemblent</h2>
+            <div class="compare">
+              <div><span class="case" lang="ja">待</span><span><b>attendre</b><span lang="ja">まつ</span>, clé <span lang="ja">彳</span></span></div>
+              <div><span class="case" lang="ja">持</span><span><b>tenir</b><span lang="ja">もつ</span>, clé <span lang="ja">扌</span></span></div>
+            </div>
+            <p class="petit doux">Regarde à gauche. Elle revient dans 10 minutes.</p>
+            <button class="btn sceau">Question suivante</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. DESSINER -->
+    <section class="ecran">
+      <h2>4. Dessiner</h2>
+      <p>L’encre est à toi, le rouge indique le prochain trait. Le choix du guide fonctionne dans cette page.</p>
+      <div class="tel">
+        <div class="session">
+          <button class="rond" aria-label="Quitter la session"><svg class="ic"><use href="#i-non"/></svg></button>
+          <div class="cases" aria-hidden="true"><i class="ok"></i><i class="ici"></i><i></i><i></i></div>
+          <span>2 sur 4</span>
+        </div>
+        <div class="corps dessin">
+          <div class="consigne"><h1>Trace « arbre »</h1><span class="petit doux"><span lang="ja" style="font-size:20px;color:var(--encre)">き</span> ki</span></div>
+          <div class="toile">
+            <svg viewBox="0 -12 344 344" role="img" aria-label="Zone de dessin. Trois traits posés sur quatre, le quatrième descend du centre vers la droite.">
+              <g class="grille"><path d="M172 -12V332M0 160H344"/></g>
+              <g transform="translate(12)">
+                <g class="guide">
+                  <g class="os g-bord"><use href="#k1"/><use href="#k2"/><use href="#k3"/><use href="#k4"/></g>
+                  <g class="os g-fond"><use href="#k1"/><use href="#k2"/><use href="#k3"/><use href="#k4"/></g>
+                </g>
+                <g class="encre">
+                  <path d="M52 121C54 111 64 111 74 113 130 113 196 107 244 101 256 99 268 102 267 109 266 116 256 115 244 115 190 117 122 124 72 129 60 130 51 128 52 121z"/>
+                  <path d="M152 46C155 38 168 41 169 52 167 120 169 196 168 268 168 282 162 291 158 290 153 288 153 278 153 266 155 196 154 120 152 46z"/>
+                  <path d="M152 117C159 119 160 127 156 136 141 172 114 203 79 226 74 229 71 226 75 222 106 195 130 160 143 122 145 117 148 116 152 117z"/>
+                </g>
+                <g class="numeros">
+                  <use href="#k4" class="os suite"/>
+                  <circle cx="165" cy="118" r="8" style="fill:var(--sceau-texte)"/>
+                  <path d="M263 239l16-2-8-14" class="os" style="stroke:var(--sceau-texte);stroke-width:3"/>
+                  <text x="34" y="124">1</text><text x="160" y="24">2</text><text x="118" y="146">3</text>
+                  <text x="208" y="146" style="fill:var(--sceau-texte)">4</text>
+                </g>
+              </g>
+            </svg>
+          </div>
+          <div class="ordre">
+            <span><b>Trait 4</b> sur 4</span>
+            <ol aria-label="Ordre des traits">
+              <li><svg viewBox="0 0 320 320"><path d="M58 119C120 116 200 110 262 107"/></svg></li>
+              <li><svg viewBox="0 0 320 320"><path d="M58 119C120 116 200 110 262 107"/><path d="M160 44C161 110 161 200 160 284"/></svg></li>
+              <li><svg viewBox="0 0 320 320"><path d="M58 119C120 116 200 110 262 107"/><path d="M160 44C161 110 161 200 160 284"/><path d="M155 118C138 168 100 214 46 244"/></svg></li>
+              <li aria-current="step"><svg viewBox="0 0 320 320"><path d="M58 119C120 116 200 110 262 107"/><path d="M160 44C161 110 161 200 160 284"/><path d="M155 118C138 168 100 214 46 244"/><path d="M165 118C186 164 226 208 278 236"/></svg></li>
+            </ol>
+          </div>
+          <div class="avis" role="status"><svg class="ic" aria-hidden="true"><use href="#i-ok"/></svg><span><b>Trait 3 accepté</b>Bon sens, un peu court : va jusqu’au bout du contour.</span></div>
+          <fieldset class="guides">
+            <legend>Guide</legend>
+            <label><input type="radio" name="guide" class="g0">Aucun</label>
+            <label><input type="radio" name="guide" class="g1"><svg viewBox="0 0 320 320" aria-hidden="true"><use href="#ki" class="ext"/><use href="#ki" class="int"/></svg>Contour</label>
+            <label><input type="radio" name="guide" class="g2" checked><svg viewBox="0 0 320 320" aria-hidden="true"><use href="#ki" class="ext"/><use href="#ki" class="int"/><text x="0" y="112">1</text></svg>Numéros</label>
+          </fieldset>
+          <div class="outils">
+            <button class="btn contour" aria-label="Refaire le trait 3"><svg class="ic"><use href="#i-annuler"/></svg>Refaire</button>
+            <button class="btn contour"><svg class="ic"><use href="#i-voir"/></svg>Voir le geste</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. PROGRESSION -->
+    <section class="ecran">
+      <h2>5. Progression</h2>
+      <p>Une phrase d’abord, la preuve juste dessous. Une case vaut une réponse ou une carte, sans arrondi flatteur.</p>
+      <div class="tel">
+        <div class="haut">
+          <button class="profil" aria-label="Parcours affichés : tous. Changer">Tous les parcours<svg class="ic" style="width:18px"><use href="#i-bas"/></svg></button>
+          <button class="rond" aria-label="Gérer"><svg class="ic"><use href="#i-gerer"/></svg></button>
+        </div>
+        <div class="corps" style="gap:18px">
+          <div class="constat">
+            <h1>En quiz, tu réponds juste environ 4 fois sur 5</h1>
+            <svg viewBox="-.5 -.5 323 24" role="img" aria-label="41 bonnes réponses sur les 50 dernières réponses vérifiées"><path class="c-plein" d="M0 0h10v10h-10zM13 0h10v10h-10zM26 0h10v10h-10zM52 0h10v10h-10zM65 0h10v10h-10zM78 0h10v10h-10zM91 0h10v10h-10zM104 0h10v10h-10zM143 0h10v10h-10zM156 0h10v10h-10zM169 0h10v10h-10zM182 0h10v10h-10zM195 0h10v10h-10zM208 0h10v10h-10zM234 0h10v10h-10zM247 0h10v10h-10zM260 0h10v10h-10zM273 0h10v10h-10zM286 0h10v10h-10zM299 0h10v10h-10zM0 13h10v10h-10zM13 13h10v10h-10zM26 13h10v10h-10zM39 13h10v10h-10zM65 13h10v10h-10zM78 13h10v10h-10zM91 13h10v10h-10zM104 13h10v10h-10zM117 13h10v10h-10zM130 13h10v10h-10zM156 13h10v10h-10zM182 13h10v10h-10zM195 13h10v10h-10zM208 13h10v10h-10zM221 13h10v10h-10zM234 13h10v10h-10zM247 13h10v10h-10zM273 13h10v10h-10zM286 13h10v10h-10zM299 13h10v10h-10zM312 13h10v10h-10z"/><path class="c-hach" d="M39 0h10v10h-10zM117 0h10v10h-10zM130 0h10v10h-10zM221 0h10v10h-10zM312 0h10v10h-10zM52 13h10v10h-10zM143 13h10v10h-10zM169 13h10v10h-10zM260 13h10v10h-10z"/></svg>
+            <p class="petit doux">Justesse vérifiée : 82 %, soit 41 sur les 50 dernières.</p>
+          </div>
+          <div class="faits">
+            <div><b>12</b><span>à revoir<br>aujourd’hui</span></div>
+            <div><b>6</b><span>vues, pas encore vérifiées, donc non comptées</span></div>
+          </div>
+          <div class="feuille bloc">
+            <h2>Tes 196 cartes</h2>
+            <svg viewBox="-.5 -.5 335 83" role="img" aria-label="118 en révision, 9 en apprentissage, 5 à réapprendre, 64 nouvelles"><path class="c-plein" d="M0 0h10v10h-10zM0 12h10v10h-10zM0 24h10v10h-10zM0 36h10v10h-10zM0 48h10v10h-10zM0 60h10v10h-10zM0 72h10v10h-10zM12 0h10v10h-10zM12 12h10v10h-10zM12 24h10v10h-10zM12 36h10v10h-10zM12 48h10v10h-10zM12 60h10v10h-10zM12 72h10v10h-10zM24 0h10v10h-10zM24 12h10v10h-10zM24 24h10v10h-10zM24 36h10v10h-10zM24 48h10v10h-10zM24 60h10v10h-10zM24 72h10v10h-10zM36 0h10v10h-10zM36 12h10v10h-10zM36 24h10v10h-10zM36 36h10v10h-10zM36 48h10v10h-10zM36 60h10v10h-10zM36 72h10v10h-10zM48 0h10v10h-10zM48 12h10v10h-10zM48 24h10v10h-10zM48 36h10v10h-10zM48 48h10v10h-10zM48 60h10v10h-10zM48 72h10v10h-10zM60 0h10v10h-10zM60 12h10v10h-10zM60 24h10v10h-10zM60 36h10v10h-10zM60 48h10v10h-10zM60 60h10v10h-10zM60 72h10v10h-10zM72 0h10v10h-10zM72 12h10v10h-10zM72 24h10v10h-10zM72 36h10v10h-10zM72 48h10v10h-10zM72 60h10v10h-10zM72 72h10v10h-10zM84 0h10v10h-10zM84 12h10v10h-10zM84 24h10v10h-10zM84 36h10v10h-10zM84 48h10v10h-10zM84 60h10v10h-10zM84 72h10v10h-10zM96 0h10v10h-10zM96 12h10v10h-10zM96 24h10v10h-10zM96 36h10v10h-10zM96 48h10v10h-10zM96 60h10v10h-10zM96 72h10v10h-10zM108 0h10v10h-10zM108 12h10v10h-10zM108 24h10v10h-10zM108 36h10v10h-10zM108 48h10v10h-10zM108 60h10v10h-10zM108 72h10v10h-10zM120 0h10v10h-10zM120 12h10v10h-10zM120 24h10v10h-10zM120 36h10v10h-10zM120 48h10v10h-10zM120 60h10v10h-10zM120 72h10v10h-10zM132 0h10v10h-10zM132 12h10v10h-10zM132 24h10v10h-10zM132 36h10v10h-10zM132 48h10v10h-10zM132 60h10v10h-10zM132 72h10v10h-10zM144 0h10v10h-10zM144 12h10v10h-10zM144 24h10v10h-10zM144 36h10v10h-10zM144 48h10v10h-10zM144 60h10v10h-10zM144 72h10v10h-10zM156 0h10v10h-10zM156 12h10v10h-10zM156 24h10v10h-10zM156 36h10v10h-10zM156 48h10v10h-10zM156 60h10v10h-10zM156 72h10v10h-10zM168 0h10v10h-10zM168 12h10v10h-10zM168 24h10v10h-10zM168 36h10v10h-10zM168 48h10v10h-10zM168 60h10v10h-10zM168 72h10v10h-10zM180 0h10v10h-10zM180 12h10v10h-10zM180 24h10v10h-10zM180 36h10v10h-10zM180 48h10v10h-10zM180 60h10v10h-10zM180 72h10v10h-10zM192 0h10v10h-10zM192 12h10v10h-10zM192 24h10v10h-10zM192 36h10v10h-10zM192 48h10v10h-10zM192 60h10v10h-10z"/><path class="c-lavis" d="M192 72h10v10h-10zM204 0h10v10h-10zM204 12h10v10h-10zM204 24h10v10h-10zM204 36h10v10h-10zM204 48h10v10h-10zM204 60h10v10h-10zM204 72h10v10h-10zM216 0h10v10h-10z"/><path class="c-hach" d="M216 12h10v10h-10zM216 24h10v10h-10zM216 36h10v10h-10zM216 48h10v10h-10zM216 60h10v10h-10z"/><path class="c-vide" d="M216 72h10v10h-10zM228 0h10v10h-10zM228 12h10v10h-10zM228 24h10v10h-10zM228 36h10v10h-10zM228 48h10v10h-10zM228 60h10v10h-10zM228 72h10v10h-10zM240 0h10v10h-10zM240 12h10v10h-10zM240 24h10v10h-10zM240 36h10v10h-10zM240 48h10v10h-10zM240 60h10v10h-10zM240 72h10v10h-10zM252 0h10v10h-10zM252 12h10v10h-10zM252 24h10v10h-10zM252 36h10v10h-10zM252 48h10v10h-10zM252 60h10v10h-10zM252 72h10v10h-10zM264 0h10v10h-10zM264 12h10v10h-10zM264 24h10v10h-10zM264 36h10v10h-10zM264 48h10v10h-10zM264 60h10v10h-10zM264 72h10v10h-10zM276 0h10v10h-10zM276 12h10v10h-10zM276 24h10v10h-10zM276 36h10v10h-10zM276 48h10v10h-10zM276 60h10v10h-10zM276 72h10v10h-10zM288 0h10v10h-10zM288 12h10v10h-10zM288 24h10v10h-10zM288 36h10v10h-10zM288 48h10v10h-10zM288 60h10v10h-10zM288 72h10v10h-10zM300 0h10v10h-10zM300 12h10v10h-10zM300 24h10v10h-10zM300 36h10v10h-10zM300 48h10v10h-10zM300 60h10v10h-10zM300 72h10v10h-10zM312 0h10v10h-10zM312 12h10v10h-10zM312 24h10v10h-10zM312 36h10v10h-10zM312 48h10v10h-10zM312 60h10v10h-10zM312 72h10v10h-10zM324 0h10v10h-10zM324 12h10v10h-10zM324 24h10v10h-10zM324 36h10v10h-10zM324 48h10v10h-10zM324 60h10v10h-10zM324 72h10v10h-10z"/></svg>
+            <ul class="legende">
+              <li><i style="background:var(--encre)"></i>En révision<b>118</b></li>
+              <li><i class="hachure"></i>À réapprendre<b>5</b></li>
+              <li><i style="background:var(--lavis)"></i>En apprentissage<b>9</b></li>
+              <li><i></i>Nouvelles<b>64</b></li>
+            </ul>
+          </div>
+          <div>
+            <h2 class="sous">Celles qui résistent</h2>
+            <ul class="difficiles">
+              <li><span class="case" lang="ja">待</span>5 oublis</li>
+              <li><span class="case" lang="ja">持</span>4 oublis</li>
+              <li><span class="case" lang="ja">曜</span>4 oublis</li>
+            </ul>
+          </div>
+          <button class="btn contour" style="margin-top:auto">Travailler ces 3 cartes</button>
+        </div>
+        <nav class="nav" aria-label="Navigation principale">
+          <button><svg class="ic"><use href="#i-accueil"/></svg>Accueil</button>
+          <button><svg class="ic"><use href="#i-apprendre"/></svg>Apprendre</button>
+          <button><svg class="ic"><use href="#i-reviser"/></svg>Réviser</button>
+          <button><svg class="ic"><use href="#i-dessiner"/></svg>Dessiner</button>
+          <button aria-current="page"><svg class="ic"><use href="#i-progres"/></svg>Progression</button>
+        </nav>
+      </div>
+    </section>
+
+    <!-- 1 bis. ENFANT -->
+    <section class="ecran">
+      <h2>1 bis. Accueil de Léo, 9 ans</h2>
+      <p>Mêmes composants, texte plus grand, moins de choix, pas d’accès à la gestion.</p>
+      <div class="tel enfant">
+        <div class="haut">
+          <button class="profil" aria-label="Profil actif : Léo. Changer de profil"><span class="pastille b" aria-hidden="true">L</span>Léo<svg class="ic" style="width:18px"><use href="#i-bas"/></svg></button>
+          <span class="petit doux" style="padding-right:8px">4 jours de suite</span>
+        </div>
+        <div class="corps" style="gap:18px">
+          <div class="feuille invite">
+            <div class="rang">
+              <div class="dit">
+                <h1><span class="nombre">6</span>cartes à revoir</h1>
+                <p class="doux">Environ 3 minutes</p>
+              </div>
+              <div class="genko" lang="ja" role="img" aria-label="あめ"><span class="case">あ</span><span class="case">め</span></div>
+            </div>
+            <button class="btn sceau">C’est parti</button>
+          </div>
+          <div>
+            <div class="titre-ligne"><b>Ta page du jour</b><span class="petit doux">Encore 6 cases</span></div>
+            <div class="cases" role="img" aria-label="4 cartes faites sur 10"><i class="ok"></i><i class="ok"></i><i class="ok"></i><i class="ok neuf"></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          </div>
+          <div style="margin-top:auto">
+            <div class="titre-ligne"><b>Choisis un signe à tracer</b></div>
+            <div class="trois" lang="ja"><button class="case" aria-label="Tracer さ">さ</button><button class="case" aria-label="Tracer し">し</button><button class="case" aria-label="Tracer す">す</button></div>
+          </div>
+        </div>
+        <nav class="nav" aria-label="Navigation principale">
+          <button aria-current="page"><svg class="ic"><use href="#i-accueil"/></svg>Accueil</button>
+          <button><svg class="ic"><use href="#i-apprendre"/></svg>Apprendre</button>
+          <button><svg class="ic"><use href="#i-reviser"/></svg>Réviser</button>
+          <button><svg class="ic"><use href="#i-dessiner"/></svg>Dessiner</button>
+          <button><svg class="ic"><use href="#i-progres"/></svg>Progression</button>
+        </nav>
+      </div>
+    </section>
+  </div>
+
+  <!-- 6. BUREAU -->
+  <section class="large">
+    <h2>6. Accueil sur grand écran</h2>
+    <p>La navigation passe dans la marge, séparée de la page par le filet rouge des cahiers d’école. Les profils et la gestion sont en bas de marge.</p>
+    <div class="defile"><div class="bureau">
+      <div class="marge">
+        <span class="marque">LockLearn</span>
+        <nav aria-label="Navigation principale">
+          <button aria-current="page"><svg class="ic"><use href="#i-accueil"/></svg>Accueil</button>
+          <button><svg class="ic"><use href="#i-apprendre"/></svg>Apprendre</button>
+          <button><svg class="ic"><use href="#i-reviser"/></svg>Réviser</button>
+          <button><svg class="ic"><use href="#i-dessiner"/></svg>Dessiner</button>
+          <button><svg class="ic"><use href="#i-progres"/></svg>Progression</button>
+        </nav>
+        <div class="gens">
+          <p>Qui apprend ?</p>
+          <button aria-pressed="true"><span class="pastille" aria-hidden="true">C</span>Camille<svg class="ic" aria-hidden="true"><use href="#i-ok"/></svg></button>
+          <button aria-pressed="false"><span class="pastille b" aria-hidden="true">L</span>Léo</button>
+        </div>
+        <button><svg class="ic"><use href="#i-gerer"/></svg>Gérer</button>
+      </div>
+      <div class="plan">
+        <div class="feuille invite">
+          <div class="rang">
+            <div class="dit">
+              <h1><span class="nombre">12</span>cartes à revoir</h1>
+              <p class="doux">Environ 6 minutes</p>
+              <button class="btn sceau">Commencer la révision</button>
+              <button class="btn discret">Sens de la phrase</button>
+            </div>
+            <div class="genko" lang="ja" role="img" aria-label="駅で友達を待つ。"><span class="case">駅</span><span class="case">で</span><span class="case">友</span><span class="case">達</span><span class="case">を</span><span class="case">待</span><span class="case">つ</span><span class="case">。</span><span class="case"></span><span class="case"></span><span class="case"></span><span class="case"></span></div>
+          </div>
+        </div>
+        <div class="cote">
+          <div>
+            <h2 class="sous">Objectif du jour</h2>
+            <div class="cases" role="img" aria-label="8 cartes faites sur 20"><i class="ok"></i><i class="ok"></i><i class="ok"></i><i class="ok"></i><i class="ok"></i><i class="ok"></i><i class="ok"></i><i class="ok neuf"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <p class="petit doux" style="margin-top:8px">8 sur 20. Tes 12 révisions y suffisent.</p>
+          </div>
+          <div>
+            <h2 class="sous">9 jours de suite</h2>
+            <ol class="semaine"><li class="ok"><i></i>L</li><li class="ok"><i></i>M</li><li><i class="hachure"></i>M</li><li class="ok"><i></i>J</li><li class="ok"><i></i>V</li><li class="auj"><i></i>S</li><li><i></i>D</li></ol>
+            <p class="petit doux" style="margin-top:8px">Mercredi, ton jour de répit a gardé la série.</p>
+          </div>
+        </div>
+        <div>
+          <h2 class="sous">Tes parcours</h2>
+          <div class="liste">
+            <button class="ligne"><span><b>Japonais débutant</b><small>ja → fr</small></span><span class="petit">9 à revoir</span><svg class="ic"><use href="#i-droite"/></svg></button>
+            <button class="ligne"><span><b>Kanji du quotidien</b><small>ja → fr</small></span><span class="petit">3 à revoir</span><svg class="ic"><use href="#i-droite"/></svg></button>
+          </div>
+        </div>
+        <div>
+          <h2 class="sous">Ensuite, si tu veux</h2>
+          <div class="liste">
+            <button class="ligne"><span><b>5 nouvelles cartes</b><small>Apprendre</small></span><svg class="ic"><use href="#i-droite"/></svg></button>
+            <button class="ligne"><span><b>4 kanji à tracer</b><small>Dessiner</small></span><svg class="ic"><use href="#i-droite"/></svg></button>
+          </div>
+        </div>
+      </div>
+    </div></div>
+  </section>
+
+  <!-- SYSTÈME -->
+  <section class="systeme">
+    <h2>Système</h2>
+    <div class="grille-s">
+      <div class="panneau" data-theme="light"><h3>Couleurs, thème clair : le papier</h3><div class="tons"><div><i style="background:var(--papier)"></i>papier<br><code>#f3f4ef</code></div><div><i style="background:var(--feuille)"></i>feuille<br><code>#fdfdfa</code></div><div><i style="background:var(--creux)"></i>creux<br><code>#e7eae3</code></div><div><i style="background:var(--encre)"></i>encre<br><code>#1a1d21</code></div><div><i style="background:var(--encre-2)"></i>encre-2<br><code>#4a5056</code></div><div><i style="background:var(--lavis)"></i>lavis<br><code>#a3aaab</code></div><div><i style="background:var(--trait)"></i>trait<br><code>#d2d7cf</code></div><div><i style="background:var(--trait-fort)"></i>trait-fort<br><code>#7b827e</code></div><div><i style="background:var(--case)"></i>case<br><code>#9dbaa9</code></div><div><i style="background:var(--sceau)"></i>sceau<br><code>#b8301d</code></div><div><i style="background:var(--sceau-texte)"></i>sceau-texte<br><code>#a92a18</code></div><div><i style="background:var(--pin)"></i>pin<br><code>#1f5c44</code></div></div></div>
+      <div class="panneau" data-theme="dark"><h3>Couleurs, thème sombre : l’estampage de pierre</h3><div class="tons"><div><i style="background:var(--papier)"></i>papier<br><code>#14171a</code></div><div><i style="background:var(--feuille)"></i>feuille<br><code>#1c2024</code></div><div><i style="background:var(--creux)"></i>creux<br><code>#272c31</code></div><div><i style="background:var(--encre)"></i>encre<br><code>#f0eee5</code></div><div><i style="background:var(--encre-2)"></i>encre-2<br><code>#b7bbb8</code></div><div><i style="background:var(--lavis)"></i>lavis<br><code>#6c7476</code></div><div><i style="background:var(--trait)"></i>trait<br><code>#333a3e</code></div><div><i style="background:var(--trait-fort)"></i>trait-fort<br><code>#7f878a</code></div><div><i style="background:var(--case)"></i>case<br><code>#42604f</code></div><div><i style="background:var(--sceau)"></i>sceau<br><code>#c9402b</code></div><div><i style="background:var(--sceau-texte)"></i>sceau-texte<br><code>#f4907a</code></div><div><i style="background:var(--pin)"></i>pin<br><code>#93d0b0</code></div></div></div>
+
+      <div class="panneau">
+        <h3>Typographie</h3>
+        <ul class="echelle">
+          <li><span class="nombre">12 <span lang="ja">森</span></span><small>68, Shippori Mincho</small></li>
+          <li><span class="serif" style="font-size:var(--t-6)">la forêt</span><small>36, Shippori Mincho</small></li>
+          <li><span class="serif" style="font-size:var(--t-5)">cartes à revoir</span><small>26, Shippori Mincho</small></li>
+          <li><span class="serif" style="font-size:var(--t-4)">Objectif du jour</span><small>20, Shippori Mincho</small></li>
+          <li><span>Je marche dans la forêt.</span><small>16, Zen Kaku Gothic New</small></li>
+          <li><span class="petit">Environ 6 minutes</span><small>14, Zen Kaku Gothic New</small></li>
+          <li><span lang="ja" style="font:400 32px/1.2 var(--f-main)">さしす</span><small>Modèles à tracer, Klee One</small></li>
+        </ul>
+        <p class="petit doux" style="margin-top:12px">Trois familles sous licence SIL OFL, à embarquer. Ici, le rendu utilise les polices de repli Noto si elles ne sont pas installées.</p>
+      </div>
+
+      <div class="panneau">
+        <h3>La case et ses états</h3>
+        <div class="etats">
+          <div><i style="background:var(--feuille)"></i>Vide<br><span class="doux">nouvelle</span></div>
+          <div><i style="background:var(--lavis)"></i>Lavis<br><span class="doux">en apprentissage</span></div>
+          <div><i style="background:var(--encre)"></i>Encre<br><span class="doux">en révision, fait</span></div>
+          <div><i class="hachure"></i>Hachures<br><span class="doux">à reprendre, répit</span></div>
+        </div>
+        <h3 style="margin-top:28px">Principes</h3>
+        <ul class="principes petit">
+          <li><b>Le rouge invite.</b> Action principale, position actuelle, prochain trait. Jamais une faute. Seule exception décorative : le filet de la marge.</li>
+          <li><b>L’encre prouve.</b> Une case ne se remplit que pour une réponse donnée ou un état réel.</li>
+          <li><b>Le mouvement pose.</b> 150 à 280 ms, une seule fois, sans boucle. Rien ne bouge si le système demande moins d’animations.</li>
+        </ul>
+      </div>
+
+      <div class="panneau">
+        <h3>Boutons et puces</h3>
+        <div class="rangee"><button class="btn sceau">Commencer</button><button class="btn contour">Je connais déjà</button><button class="btn discret">Sens de la phrase</button></div>
+        <div class="rangee"><button class="btn sceau focus-demo">Focus clavier</button><button class="btn sceau" disabled>Indisponible</button></div>
+        <div class="rangee" style="margin-top:22px"><span class="puce">Japonais débutant</span><span class="puce">12 traits</span><span class="puce juste"><svg class="ic" style="width:16px;height:16px"><use href="#i-ok"/></svg>Bonne réponse</span></div>
+      </div>
+
+      <div class="panneau">
+        <h3>Carte et navigation</h3>
+        <div class="feuille" style="padding:14px;display:flex;gap:14px;align-items:center;margin-bottom:20px;max-width:390px"><span class="case" lang="ja" style="--c:72px">駅</span><span style="flex:1"><b style="display:block">la gare</b><span class="petit doux"><span lang="ja">えき</span>, à revoir demain</span></span></div>
+        <nav class="nav" aria-label="Exemple de navigation">
+          <button><svg class="ic"><use href="#i-accueil"/></svg>Accueil</button>
+          <button><svg class="ic"><use href="#i-apprendre"/></svg>Apprendre</button>
+          <button><svg class="ic"><use href="#i-reviser"/></svg>Réviser</button>
+          <button aria-current="page"><svg class="ic"><use href="#i-dessiner"/></svg>Dessiner</button>
+          <button><svg class="ic"><use href="#i-progres"/></svg>Progression</button>
+        </nav>
+        <p class="petit doux" style="margin-top:12px">L’examen à livre fermé vit dans Réviser. Profils, parcours, packs, sources et réglages vivent dans Gérer.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+document.getElementById('theme').addEventListener('click', () => {
+  const r = document.documentElement;
+  const sombre = r.dataset.theme ? r.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  r.dataset.theme = sombre ? 'light' : 'dark';
+});
+</script>
+</body>
+</html>
