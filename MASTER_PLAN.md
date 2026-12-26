@@ -98,7 +98,7 @@
 
 ### P5
 
-- **P5.1** — Frontend shell, protocol/bootstrap and routing (functional real-HA regression qualification complete; deferred token-rotation debt remains)
+- **P5.1** — Frontend shell, protocol/bootstrap and routing (complete; real-HA regression qualified)
 - **P5.2** — Home dashboard and profile switcher (complete)
 - **P5.3** — Learn UI and introduction/reveal flow (complete)
 - **P5.4** — Quiz/free-text/cloze UI (complete)
