@@ -12,6 +12,15 @@ All notable changes will be documented here.
   lookup. It is not reachable from the panel yet: stroke data still has to be
   published as a signed dataset.
 
+### Changed
+- Frame the interface redesign (spec amendment 0.3, ADR-0059 to ADR-0062): own
+  design system with light and dark themes and bundled open-licence fonts; one
+  frontend with two entry points, the Home Assistant panel and an installable
+  standalone app; offline answering through prepared sessions replayed in order
+  with the server as the only authority; a learning orientation questionnaire
+  with a fixed preset table; an advisory long-session notice and an enforced
+  daily limit for child Profiles. Nothing is implemented yet.
+
 ### Fixed
 - Start the drawing engine playground with one command, `npm run playground`,
   which runs the evaluator and the page together. The evaluator no longer needs

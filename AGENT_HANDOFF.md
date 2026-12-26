@@ -46,9 +46,15 @@ Earlier mission logs are in the Git history of this file (up to `2a105509`).
 - Signed dataset publication is untested: no signing key is configured.
 - The maintainer validated on 2026-12-26 the project's own drawing engine
   (`docs/adr/ADR-0058-drawing-engine.md`, spec amendment 0.2) and asked for it
-  to be written now, ahead of the other UX-R packages. The rest of UX-R.0
-  (design system, entry points, offline, learning orientation, same-device
-  duel) is still to write.
+  to be written now, ahead of the other UX-R packages.
+- UX-R.0 was completed on 2026-12-27: spec amendment 0.3 and ADR-0059 (design
+  system, themes, fonts), ADR-0060 (panel and standalone app, one frontend),
+  ADR-0061 (offline answering) and ADR-0062 (learning orientation, long-session
+  notice, child daily limit). The principles are the maintainer's decisions of
+  2026-12-26. The detailed values are proposals with defaults, each confirmed
+  by a named package: font list and caps (UX-R.1), browser token storage review
+  (UX-R.9), offline limits and the default of "offline answers count"
+  (UX-R.12), question list and preset table (UX-R.2b).
 - Drawing engine state: evaluator, KanjiVG converter, drawing surface, free
   recognition and a development playground are written and tested. Nothing is
   reachable from the panel yet. Remaining work and first measurements:
@@ -74,10 +80,8 @@ The next session starts without the earlier conversations: this file,
 `AGENTS.md`, `PROJECT.md` and `docs/plan/UX-R.md` are the starting point. The
 maintainer's scope decisions are recorded in `docs/ux/redesign/README.md`.
 
-1. Finish work package UX-R.0: the spec amendment (own design system,
-   same-device duel), the four ADRs it lists and the traceability table. No
-   UX-R.1+ work starts before they are merged.
-2. Then run the following packages in order, one merged change each.
+1. Start UX-R.1 (design system foundation), then the following packages in
+   order, one merged change each. UX-R.13 (content) may run in parallel.
 
 Waiting on the maintainer: the dataset signing key (it blocks UX-R.7 and
 UX-R.13), the trial of the drawing engine with finger and stylus, and the

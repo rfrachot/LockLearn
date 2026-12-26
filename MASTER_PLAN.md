@@ -30,7 +30,7 @@
 | P5 | Useful panel | complete | yes | `docs/plan/P5.md` |
 | P6 | Hardening/release | complete; stable release awaits beta field acceptance | yes | `docs/plan/P6.md` |
 | UX-B5 | No-dead-end UX v0.3 / beta.5 follow-up | implemented; beta.4 field acceptance pending | yes | `docs/ux/LOCKLEARN_UX_NO_DEAD_END_V0_3_WIREFRAMES.md` |
-| UX-R | Complete visual redesign and drawing practice | scope decided; UX-R.0 next | yes | `docs/plan/UX-R.md` |
+| UX-R | Complete visual redesign and drawing practice | UX-R.0 done; UX-R.1 next | yes | `docs/plan/UX-R.md` |
 | P7 | V1.1/research | later | no | `docs/plan/P7.md` |
 
 ## Work-package index

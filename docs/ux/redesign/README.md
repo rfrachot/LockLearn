@@ -25,6 +25,10 @@ mainteneur avant toute mise en œuvre.
 7. [Contenu et moyens mnémotechniques](07-contenu.md)
 8. Plan de travail : [`docs/plan/UX-R.md`](../../plan/UX-R.md)
 
+Les décisions ci-dessous sont devenues normatives le 2026-12-27 : amendement
+0.3 de `SPEC_V1.md` et ADR-0059 à ADR-0062 dans `docs/adr/`. En cas d'écart,
+la spec et les ADR prévalent sur cette étude.
+
 ## Décisions du mainteneur (2026-12-26)
 
 | # | Sujet | Décision |
