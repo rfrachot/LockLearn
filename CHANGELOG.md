@@ -17,6 +17,10 @@ All notable changes will be documented here.
   which runs the evaluator and the page together. The evaluator no longer needs
   Home Assistant to be installed, and the page says so when it is missing
   instead of showing an empty drawing area.
+- Keep the stroke numbers and the start mark of the next stroke visible on the
+  drawing surface: they are now drawn above the ink instead of under it, and
+  each number sits next to its own stroke, clear of the other strokes, instead
+  of piling up where several strokes start.
 
 ## [1.0.0-beta.4] - 2026-12-26
 

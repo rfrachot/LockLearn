@@ -197,6 +197,10 @@ test("shows the guide from the model and hides it on request", async ({ page }) 
   await expect(surface.locator("polyline.ghost")).toHaveCount(2);
   await expect(surface.locator("text.number")).toHaveText(["1", "2"]);
   await expect(surface.locator("circle.start")).toHaveCount(1);
+  // Numbers and the start mark sit above the ink, so drawn strokes do not hide them.
+  await expect(surface.locator("canvas ~ svg text.number")).toHaveCount(2);
+  await expect(surface.locator("canvas ~ svg circle.start")).toHaveCount(1);
+  await expect(surface.locator("canvas ~ svg polyline.ghost")).toHaveCount(0);
 
   await open(page, "?guide=none");
   await expect(surface.locator("polyline.ghost")).toHaveCount(0);

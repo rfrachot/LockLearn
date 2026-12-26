@@ -126,7 +126,7 @@ export class LockLearnDrawSurface extends LitElement {
     .number {
       fill: var(--_ink);
       stroke: var(--_surface);
-      stroke-width: 9;
+      stroke-width: 12;
       paint-order: stroke;
       font: 600 46px system-ui, sans-serif;
       text-anchor: middle;
@@ -505,11 +505,19 @@ export class LockLearnDrawSurface extends LitElement {
             )
           : nothing
       }
+      ${next === undefined ? nothing : svg`<polyline class="hint" points=${next.points} />`}
+    `;
+  }
+
+  /** Guide marks drawn above the ink, so that the strokes drawn do not hide them. */
+  private renderGuideMarks(strokes: readonly GuideStroke[]) {
+    if (this.guide === "none") return nothing;
+    const next = strokes[this.nextStroke];
+    return svg`
       ${
         next === undefined
           ? nothing
-          : svg`<polyline class="hint" points=${next.points} />
-              <circle class="start" cx=${next.start[0]} cy=${next.start[1]} r="30" />
+          : svg`<circle class="start" cx=${next.start[0]} cy=${next.start[1]} r="30" />
               <polygon class="arrow" points=${next.arrow} />`
       }
       ${
@@ -562,6 +570,7 @@ export class LockLearnDrawSurface extends LitElement {
         <canvas aria-hidden="true"></canvas>
         <svg viewBox="0 0 1000 1000" aria-hidden="true">
           ${this.renderFeedback(strokes)}
+          <g transform=${this.modelTransform}>${this.renderGuideMarks(strokes)}</g>
         </svg>
         <div
           class="pad"

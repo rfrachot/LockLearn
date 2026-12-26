@@ -306,41 +306,156 @@ export interface GuideStroke {
   arrow: string;
 }
 
+/** Distance between a stroke and its number, in unit-box lengths. */
+const LABEL_DISTANCE = 0.055;
+/** Two stroke numbers closer than this would overlap. */
+const LABEL_CLEARANCE = 0.05;
+/** Every other stroke stays this many times farther from a number than its own stroke. */
+const LABEL_OWN_MARGIN = 1.25;
+/** How far along its stroke a number may move to find free space. */
+const LABEL_MAX_ALONG = 0.3;
+const LABEL_STEP = 0.05;
+/** Numbers stay this far inside the box. */
+const LABEL_INSET = 0.04;
+
+function distanceToSegment(point: Point, from: Point, to: Point): number {
+  const dx = to[0] - from[0];
+  const dy = to[1] - from[1];
+  const squared = dx * dx + dy * dy;
+  const ratio =
+    squared === 0
+      ? 0
+      : Math.min(1, Math.max(0, ((point[0] - from[0]) * dx + (point[1] - from[1]) * dy) / squared));
+  return Math.hypot(point[0] - from[0] - dx * ratio, point[1] - from[1] - dy * ratio);
+}
+
+/** Shortest distance from a point to a polyline. */
+export function distanceToStroke(point: Point, stroke: Stroke): number {
+  let nearest = Number.POSITIVE_INFINITY;
+  for (let index = 1; index < stroke.length; index += 1) {
+    nearest = Math.min(nearest, distanceToSegment(point, stroke[index - 1], stroke[index]));
+  }
+  return nearest;
+}
+
+/**
+ * Places where the number of a stroke may go, most natural first: behind the
+ * start, then beside the stroke, farther and farther along it. Places of one
+ * group are equally natural.
+ */
+function labelCandidates(stroke: Stroke): Point[][] {
+  const total = polylineLength(stroke);
+  const dense = resample(stroke, 49);
+  const at = (along: number): { point: Point; ux: number; uy: number } => {
+    const position = total <= 0 ? 0 : Math.min(1, along / total) * (dense.length - 1);
+    const index = Math.min(dense.length - 2, Math.floor(position));
+    const from = dense[index];
+    const to = dense[index + 1];
+    const length = Math.hypot(to[0] - from[0], to[1] - from[1]) || 1;
+    const ratio = position - index;
+    return {
+      point: [from[0] + (to[0] - from[0]) * ratio, from[1] + (to[1] - from[1]) * ratio],
+      ux: (to[0] - from[0]) / length,
+      uy: (to[1] - from[1]) / length,
+    };
+  };
+  const offset = (origin: Point, dx: number, dy: number, distance = LABEL_DISTANCE): Point => [
+    origin[0] + dx * distance,
+    origin[1] + dy * distance,
+  ];
+  const head = at(0);
+  const diagonal = Math.SQRT1_2;
+  const groups: Point[][] = [
+    [offset(head.point, -head.ux, -head.uy)],
+    [
+      offset(head.point, (-head.ux - head.uy) * diagonal, (-head.uy + head.ux) * diagonal),
+      offset(head.point, (-head.ux + head.uy) * diagonal, (-head.uy - head.ux) * diagonal),
+    ],
+  ];
+  const reach = Math.min(LABEL_MAX_ALONG, total * 0.6);
+  for (let along = 0; along <= reach + 1e-9; along += LABEL_STEP) {
+    const here = at(along);
+    groups.push([
+      offset(here.point, -here.uy, here.ux),
+      offset(here.point, here.uy, -here.ux),
+    ]);
+  }
+  groups.push([offset(head.point, -head.ux, -head.uy, LABEL_DISTANCE * 2)]);
+  return groups;
+}
+
+/**
+ * How well a number sits at a place: 1 or more when it is clear of the other
+ * strokes, of the numbers already placed and of its own stroke.
+ */
+function labelScore(
+  place: Point,
+  index: number,
+  strokes: readonly Stroke[],
+  placed: readonly Point[],
+): number {
+  const inside = (value: number) => value >= LABEL_INSET && value <= 1 - LABEL_INSET;
+  if (!inside(place[0]) || !inside(place[1])) return 0;
+  let others = Number.POSITIVE_INFINITY;
+  strokes.forEach((stroke, other) => {
+    if (other !== index) others = Math.min(others, distanceToStroke(place, stroke));
+  });
+  let labels = Number.POSITIVE_INFINITY;
+  for (const label of placed) {
+    labels = Math.min(labels, Math.hypot(place[0] - label[0], place[1] - label[1]));
+  }
+  return Math.min(
+    others / (LABEL_DISTANCE * LABEL_OWN_MARGIN),
+    labels / LABEL_CLEARANCE,
+    distanceToStroke(place, strokes[index]) / (LABEL_DISTANCE * 0.75),
+  );
+}
+
+/** Where each stroke number goes: next to its own stroke, clear of the others. */
+function labelPlaces(strokes: readonly Stroke[]): Point[] {
+  const placed: Point[] = [];
+  strokes.forEach((stroke, index) => {
+    let fallback: Point | undefined;
+    let fallbackScore = Number.NEGATIVE_INFINITY;
+    let chosen: Point | undefined;
+    for (const group of labelCandidates(stroke)) {
+      let best: Point | undefined;
+      let bestScore = Number.NEGATIVE_INFINITY;
+      for (const place of group) {
+        const score = labelScore(place, index, strokes, placed);
+        if (score > bestScore) [best, bestScore] = [place, score];
+      }
+      if (best !== undefined && bestScore >= 1) {
+        chosen = best;
+        break;
+      }
+      if (best !== undefined && bestScore > fallbackScore) {
+        [fallback, fallbackScore] = [best, bestScore];
+      }
+    }
+    // A crowded character may leave no free place: the least crowded one is used.
+    placed.push(chosen ?? fallback ?? stroke[0]);
+  });
+  return placed;
+}
+
+const guideCache = new WeakMap<StrokeModelPayload, GuideStroke[]>();
+
 /** Geometry of the guide: ghost strokes, their numbers and direction hints. */
 export function guideStrokes(model: StrokeModelPayload | undefined): GuideStroke[] {
-  const labels: (readonly [number, number])[] = [];
-  return modelStrokes(model).map((stroke, index) => {
+  if (model === undefined) return [];
+  // Stroke models are not modified once received: the geometry is computed once.
+  const cached = guideCache.get(model);
+  if (cached !== undefined) return cached;
+  const strokes = modelStrokes(model);
+  const labels = labelPlaces(strokes);
+  const guide = strokes.map((stroke, index) => {
     const sampled = resample(stroke, 12);
     const start = sampled[0];
     const ahead = sampled[2] ?? sampled[sampled.length - 1];
     const length = Math.hypot(ahead[0] - start[0], ahead[1] - start[1]) || 1;
     const ux = (ahead[0] - start[0]) / length;
     const uy = (ahead[1] - start[1]) / length;
-    // The number sits just behind the start, away from the stroke itself. When
-    // several strokes start at the same place, later numbers step aside.
-    const offsets: Point[] = [
-      [-ux, -uy],
-      [-ux - uy, -uy + ux],
-      [-ux + uy, -uy - ux],
-      [-uy, ux],
-      [uy, -ux],
-      [-2 * ux, -2 * uy],
-    ];
-    const candidates = offsets.map(
-      ([dx, dy]) =>
-        [
-          clampView((start[0] + dx * LABEL_DISTANCE) * 1000),
-          clampView((start[1] + dy * LABEL_DISTANCE) * 1000),
-        ] as const,
-    );
-    const label =
-      candidates.find((candidate) =>
-        labels.every(
-          (other) =>
-            Math.hypot(candidate[0] - other[0], candidate[1] - other[1]) >= LABEL_CLEARANCE,
-        ),
-      ) ?? candidates[0];
-    labels.push(label);
     const tip: Point = [start[0] + ux * 0.085, start[1] + uy * 0.085];
     const back: Point = [start[0] + ux * 0.04, start[1] + uy * 0.04];
     const arrow = [
@@ -353,19 +468,13 @@ export function guideStrokes(model: StrokeModelPayload | undefined): GuideStroke
     return {
       index,
       points: svgPoints(stroke),
-      start: [Math.round(start[0] * 1000), Math.round(start[1] * 1000)],
-      label,
+      start: [Math.round(start[0] * 1000), Math.round(start[1] * 1000)] as const,
+      label: [Math.round(labels[index][0] * 1000), Math.round(labels[index][1] * 1000)] as const,
       arrow,
     };
   });
-}
-
-const LABEL_DISTANCE = 0.055;
-/** Two stroke numbers closer than this, in the 0..1000 view box, would overlap. */
-const LABEL_CLEARANCE = 48;
-
-function clampView(value: number): number {
-  return Math.round(Math.min(960, Math.max(40, value)));
+  guideCache.set(model, guide);
+  return guide;
 }
 
 export interface StrokeFeedback {

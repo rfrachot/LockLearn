@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+
 import { describe, expect, it } from "vitest";
 
 import {
@@ -10,9 +12,11 @@ import {
   PointerGate,
   StrokeRecorder,
   clampPressure,
+  distanceToStroke,
   drawingFeedback,
   guideStrokes,
   inkWidth,
+  modelStrokes,
   pointerKind,
   polylineLength,
   resample,
@@ -20,7 +24,21 @@ import {
   svgPoints,
   toUnit,
   type DefectPayload,
+  type Point,
+  type StrokeModelPayload,
 } from "./draw-model";
+
+const fixture = JSON.parse(
+  readFileSync(
+    new URL("../../tests/fixtures/kanjivg/stroke_models.json", import.meta.url),
+    "utf8",
+  ),
+) as { models: Record<string, StrokeModelPayload> };
+
+/** Where the guide writes each stroke number, back in unit-box coordinates. */
+function labelPoints(model: StrokeModelPayload): Point[] {
+  return guideStrokes(model).map((stroke) => [stroke.label[0] / 1000, stroke.label[1] / 1000]);
+}
 
 function defect(
   kind: DefectPayload["kind"],
@@ -206,6 +224,92 @@ describe("geometry", () => {
     expect(guide[0].arrow.split(" ")).toHaveLength(3);
     expect(guideStrokes(undefined)).toEqual([]);
     expect(svgPoints([[0.1234, 0.5]])).toBe("123,500");
+  });
+});
+
+describe("stroke numbers", () => {
+  it("measures the distance from a point to a polyline", () => {
+    const stroke: Point[] = [
+      [0, 0],
+      [1, 0],
+      [1, 1],
+    ];
+    expect(distanceToStroke([0.5, 0.2], stroke)).toBeCloseTo(0.2);
+    expect(distanceToStroke([1.3, 0.5], stroke)).toBeCloseTo(0.3);
+    expect(distanceToStroke([-0.3, -0.4], stroke)).toBeCloseTo(0.5);
+  });
+
+  it("keeps two numbers apart when their strokes start at the same place", () => {
+    // Like the two falling strokes of 本, which both start where two others cross.
+    const model: StrokeModelPayload = {
+      version: 1,
+      strokes: [
+        [
+          [0.2, 0.3],
+          [0.8, 0.3],
+        ],
+        [
+          [0.5, 0.1],
+          [0.5, 0.9],
+        ],
+        [
+          [0.5, 0.3],
+          [0.15, 0.7],
+        ],
+        [
+          [0.5, 0.3],
+          [0.85, 0.7],
+        ],
+      ],
+    };
+    const strokes = modelStrokes(model);
+    const labels = labelPoints(model);
+
+    labels.forEach((label, index) => {
+      const own = distanceToStroke(label, strokes[index]);
+      strokes.forEach((stroke, other) => {
+        if (other !== index) expect(distanceToStroke(label, stroke)).toBeGreaterThan(own);
+      });
+    });
+    expect(Math.hypot(labels[2][0] - labels[3][0], labels[2][1] - labels[3][1])).toBeGreaterThan(
+      0.1,
+    );
+    // The third number is on the side of the third stroke, not of the fourth.
+    expect(labels[2][0]).toBeLessThan(0.5);
+    expect(labels[3][0]).toBeGreaterThan(0.5);
+  });
+
+  it.each(Object.keys(fixture.models).sort())(
+    "writes each number of %s next to its own stroke, clear of the others",
+    (character) => {
+      const model = fixture.models[character];
+      const strokes = modelStrokes(model);
+      const labels = labelPoints(model);
+
+      labels.forEach((label, index) => {
+        expect(label[0]).toBeGreaterThanOrEqual(0.04);
+        expect(label[0]).toBeLessThanOrEqual(0.96);
+        expect(label[1]).toBeGreaterThanOrEqual(0.04);
+        expect(label[1]).toBeLessThanOrEqual(0.96);
+        const own = distanceToStroke(label, strokes[index]);
+        expect(own).toBeLessThan(0.08);
+        strokes.forEach((stroke, other) => {
+          if (other !== index) expect(distanceToStroke(label, stroke)).toBeGreaterThan(own);
+        });
+        labels.forEach((otherLabel, other) => {
+          if (other !== index) {
+            expect(
+              Math.hypot(label[0] - otherLabel[0], label[1] - otherLabel[1]),
+            ).toBeGreaterThan(0.045);
+          }
+        });
+      });
+    },
+  );
+
+  it("computes the guide of a model once", () => {
+    const model = fixture.models["本"];
+    expect(guideStrokes(model)).toBe(guideStrokes(model));
   });
 });
 
