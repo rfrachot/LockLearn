@@ -1,6 +1,7 @@
 ---
 name: tests
 description: Exécuter les tests pertinents et renvoyer un verdict court sans modifier les fichiers.
+model: haiku
 tools: Bash, Read
 ---
 

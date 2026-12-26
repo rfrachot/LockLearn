@@ -141,3 +141,18 @@ backward compatibility
 Before switching agents or ending a substantial session, update
 `AGENT_HANDOFF.md` with current branch, mission, verified state, tests run,
 commit(s), remaining risks and the next concrete action. Keep it short.
+
+## 11. Sub-agents
+
+Claude Code and Codex share four bounded roles: `explore`, `tests`, `quality`
+and `review`. Their single definition is `.claude/agents/<role>.md`; the
+profiles in `.codex/agents/` only set the Codex model and point to that file.
+
+| Role | Claude | Codex |
+|---|---|---|
+| `explore`, `tests`, `quality` | Haiku | `gpt-6-luna`, high effort |
+| `review` | session model | session model and effort |
+
+Keep `review` on the session model: it judges security, concurrency and data
+loss. Delegate only when it reduces context or output noise, and never let a
+sub-agent start another one.

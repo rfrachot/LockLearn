@@ -1,6 +1,7 @@
 ---
 name: explore
 description: Explorer une question précise du dépôt avec un budget borné et renvoyer chemins, faits et inconnues.
+model: haiku
 tools: Read, Grep, Glob, Bash
 ---
 

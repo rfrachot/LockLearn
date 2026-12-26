@@ -12,7 +12,7 @@ d'entrée Claude très léger.
 
 ## Outils Claude disponibles
 
-- sous-agents : `explore`, `tests`, `quality`, `review` ;
+- sous-agents : `explore`, `tests`, `quality`, `review` (modèles : `AGENTS.md` §11) ;
 - commandes : `/init-projet`, `/mission`, `/handoff`, `/reprise`, `/pr` ;
 - skills : `nouveau-projet`, `revue-pr`, `livraison`, `doc-technique`.
 
