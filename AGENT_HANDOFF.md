@@ -1,976 +1,257 @@
 # AGENT_HANDOFF.md
 
-## Current state
-
-P0.1–P0.7, P1.1–P1.11, P2.1–P2.6 and P3.1–P3.7 are complete. P1 and P2 are
-closed PASS. P3 is in progress; P3.8 — persistent sessions, CAS concurrency and
-cross-client resume — is the next work package.
-
-P1.6 replaces the provisional P0 content table with normalized content schema
-v1 for the P1.1–P1.5 domain: datasets/versions, Concepts, Terms,
-LearningItems, Facets, CardDefinitions, safe ContentBlocks, Tags, Packs,
-PackVersions, prerequisites, confusable groups, explicit ID migrations,
-lifecycle tombstones/history and PackVersion pre-aggregates.
-
-`ContentGenerationBuilder` copies the previous immutable generation, merges
-validated packages one at a time (`main` + one attached package maximum),
-preserves stable rows, rebuilds tombstones/aggregates, and exposes a candidate
-only after schema, integrity, FK, stable-ID, P1.3 payload, migration-coverage and
-aggregate validation.
-
-`ContentGenerationManager` blocks new readers, drains real SQLite reader
-leases, rejects candidates built from a stale parent generation, atomically
-replaces the `current.db` hard link, and keeps a fsynced switch-intent journal
-across the crash boundary. Cancellation and HA unload wait for the executor-side
-switch to finish before reopening/closing the gate. Activated generation files
-are read-only. Failed builds/activations preserve the last-known-good
-generation. The exact unreleased P0 cache schema is rebuilt out-of-place without
-touching `state.db`.
-
-Removed/superseded LearningItems, Facets and CardDefinitions retain their rows
-and current tombstones. Lifecycle history proves that
-`active → removed → active` restores the exact LearningItem ID, Facet IDs,
-`card_definition_id` and `card_key`; user progress remains exclusively in
-`state.db`.
-
-ADR-0013 records schema/version boundaries, bounded merge, activation,
-lease/drain, rollback, tombstones, crash behavior and the no-fan-out decision.
-
-## Branch / commits
-
-- Branch: `feat/p1-content-core`
-- Remote P1.5 closure pulled at start: `9881cfd36b98d245e810b3ad69ceba04124dbaff`
-- P1.6 implementation/tests: `a5e2d11` (`feat(storage): add immutable content generations`).
-- P1.6 ADR/tracking/handoff: `adde1c9` (`docs(storage): close P1.6 generation design`).
-- P1.6 post-review hardening: `f5c2fe7` and verification fix `9ba254d`.
-- P1.6 final verification/handoff closure: the commit containing this handoff.
-- Branch is pushed to GitHub; no PR/merge/tag has been created by this handoff.
-
-## Verification
-
-Final P1.6 verification after post-review hardening on the Ubuntu development checkout:
-
-- `python3 -m ruff format --check .`: pass, 122 files already formatted.
-- `python3 -m ruff check .`: pass.
-- `python3 -m mypy custom_components datasets tests`: pass, 57 source files.
-- `python3 datasets/tools/validate_resources.py`: pass.
-- `python3 -m pytest -q --tb=short`: pass, 157 tests in 2.38 s.
-- Post-review cancellation, stale-parent, rollback-recovery, dataset-ownership
-  and semantic migration regression tests are included in that 157-test run.
-- Earlier HA minimum 2025.2.5 / Python 3.13.15 backend qualification remains
-  recorded from the P1.6 baseline and must be rerun when the compatibility
-  matrix is next exercised.
-
-No frontend files changed. No frontend command was needed for P1.6.
-
-## P1.7 closure
-
-P1.7 upgrades the repository source/license registries to policy schema v2,
-adds centralized field-allowlist/provenance gates, persists exact SourceSnapshot
-and per-object provenance rows in content.db, and reserves an Asset provenance
-boundary without implementing the P1.11 Asset schema.
-
-Final Ubuntu verification after the compatibility remediation:
-- `python3 -m ruff check .`: pass.
-- `python3 -m mypy custom_components datasets tests`: pass, 57 source files.
-- `python3 datasets/tools/validate_resources.py`: pass.
-- `python3 -m pytest -q --tb=short`: pass, 165 tests in 2.54 s.
-- The only remaining issue in that run was one Ruff-format-only wrapping change,
-  applied by the subsequent style commit without semantic changes.
-
-ADR-0014 records the source/snapshot/provenance/license-scope decision.
-
-## P1.8 closure
-
-P1.8 adds build-time-only streaming adapters for the recommended source set,
-canonical normalized JSONL, a DatasetRecipe boundary, bounded fetches, exact
-SourceSnapshot hashing, complete signed manifest v2 provenance, deterministic
-semantic content hashing, Ed25519 package signing and external ZIP checksums.
-
-`.github/workflows/datasets.yml` performs weekly lightweight source checks and
-manual builds. Raw upstream downloads remain under ignored/temporary paths and
-are never committed or uploaded as release assets. GitHub Release creation is
-gated by a changed `canonical_content_hash`.
-
-No production source corpus, signing private key, Japanese Starter recipe or
-production build config is committed. The latter recipe/config belongs to P1.10.
-
-Final Ubuntu verification after the P1.8 style/type remediation:
-
-- `python3 -m ruff format --check .`: pass, 133 files already formatted.
-- `python3 -m ruff check .`: pass.
-- `python3 -m mypy custom_components datasets tests`: pass, 65 source files.
-- `python3 datasets/tools/validate_resources.py`: pass.
-- `python3 -m pytest -q --tb=short`: pass, 181 tests in 2.79 s.
-
-ADR-0015 records the offline ETL/release boundary.
-
-## Remaining risks / next action
-
-- P1.11 owns full Asset metadata and serving; P1.6 stores only P1.3 stable media
-  references in validated payload JSON.
-- Applying validated stable-ID mappings transactionally to future user-state
-  tables belongs with the released `state.db` schema; P1.6 prevents incomplete
-  item/facet mappings from activating.
-
-P1.6–P1.11 are closed PASS. The signed-starter P1 exit gate is satisfied and
-the full P1 content/data-supply-chain phase is complete. Next concrete action:
-begin P2.1 state.db foundation and application repositories.
-
-
-## P1.9 closure
-
-P1.9 adds a local DatasetManager for official prebuilt artifacts. Remote release
-catalogs are discovery-only and cannot authorize content: installation requires
-bounded download, external SHA/size match, bundled-host allowlist, Ed25519
-signature, compatibility, source/license policy, SQLite/package validation and
-a validated full-generation build before P1.6 atomic activation.
-
-The HACS integration bundles runtime copies of source/license policy plus empty
-official dataset/public-key registries. P1.10 owns the first production dataset
-definition and public signing key; no private key or raw corpus is bundled.
-
-One UpdateEntity is supported per official dataset. Installed state loads
-without network access. Repairs cover catalog failure, install/verification
-failure and stale sources. PackVersions are retained across updates; explicit
-dataset removal refuses PackVersions referenced by persistent track state.
-
-Synthetic P1.9 tests cover signed install, v1→v2 update, pack-version retention,
-rollback, checksum failure, failure after a valid install, explicit removal
-guards, repair recovery and artifact-host allowlisting.
-
-Final Ubuntu verification after the P1.9 fixture/style remediation:
-
-- `python3 -m ruff format --check .`: pass, 138 files already formatted.
-- `python3 -m ruff check .`: pass.
-- `python3 -m mypy custom_components datasets tests`: pass, 69 source files.
-- `python3 datasets/tools/validate_resources.py`: pass.
-- `python3 -m pytest -q --tb=short`: pass, 188 tests in 3.10 s.
-
-ADR-0016 records the runtime trust/update boundary.
-
-
-## P1.10 closure
-
-P1.10 adds the actual bundled `Japanese Starter 1.0.0` product required by
-the first-run spec. It contains 120 LockLearn-authored LearningItems and 240
-CardDefinitions covering basic hiragana, basic katakana, a small yōon sample
-and 20 complete Japanese words with contextualized readings. It deliberately
-contains no isolated ON/KUN cards.
-
-The source is `locklearn:original` first-party editorial content under
-CC BY-SA 4.0. Source JSONL, DatasetRecipe and build config remain in the
-repository. The signed ZIP is bundled under
-`custom_components/locklearn/datasets/bundled/` and is 178478 bytes.
-
-Fresh runtime setup installs the bundle without any network request. It goes
-through the same P1.9 checksum, Ed25519, manifest, source/license, SQLite,
-generation-build and atomic-activation path as downloaded official content.
-Existing installations are not downgraded. Corrupt bundle validation produces
-the normal persistent install Repair and preserves last-known-good content.
-
-The immutable 1.0.0 package was signed on an ephemeral GitHub Actions runner.
-Only public key `locklearn-starter-2026-01` remains and is marked deprecated;
-the private key and one-shot signing workflow were destroyed/removed after the
-artifact was committed. Future builds therefore require a new reviewed key and
-dataset version.
-
-Tests cover semantic recipe output, real bundled signature validation, first-run
-offline activation, query, idempotent bootstrap, rollback/reinstall, real HA
-setup bootstrap and corrupt-bundle Repair behavior.
-
-ADR-0017 records the bundled starter and signing lifecycle.
-
-Final P1.10 verification:
-- local Ubuntu: mypy PASS (72 source files), resource registries PASS,
-  pytest PASS (192 tests in 3.54 s); Ruff reported only formatting/lint issues.
-- follow-up GitHub closure gate after the exact Ruff fixes: Ruff format PASS,
-  Ruff lint PASS, mypy PASS, resource registries PASS and full pytest PASS.
-
-P1.10 is closed PASS and the signed-starter P1 exit gate is satisfied. Next
-concrete action: implement P1.11 Asset schema.
-
-
-## P1.11 closure
-
-P1.11 completes the media-ready Asset contract without pulling renderer work
-into the V1 critical path.
-
-Content schema v2 now represents signed public dataset media through
-`assets_metadata` and `facet_assets`. Asset metadata includes stable
-`asset_id`, dataset ownership, image/audio kind, normalized package-relative
-path, exact SHA-256 and byte size, MIME type, image dimensions where required,
-asset-scope license and attribution.
-
-The build pipeline accepts explicit BuildAssetInput records, derives hashes and
-sizes from the exact bytes, adds media members under `assets/`, records Asset
-provenance/license metadata in SQLite and includes every asset in the signed
-manifest. Package validation binds manifest Asset payloads back to
-`assets_metadata` exactly.
-
-Facet kinds and ContentBlock kinds reserve `image` and `audio` semantics now.
-Media ContentBlocks use the closed payload shape `{"asset_id": ...}`; validators
-require same-dataset, matching-kind Asset references. No renderer was added.
-
-Runtime DatasetManager extracts public media into a reconstructible content
-cache and `async_resolve_public_asset()` rechecks size and SHA-256 before
-returning a local path. This resolver only exposes assets present in the active
-signed public content generation. Private user uploads, annotations and
-export/import attachments remain a separate future state/private-storage and
-authenticated-serving boundary.
-
-Content schema v1 compatibility is retained for the already-signed asset-free
-Japanese Starter 1.0.0; new content builds use schema v2.
-
-Final P1.11 GitHub technical gate on head
-`4511d40d5c2318a9a177c5aa366316cca8c80da6`:
-
-- `python -m ruff format --check .`: pass, 145 files already formatted.
-- `python -m ruff check .`: pass.
-- `python -m mypy custom_components datasets tests`: pass, 75 source files.
-- `python datasets/tools/validate_resources.py`: pass.
-- `python -m pytest -q --tb=short`: pass, 202 tests in 10.24 s.
-
-ADR-0018 records the public dataset Asset/private-export media boundary.
-
-P1 is now complete. Next concrete action: P2.1.
-
-
-## P2.1 closure
-
-P2.1 upgrades persistent user state from the P0 spike schema to state schema v2.
-The schema now reserves the complete V1 state surface for profiles/members,
-tracks and PackVersion pins, card/content rules, notification targets, lazy
-progress, review events, annotations, sessions/items/answers, exam attempts,
-scheduler config/materialized slots, notification interactions, stats and
-settings.
-
-No SQL FK crosses into content.db. New PackVersion and card references are
-validated against the active content generation in repository code, and
-`async_cross_domain_integrity_issues()` audits PackVersion/card references
-already stored in state. Progress remains lazy: Profile/Track creation never
-pre-populates card rows.
-
-The v1→v2 migration checkpoints WAL, creates a coherent
-`state.db.pre-migration-v1.bak`, builds a complete v2 candidate out-of-place,
-copies the existing P0 session/session-answer/progress/audit rows inside one
-transaction, validates integrity/FKs, checkpoints the candidate and atomically
-switches state.db. A migration failure preserves the original DB and backup.
-
-Application repositories now expose persistence primitives for Profile, Track
-and explicit PackVersion pinning, lazy Progress creation and deterministic JSON
-settings. P2.2/P2.3 retain ownership of onboarding and ACL policy; P2.4 owns the
-full Track configuration behavior.
-
-P0 WebSocket session probes remain compatible with their temporary
-`p0-probe:*` identity until P2.2 replaces that boundary with real Profile/HA
-user mapping.
-
-Final P2.1 GitHub verification:
-
-- `python -m ruff format --check .`: pass, 148 files already formatted.
-- `python -m ruff check .`: pass.
-- `python -m mypy custom_components datasets tests`: pass, 77 source files.
-- `python datasets/tools/validate_resources.py`: pass.
-- `python -m pytest -q --tb=short`: pass, 206 tests in 13.70 s.
-
-ADR-0019 records the state.db v2 and migration boundary.
-
-P2.1 is closed PASS. Next concrete action: P2.2 Profiles, presets and HA-user
-mapping.
-
-
-## P2.2 closure
-
-P2.2 adds a ProfileService over the P2.1 repositories. Profile identity is a
-LockLearn UUID/string generated independently from Home Assistant user IDs.
-Initial ownership is stored in profile_members and profile + initial owners are
-inserted in one writer transaction.
-
-Presets child/standard/intensive/custom now provide mutable initial settings.
-The V1 card-introduction defaults remain 3/8/15 for child/standard/intensive;
-session length, daily push budget and quiet hours are initial values only and
-can be overridden. Reserved _locklearn_* keys cannot be injected through user
-settings.
-
-Personal-profile onboarding is idempotent for one HA user and never reuses the
-HA user ID as profile_id. Child/shared profiles can have multiple HA owners and
-need no dedicated HA account.
-
-Home Assistant ConfigFlowContext has no authenticated user identity. Therefore
-the existing "create personal profile" config-flow value remains a preference;
-P2.6 authenticated bootstrap will call the idempotent ProfileService rather than
-guessing an owner during config-entry setup.
-
-New tests in tests/backend/test_profiles.py cover personal mapping/idempotence,
-child profiles with two owners, mutable preset defaults, invalid identity input,
-and protection of internal settings markers.
-
-the maintainer's local gate after pulling `80825c9` reported:
-- `python3 -m ruff format --check .`: only two formatting diffs, in
-  `core/profiles.py` and `test_profiles.py`.
-- `python3 -m ruff check .`: PASS.
-- `python3 -m mypy custom_components datasets tests`: PASS, 79 source files.
-- `python3 datasets/tools/validate_resources.py`: PASS.
-- `python3 -m pytest -q --tb=short`: PASS, 210 tests in 4.12 s.
-
-The exact Ruff-recommended formatting changes were then applied. P2.2 is closed
-PASS; the next combined gate will revalidate those formatting-only edits together
-with P2.3.
-
-No PR, merge or tag has been created.
-
-
-## P2.3 implementation pending verification
-
-P2.3 adds `ProfileACLService` as the single backend profile authorization
-authority. The V1 role matrix is encoded as owner/editor/viewer permissions:
-owners have full profile rights; editors can read, edit tracks/planning, answer
-and manage progress; viewers are read-only; outsiders have no profile access.
-
-Normal profile listings and direct profile visibility are membership-filtered.
-Direct visibility returns the same absence result for nonexistent and
-unauthorized profiles. Home Assistant admin state is deliberately not accepted
-as an ACL bypass input.
-
-ACL membership mutations are owner-only. Repository writes protect the final
-owner transactionally inside the single SQLite writer, preventing concurrent
-remove/demote races from orphaning a profile.
-
-`PERMISSIONS.md`, `PRIVACY.md`, and `SECURITY.md` now document the role
-matrix, backend-authority rule, HA-admin separation, HA entity/event privacy
-caveat, shared-child profiles, Companion boundary and backup/export privacy.
-
-New tests in `tests/backend/test_acl.py` cover the complete role matrix,
-negative outsider access, non-bypass by an HA-admin identity, owner-only ACL
-mutation, and final-owner preservation. Profile CRUD/WebSocket endpoint-specific
-negative authorization tests remain P2.6 scope because those endpoints do not
-exist yet.
-
-Next required local gate:
-- python3 -m ruff format --check .
-- python3 -m ruff check .
-- python3 -m mypy custom_components datasets tests
-- python3 datasets/tools/validate_resources.py
-- python3 -m pytest -q --tb=short
-
-If PASS, close P2.3 and begin P2.4 Track configuration, pack pinning and card
-rules.
-
-
-## P2.3 closure
-
-the maintainer's local P2.3 gate reported:
-- Ruff format: only mechanical formatting diffs in the ACL repository/test.
-- Ruff lint: one import-order issue in test_acl.py.
-- mypy: PASS, 81 source files.
-- resource registries: PASS.
-- pytest: PASS, 214 tests in 4.21 s.
-
-The exact Ruff formatting/import corrections were applied. No semantic ACL code
-changed after the passing type/resource/test gate. P2.3 is closed PASS.
-
-## P2.4 implementation pending verification
-
-P2.4 adds TrackService over the P2.1 state repositories and the immutable P1
-content catalog. Track identity remains user state and is distinct from Pack
-identity.
-
-Track creation now:
-- pins one explicit active PackVersion;
-- stores source/target language preferences and priority;
-- resolves direction preferences to exact active CardDefinitions;
-- supports explicit card-key selection;
-- respects pack-owned disabled-by-default card rules for broad direction
-  resolution;
-- persists exact prompt/answer facet card rules;
-- persists non-negative relative content weights;
-- writes Track + PackVersion pin + card rules + weights atomically.
-
-Pack updates are previewable and deliberate. Activating a newer content
-generation does not alter an existing Track pin. The service computes
-added/removed/changed LearningItem buckets and only changes the pin through an
-explicit integrate call. Direction-mode rules are regenerated against the new
-PackVersion; explicit-card mode refuses integration if a selected card
-disappeared instead of silently dropping the learner's choice.
-
-ADR-0020 records the Track/Pack/card-rule boundary.
-
-New tests in tests/backend/test_tracks.py cover direction resolution, explicit
-selection validation, content weights, stable pinning across content updates,
-preview diffs and explicit integration.
-
-Next required local gate:
-- python3 -m ruff format --check .
-- python3 -m ruff check .
-- python3 -m mypy custom_components datasets tests
-- python3 datasets/tools/validate_resources.py
-- python3 -m pytest -q --tb=short
-
-If PASS, close P2.4 and begin P2.5 learning quotas, goals and load forecast.
-
-
-## P2.4 closure
-
-the maintainer's local P2.4 gate reported:
-- Ruff format: only two mechanical formatting diffs in repositories.py and
-  test_tracks.py.
-- Ruff lint: PASS.
-- mypy: PASS, 83 source files.
-- resource registries: PASS.
-- pytest: PASS, 218 tests in 4.46 s.
-
-The exact Ruff-recommended formatting changes were applied. No semantic Track
-code changed after the passing type/resource/test gate. P2.4 is closed PASS.
-
-## P2.5 implementation pending verification
-
-P2.5 adds LearningPlanService. Track planning now persists card-based new/review
-quotas plus optional target_date, target_coverage and target_retention. The
-standard profile preset's max_new_per_day_cards value is consumed directly;
-child/standard/intensive therefore keep the spec-defined 3/8/15 new-card
-defaults.
-
-The spec does not define numeric preset defaults for max_reviews_per_day_cards.
-P2.5 deliberately requires an explicit review ceiling instead of inventing one.
-
-Forecasting counts selected CardDefinitions rather than LearningItems and
-reports:
-- selected/introduced/remaining target cards;
-- required and planned new cards/day;
-- review load/day around 3 weeks and 3 months;
-- current due backlog;
-- notification-deliverable versus active-session card load;
-- goal/review-capacity feasibility and machine-readable warnings.
-
-The review forecast is deterministic and explainable: it uses the V1 base
-long-review intervals 1/3/7/14/30/60 days, accumulated in sequence, and reports
-a seven-day average ending at each horizon. It assumes successful reviews and
-does not pretend to predict future lapses, leeches, difficulty changes or
-jitter. target_retention is persisted as goal metadata; actual retention policy
-belongs to P3.
-
-ADR-0021 records this boundary. New tests in tests/backend/test_planning.py
-cover CardDefinition counting, profile-preset new quotas, target infeasibility,
-review forecast horizons, notification capacity splitting and warnings.
-
-Next required local gate:
-- python3 -m ruff format --check .
-- python3 -m ruff check .
-- python3 -m mypy custom_components datasets tests
-- python3 datasets/tools/validate_resources.py
-- python3 -m pytest -q --tb=short
-
-If PASS, close P2.5 and begin P2.6 Profiles/tracks WebSocket CRUD and errors.
-
-
-## P2.5 closure
-
-the maintainer's local P2.5 gate reported:
-- Ruff format: one mechanical wrapping diff in test_planning.py.
-- Ruff lint: PASS.
-- mypy: PASS, 85 source files.
-- resource registries: PASS.
-- pytest: PASS, 222 tests in 4.61 s.
-
-The exact Ruff-recommended formatting change was applied. No semantic planning
-code changed after the passing type/resource/test gate. P2.5 is closed PASS.
-
-## P2.6 implementation pending verification
-
-P2.6 replaces the profile/track management gap with authenticated Home Assistant
-WebSocket surfaces.
-
-Bootstrap now consumes the config-entry personal-profile preference only after
-an authenticated HA user exists. Personal-profile creation is idempotent and
-keeps Profile identity independent from HA user identity.
-
-Implemented P2 WebSocket surfaces:
-- profiles list/create/update/delete/share;
-- tracks list/create/update/delete/integrate_pack_update;
-- packs/list and datasets/list;
-- existing bootstrap/session/operation/admin commands remain registered.
-
-All P2 collection endpoints use a server-bounded limit (max 100) plus cursor.
-Profile listing is ACL-filtered before pagination. Private profile/track access
-returns not_found when the caller cannot see the owning profile; a visible
-viewer receives forbidden for mutations. This avoids using normal API errors as
-a private-profile existence oracle.
-
-Profile update/delete/share and Track list/create/update/delete/integration
-recheck backend ACL on every request. HA admin status is not a profile ACL
-bypass. Track reconfiguration preserves explicit-card mode unless the caller
-explicitly replaces the card selection; direction-mode updates resolve exact
-CardDefinitions again.
-
-Profile/Track deletion explicitly cleans non-FK private state in addition to the
-state.db cascade-owned rows. Track configuration updates replace metadata, card
-rules and content weights atomically.
-
-Pack and dataset list surfaces expose only public installed-content metadata from
-the active immutable content generation.
-
-New tests in tests/backend/test_websocket_crud.py cover:
-- authenticated personal-profile bootstrap;
-- Profile CRUD visibility and bounded pagination;
-- private-profile not_found semantics;
-- viewer forbidden semantics for Profile mutations;
-- Track CRUD, PackVersion integration and catalog list surfaces;
-- negative ACL checks for Track list/create/update/delete/integrate.
-
-The existing ACL matrix gained an explicit owner-only EDIT_PROFILE permission.
-
-Next required local gate:
-- python3 -m ruff format --check .
-- python3 -m ruff check .
-- python3 -m mypy custom_components datasets tests
-- python3 datasets/tools/validate_resources.py
-- python3 -m pytest -q --tb=short
-
-If PASS, close P2.6 and the P2 exit gate, then begin P3.1 ReviewEvent audit log
-and progress projection.
-
-
-## P2.6 / P2 closure
-
-the maintainer's final local P2 gate reported:
-- Ruff format: only mechanical formatting diffs in websocket.py, tracks.py and
-  test_websocket_crud.py.
-- Ruff lint: PASS.
-- mypy: PASS, 86 source files.
-- resource registries: PASS.
-- pytest: PASS, 224 tests in 5.41 s.
-
-The exact Ruff-recommended formatting changes were applied. No semantic P2 code
-changed after the passing lint/type/resource/test gate. P2.6 and the complete P2
-exit gate are closed PASS.
-
-## P3.1 implementation pending verification
-
-P3.1 establishes ReviewEvent as the canonical append-only learning audit source
-without pulling P3.2/P3.3 state-transition policy into scope.
-
-New ReviewEvent persistence records:
-- exact profile/track/LearningItem/prompt facet/answer facet/card_key identity;
-- mode, question type, result, hint/retrieval flags and signal quality;
-- policy_version, dataset_generation and normalization_version;
-- complete pre_state_snapshot and post_state_snapshot;
-- independent presentation_to_answer_ms and delivery_to_action_ms;
-- optional session/notification linkage;
-- created_at_utc plus historical local_date/timezone_name/utc_offset_minutes.
-
-ReviewEvent append and progress post-state materialization share one SQLite
-writer transaction. Snapshot identity must match the event before persistence.
-Progress remains keyed by Profile + Track + CardDefinition.
-
-Integrity rebuild can clear a selected progress scope and restore the latest
-historical post-state snapshot per card in stable created_at_utc/id order. This
-is a historical integrity rebuild, not an algorithmic recompute under a newer
-ReviewPolicy; that distinction remains P3.12 scope.
-
-The ReviewEvent service derives historical local date/offset from the Profile
-timezone at event time. Notification delivery latency is stored independently
-and never substituted for cognitive answer latency.
-
-ADR-0022 records the audit/projection boundary. New tests in
-tests/backend/test_review_events.py cover atomic materialization, latency
-separation, version metadata, historical timezone fields and progress rebuild.
-
-Next required local gate:
-- python3 -m ruff format --check .
-- python3 -m ruff check .
-- python3 -m mypy custom_components datasets tests
-- python3 datasets/tools/validate_resources.py
-- python3 -m pytest -q --tb=short
-
-If PASS, close P3.1 and begin P3.2 introduction and learning-step state machine.
-
-
-## P3.1 closure
-
-the maintainer's local P3.1 gate is fully green:
-- Ruff format: PASS, 165 files already formatted.
-- Ruff lint: PASS.
-- mypy: PASS, 88 source files.
-- resource registries: PASS.
-- pytest: PASS, 226 tests in 5.53 s.
-
-P3.1 is closed PASS.
-
-## P3.2 implementation pending verification
-
-P3.2 adds a pure LearningStateMachine with the V1 short-step timing contract:
-- new cards first enter an explicit introduction/exposure transition;
-- introduction sets mode=introduction and retrieval_occurred=false;
-- first exposure cannot increment a verified failure;
-- learning uses 1/10/60 minute short steps;
-- relearning uses 10/60 minute short steps;
-- any short-step failure resets the current short sequence and always schedules
-  a strictly positive delay, so immediate working-memory retest is impossible.
-
-Short-step completion emits ready_for_long_review=true but deliberately leaves
-the state in learning/relearning with no short next_due. P3.3 owns the actual
-long-review state/box/interval transition. P3.4 owns mapping UI/quiz signals to
-success/failure strength, and P3.9 owns actual interleaving/session selection.
-
-ADR-0023 records these boundaries. New tests in
-tests/backend/test_learning_state_machine.py cover introduction semantics,
-1/10/60 learning, 10/60 relearning, failure reset/no-immediate-retest,
-graduation handoff and invalid state/configuration.
-
-Next required local gate:
-- python3 -m ruff format --check .
-- python3 -m ruff check .
-- python3 -m mypy custom_components datasets tests
-- python3 datasets/tools/validate_resources.py
-- python3 -m pytest -q --tb=short
-
-If PASS, close P3.2 and begin P3.3 ReviewPolicy V1 core.
-
-
-## P3.2 closure
-
-the maintainer's local P3.2 gate reported:
-- Ruff format: only two mechanical formatting diffs in core/learning.py and
-  test_learning_state_machine.py.
-- Ruff lint: PASS.
-- mypy: PASS, 90 source files.
-- resource registries: PASS.
-- pytest: PASS, 231 tests in 5.48 s.
-
-The exact Ruff-recommended formatting changes were applied. No semantic P3.2
-behavior changed after the passing lint/type/resource/test gate. P3.2 is closed
-PASS.
-
-## P3.3 implementation pending verification
-
-P3.3 adds ReviewPolicyV1 as the deterministic long-review policy boundary.
-
-The policy uses V1 boxes and nominal intervals:
-- box 1: 8 h;
-- box 2: 1 day;
-- box 3: 3 days;
-- box 4: 7 days;
-- box 5: 14 days;
-- box 6: 30 days;
-- box 7: 60 days.
-
-Successful long reviews advance by at most one box. The next interval combines
-the target-box base interval, bounded difficulty_factor and deterministic
-SHA-256-derived jitter. The jitter seed uses card_key + policy_version +
-target_box + historical verified-attempt ordinal, so identical state/history
-produces the same due date.
-
-Elapsed review time is computed from the real last_verified_at_utc timestamp.
-For remembered overdue cards, the effective next interval has a hard floor at
-the demonstrated elapsed retention; deterministic jitter cannot shorten that
-floor.
-
-difficulty_factor is bounded to [0.6, 2.0] and follows the V1 factors:
-- verified failure: x0.85;
-- verified success without hint: x1.05;
-- success with hint: no increase.
-
-Long-review failure applies relapse_penalty=2 boxes, increments verified-wrong
-state, resets the long correct streak and enters the P3.2 relearning sequence
-rather than resetting every card to box zero.
-
-Completing P3.2 short steps is consumed through an explicit graduation method.
-Learning enters long review at box 1; relearning preserves its demoted box floor.
-The short-step streak is reset on graduation so it cannot leak into the long
-review streak.
-
-Mastery is a derived non-terminal label based on box, verified accuracy and time
-since last verified retrieval. It decays with time and never changes scheduling
-state by itself.
-
-All policy time comes from an injected Clock. ReviewPolicy contains no direct
-datetime.now() call. ReviewPolicyV1 is exposed from the runtime for later
-session/signal integration.
-
-ADR-0024 records this long-review policy boundary. New tests in
-tests/backend/test_review_policy.py cover deterministic scheduling, hint
-behavior, bounded difficulty, relapse/relearning, overdue-retention floors,
-mastery decay, short-step graduation and invalid policy/state input.
-
-Next required local gate:
-- python3 -m ruff format --check .
-- python3 -m ruff check .
-- python3 -m mypy custom_components datasets tests
-- python3 datasets/tools/validate_resources.py
-- python3 -m pytest -q --tb=short
-
-If PASS, close P3.3 and begin P3.4 verified-retrieval gate and signal weighting.
-
-
-## P3.3 closure
-
-the maintainer's local P3.3 gate is fully green after the typing/style remediation:
-- Ruff format: PASS, 171 files already formatted.
-- Ruff lint: PASS.
-- mypy: PASS, 92 source files.
-- resource registries: PASS.
-- pytest: PASS, 239 tests in 5.50 s.
-
-P3.3 is closed PASS.
-
-## P3.4 implementation pending verification
-
-P3.4 adds SignalPolicy as the normalization boundary between UI/channel
-interactions and ReviewPolicy.
-
-Signals now distinguish:
-- exposure: neutral, no retrieval;
-- post-retrieval self-assessment: weak, non-verified evidence;
-- verified MCQ: medium verified evidence;
-- verified free-text/cloze/exam retrieval: strong verified evidence;
-- hinted correct retrieval: verified but weak and no difficulty reward;
-- IDK: explicit retrieval failure;
-- unrecognized free-text: neutral, never automatic SRS failure.
-
-A positive self-assessment after the answer was already visible is forced to a
-neutral signal and cannot mutate long-box promotion.
-
-The default verified_gate_box is 2. A promotion targeting a box above that gate
-requires either gate-eligible verified evidence in the current interaction or a
-verified success already accumulated in the current box. Promotion consumes
-that evidence by resetting verified_success_since_box, forcing periodic verified
-retrieval above the gate instead of allowing indefinite weak self-assessment
-promotion.
-
-ReviewPolicy success/failure APIs now accept signal confidence explicitly.
-Non-verified success can support weak scheduling without incrementing verified
-counters. Non-verified negative self-assessment may enter relearning but does
-not apply verified relapse demotion, difficulty penalty or verified-wrong
-counters.
-
-Untrusted shared-device responses are signal_quality=reduced, are not considered
-verified/gate-eligible, and cannot cross the gate alone. Explicitly trusted
-shared-device responses may count as verified evidence.
-
-SignalPolicy has no delivery_to_action_ms input. Notification responsiveness
-therefore cannot influence SRS strength by construction. presentation latency
-also remains outside automatic V1 SRS weighting.
-
-ADR-0025 records this boundary. New tests in tests/backend/test_signal_policy.py
-cover visible-answer blocking, weak progression up to the gate, periodic
-verified refresh, shared-device trust, hint reduction, IDK, unrecognized
-answers and the notification-latency boundary.
-
-Next required local gate:
-- python3 -m ruff format --check .
-- python3 -m ruff check .
-- python3 -m mypy custom_components datasets tests
-- python3 datasets/tools/validate_resources.py
-- python3 -m pytest -q --tb=short
-
-If PASS, close P3.4 and begin P3.5 sibling burial, prerequisites and confusable
-introduction spacing.
-
-
-## P3.4 closure
-
-the maintainer's local P3.4 gate reported:
-- Ruff format: only two mechanical formatting diffs in review_policy.py and
-  signals.py.
-- Ruff lint: PASS.
-- mypy: PASS, 94 source files.
-- resource registries: PASS.
-- pytest: PASS, 250 tests in 5.40 s.
-
-The exact Ruff-recommended formatting changes were applied. No semantic P3.4
-behavior changed after the passing lint/type/resource/test gate. P3.4 is closed
-PASS.
-
-## P3.5 implementation pending verification
-
-P3.5 introduces SelectionConstraintService as an eligibility layer before the
-later P3.9/P4 ranking schedulers.
-
-For new-card candidates, the service evaluates the Track-pinned PackVersion's
-prerequisite_card_keys and unlock_when thresholds against same-Profile/same-Track
-progress. Supported generic metrics are verified_correct_count, mastery and box.
-If a prerequisite is declared without unlock_when, the conservative default is
-one prior exposure (seen_count >= 1).
-
-Sibling CardDefinitions are identified by shared LearningItem identity. The
-latest sibling ReviewEvent controls configurable burial windows:
-- new sibling gap: 1440 minutes by default;
-- review sibling gap: 240 minutes by default.
-
-Learning/relearning short-step cards are deliberately exempt from sibling burial
-so P3.5 cannot starve P3.2 same-day obligations.
-
-ConfusableGroup metadata remains PackVersion-owned. A new LearningItem is blocked
-until min_intro_gap_days has elapsed since the latest first introduction of any
-other item in the same group. Confusable distractors are exposed as eligible only
-for review-state cards; P3.6 still owns actual distractor generation.
-
-The repository also verifies that the candidate card is enabled in the Track's
-card rules before evaluating constraints, preventing arbitrary Pack cards from
-being treated as selectable.
-
-Selection decisions expose deterministic machine-readable reasons and the latest
-blocked_until_utc timestamp. All time comparisons use the injected Clock.
-
-ADR-0026 records the eligibility/ranking boundary and the bare-prerequisite
-semantics. New tests in tests/backend/test_selection_constraints.py cover
-thresholds, bare prerequisites, sibling gaps, learning/relearning exemptions,
-Track overrides, confusable spacing, distractor stability, selected-card
-validation and content-backed repository reads.
-
-Next required local gate:
-- python3 -m ruff format --check .
-- python3 -m ruff check .
-- python3 -m mypy custom_components datasets tests
-- python3 datasets/tools/validate_resources.py
-- python3 -m pytest -q --tb=short
-
-If PASS, close P3.5 and begin P3.6 quiz engine, distractors and corrective
-feedback.
-
-
-## P3.5 closure
-
-the maintainer's final local P3.5 gate reported:
-- Ruff format: one remaining blank-line formatting diff in
-  test_selection_constraints.py.
-- Ruff lint: PASS.
-- mypy: PASS, 96 source files.
-- resource registries: PASS.
-- pytest: PASS, 259 tests in 5.57 s.
-
-The final Ruff-only blank-line fix was applied. No semantic P3.5 behavior changed
-after the passing lint/type/resource/test gate. P3.5 is closed PASS.
-
-
-## P3.6 implementation pending verification
-
-P3.6 adds a deterministic QuizEngine for panel MCQ and grammar cloze-MCQ.
-
-Question construction now:
-- enforces 4–6 answer options;
-- keeps Je ne sais pas as a separate explicit action rather than a guessed option;
-- preserves CardDefinition-provided context hints;
-- marks every question reportable for the later dataset-quality workflow;
-- rotates examples deterministically from example_rotation_index;
-- balances correct-answer position from answer_position_balance;
-- re-samples distractors reproducibly using card_key + presentation_index +
-  answer_id.
-
-Distractor filtering excludes:
-- the correct answer;
-- current LearningItem/sibling answers;
-- same normalized accepted answers;
-- same native-concept answers;
-- explicit synonym relations supplied by candidate metadata;
-- duplicate answer IDs/normalized answers;
-- confusable candidates unless the card is already in review.
-
-Candidate pools are deliberately caller-owned/indexed. QuizEngine never performs
-corpus-wide SQL randomization and contains no ORDER BY RANDOM(). This keeps the
-domain engine independent from storage lookup while still requiring callers to
-narrow large corpora before construction.
-
-Grammar cloze-MCQ is accepted only for grammar cards with an explicit cloze
-prompt, and its distractors are restricted to grammar candidates so the task
-cannot accidentally become vocabulary-reading difficulty.
-
-Outside exam mode, wrong and IDK answers reveal the correct answer immediately.
-Known confusable distractors may attach contrastive feedback. Exam mode records
-the result but suppresses immediate feedback/reveal.
-
-ADR-0027 records these boundaries. New tests in tests/backend/test_quiz_engine.py
-cover option bounds, IDK, safety exclusions, confusable stability,
-presentation resampling, answer-position balance, example rotation, grammar
-cloze filtering, contrastive feedback, exam suppression and invalid
-construction.
-
-Next required local gate:
-- python3 -m ruff format --check .
-- python3 -m ruff check .
-- python3 -m mypy custom_components datasets tests
-- python3 datasets/tools/validate_resources.py
-- python3 -m pytest -q --tb=short
-
-If PASS, close P3.6 and begin P3.7 panel free-text grading and content-quality
-feedback.
-
-
-## P3.6 closure
-
-the maintainer's local P3.6 gate is fully green:
-- Ruff format: PASS, 180 files already formatted.
-- Ruff lint: PASS.
-- mypy: PASS, 98 source files.
-- resource registries: PASS.
-- pytest: PASS, 269 tests in 6.00 s.
-
-P3.6 is closed PASS.
-
-## P3.7 implementation pending verification
-
-P3.7 adds FreeTextGrader with explicit versioned exact, any_of and
-fuzzy_normalized policies.
-
-exact accepts one exact value. any_of accepts exact membership in an explicit
-accepted-answer set. fuzzy_normalized first runs the existing versioned
-NormalizationPolicy and is available only when the policy declares supported
-scripts. V1 fuzzy matching is deliberately conservative: normalized strings of
-length >= 4 may differ by one insertion/deletion/substitution. Diacritic-only
-differences are excluded from this typo tolerance so a normalization policy that
-preserves semantic accents cannot be silently weakened by fuzzy matching.
-
-Every FreeTextGradingResult carries grading_policy_version and
-normalization_version. P3.1 ReviewEvent already persists normalization_version;
-the ReviewEvent test now asserts that field survives round-trip persistence.
-
-A normal unmatched answer is wrong until the user explicitly chooses the
-"Ma réponse devrait être acceptée" recovery action. That conversion produces an
-unrecognized, reportable result whose is_definitive_failure is false.
-SignalPolicy already treats unrecognized as neutral, so no automatic SRS
-failure/demotion is implied.
-
-ContentReportService plus locklearn/content/report implement the feedback path.
-The WebSocket endpoint rechecks Profile ANSWER permission, validates Track
-ownership and the exact active CardDefinition, verifies the card is enabled in
-the Track, and persists a private audit_events content_report payload with the
-raw/normalized answer and grading/normalization versions. The response explicitly
-reports srs_penalized=false.
-
-The content generation stored on the report is backend-owned from the active
-ContentGenerationManager; clients cannot forge it. P3.8 will later persist
-generation identity per presented session question across concurrent content
-switches.
-
-No state schema migration was introduced: V1 requires append-only content
-feedback, not a moderator/status queue. A future moderation workflow can add a
-dedicated table through an explicit migration if needed.
-
-ADR-0028 records these boundaries. New tests cover exact/any_of,
-script-aware fuzzy normalization, semantic diacritics, recoverable unrecognized
-grading, no progress mutation from reports, report persistence, WebSocket ACL
-and normalization-version persistence.
-
-Next required local gate:
-- python3 -m ruff format --check .
-- python3 -m ruff check .
-- python3 -m mypy custom_components datasets tests
-- python3 datasets/tools/validate_resources.py
-- python3 -m pytest -q --tb=short
-
-If PASS, close P3.7 and begin P3.8 persistent sessions, CAS concurrency and
-cross-client resume.
-
-
-## P3.7 closure
-
-the maintainer's local P3.7 gate is fully green after the final typing/style remediation:
-- Ruff format: PASS, 185 files already formatted.
-- Ruff lint: PASS.
-- mypy: PASS, 102 source files.
-- resource registries: PASS.
-- pytest: PASS, 274 tests in 6.13 s.
-
-P3.7 is closed PASS. The long-lived feat/p1-content-core branch is ready to
-merge into main before P3.8 starts on a dedicated sessions branch.
+## Mission F04 — audit et correction consolidés (2026-10-11)
+
+- Branche : `docs/f04-event-outbox-contract`, PR #16 vers
+  `chore/self-hosted-ci`; aucun merge/tag/release effectué.
+- Corrections : reprise déterministe au point temporel du `ReviewEvent`,
+  capture durable des métadonnées/réglages de livraison, contexte de trigger
+  reconstructible, rollback strict si l’intention outbox manque, et tests des
+  frontières commit/payload/émission/acquittement/concurrence/migration.
+- Validations locales de cette passe : Ruff format/check, mypy (189 fichiers),
+  ressources, schémas, contrats docs, release smoke, 561 pytest, frontend
+  lint/typecheck, 69 Vitest, no-polling, build, bundle, 10 Playwright E2E et
+  capture de documentation — toutes vertes. Les deux scénarios de récupération
+  à 205 événements passent, avec et sans contexte initial invalide. Un
+  avertissement ZIP du test de profil hostile reste attendu.
+- Garantie réelle : persistance atomique de l’intention avec le résultat
+  pédagogique et reprise at-least-once ; exactement une fois impossible à
+  garantir entre publication HA et acquittement SQLite. Les consommateurs
+  doivent dédupliquer par `event_id` + type d’événement.
+- Résidu connu : `npm audit` signale une vulnérabilité haute de développement
+  dans `source-map-js@1.2.1` via Vite/PostCSS; `npm audit --omit=dev` est propre.
+- Prochaine action : créer le commit consolidé, pousser la branche de la PR et
+  suivre les huit jobs CI sur le SHA final. Ne pas fusionner.
+
+## Mission and branch
+
+Beta.5 field validation on `feat/beta5-no-dead-end-v03`. The required initial
+origin SHA was `6cf8e706350c21988cc34fc4cfe4c37a86ea6470`. The maintainer
+authorized push, CI dispatch and deployment to the real HAOS test instance.
+No tag, merge or release was created.
+
+## Verified state
+
+- Final local/origin/deployed code SHA: `347d52942db7aef2db446b0028f1e72bfd4e35b6`.
+- Local gates: Ruff format/check, mypy, 524 pytest, resource validation,
+  frontend lint/typecheck, 66 Vitest, no-polling, build, bundle check and
+  10 Playwright E2E all passed. One expected duplicate ZIP warning remains.
+- CI run `37132279110` is green 8/8 at the exact final SHA: frontend,
+  backend-quality, frontend-e2e, HA latest stable smoke, HA minimum,
+  dataset-contracts, home-assistant-validation and HA current-harness.
+- Pre-deploy backup: `PRE_BETA5_FIELD_FIX_347D5294`, backup ID `e2de12eb`,
+  job ID `d63fb779470c41cba84b571f68e935ba`. HA is 2026.7.4.
+- 89 text files were synchronized through the File Editor and SHA-256
+  verified; the deployed panel bundle is 298490 bytes and SHA-256
+  `3514b64d86a558bbdd915231d4b1a2d9eb2aa7c79e221651aab008d940834c4e`.
+  The bundled ZIP presence/size also matched; its binary hash was not
+  readable through the File Editor text API.
+- One LockLearn config entry is `loaded`; bootstrap is backend
+  `1.0.0-beta.3`, frontend protocol 3, panel `/locklearn`; storage reports
+  schema 5, WAL, integrity `ok`, zero FK violations and readers off the HA
+  event loop. No LockLearn error/critical logs are present.
+- Temporary SSH and File Editor add-ons used for synchronization were stopped
+  after cleanup.
+
+## Real HA qualification
+
+- Known-already Undo: PASS. The target card moved to review/`known_already`,
+  public `locklearn/progress/undo_last` returned target and compensation event
+  IDs, restored `new`/box 0/active with all verified counters zero, and removed
+  the card from `known_pending`. The session and answer history persisted after
+  HA restart.
+- Identical concurrent CAS: PASS. Two independent clients submitted the same
+  valid Review answer; both returned the canonical version 2 snapshot, while
+  session answers and storage answer count increased exactly once.
+- Conflicting concurrent CAS: PASS. A `known_already` and an `introduce`
+  answer raced from version 1; exactly one won, the other returned
+  `locklearn/stale_session`, and the final session contained one answer.
+- P3.8 public-API qualification: PASS for bootstrap, card identity/dataset
+  pinning, CAS, Undo, reconnect, config-entry reload and storage health.
+- Calibration/Quiz smoke: PASS. Real HA returned active sessions with 20 and
+  4 questions respectively. Real mobile viewport and browser-console checks
+  were not repeated in this deployment; local Playwright E2E remains green.
+
+## Next action
+
+No further code action is required for this mission. Do not tag, merge or
+publish. If continuing field work, use the existing QA data and backup above;
+do not edit the HA state database directly.
+
+## Mission Luna — self-hosted CI (2026-10-09)
+
+- Branch pushed: `chore/self-hosted-ci`; commits `f4b6cdd` and `c569c03`.
+- Workflows migrated to `[self-hosted, locklearn-dev]`; no `pull_request`, no
+  `ubuntu-latest`, local pip/npm/Playwright caches, `npm ci`, explicit timeouts,
+  unchanged CI checks and HA matrices.
+- GitHub run `37980538917` is queued with all 8 jobs and no assigned runner;
+  this is intentional fail-closed behavior while the dedicated runner account
+  is unavailable.
+- GitHub state: public repository, default token read, `main` protected with
+  one approving review for non-admin pushes, `dataset-release` environment
+  created with protected-branch policy and self-review prevention.
+- Local verification before review correction: Ruff, mypy, resource/schema
+  validation, 546 pytest, frontend lint/typecheck, 69 Vitest, no-polling,
+  build and bundle all pass; expected duplicate ZIP warning remains.
+- VM inspection: 12 vCPU, ~64 Gio RAM, four ThermalTwin runners active under
+  `tt-runner`, no LockLearn runner installed. Root provisioning is blocked by
+  interactive sudo authentication; do not reuse `tt-runner` or the interactive
+  maintainer account.
+- Dataset signing is NON TESTÉE: no repository/environment signing secret is
+  configured. Next action is root installation of `ll-runner` plus two user
+  systemd runners, environment secret setup, then rerun the pushed CI and add
+  real URLs/resource measurements to `docs/development/self_hosted_ci.md`.
+
+## Mission Luna — review correction (2026-10-09)
+
+- The review correction is prepared locally on `chore/self-hosted-ci`: all
+  Python jobs in `ci.yml` and `datasets.yml` create a fresh venv below
+  `RUNNER_TEMP` while retaining the `ll-runner` pip cache.
+- `scripts/bootstrap-self-hosted-ci.sh` is auditable, idempotent, secret-free
+  and pins the runner archive/version checksum. It provisions `ll-runner`,
+  rootless Docker on its private user socket, two user-systemd runners and
+  system prerequisites without stopping or reconfiguring ThermalTwin.
+- Commits `449e3b3` (`fix(ci): isolate self-hosted Docker and Python jobs`),
+  `8d8d1ba` (`fix(ci): relax incompatible user runner sandbox`), `3808af2`
+  (`fix(ci): allow user runner workspace extraction`), `9fc905b` (`fix(ci):
+  reload runner units during bootstrap`), `5d7894d` (`fix(ci): remove
+  unsupported user runner namespace`), `295bb9e` (`fix(ci): remove
+  incompatible runner seccomp filters`), `447d601` (`fix(ci): repair
+  persistent runner ownership`), `49b1eeb` (`fix(ci): isolate frontend caches
+  per job`), `4aaccc9` (`fix(ci): use job-local frontend caches`) and
+  `8164989` (`fix(ci): pass Playwright cache to E2E`) and `a64b054`
+  (`docs(ci): record self-hosted validation`) are pushed to
+  `origin/chore/self-hosted-ci`; neither is merged.
+- Bootstrap attempt created `ll-runner`, rootless Docker and both runner
+  registrations, but the user units failed before `run.sh` with systemd
+  `218/CAPABILITIES` because `ProtectKernelTunables/Modules/ControlGroups` are
+  incompatible with this unprivileged user manager. Commit `8d8d1ba`
+  (`fix(ci): relax incompatible user runner sandbox`) removes only those three
+  directives; Docker rootless remained active and ThermalTwin was untouched.
+- GitHub run `37996347933` failed during action extraction with tar
+  `open/mkdir impossible: Fonction non implantée`, before checkout or project
+  checks. Removing `ProtectKernel*`, `ProtectSystem` and `PrivateTmp` was done
+  progressively in the pushed commits above; `9fc905b` also makes a bootstrap
+  rerun restart active units so updated unit files are applied.
+- The bootstrap was rerun with the pre-`5d7894d` script, bringing
+  `locklearn-dev-1` and `locklearn-dev-2` online. Run `37997056188` then failed
+  with the same tar error, so it is not evidence against the latest unit file:
+  the services still contained `PrivateTmp=yes` at that time.
+- After fetching `5d7894d`, rerun the same bootstrap command. Existing runner
+  registrations are reused and no new registration token should be needed.
+- Run `37997974726` after that bootstrap still failed during action extraction;
+  the active runner processes showed `Seccomp: 2` with five filters. Commit
+  `295bb9e` removes the remaining `RestrictSUIDSGID` and
+  `RestrictAddressFamilies` directives; the service must be restarted by the
+  bootstrap before the next real validation.
+- Run `38007541290` on `295bb9e` passed checkout, rootless Docker actions and
+  per-job venv creation, but exposed two persistent-runner regressions:
+  root-owned npm cache entries and a shared root-owned `/tmp/locklearn-private`
+  namespace. Commit `447d601` repairs cache ownership during bootstrap and
+  namespaces private transfer storage by runtime UID. Targeted local tests
+  pass (`13 passed`).
+- Run `38008800110` on `8164989` is green 8/8. It validates checkout, Docker
+  rootless actions, job-local Python environments, pip cache reuse, frontend
+  npm/Playwright isolation, E2E, datasets, backend and all three HA lanes.
+- Run `38009278189` on `a64b054` is also green 8/8 after the documentation
+  update; all normal CI controls remain green on the final branch head.
+- Post-correction local checks: Ruff format/check, mypy, resource/schema
+  validation, release/documentation contracts, 546 pytest, frontend
+  typecheck/tests/no-polling/build/bundle all pass. The expected duplicate ZIP
+  warning remains.
+- Bootstrap isolation is validated: `ll-runner` has no rootful
+  `docker`/`sudo` membership, rootless Docker is active on its private socket,
+  both GitHub runners are online, and the full ordinary CI run is green.
+  Dataset signing remains NON TESTÉE because the signing key is unavailable.
+- No merge, tag or release is authorized or performed. Keep the branch open for
+  maintainer review.
+
+## Mission P7.1 — exam mode qualification (2026-10-11)
+
+- Branch `feat/p7-1-exam-before-beta`, target `chore/self-hosted-ci`; pushed
+  commits `c8e48b0c970948130f2e68d0b4b9e89f7b3d2db8` and
+  `9ff8049de260721fc98fae352e5933d6ab20a252`.
+- Consolidated closed-book exam selection, filters, frozen private answer keys,
+  CAS/replay protection, pause/resume/history, atomic finalization, neutral
+  retrieval events, 12-hour notification cooldown, ACL/privacy/export/delete
+  coverage and generated frontend/contracts. No migration was required because
+  `exam_attempts` is already in the current state schema; backup/recovery gates
+  remain green.
+- Local verification: 606 pytest, Ruff format/check, mypy, schema/resource/
+  generated-contract validation, 70 Vitest, frontend build/bundle/no-polling,
+  11 Playwright E2E (including the exam setup flow), and P6.7/P6.8 performance
+  gates passed. Expected duplicate
+  ZIP-member warning remains.
+- GitHub Actions run `38140458164` is green 8/8 on the final pushed SHA:
+  backend-quality, dataset-contracts, frontend, frontend-e2e, HA minimum,
+  current-harness, latest stable smoke and home-assistant-validation.
+- Pre-existing handoff work was restored after the commit and remains an
+  uncommitted maintainer change. No merge, tag, release or production HA action.
+
+## Mission beta.4 — qualification and release preparation (2026-10-11)
+
+- Dedicated branch `chore/beta4-prep`, commit `ab7c1df5` (`chore(release):
+  prepare 1.0.0-beta.4 candidate`) pushed without tag, merge or release.
+- Candidate version is synchronized in `const.py`, `manifest.json`, release
+  docs and release-readiness contract. Changelog and release notes are in
+  `CHANGELOG.md` and `docs/release-notes/1.0.0-beta.4.md`.
+- Local gates: Ruff, mypy (192 files), resources/schemas/docs contracts,
+  release smoke, 606 pytest, frontend lint/typecheck, 70 Vitest, no-polling,
+  npm audit (including production), build/bundle, 11 Playwright E2E, P6.7 and
+  P6.8 performance. Expected duplicate ZIP warning remains.
+- GitHub CI run `38152179342` is green 8/8 on `ab7c1df5`: backend-quality,
+  dataset-contracts, frontend, frontend-e2e, HA minimum, current harness,
+  latest stable smoke and home-assistant-validation (hassfest/HACS).
+- Pre-deploy observation: configured test HA is the private test
+  instance, version `2026.9.4`; backup `111d7747` is about 701 MB and
+  Supervisor reports the database included. LockLearn was beta.3 and exam
+  commands were absent at that point.
+- Initial preflight had no file-write path. After the maintainer requested
+  deployment, the File Editor ingress API provided a controlled method; the
+  current deployment state is recorded below. Do not touch the Tinkerboard.
+
+### Beta.4 test-instance deployment continuation (2026-10-11)
+
+- At the maintainer's explicit request, deployed exact candidate
+  `ab7c1df5a17785fc267127c992f245a409237755` to the private HA test instance
+  through the File Editor ingress using the documented full-directory
+  development-copy approach. All 96 runtime files passed candidate SHA-256
+  verification before and after the swap. No merge, tag, release, or push was
+  needed; no production HA action occurred.
+- Copied beta.3 runtime code to
+  `/homeassistant/locklearn_rollback/beta3-before-beta4-20261011/custom_components/locklearn`
+  outside `custom_components/`; the pre-swap original and candidate archive are
+  also retained outside the active integration directory.
+- Restarted Home Assistant Core only. HA `2026.9.4` reconnected with LockLearn
+  `1.0.0-beta.4`, one loaded Config Entry, one panel, and matching served-bundle
+  SHA-256. State schema migrated 5→6; integrity `ok`, 0 FK violations, WAL,
+  session count unchanged at 99, one active pack. Exam `start/history/answer/
+  finish/result` commands are registered. No LockLearn error/critical log
+  records after startup/stabilization.
+- Backup `111d7747` is listed complete by Supervisor, size 668.48 MiB, HA and
+  DB included, zero reported backup failures. It is protected/encrypted; outer
+  archive parsed and hashed, but inner SecureTar decryption and isolated restore
+  were not verified because the recovery key/password and clone are unavailable.
+- Functional exam/Learn/Quiz/ACL/notification/scheduler, Repairs registry,
+  performance, and physical Companion checks remain pending for maintainer
+  execution. See `docs/qualification/1.0.0-beta.4-preflight.md`. Do not publish
+  until field acceptance and backup recovery are resolved.
+
+## Mission — backlog audit and integration into `main` (2026-12-26)
+
+- `chore/beta4-prep` is the single integration line for beta.4. PRs #2–#7, #9
+  and #11–#13 are superseded by it.
+- KANJIDIC2 build source moved to `www.edrdg.org`: the `ftp.edrdg.org`
+  certificate mismatch had failed the last ten weekly Dataset pipeline runs.
+  Runtime integration code is unchanged from `ab7c1df5`.
+- Plan statuses for P5.7, P6 and UX-B5 aligned with recorded evidence.
+- Integrate into `main` with a merge commit, not a squash, so beta tags stay in
+  the history of `main`.
+- CI had drifted through unpinned dependencies (`habluetooth`, mypy, ruff). The
+  HA 2026.9.3 versions now live in `constraints-ha-2026.9.3.txt`; update it
+  together with the harness.
+- The maintainer explicitly approved merging and publishing beta.4 before field
+  tests. Still pending: functional field tests, physical Companion tests and the
+  encrypted-backup restore drill. Stable 1.0.0 waits for them.
+- `chore/ai-agent-model-routing` (10 commits, conflicting) is not integrated and
+  needs a maintainer decision.

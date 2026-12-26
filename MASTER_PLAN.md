@@ -25,10 +25,11 @@
 | P0 | Architecture spikes + installable HA skeleton | complete | yes | `docs/plan/P0.md` |
 | P1 | Content core + signed starter dataset | complete | yes | `docs/plan/P1.md` |
 | P2 | Profiles/tracks/ACL | complete | yes | `docs/plan/P2.md` |
-| P3 | Learning/SRS/sessions/stats | in progress (P3.1–P3.7 complete; P3.8 next) | yes | `docs/plan/P3.md` |
-| P4 | Scheduler/notifications/HA automation | queued | yes | `docs/plan/P4.md` |
-| P5 | Useful panel | queued | yes | `docs/plan/P5.md` |
-| P6 | Hardening/release | queued | yes | `docs/plan/P6.md` |
+| P3 | Learning/SRS/sessions/stats | complete | yes | `docs/plan/P3.md` |
+| P4 | Scheduler/notifications/HA automation | complete | yes | `docs/plan/P4.md` |
+| P5 | Useful panel | complete | yes | `docs/plan/P5.md` |
+| P6 | Hardening/release | complete; stable release awaits beta field acceptance | yes | `docs/plan/P6.md` |
+| UX-B5 | No-dead-end UX v0.3 / beta.5 follow-up | implemented; beta.4 field acceptance pending | yes | `docs/ux/LOCKLEARN_UX_NO_DEAD_END_V0_3_WIREFRAMES.md` |
 | P7 | V1.1/research | later | no | `docs/plan/P7.md` |
 
 ## Work-package index
@@ -75,37 +76,37 @@
 - **P3.5** — Sibling burial, prerequisites and confusable introduction spacing (complete)
 - **P3.6** — Quiz engine, distractors and corrective feedback (complete)
 - **P3.7** — Panel free-text grading and content-quality feedback (complete)
-- **P3.8** — Persistent sessions, concurrency and cross-client resume
-- **P3.9** — Fatigue-aware session selection and interleaving
-- **P3.10** — Known-already, suspend/bury and calibration
-- **P3.11** — Leech detection, confusion matrix and personal annotations
-- **P3.12** — Undo, integrity rebuild and algorithmic recompute
-- **P3.13** — Basic statistics and metacognitive calibration backend
-- **P3.14** — Long-horizon SRS simulation gate
+- **P3.8** — Persistent sessions, concurrency and cross-client resume (complete)
+- **P3.9** — Fatigue-aware session selection and interleaving (complete)
+- **P3.10** — Known-already, suspend/bury and calibration (complete)
+- **P3.11** — Leech detection, confusion matrix and personal annotations (complete)
+- **P3.12** — Undo, integrity rebuild and algorithmic recompute (complete)
+- **P3.13** — Basic statistics and metacognitive calibration backend (complete)
+- **P3.14** — Long-horizon SRS simulation gate (complete)
 
 ### P4
 
-- **P4.1** — Materialized scheduler slots and deterministic generation
-- **P4.2** — Timezone, DST, restart and clock-jump reconciliation
-- **P4.3** — Multi-track/multi-target arbitration and capacity Repairs
-- **P4.4** — Context-aware receptivity and routine slots
-- **P4.5** — Notification selection policy, missed/pending/backoff
-- **P4.6** — Persistent notification interactions and replay protection
-- **P4.7** — Notification renderers and privacy-safe target behavior
-- **P4.8** — HA services/actions and pedagogical events
-- **P4.9** — Automation blueprints
+- **P4.1** — Materialized scheduler slots and deterministic generation (complete)
+- **P4.2** — Timezone, DST, restart and clock-jump reconciliation (complete)
+- **P4.3** — Multi-track/multi-target arbitration and capacity Repairs (complete)
+- **P4.4** — Context-aware receptivity and routine slots (complete)
+- **P4.5** — Notification selection policy, missed/pending/backoff (complete)
+- **P4.6** — Persistent notification interactions and replay protection (complete)
+- **P4.7** — Notification renderers and privacy-safe target behavior (complete)
+- **P4.8** — HA services/actions and pedagogical events (complete)
+- **P4.9** — Automation blueprints (complete)
 
 ### P5
 
-- **P5.1** — Frontend shell, protocol/bootstrap and routing
-- **P5.2** — Home dashboard and profile switcher
-- **P5.3** — Learn UI and introduction/reveal flow
-- **P5.4** — Quiz/free-text/cloze UI
-- **P5.5** — Profiles/tracks/packs/settings management UI
-- **P5.6** — Dataset updates, Sources & Licences UI
-- **P5.7** — Basic stats, difficulties and metacognitive views
-- **P5.8** — FR/EN i18n, CJK and accessibility hardening
-- **P5.9** — Frontend performance and compatibility gate
+- **P5.1** — Frontend shell, protocol/bootstrap and routing (functional real-HA regression qualification complete; deferred token-rotation debt remains)
+- **P5.2** — Home dashboard and profile switcher (complete)
+- **P5.3** — Learn UI and introduction/reveal flow (complete)
+- **P5.4** — Quiz/free-text/cloze UI (complete)
+- **P5.5** — Profiles/tracks/packs/settings management UI (complete; real-HA qualified)
+- **P5.6** — Dataset updates, Sources & Licences UI (complete; real-HA PASS with documented fixture/harness limits)
+- **P5.7** — Basic stats, difficulties and metacognitive views (complete; automated qualification PASS; REAL HA PASS with documented fixture/harness limits)
+- **P5.8** — FR/EN i18n, CJK and accessibility hardening (complete; REAL HA PASS; documented viewport/theme/platform limits)
+- **P5.9** — Frontend performance and compatibility gate (complete; automated qualification PASS; REAL HA PASS)
 
 ### P6
 
@@ -127,6 +128,16 @@
 - **P7.2** — Advanced stats and optional HA sensors
 - **P7.3** — Image/audio learning renderers
 - **P7.4** — Future research backlog
+
+### UX beta.5 hardening
+
+- **UX-B5.1** — Effective availability + blocker model and temporal formatting
+- **UX-B5.2** — Calibration-pending `known_already` lifecycle + Learn fallback/undo
+- **UX-B5.3** — Verified quick calibration flow
+- **UX-B5.4** — One-shot readiness reminders + return-to-ready behavior
+- **UX-B5.5** — Learn/Quiz no-dead-end states, cross-track alternatives and cards sheet
+- **UX-B5.6** — Multi-client send/confirm/retry and connection/load failure states
+- **UX-B5.7** — Dirty-scope form protection, accessibility and acceptance/CI qualification
 
 ## Cross-cutting 1.0 gates
 

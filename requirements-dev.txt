@@ -1,5 +1,8 @@
-ruff
-mypy
-pytest
+-c constraints-ha-2026.9.3.txt
+ruff==0.16.8
+mypy==2.3.1
+pytest==9.0.3
 pytest-homeassistant-custom-component==0.13.366
 home-assistant-frontend==20260826.7
+jsonschema>=4.23,<5
+types-jsonschema>=4.23,<5
