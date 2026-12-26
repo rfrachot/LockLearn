@@ -41,8 +41,9 @@ async function call<T>(path: string, body?: unknown): Promise<{ value: T; timing
     headers: body === undefined ? undefined : { "Content-Type": "application/json" },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
-  const payload = (await response.json()) as Record<string, unknown>;
-  if (!response.ok) throw new Error(String(payload.error ?? response.status));
+  // Without the evaluator the dev server answers with an empty error page.
+  const payload = (await response.json().catch(() => ({}))) as Record<string, unknown>;
+  if (!response.ok) throw new Error(String(payload.error ?? `HTTP ${response.status}`));
   return {
     value: (payload.result ?? payload) as T,
     timing: {
@@ -158,6 +159,23 @@ export class DrawingPlayground extends LitElement {
     .error {
       color: var(--ko);
     }
+    .blocked h2 {
+      margin: 0 0 8px;
+      font-size: 1.125rem;
+      color: var(--ko);
+    }
+    .blocked pre {
+      margin: 0 0 12px;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      overflow-x: auto;
+      font-size: 1rem;
+    }
+    .blocked .detail {
+      margin: 12px 0 0;
+      font-size: 0.875rem;
+    }
     .candidates button {
       font-size: 2rem;
       min-width: 64px;
@@ -182,6 +200,8 @@ export class DrawingPlayground extends LitElement {
   @state() private candidates: RecognitionCandidate[] = [];
   @state() private searchMs = 0;
   @state() private error = "";
+  /** The evaluator did not answer: there is nothing to draw against. */
+  @state() private unavailable = false;
 
   @query("locklearn-draw-surface") private surface?: LockLearnDrawSurface;
 
@@ -193,6 +213,8 @@ export class DrawingPlayground extends LitElement {
   }
 
   private async load(): Promise<void> {
+    this.unavailable = false;
+    this.error = "";
     try {
       const list = await call<{ characters: string[]; source: { attribution?: string } }>(
         "/characters",
@@ -203,7 +225,8 @@ export class DrawingPlayground extends LitElement {
       this.patterns = buildPatterns(models.value.models);
       await this.choose(this.characters.includes("本") ? "本" : this.characters[0]);
     } catch (err) {
-      this.error = `Serveur d'essai injoignable : lancez « python scripts/drawing_playground.py ». (${String(err)})`;
+      this.unavailable = true;
+      this.error = String(err);
     }
   }
 
@@ -343,10 +366,28 @@ export class DrawingPlayground extends LitElement {
     `;
   }
 
+  private renderUnavailable() {
+    return html`
+      <h1>Essai du moteur de dessin</h1>
+      <div class="panel blocked" role="alert">
+        <h2>Le serveur d'évaluation ne répond pas</h2>
+        <p>
+          Sans lui, la page n'a ni caractères ni modèles de traits à afficher. Arrêtez cette page
+          dans son terminal (Ctrl+C), puis lancez la page et le serveur ensemble depuis le dossier
+          <code>frontend</code> :
+        </p>
+        <pre>npm run playground</pre>
+        <button type="button" class="primary" @click=${() => void this.load()}>Réessayer</button>
+        <p class="detail">Détail technique : ${this.error}</p>
+      </div>
+    `;
+  }
+
   render() {
     const showModel = this.mode === "steps" || this.revealed;
     const guide: GuideLevel =
       this.mode === "search" ? "none" : this.mode === "memory" ? (this.revealed ? "numbers" : "none") : this.guide;
+    if (this.unavailable) return this.renderUnavailable();
     return html`
       <h1>Essai du moteur de dessin</h1>
       <p>

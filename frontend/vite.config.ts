@@ -3,8 +3,8 @@ import { defineConfig } from "vite";
 
 export default defineConfig({
   server: {
-    // Development only: the drawing playground calls the local evaluator
-    // started with `python scripts/drawing_playground.py`.
+    // Development only: the drawing playground calls the local evaluator.
+    // `npm run playground` starts both.
     proxy: {
       "/drawing-api": {
         target: "http://127.0.0.1:8765",

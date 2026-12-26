@@ -61,19 +61,29 @@ Development only. It lets a finger, a stylus or a mouse try the stroke evaluator
 and the free recognition without Home Assistant:
 
 ```bash
-python scripts/drawing_playground.py          # evaluator API on 127.0.0.1:8765
-cd frontend && npm run playground             # page on http://127.0.0.1:4180/playground/
+cd frontend && npm run playground
 ```
 
+This one command starts the evaluator API on `127.0.0.1:8765` and the page on
+<http://127.0.0.1:4180/playground/>, and Ctrl+C stops both. The page needs the
+evaluator: without it there is no character and no stroke model to show, and
+the page says so.
+
+The evaluator runs with the repository's `.venv` when there is one, otherwise
+with `python3`; set `LOCKLEARN_PYTHON` to choose another interpreter. It needs
+Python 3.11 or newer and nothing else: Home Assistant does not have to be
+installed.
+
 Both listen on the local machine only. To try from a tablet on a trusted
-network, start the page with `npx vite --host 0.0.0.0 --port 4180` instead; the
-evaluator stays local because the page reaches it through the dev server.
+network, run `npm run playground -- --host 0.0.0.0` and open
+`http://<this machine>:4180/playground/`; the evaluator stays local because the
+page reaches it through the dev server.
 
 It uses the 21 characters of `tests/fixtures/kanjivg/`. To try more, build a
 models file from a KanjiVG `main` release archive with
 `python -m datasets.tools.stroke_models` into the ignored `datasets/staging/`
-folder and pass it with `--models`. Such a file is CC BY-SA 3.0 material and
-must not be committed.
+folder and pass it with `npm run playground -- --models <file>`. Such a file is
+CC BY-SA 3.0 material and must not be committed.
 
 Never start the playground on port 4173: the CI runners share this machine and
 use that port.
