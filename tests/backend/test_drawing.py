@@ -247,7 +247,9 @@ def test_stroke_mode_rejects_a_reversed_stroke() -> None:
     verdict = evaluate_stroke(model, 1, _dense(model.strokes[1])[::-1])
 
     assert verdict.accepted is False
-    assert _kinds(verdict.defects) == {DefectKind.WRONG_DIRECTION}
+    assert [(d.kind, d.drawn_index, d.model_index) for d in verdict.defects] == [
+        (DefectKind.WRONG_DIRECTION, 1, 1)
+    ]
 
 
 def test_stroke_mode_accepts_minor_defects_and_reports_them() -> None:

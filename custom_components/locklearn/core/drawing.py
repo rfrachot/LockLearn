@@ -295,7 +295,8 @@ def evaluate_stroke(
     """Check one drawn stroke against the next expected stroke of the model.
 
     Coordinates are compared as drawn: step-by-step practice shows a frame or a
-    ghost, so the position on the surface is meaningful.
+    ghost, so the position on the surface is meaningful. Reported defects carry
+    ``expected_index`` as the position of the stroke in the drawing.
     """
     if not 0 <= expected_index < len(model.strokes):
         raise DrawingError("expected_index is outside the model")
@@ -303,7 +304,9 @@ def evaluate_stroke(
     sampled = _resample(_smooth(drawn), _SAMPLES)
     samples = [_resample(candidate, _SAMPLES) for candidate in model.strokes]
     expected = _compare(sampled, samples[expected_index])
-    defects = _pair_defects(expected, profile, drawn_index=0, model_index=expected_index)
+    defects = _pair_defects(
+        expected, profile, drawn_index=expected_index, model_index=expected_index
+    )
 
     matched_index: int | None = None
     if _has_major(defects, {DefectKind.MISPLACED, DefectKind.WRONG_SHAPE}):
@@ -322,7 +325,7 @@ def evaluate_stroke(
                 Defect(
                     kind=DefectKind.WRONG_ORDER,
                     severity=Severity.MAJOR,
-                    drawn_index=0,
+                    drawn_index=expected_index,
                     model_index=best_index,
                 )
             ]

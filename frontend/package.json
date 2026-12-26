@@ -9,6 +9,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "dev": "vite --host 127.0.0.1",
+    "playground": "vite --host 127.0.0.1 --port 4180",
     "test:e2e": "playwright test",
     "check:bundle": "node scripts/check-bundle.mjs",
     "check:no-polling": "node scripts/check-no-polling.mjs",

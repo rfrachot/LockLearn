@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>LockLearn — essai du moteur de dessin</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --page: #040c11;
+        --surface: #0f1f29;
+        --raised: #182c38;
+        --line: #26404f;
+        --text: #e8f0f3;
+        --muted: #9db2bc;
+        --lamp: #ffc267;
+        --on-lamp: #1f1503;
+        --ok: #7adda8;
+        --ko: #ff9c8a;
+        --ll-draw-ink: #ffeac9;
+        --ll-draw-surface: #0d1b23;
+        --ll-draw-line: #26404f;
+        --ll-draw-ghost: #9db2bc;
+        --ll-draw-accent: #ffc267;
+        --ll-draw-minor: #ffb02e;
+        --ll-draw-major: #ff7b6b;
+      }
+      body {
+        margin: 0;
+        background: var(--page);
+        color: var(--text);
+        font-family: system-ui, sans-serif;
+      }
+    </style>
+  </head>
+  <body>
+    <drawing-playground></drawing-playground>
+    <script type="module" src="./drawing.ts"></script>
+  </body>
+</html>
