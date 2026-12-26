@@ -28,8 +28,8 @@
 | P3 | Learning/SRS/sessions/stats | complete | yes | `docs/plan/P3.md` |
 | P4 | Scheduler/notifications/HA automation | complete | yes | `docs/plan/P4.md` |
 | P5 | Useful panel | complete | yes | `docs/plan/P5.md` |
-| P6 | Hardening/release | in progress | yes | `docs/plan/P6.md` |
-| UX-B5 | No-dead-end UX v0.3 / beta.5 follow-up | in progress | yes | `docs/ux/LOCKLEARN_UX_NO_DEAD_END_V0_3_WIREFRAMES.md` |
+| P6 | Hardening/release | complete; stable release awaits beta field acceptance | yes | `docs/plan/P6.md` |
+| UX-B5 | No-dead-end UX v0.3 / beta.5 follow-up | implemented; beta.4 field acceptance pending | yes | `docs/ux/LOCKLEARN_UX_NO_DEAD_END_V0_3_WIREFRAMES.md` |
 | P7 | V1.1/research | later | no | `docs/plan/P7.md` |
 
 ## Work-package index
