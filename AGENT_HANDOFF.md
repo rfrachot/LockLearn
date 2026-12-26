@@ -4,10 +4,13 @@ Earlier mission logs are in the Git history of this file (up to `2a105509`).
 
 ## Current state (2026-12-26)
 
-- `main` is at `2a105509` and holds all released work. `v1.0.0-beta.4` is tagged
-  on that commit and published as a GitHub pre-release.
-- CI is green 8/8 on that commit and the Dataset pipeline is active and green.
-- No feature mission is in progress.
+- `v1.0.0-beta.4` is tagged on `2a105509` and published as a GitHub
+  pre-release. It is still the latest release.
+- `main` is ahead of that tag with unreleased work only: the redesign study
+  (`docs/ux/redesign/`), the draft plan `docs/plan/UX-R.md` and the drawing
+  engine foundation (pull requests #24 to #31). CI is green 8/8 on `main` and
+  the Dataset pipeline is active and green.
+- No pull request is open and no feature mission is in progress.
 - The private HA test instance has run the beta.4 code since 2026-10-11, through
   a manual copy. Its state database is on schema v6. Details and rollback
   constraints: `docs/qualification/1.0.0-beta.4-preflight.md`.
@@ -25,6 +28,11 @@ Earlier mission logs are in the Git history of this file (up to `2a105509`).
   history.
 - History was rewritten before beta.1. Never push a local branch that predates
   the rewrite.
+- `gh pr edit` fails on this repository with a "Projects (classic)" error. Edit
+  a pull request with `gh api -X PATCH repos/<owner>/<repo>/pulls/<n>`.
+- The maintainer runs dev servers from this working tree on the same machine.
+  Check whether a port is already in use before starting a server, and stop
+  only the processes you started, by their PID.
 
 ## Pending
 
@@ -55,13 +63,22 @@ Earlier mission logs are in the Git history of this file (up to `2a105509`).
   loop and be rate-limited: the largest accepted drawing takes 0.2 to 0.4 s
   (ADR-0058, input limits).
 - `tests/backend/test_config_flow.py::test_options_flow_persists_explicit_uninstall_policy`
-  failed once at teardown in CI on the HA minimum job ("Lingering timer", a
-  delayed storage write) on a documentation-only change and passed on rerun.
-  Treat it as a flaky test to fix, not as a regression.
+  failed twice on 2026-12-26 at teardown in CI on the HA minimum job
+  ("Lingering timer", a delayed storage write), once on a documentation-only
+  pull request and once on `main`, and passed on rerun both times. Treat it as
+  a flaky test to fix, not as a regression.
 
 ## Next action
 
-The maintainer's scope decisions are recorded in `docs/ux/redesign/README.md`.
-Run work package UX-R.0 (spec amendment and ADRs), then the following packages
-in order, one merged change each. The backup restore drill does not
-depend on the redesign and can run now.
+The next session starts without the earlier conversations: this file,
+`AGENTS.md`, `PROJECT.md` and `docs/plan/UX-R.md` are the starting point. The
+maintainer's scope decisions are recorded in `docs/ux/redesign/README.md`.
+
+1. Finish work package UX-R.0: the spec amendment (own design system,
+   same-device duel), the four ADRs it lists and the traceability table. No
+   UX-R.1+ work starts before they are merged.
+2. Then run the following packages in order, one merged change each.
+
+Waiting on the maintainer: the dataset signing key (it blocks UX-R.7 and
+UX-R.13), the trial of the drawing engine with finger and stylus, and the
+backup restore drill, which does not depend on the redesign and can run now.
