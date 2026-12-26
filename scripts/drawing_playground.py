@@ -113,7 +113,8 @@ def make_handler(playground: Playground) -> type[BaseHTTPRequestHandler]:
             """Stay silent: request bodies hold drawings and are never logged."""
 
         def _send(self, status: HTTPStatus, value: dict[str, Any]) -> None:
-            body = json.dumps(value, ensure_ascii=False).encode("utf-8")
+            # ASCII output: an error may quote text that is not valid UTF-8.
+            body = json.dumps(value).encode("ascii")
             self.send_response(status)
             self.send_header("Content-Type", "application/json; charset=utf-8")
             self.send_header("Content-Length", str(len(body)))

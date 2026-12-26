@@ -418,3 +418,44 @@ def test_a_stray_stroke_does_not_change_how_the_others_are_paired() -> None:
 
     assert result.assignments == (0, None)
     assert [defect.model_index for defect in result.defects if defect.drawn_index is None] == [1]
+
+
+def _shifted(model: StrokeModel, dx: float, dy: float) -> Drawing:
+    return [[(x + dx, y + dy) for x, y in stroke] for stroke in model.strokes]
+
+
+def test_a_guided_drawing_shifted_as_a_whole_keeps_its_strokes_paired() -> None:
+    result = evaluate_character(
+        MODELS["三"], _shifted(MODELS["三"], 0.0, 0.18), profile=CHILD_PROFILE, guided=True
+    )
+
+    assert result.assignments == (0, 1, 2)
+    assert result.grade is Grade.B
+    assert _kinds(result.defects) == {DefectKind.MISPLACED}
+
+
+def test_close_parallel_strokes_shifted_together_are_not_paired_with_their_neighbours() -> None:
+    model = StrokeModel(
+        strokes=tuple(
+            tuple(_segment((0.25, 0.15 + 0.12 * row), (0.75, 0.15 + 0.12 * row)))
+            for row in range(4)
+        )
+    )
+
+    result = evaluate_character(model, _shifted(model, 0.0, 0.10), guided=True)
+
+    assert result.assignments == (0, 1, 2, 3)
+    assert result.grade is Grade.B
+
+
+@pytest.mark.parametrize("character", sorted(MODELS))
+@pytest.mark.parametrize("shift", [(0.1, 0.0), (0.0, 0.1), (-0.07, 0.07), (0.0, -0.1)])
+def test_a_small_overall_shift_never_loses_a_stroke_in_guided_mode(
+    character: str, shift: tuple[float, float]
+) -> None:
+    model = MODELS[character]
+
+    result = evaluate_character(model, _shifted(model, *shift), guided=True)
+
+    assert result.assignments == tuple(range(len(model.strokes)))
+    assert result.grade in {Grade.A, Grade.B}

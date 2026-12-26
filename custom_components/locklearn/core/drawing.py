@@ -34,6 +34,9 @@ _MIN_SCALE = 0.4
 _MAX_SCALE = 2.5
 _MAX_MERGED_RUN = 3
 _ORDER_TIE_BREAK = 1e-6
+# Cost of leaving a stroke unpaired. It is far above the sum of all real
+# distances of a drawing, so pairing as many strokes as possible comes first.
+_UNPAIRED_COST = 1000.0
 
 
 class DrawingError(ValueError):
@@ -277,7 +280,11 @@ def drawing_from_payload(value: object) -> tuple[Polyline, ...]:
 
 
 def validate_drawing(strokes: Sequence[Sequence[Point]]) -> tuple[Polyline, ...]:
-    """Return the drawing as immutable polylines after enforcing input limits."""
+    """Return the drawing as immutable polylines after enforcing input limits.
+
+    The strokes must already be sequences of (x, y) pairs. Anything received
+    from outside goes through ``drawing_from_payload`` first.
+    """
     if len(strokes) > MAX_STROKES:
         raise DrawingError(f"a drawing may not exceed {MAX_STROKES} strokes")
     drawing = tuple(
@@ -678,16 +685,18 @@ def _match(
     model: Sequence[Sequence[Point]],
     profile: ToleranceProfile,
 ) -> dict[int, int]:
-    """Pair drawn strokes with model strokes at minimum total distance."""
+    """Pair drawn strokes with model strokes.
+
+    As many strokes as possible are paired within the profile's match limit, and
+    among those pairings the smallest total distance wins. A stroke too far from
+    every model stroke stays unpaired without changing how the others are paired.
+    """
     if not drawn:
         return {}
     limit = profile.match_limit
     size = max(len(drawn), len(model))
     model_centres = [_centroid(candidate) for candidate in model]
-    distance = [[math.inf] * size for _ in range(size)]
-    # Leaving a stroke unmatched costs the limit, and so does any pair beyond it:
-    # a stray stroke then cannot change how the other strokes are paired.
-    cost = [[limit] * size for _ in range(size)]
+    cost = [[_UNPAIRED_COST] * size for _ in range(size)]
     for drawn_index, stroke in enumerate(drawn):
         centre = _centroid(stroke)
         for model_index, candidate in enumerate(model):
@@ -695,16 +704,16 @@ def _match(
             # between their centres, so far strokes need no full comparison.
             if math.dist(centre, model_centres[model_index]) > limit:
                 continue
-            measured = _compare(stroke, candidate).distance
-            distance[drawn_index][model_index] = measured
-            cost[drawn_index][model_index] = (
-                min(measured, limit) + abs(drawn_index - model_index) * _ORDER_TIE_BREAK
-            )
+            distance = _compare(stroke, candidate).distance
+            if distance <= limit:
+                cost[drawn_index][model_index] = (
+                    distance + abs(drawn_index - model_index) * _ORDER_TIE_BREAK
+                )
     columns = _assign(cost)
     return {
         drawn_index: model_index
         for drawn_index, model_index in enumerate(columns[: len(drawn)])
-        if model_index < len(model) and distance[drawn_index][model_index] <= limit
+        if model_index < len(model) and cost[drawn_index][model_index] < _UNPAIRED_COST
     }
 
 

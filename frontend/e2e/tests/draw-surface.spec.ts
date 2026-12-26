@@ -164,6 +164,23 @@ test("keeps working after being moved in the page during a stroke", async ({ pag
   expect(width).toBeLessThanOrEqual(200);
 });
 
+test("ends the stroke when the pointer capture is lost", async ({ page }) => {
+  const pad = await open(page);
+  await drawWithPointer(pad, "touch", 51, ["down", "move"]);
+  await pad.evaluate((element) =>
+    element.dispatchEvent(
+      new PointerEvent("lostpointercapture", { pointerId: 51, pointerType: "touch" }),
+    ),
+  );
+  expect((await harness(page)).strokeEvents).toBe(1);
+
+  // A late pointerup for the same pointer adds nothing, and drawing goes on.
+  await drawWithPointer(pad, "touch", 51, ["up"]);
+  expect((await harness(page)).strokeEvents).toBe(1);
+  await drawWithPointer(pad, "touch", 52);
+  expect((await harness(page)).strokeEvents).toBe(2);
+});
+
 test("lets only one finger draw at a time", async ({ page }) => {
   const pad = await open(page);
   await drawWithPointer(pad, "touch", 21, ["down", "move"]);
