@@ -128,6 +128,7 @@ jobs:
           tests/datasets/test_assets.py
           tests/datasets/test_asset_pipeline.py
           tests/datasets/test_svg_security.py
+          tests/datasets/test_hybrid_signature.py
       - name: Canonical-content reproducibility gate
         run: python -m pytest -q --tb=short tests/datasets/test_build_pipeline.py
 
@@ -137,11 +138,11 @@ jobs:
       matrix:
         include:
           - name: minimum
-            python: "3.13"
-            harness: "0.13.215"
-            home_assistant: "2025.2.5"
-            frontend: "20250221.0"
-            constraints: ""
+            python: "3.14"
+            harness: "0.13.340"
+            home_assistant: "2026.6.4"
+            frontend: "20260527.7"
+            constraints: "-c constraints-ha-2026.6.4.txt"
           - name: current-harness
             python: "3.14"
             harness: "0.13.366"

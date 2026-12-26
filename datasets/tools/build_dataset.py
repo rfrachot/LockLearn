@@ -12,10 +12,10 @@ from datetime import datetime
 from pathlib import Path
 from typing import cast
 
-from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
-
 from custom_components.locklearn.core.assets import AssetKind
 from custom_components.locklearn.datasets import parse_manifest
+from custom_components.locklearn.datasets.manager import load_runtime_trust_store
+from custom_components.locklearn.datasets.trust import KeyUsage
 from datasets.pipeline import (
     BuildAssetInput,
     DatasetBuildSpec,
@@ -26,6 +26,7 @@ from datasets.pipeline import (
     fetch_snapshot,
     should_publish,
 )
+from datasets.signing import DatasetSigner
 
 
 def _timestamp(value: str) -> datetime:
@@ -46,14 +47,29 @@ def _load_recipe(reference: str) -> DatasetRecipe:
     return cast(DatasetRecipe, recipe)
 
 
-def _private_key() -> Ed25519PrivateKey:
-    encoded = os.environ.get("LOCKLEARN_DATASET_SIGNING_KEY_B64")
+_ED25519_ENV = "LOCKLEARN_DATASET_SIGNING_KEY_B64"
+_ML_DSA_65_ENV = "LOCKLEARN_DATASET_SIGNING_KEY_MLDSA65_B64"
+
+
+def _secret(name: str) -> bytes:
+    encoded = os.environ.get(name)
     if not encoded:
-        raise ValueError("LOCKLEARN_DATASET_SIGNING_KEY_B64 is required")
-    raw = base64.b64decode(encoded, validate=True)
+        raise ValueError(f"{name} is required")
+    try:
+        raw = base64.b64decode(encoded, validate=True)
+    except ValueError:
+        # Never chain the original error: its message may quote the secret.
+        raise ValueError(f"{name} is not valid base64") from None
     if len(raw) != 32:
-        raise ValueError("dataset signing key must decode to 32 raw Ed25519 bytes")
-    return Ed25519PrivateKey.from_private_bytes(raw)
+        raise ValueError(f"{name} must decode to exactly 32 raw bytes")
+    return raw
+
+
+def _signer() -> DatasetSigner:
+    return DatasetSigner.from_raw(
+        ed25519=_secret(_ED25519_ENV),
+        ml_dsa_65_seed=_secret(_ML_DSA_65_ENV),
+    )
 
 
 def _previous_manifest(path: Path | None):
@@ -210,6 +226,23 @@ def _load_config(
     return spec, _load_recipe(str(document["recipe"]))
 
 
+def _require_registered_key(archive_path: Path) -> None:
+    """Refuse a build that no installed integration could verify."""
+    with zipfile.ZipFile(archive_path) as archive:
+        manifest_bytes = archive.read("manifest.json")
+        signature = archive.read("SIGNATURE.ed25519")
+        ml_dsa_65_signature = archive.read("SIGNATURE.ml-dsa-65")
+    manifest = parse_manifest(manifest_bytes)
+    load_runtime_trust_store().verify(
+        key_id=manifest.signing_key_id,
+        built_at=manifest.built_at,
+        manifest_bytes=manifest_bytes,
+        signature=signature,
+        ml_dsa_65_signature=ml_dsa_65_signature,
+        usage=KeyUsage.NEW_BUILD,
+    )
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("config", type=Path)
@@ -217,6 +250,11 @@ def main() -> int:
     parser.add_argument("--workspace", type=Path, default=Path("datasets/staging/build"))
     parser.add_argument("--previous", type=Path)
     parser.add_argument("--repository-root", type=Path, default=Path.cwd())
+    parser.add_argument(
+        "--require-registered-key",
+        action="store_true",
+        help="fail unless the bundled key registry accepts the new signatures",
+    )
     args = parser.parse_args()
 
     args.workspace.mkdir(parents=True, exist_ok=True)
@@ -229,11 +267,13 @@ def main() -> int:
     result = build_dataset(
         spec,
         recipe,
-        private_key=_private_key(),
+        signer=_signer(),
         output_directory=args.output.resolve(),
         repository_root=repository_root,
         workspace=args.workspace.resolve(),
     )
+    if args.require_registered_key:
+        _require_registered_key(result.archive_path)
     publish = should_publish(_previous_manifest(args.previous), result.manifest)
     print(
         json.dumps(

@@ -13,6 +13,7 @@ from pathlib import Path
 import pytest
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+from cryptography.hazmat.primitives.asymmetric.mldsa import MLDSA65PrivateKey
 
 from custom_components.locklearn.core.assets import AssetKind
 from custom_components.locklearn.core.security_content import sanitize_svg_bytes
@@ -33,10 +34,15 @@ from datasets.pipeline import (
     SourceInput,
     build_dataset,
 )
+from datasets.signing import DatasetSigner
 
 ROOT = Path(__file__).resolve().parents[2]
 _BUILT_AT = datetime(2026, 9, 27, 14, tzinfo=UTC)
 _PRIVATE_KEY = Ed25519PrivateKey.from_private_bytes(bytes(range(1, 33)))
+_SIGNER = DatasetSigner(
+    ed25519=_PRIVATE_KEY,
+    ml_dsa_65=MLDSA65PrivateKey.from_seed_bytes(bytes(range(1, 33))),
+)
 _PUBLIC_KEY = _PRIVATE_KEY.public_key().public_bytes(
     encoding=serialization.Encoding.Raw,
     format=serialization.PublicFormat.Raw,
@@ -184,7 +190,7 @@ def _build_svg_dataset(tmp_path: Path, raw_svg: bytes):
             ),
         ),
         _SvgRecipe(),
-        private_key=_PRIVATE_KEY,
+        signer=_SIGNER,
         output_directory=tmp_path / "dist",
         repository_root=ROOT,
         workspace=tmp_path / "workspace",
@@ -248,7 +254,7 @@ def test_unsafe_rich_text_is_rejected_before_signing(tmp_path: Path) -> None:
                 sources=(_source_input(tmp_path),),
             ),
             _UnsafeRichTextRecipe(),
-            private_key=_PRIVATE_KEY,
+            signer=_SIGNER,
             output_directory=tmp_path / "dist",
             repository_root=ROOT,
             workspace=tmp_path / "workspace",
@@ -290,7 +296,7 @@ def test_runtime_rejects_raw_svg_even_when_a_manifest_is_signed(tmp_path: Path) 
     ).encode("utf-8")
     members["manifest.json"] = manifest
     members["assets/svg/kanji.svg"] = raw_svg
-    members["SIGNATURE.ed25519"] = _PRIVATE_KEY.sign(manifest)
+    members.update(_SIGNER.sign(manifest))
 
     package = tmp_path / "raw-signed-svg.zip"
     with zipfile.ZipFile(package, "w", compression=zipfile.ZIP_DEFLATED) as archive:
@@ -300,6 +306,7 @@ def test_runtime_rejects_raw_svg_even_when_a_manifest_is_signed(tmp_path: Path) 
     key = TrustedKey(
         key_id="p6-security-key",
         public_key=_PUBLIC_KEY,
+        ml_dsa_65_public_key=_SIGNER.ml_dsa_65_public_bytes,
         valid_from=datetime(2026, 1, 1, tzinfo=UTC),
         valid_until=datetime(2027, 1, 1, tzinfo=UTC),
         status=KeyStatus.ACTIVE,

@@ -31,7 +31,14 @@ from .storage_budget import (
     OFFICIAL_DATASET_ARTIFACT_DEFAULT_MAX_BYTES,
     activation_required_free_disk,
 )
-from .trust import KeyStatus, KeyUsage, TrustedKey, TrustError, TrustStore
+from .trust import (
+    KeyStatus,
+    KeyUsage,
+    SignatureAlgorithm,
+    TrustedKey,
+    TrustError,
+    TrustStore,
+)
 
 _CATALOG_MAX_BYTES = 1024 * 1024
 _STREAM_CHUNK_SIZE = 1024 * 1024
@@ -927,11 +934,11 @@ def load_runtime_source_freshness(
 
 
 def load_runtime_trust_store(resources: Path | None = None) -> TrustStore:
-    """Load public Ed25519 signing keys bundled with the integration."""
+    """Load the public signing keys bundled with the integration."""
     root = resources or Path(__file__).resolve().parent / "resources"
     document = _load_json_object(root / "signing_keys.json")
-    if document.get("schema_version") != 1:
-        raise DatasetManagerError("signing key registry schema_version must be 1")
+    if document.get("schema_version") != 2:
+        raise DatasetManagerError("signing key registry schema_version must be 2")
     rows = document.get("keys")
     if not isinstance(rows, list):
         raise DatasetManagerError("signing key registry keys must be an array")
@@ -940,22 +947,42 @@ def load_runtime_trust_store(resources: Path | None = None) -> TrustStore:
         if not isinstance(row, dict):
             raise DatasetManagerError("signing key registry row must be an object")
         try:
+            algorithm = SignatureAlgorithm(_required_string(row, "algorithm"))
             public_key = base64.b64decode(
                 _required_string(row, "public_key_b64"),
                 validate=True,
             )
+            ml_dsa_public_key: bytes | None = None
+            pinned: frozenset[str] = frozenset()
+            if algorithm is SignatureAlgorithm.HYBRID:
+                ml_dsa_public_key = base64.b64decode(
+                    _required_string(row, "ml_dsa_65_public_key_b64"),
+                    validate=True,
+                )
+                if "pinned_manifest_sha256" in row:
+                    raise ValueError("a hybrid key must not pin manifests")
+            else:
+                if "ml_dsa_65_public_key_b64" in row:
+                    raise ValueError("an Ed25519-only key has no ML-DSA-65 part")
+                digests = row.get("pinned_manifest_sha256")
+                if not isinstance(digests, list) or not all(
+                    isinstance(digest, str) for digest in digests
+                ):
+                    raise ValueError("pinned_manifest_sha256 must be an array of strings")
+                pinned = frozenset(digests)
             status = KeyStatus(_required_string(row, "status"))
-        except (ValueError, TypeError) as err:
-            raise DatasetManagerError("invalid signing key registry value") from err
-        keys.append(
-            TrustedKey(
+            key = TrustedKey(
                 key_id=_required_string(row, "key_id"),
                 public_key=public_key,
                 valid_from=_parse_timestamp(_required_string(row, "valid_from")),
                 valid_until=_parse_timestamp(_required_string(row, "valid_until")),
                 status=status,
+                ml_dsa_65_public_key=ml_dsa_public_key,
+                pinned_manifest_sha256=pinned,
             )
-        )
+        except (ValueError, TypeError) as err:
+            raise DatasetManagerError("invalid signing key registry value") from err
+        keys.append(key)
     return TrustStore(tuple(keys))
 
 

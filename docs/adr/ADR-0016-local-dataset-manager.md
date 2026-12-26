@@ -5,6 +5,10 @@
 Accepted for P1.9 implementation on 2026-09-22; local quality verification is
 required before P1.9 is marked PASS.
 
+Amended by ADR-0063 on 2026-12-27: new datasets carry a hybrid Ed25519 +
+ML-DSA-65 signature, and an Ed25519-only key is accepted only for manifests
+pinned in the key registry.
+
 ## Context
 
 P1.2–P1.8 establish the signed artifact format, immutable content generations,

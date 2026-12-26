@@ -1,7 +1,7 @@
 # LockLearn — Spécification fonctionnelle et technique V1
 
-**Statut :** Draft v0.6 + amendement UX no-dead-end v0.3 validé + amendement tracé des caractères v0.1 + amendement refonte de l'interface v0.1  
-**Date :** 15 septembre 2026 — amendement UX validé le 30 septembre 2026 — amendement tracé décidé le 26 décembre 2026 — amendement refonte rédigé le 27 décembre 2026  
+**Statut :** Draft v0.6 + amendement UX no-dead-end v0.3 validé + amendement tracé des caractères v0.1 + amendement refonte de l'interface v0.1 + amendement signature des jeux de données v0.1  
+**Date :** 15 septembre 2026 — amendement UX validé le 30 septembre 2026 — amendement tracé décidé le 26 décembre 2026 — amendement refonte rédigé le 27 décembre 2026 — amendement signature décidé le 27 décembre 2026  
 **Nom de travail :** LockLearn  
 **Plateforme cible :** Home Assistant / HACS  
 **Architecture :** locale, self-hosted, local-first  
@@ -162,6 +162,32 @@ Aucun invariant du §133 n'est levé : le frontend n'est toujours pas une autori
 
 - L'exclusion des contenus et réponses générés par IA (§131) vise l'exécution : aucun modèle d'IA n'est appelé par LockLearn, ni par le backend ni par le frontend.
 - Un texte d'un jeu de données, par exemple un moyen mnémotechnique, peut avoir été rédigé avec l'aide de l'IA avant publication, à condition d'être relu, d'avoir une provenance enregistrée et de respecter la politique de licences.
+
+---
+
+## 0.4 Amendement signature des jeux de données v0.1 — normatif
+
+Décidé par le mainteneur le 27 décembre 2026. En cas de conflit avec une formulation plus ancienne du présent document, les règles ci-dessous prévalent. Le détail technique est dans `docs/adr/ADR-0063-hybrid-dataset-signature.md`.
+
+### Signature hybride
+
+- Un jeu de données officiel porte deux signatures détachées des octets exacts de `manifest.json` : `SIGNATURE.ed25519` (Ed25519, 64 octets) et `SIGNATURE.ml-dsa-65` (ML-DSA-65, FIPS 204, 3 309 octets).
+- Les deux doivent être valides. L'absence ou l'invalidité de l'une des deux entraîne le rejet du paquet.
+- Le schéma exigé est défini par la clé de confiance embarquée, jamais par le paquet.
+- Cela remplace « signés Ed25519 » aux §71, §72 et §80 et complète le layout du §71 avec le fichier `SIGNATURE.ml-dsa-65`.
+
+### Clés héritées
+
+- Une clé qui n'a qu'une partie Ed25519 est une clé héritée. Elle ne peut pas être active, ne peut autoriser aucun nouveau build, et n'est acceptée que pour les manifests dont l'empreinte SHA-256 est épinglée dans le registre de clés.
+- La clé du jeu de départ embarqué 1.0.0 est une clé héritée épinglée sur ce seul manifest.
+
+### Clés privées
+
+- Les deux clés privées de production n'existent que dans les secrets du dépôt GitHub. Elles n'entrent ni dans le dépôt, ni dans l'intégration, ni dans un journal.
+
+### Version minimale de Home Assistant
+
+- Le plancher du §101 passe de 2025.2 à **2026.6**, première version qui livre une bibliothèque `cryptography` capable de vérifier ML-DSA. LockLearn n'embarque aucun code cryptographique propre.
 
 ---
 
@@ -5088,8 +5114,10 @@ Les versions du logiciel sont indépendantes des versions de datasets.
 Plancher initial V1 :
 
 ```text
-Home Assistant >= 2025.2
+Home Assistant >= 2026.6
 ```
+
+Plancher relevé de 2025.2 à 2026.6 par l'amendement 0.4.
 
 Ce plancher peut être relevé avant `1.0.0`, mais pas abaissé sans validation explicite.
 
@@ -5745,7 +5773,7 @@ Avant toute feature métier, valider sur une vraie instance HA minimale :
 ```text
 HACS installable
 Config Flow
-minimum HA = 2025.2 candidate
+minimum HA = 2026.6 (amendement 0.4)
 Custom Panel + cache/update behavior
 Android actionable notification
 iOS actionable notification

@@ -37,7 +37,8 @@ LockLearn trusts:
 - Home Assistant's authenticated-user context and HTTP/WebSocket framework;
 - its own installed Python/frontend code;
 - explicit LockLearn Profile ACL state in `state.db`;
-- signed dataset manifests only after Ed25519 verification and package
+- signed dataset manifests only after hybrid signature verification (Ed25519
+  and ML-DSA-65, both required, ADR-0063) and package
   validation.
 
 The frontend is **not** an authorization authority. Dataset ZIPs, source data,

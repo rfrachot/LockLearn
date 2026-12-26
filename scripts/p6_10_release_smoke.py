@@ -25,8 +25,8 @@ SEMVER_RE = re.compile(
     r"^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)"
     r"(?:-([0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*))?$"
 )
-HACS_MINIMUM_HOME_ASSISTANT = "2025.2.0"
-TESTED_MINIMUM_HOME_ASSISTANT = "2025.2.5"
+HACS_MINIMUM_HOME_ASSISTANT = "2026.6.0"
+TESTED_MINIMUM_HOME_ASSISTANT = "2026.6.4"
 FORBIDDEN_RUNTIME_IMPORT_ROOTS = frozenset({"datasets", "frontend", "scripts", "tests"})
 FORBIDDEN_SECRET_SUFFIXES = frozenset({".key", ".p12", ".pfx", ".pem"})
 PRIVATE_KEY_MARKERS = (

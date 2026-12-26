@@ -2,7 +2,9 @@
 
 ## Status
 
-Accepted for P0 implementation on 2026-09-21.
+Accepted for P0 implementation on 2026-09-21. The floor value was raised to
+Home Assistant 2026.6 by ADR-0063 on 2026-12-27; the method described here
+still applies.
 
 ## Context
 

@@ -8,7 +8,6 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
-from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
 from custom_components.locklearn.datasets import (
     OfficialRegistryPolicy,
@@ -29,6 +28,7 @@ from datasets.recipes.japanese_starter import (
     PACK_VERSION_ID,
     JapaneseStarterRecipe,
 )
+from datasets.signing import DatasetSigner
 
 ROOT = Path(__file__).resolve().parents[2]
 SOURCE = ROOT / "datasets" / "src" / "japanese_starter.jsonl"
@@ -50,7 +50,7 @@ class NoNetworkTransport:
 
 
 def test_starter_recipe_builds_120_items_and_one_pack(tmp_path: Path) -> None:
-    private_key = Ed25519PrivateKey.from_private_bytes(bytes(range(32)))
+    signer = DatasetSigner.from_raw(ed25519=bytes(range(32)), ml_dsa_65_seed=bytes(range(32)))
     result = build_dataset(
         DatasetBuildSpec(
             dataset_id=DATASET_ID,
@@ -77,7 +77,7 @@ def test_starter_recipe_builds_120_items_and_one_pack(tmp_path: Path) -> None:
             required_free_disk=1024,
         ),
         JapaneseStarterRecipe(),
-        private_key=private_key,
+        signer=signer,
         output_directory=tmp_path / "dist",
         repository_root=ROOT,
         workspace=tmp_path / "workspace",

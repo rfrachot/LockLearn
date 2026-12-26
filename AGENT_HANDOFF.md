@@ -44,6 +44,13 @@ Earlier mission logs are in the Git history of this file (up to `2a105509`).
   is in `docs/ux/redesign/` and the draft plan in `docs/plan/UX-R.md`. Interface
   and phone tests wait for it.
 - Signed dataset publication is untested: no signing key is configured.
+- Since 2026-12-27 the dataset signature is hybrid, Ed25519 plus ML-DSA-65, both
+  required (spec amendment 0.4, ADR-0063), and the Home Assistant floor is
+  2026.6. The maintainer asked for it after two preprints of December 2026
+  claimed a faster attack on elliptic curves; the claim was unverified when the
+  decision was taken. The starter key is now a legacy key pinned to the starter
+  manifest. ADR-0063 is security content written with AI assistance and still
+  needs a qualified review before a production key is created.
 - The maintainer validated on 2026-12-26 the project's own drawing engine
   (`docs/adr/ADR-0058-drawing-engine.md`, spec amendment 0.2) and asked for it
   to be written now, ahead of the other UX-R packages.
@@ -83,6 +90,7 @@ maintainer's scope decisions are recorded in `docs/ux/redesign/README.md`.
 1. Start UX-R.1 (design system foundation), then the following packages in
    order, one merged change each. UX-R.13 (content) may run in parallel.
 
-Waiting on the maintainer: the dataset signing key (it blocks UX-R.7 and
-UX-R.13), the trial of the drawing engine with finger and stylus, and the
+Waiting on the maintainer: the dataset signing key, now two secrets created
+with `datasets/tools/generate_signing_key.py` (`DATA_UPDATES.md`, "Signing
+key"; it blocks UX-R.7 and UX-R.13), the trial of the drawing engine with finger and stylus, and the
 backup restore drill, which does not depend on the redesign and can run now.

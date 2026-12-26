@@ -12,6 +12,7 @@ from pathlib import Path
 import pytest
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+from cryptography.hazmat.primitives.asymmetric.mldsa import MLDSA65PrivateKey
 
 from custom_components.locklearn.datasets import (
     KeyStatus,
@@ -34,10 +35,15 @@ from datasets.pipeline import (
     should_publish,
     source_is_stale,
 )
+from datasets.signing import DatasetSigner
 
 ROOT = Path(__file__).resolve().parents[2]
 _BUILT_AT = datetime(2026, 9, 22, 12, tzinfo=UTC)
 _PRIVATE_KEY = Ed25519PrivateKey.from_private_bytes(bytes(range(1, 33)))
+_SIGNER = DatasetSigner(
+    ed25519=_PRIVATE_KEY,
+    ml_dsa_65=MLDSA65PrivateKey.from_seed_bytes(bytes(range(1, 33))),
+)
 
 
 class RecordTagRecipe:
@@ -132,7 +138,7 @@ def test_complete_signed_build_validates_with_p1_2_contract(tmp_path: Path) -> N
     result = build_dataset(
         _spec(raw),
         EmptyRecipe(),
-        private_key=_PRIVATE_KEY,
+        signer=_SIGNER,
         output_directory=tmp_path / "dist",
         repository_root=ROOT,
         workspace=tmp_path / "workspace",
@@ -146,6 +152,7 @@ def test_complete_signed_build_validates_with_p1_2_contract(tmp_path: Path) -> N
             TrustedKey(
                 key_id="test-pipeline-2026",
                 public_key=public_key,
+                ml_dsa_65_public_key=_SIGNER.ml_dsa_65_public_bytes,
                 valid_from=datetime(2026, 1, 1, tzinfo=UTC),
                 valid_until=datetime(2027, 1, 1, tzinfo=UTC),
                 status=KeyStatus.ACTIVE,
@@ -168,8 +175,10 @@ def test_complete_signed_build_validates_with_p1_2_contract(tmp_path: Path) -> N
             "dataset.db",
             "LICENSES/CC-BY-SA-4.0.txt",
             "SIGNATURE.ed25519",
+            "SIGNATURE.ml-dsa-65",
         ]
         assert len(archive.read("SIGNATURE.ed25519")) == 64
+        assert len(archive.read("SIGNATURE.ml-dsa-65")) == 3309
 
 
 def test_canonical_content_hash_ignores_build_version_and_timestamp(tmp_path: Path) -> None:
@@ -177,7 +186,7 @@ def test_canonical_content_hash_ignores_build_version_and_timestamp(tmp_path: Pa
     first = build_dataset(
         _spec(raw, version="1.0.0", built_at=_BUILT_AT),
         EmptyRecipe(),
-        private_key=_PRIVATE_KEY,
+        signer=_SIGNER,
         output_directory=tmp_path / "dist-one",
         repository_root=ROOT,
         workspace=tmp_path / "workspace-one",
@@ -185,7 +194,7 @@ def test_canonical_content_hash_ignores_build_version_and_timestamp(tmp_path: Pa
     second = build_dataset(
         _spec(raw, version="1.0.1", built_at=_BUILT_AT + timedelta(days=1)),
         EmptyRecipe(),
-        private_key=_PRIVATE_KEY,
+        signer=_SIGNER,
         output_directory=tmp_path / "dist-two",
         repository_root=ROOT,
         workspace=tmp_path / "workspace-two",
@@ -200,7 +209,7 @@ def test_canonical_content_hash_ignores_build_version_and_timestamp(tmp_path: Pa
     third = build_dataset(
         _spec(raw, version="1.0.2", built_at=_BUILT_AT + timedelta(days=2)),
         EmptyRecipe(),
-        private_key=_PRIVATE_KEY,
+        signer=_SIGNER,
         output_directory=tmp_path / "dist-three",
         repository_root=ROOT,
         workspace=tmp_path / "workspace-three",
@@ -241,7 +250,7 @@ def test_publish_gate_detects_real_canonical_content_change(tmp_path: Path) -> N
     first = build_dataset(
         _spec(raw, version="2.0.0", built_at=_BUILT_AT),
         RecordTagRecipe(),
-        private_key=_PRIVATE_KEY,
+        signer=_SIGNER,
         output_directory=tmp_path / "dist-a",
         repository_root=ROOT,
         workspace=tmp_path / "workspace-a",
@@ -253,7 +262,7 @@ def test_publish_gate_detects_real_canonical_content_change(tmp_path: Path) -> N
     second = build_dataset(
         _spec(raw, version="2.0.1", built_at=_BUILT_AT + timedelta(days=1)),
         RecordTagRecipe(),
-        private_key=_PRIVATE_KEY,
+        signer=_SIGNER,
         output_directory=tmp_path / "dist-b",
         repository_root=ROOT,
         workspace=tmp_path / "workspace-b",
@@ -306,7 +315,7 @@ def test_manifest_free_disk_floor_tracks_generated_database_size(tmp_path: Path)
     result = build_dataset(
         _spec(raw, required_free_disk=0),
         EmptyRecipe(),
-        private_key=_PRIVATE_KEY,
+        signer=_SIGNER,
         output_directory=tmp_path / "dist-floor",
         repository_root=ROOT,
         workspace=tmp_path / "workspace-floor",
@@ -322,7 +331,7 @@ def test_manifest_preserves_stricter_explicit_free_disk_requirement(tmp_path: Pa
     result = build_dataset(
         _spec(raw, required_free_disk=explicit),
         EmptyRecipe(),
-        private_key=_PRIVATE_KEY,
+        signer=_SIGNER,
         output_directory=tmp_path / "dist-explicit",
         repository_root=ROOT,
         workspace=tmp_path / "workspace-explicit",
