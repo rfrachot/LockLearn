@@ -26,6 +26,8 @@ All notable changes will be documented here.
 
 
 ### Fixed
+- Fetch the KANJIDIC2 build source from `www.edrdg.org`, whose certificate is
+  valid, instead of the mismatched `ftp.edrdg.org` host.
 - Keep autonomous notification dispatch recoverable through a six-minute grace
   window across startup, delayed wakes and scheduler materialization.
 - Dispatch deferred notification slots by their effective deadline, even when
