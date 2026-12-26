@@ -23,19 +23,21 @@ up: read `AGENTS.md`, `PROJECT.md`, this file and the files it names.
       mnemonic per character where possible (`docs/ux/redesign/07-contenu.md`).
 - [x] Drawing engine goals: guide (ghost character, stroke numbers), touch and
       stylus, draw-to-search, highlighted stroke defects, A to D grade.
-- [ ] Maintainer validates the engine recommendation (own engine on KanjiVG
-      data, `docs/ux/redesign/06-moteur-de-dessin.md`) and the mnemonic
-      writing method.
+- [x] Drawing engine: own engine on KanjiVG data, written now, ahead of the
+      other packages (`docs/adr/ADR-0058-drawing-engine.md`).
+- [x] Stroke evaluation runs on the backend unless the measured delay is too
+      high; then practice may be evaluated in the client.
+- [x] Mnemonics are reviewed by another language model; vocabulary and mnemonic
+      proposals are exported in an exchange format.
 - [ ] Amend `SPEC_V1.md`: own design system instead of HA theme inheritance;
-      guided stroke tracing; §131 wording: tracing against a known model and
-      free recognition for library lookup enter the scope, as does a
-      same-device two-player game; networked multiplayer stays out.
+      a same-device two-player game enters the scope; networked multiplayer
+      stays out. Drawing and free recognition are already covered by
+      amendment 0.2.
 - [ ] ADR: design system, theming and font bundling (licences, bundle budget).
-- [ ] ADR: drawing practice, stroke validation and its SRS signal (per-Track
-      setting, on by default; unguided fully validated drawing counts on a
-      dedicated writing card; guided drawing never counts). It also settles
-      where the evaluator runs, the defect list, the A to D grade and the
-      minimum grade that counts.
+- [x] ADR-0058 and spec amendment 0.2: drawing practice, stroke validation and
+      its SRS signal (per-Track setting; unguided drawing may count on a
+      dedicated writing card; guided drawing never counts), where the evaluator
+      runs, the defect list and the A to D grade.
 - [ ] ADR: one frontend, two entry points (HA panel and standalone app).
 - [ ] ADR: offline answering (queue, replay, multi-device conflicts).
 - [ ] Spec + ADR: learning orientation (first-use questionnaire, deterministic
@@ -141,7 +143,9 @@ one signed build verified); today it is untested.
 - [ ] KanjiVG stroke asset package for kana and the taught kanji, sanitized at
       build, kept as a separate CC BY-SA 3.0 boundary with attribution. Strokes
       are converted to point lists; the same data yields the reference patterns
-      for draw-to-search and the component breakdown used by mnemonics.
+      for draw-to-search and the component breakdown used by mnemonics. The
+      converter exists (`datasets/tools/stroke_models.py`); the recipe, the
+      content schema for stroke models and the signed package remain.
 - [ ] Stable mapping from CardDefinition to stroke asset.
 
 ### Exit criteria
@@ -153,16 +157,29 @@ one signed build verified); today it is untested.
 Study and recommendation: `docs/ux/redesign/06-moteur-de-dessin.md`.
 
 ### Deliverables
-- [ ] Preliminary trial with the measurements listed in the study; the
-      maintainer accepts the results before the build starts.
-- [ ] Pointer-based drawing surface (finger, stylus, mouse) with three guide
+- [x] Pointer-based drawing surface (finger, stylus, mouse) with three guide
       levels: none, outline, outline with stroke numbers. Stylus pressure only
-      changes ink width; palm contact is ignored while a stylus is in use.
-- [ ] Per-stroke validation against the model with documented tolerances and a
-      test corpus. Reported defects: order, direction, position, length, shape,
-      missing, extra and merged strokes, each shown on the drawing.
-- [ ] A to D grade computed from the defects by a documented, deterministic
-      rule, with wider shape tolerance for child Profiles.
+      changes ink width; palm contact is ignored while a stylus is in use, and
+      a stylus takes over from a palm that landed first
+      (`frontend/src/draw-surface.ts`).
+- [x] Backend stroke evaluator, in stroke mode and whole-character mode.
+      Reported defects: order, direction, position, length, shape, missing,
+      extra and merged strokes (`custom_components/locklearn/core/drawing.py`).
+- [x] A to D grade computed from the defects by a deterministic rule, with a
+      wider tolerance profile for child Profiles.
+- [x] Development playground to try the engine with real input
+      (`DEVELOPMENT.md`).
+- [ ] Trial with real drawings (finger and stylus, adults and children) and
+      with the real Home Assistant host: defects, thresholds and per-stroke
+      delay against the ADR-0058 budget. The maintainer accepts the results
+      before a drawing is allowed to count.
+- [ ] WebSocket commands for stroke and character evaluation with backend ACL,
+      reading stroke models from the active content generation (needs UX-R.7).
+      The evaluator runs outside the event loop, calls are rate-limited per
+      connection, and received strokes are parsed with `drawing_from_payload`
+      (ADR-0058, input limits).
+- [ ] Drawing practice screens in Learn and Review; labels moved to the shared
+      catalog.
 - [ ] Practice events recorded through WebSocket commands with backend ACL; SRS
       effect exactly as decided in the UX-R.0 ADR, behind the per-Track setting.
 - [ ] Measured false-acceptance rate of the validator on the test corpus before
@@ -193,7 +210,9 @@ Study and recommendation: `docs/ux/redesign/06-moteur-de-dessin.md`.
 - [ ] Browsable, searchable library of the Track's cards with readings,
       meanings, stroke order, mnemonic and personal progress.
 - [ ] Draw-to-search: the user draws an unknown kanji and picks it from a short
-      candidate list. Recognition runs on the device, with no network call.
+      candidate list. Recognition runs on the device, with no network call. The
+      recogniser exists (`frontend/src/draw-recognizer.ts`); the screen and the
+      delivery of reference patterns remain.
 - [ ] Personal mnemonic stored as a private annotation.
 
 ### Exit criteria
@@ -240,6 +259,9 @@ parallel with the interface packages once UX-R.0 is merged.
 - [ ] French meanings from an audited source or written by the project.
 - [ ] Original mnemonics under CC BY-SA 4.0 for kana, components and kanji, each
       carrying a review state; an unreviewed text is labelled as such.
+- [ ] Export and re-import of vocabulary and mnemonic proposals as CSV and
+      JSONL, in the format of `docs/ux/redesign/07-contenu.md`, for review by
+      another language model.
 - [ ] Kanji by JLPT level, labelled as an estimate, once a list has passed the
       licence audit.
 - [ ] Signed dataset published level by level.

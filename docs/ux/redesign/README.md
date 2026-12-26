@@ -41,13 +41,15 @@ mainteneur avant toute mise en œuvre.
 | 10 | Duel | Karuta à deux joueurs sur la même tablette, sans réseau. |
 | 11 | Contenu | Étoffer fortement les dictionnaires avec des sources compatibles avec le modèle de licence. Si possible, un moyen mnémotechnique par caractère. Voir [7](07-contenu.md). |
 | 12 | Dessin | Le moteur doit servir cinq objectifs : guide (caractère fantôme, numéros des traits), tablette, téléphone et stylet, recherche d'un kanji en le dessinant, mise en valeur des défauts du tracé, note de A à D. La recherche par le dessin lève l'exclusion précédente de la reconnaissance libre. |
+| 13 | Moteur de dessin | Moteur propre au projet, sur les données KanjiVG ([6](06-moteur-de-dessin.md)). Il est écrit dès maintenant, sans attendre les autres lots. |
+| 14 | Évaluation du tracé | Côté serveur tant que cela n'ajoute pas trop de délai ; sinon côté client. |
+| 15 | Moyens mnémotechniques | Relus par un autre modèle de langage. Le vocabulaire et les propositions sortent dans un format exportable ([7](07-contenu.md)). |
 
 Restent exclus : classements, monnaie ou boutique, application native,
 multijoueur en réseau.
 
-En attente de validation par le mainteneur : la recommandation de construire un
-moteur de dessin propre au projet ([6](06-moteur-de-dessin.md)) et la méthode de
-rédaction des moyens mnémotechniques ([7](07-contenu.md)).
+L'amendement 0.2 de la spec et `docs/adr/ADR-0058-drawing-engine.md` consignent
+les décisions 12 à 14.
 
 Ces décisions fixent le périmètre. Elles ne remplacent pas le lot UX-R.0 :
 l'amendement de la spec et les ADR restent à écrire avant de développer.

@@ -7,6 +7,10 @@ Aucun essai sur appareil n'a été fait.
 
 ## Recommandation
 
+**Validée par le mainteneur le 2026-12-26**, qui demande aussi que le moteur soit
+écrit dès maintenant. La décision est consignée dans
+`docs/adr/ADR-0058-drawing-engine.md` et dans l'amendement 0.2 de la spec.
+
 Construire un moteur propre à LockLearn, découpé en petits modules, sur les
 données KanjiVG, en reprenant des algorithmes publiés plutôt qu'une bibliothèque
 entière.
@@ -107,33 +111,104 @@ jamais. Sans guide, la note minimale pour compter est un réglage du parcours,
 prérempli par l'orientation d'apprentissage (B si l'écriture est l'objectif, C
 sinon).
 
-## À trancher dans l'ADR du lot UX-R.0
+## Décisions prises le 2026-12-26
 
 1. **Où tourne l'évaluateur.** La règle du projet veut que le serveur fasse
    autorité et que la réponse ne soit pas envoyée avant la tentative.
-   Recommandation : un seul évaluateur, côté serveur. En entraînement, chaque
+   Décision : côté serveur, tant que cela n'ajoute pas trop de délai ; sinon
+   côté client. Le budget proposé est de 100 ms en médiane et 250 ms au 95e
+   centile entre la fin d'un trait et son retour. En entraînement, chaque
    trait est envoyé et corrigé aussitôt. En tracé sans guide qui compte, le
    caractère entier est envoyé, puis le serveur renvoie la note, les défauts et
    le modèle. Une copie côté navigateur ne sera écrite que si le délai mesuré
    rend l'entraînement désagréable.
 2. **Tracé hors connexion.** Avec un évaluateur côté serveur, le tracé n'est pas
    disponible hors connexion dans la première version.
-3. **Amendement de la spec §131.** La reconnaissance libre entre dans le
-   périmètre, pour la recherche dans la bibliothèque uniquement.
+3. **Spec.** L'amendement 0.2 fait entrer le tracé et la reconnaissance libre
+   dans le périmètre, cette dernière pour la recherche dans la bibliothèque
+   uniquement.
 
-## Essai préalable
+## État au 2026-12-26
 
-À faire en tête du lot UX-R.8, avant d'engager le développement :
+Écrit et testé :
 
-- convertir une vingtaine de caractères KanjiVG en modèles de tracé ;
-- évaluer des tracés réels et vérifier que les défauts annoncés sont les bons ;
-- mesurer le délai par trait sur l'hôte Home Assistant réel ;
-- mesurer, sur 200 caractères, la part des tracés dont le bon kanji figure dans
-  les cinq premiers candidats ;
-- mesurer la taille des données pour les kana et les 2 136 kanji d'usage courant.
+- l'évaluateur côté serveur, en mode trait par trait et en mode caractère entier,
+  avec les huit défauts et la note de A à D
+  (`custom_components/locklearn/core/drawing.py`) ;
+- la conversion des tracés KanjiVG en modèles de traits
+  (`datasets/tools/stroke_models.py`) ;
+- la surface de dessin, son guide et l'affichage des défauts
+  (`frontend/src/draw-surface.ts`) ;
+- la reconnaissance libre pour la recherche (`frontend/src/draw-recognizer.ts`) ;
+- une page d'essai pour dessiner au doigt, au stylet ou à la souris, décrite
+  dans `DEVELOPMENT.md`.
 
-Le développement ne commence que si ces mesures sont jugées suffisantes par le
-mainteneur.
+Pas encore fait : le branchement dans l'application. Il attend la publication
+signée des données de tracé (lot UX-R.7) et les écrans du lot UX-R.8.
+
+### Premières mesures
+
+Elles ont été prises sur la machine de développement, avec des tracés simulés
+par programme. Elles ne remplacent pas des tracés faits par des personnes.
+
+| Mesure | Résultat |
+|---|---|
+| Conversion de KanjiVG `r20260714` | 6 589 caractères convertis sans échec en 6 secondes |
+| Kana et kanji d'usage courant | Tous présents dans KanjiVG |
+| Taille des modèles pour 2 311 caractères | 1,7 Mo, 0,5 Mo une fois compressés |
+| Calcul de l'évaluateur | Moins de 0,5 ms par trait et environ 1 ms par caractère |
+| Pire cas accepté : 64 traits de 2 048 points contre un modèle de 64 traits | 0,2 à 0,4 seconde |
+| Aller-retour par la page d'essai, sur la même machine | 4 à 14 ms |
+| Tracé recopié sur le modèle, avec tremblement | Note A pour les 21 caractères d'essai |
+| Mauvais caractère tracé à la place du bon | Note D pour les 420 paires essayées |
+| Recherche parmi 2 311 caractères, sur 1 156 tracés déformés de cinq façons | Bon caractère en tête dans 97 à 99,6 % des cas, dans les cinq premiers dans au moins 99,7 % |
+| Durée d'une recherche | Environ 14 ms |
+
+Le calcul côté serveur est négligeable pour un vrai caractère. Le délai ressenti
+dépendra donc du réseau entre l'appareil et Home Assistant, qui n'a pas été
+mesuré. Le pire cas ne peut venir que d'un envoi volontairement abusif : au
+branchement, le calcul devra tourner hors de la boucle principale de Home
+Assistant et le nombre d'appels par connexion devra être limité.
+
+### Relecture indépendante
+
+Une relecture du code par un second agent, avant fusion, a trouvé trois défauts
+confirmés, corrigés avec leurs tests de non-régression :
+
+- un nombre entier démesuré dans un tracé faisait planter l'évaluateur au lieu
+  d'être refusé proprement ;
+- un trait tracé en double pouvait passer inaperçu quand un autre trait en
+  regroupait deux, et la note restait C au lieu de D ;
+- un simple point posé à la place d'un caractère d'un seul trait obtenait C au
+  lieu de D.
+
+Elle a aussi conduit à durcir quatre points : un trait parasite ne change plus
+l'appariement des autres traits ; le stylet reprend la main quand la paume s'est
+posée avant lui ; la surface continue de fonctionner après avoir été déplacée
+dans la page ; le convertisseur refuse un tracé qui ne commence pas par un
+déplacement.
+
+Une seconde relecture, portant sur ces corrections, a trouvé une régression
+introduite par l'une d'elles : en mode guidé, un tracé fidèle mais décalé en
+bloc passait de B à D, parce que les traits étaient appariés à leurs voisins.
+La règle d'appariement a été reprise : le plus de traits possible sont appariés
+dans la limite de distance, puis la distance totale la plus faible l'emporte.
+Vérifié sur 37 000 tracés décalés des caractères d'essai et sur 34 kanji
+courants lus dans KanjiVG : les notes sont redevenues celles d'avant, et un
+trait parasite ne change toujours pas l'appariement des autres.
+
+### Reste à vérifier avec de vrais tracés
+
+- Les défauts annoncés sont-ils les bons pour des tracés faits au doigt et au
+  stylet, par des adultes et des enfants ? Les seuils sont provisoires.
+- Le délai par trait sur l'hôte Home Assistant réel, à comparer au budget de
+  100 ms en médiane et 250 ms au 95e centile.
+- Le taux de réussite de la recherche sur des tracés réels.
+- Le message donné pour un simple point posé à la place d'un trait : il est
+  refusé, mais annoncé « mauvais ordre » quand il tombe près d'un petit trait
+  du modèle, et « trop court » sinon.
+
+Un tracé ne doit pas compter pour la progression avant ces vérifications.
 
 ## Sources consultées
 

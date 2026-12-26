@@ -4,6 +4,14 @@ All notable changes will be documented here.
 
 ## [Unreleased]
 
+### Added
+- Add the drawing engine foundation (ADR-0058, spec amendment 0.2): a
+  deterministic backend stroke evaluator with a closed defect list and an A to D
+  grade, the build-time conversion of KanjiVG paths into stroke models, a
+  drawing surface for finger, stylus and mouse, and free recognition for library
+  lookup. It is not reachable from the panel yet: stroke data still has to be
+  published as a signed dataset.
+
 ## [1.0.0-beta.4] - 2026-12-26
 
 ### Added

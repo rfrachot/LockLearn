@@ -1,7 +1,7 @@
 # LockLearn — Spécification fonctionnelle et technique V1
 
-**Statut :** Draft v0.6 + amendement UX no-dead-end v0.3 validé  
-**Date :** 15 septembre 2026 — amendement UX validé le 30 septembre 2026  
+**Statut :** Draft v0.6 + amendement UX no-dead-end v0.3 validé + amendement tracé des caractères v0.1  
+**Date :** 15 septembre 2026 — amendement UX validé le 30 septembre 2026 — amendement tracé décidé le 26 décembre 2026  
 **Nom de travail :** LockLearn  
 **Plateforme cible :** Home Assistant / HACS  
 **Architecture :** locale, self-hosted, local-first  
@@ -71,6 +71,40 @@ Quand une date effective existe et qu'un target Companion compatible est configu
 ### Robustesse client
 
 Aucune mutation n'est optimiste côté UI : après réponse, l'interface affiche un état d'envoi et n'avance qu'après accusé backend. Après 8 s sans confirmation, elle propose de vérifier/réessayer en relisant d'abord l'état canonique. Les mutations de réponse doivent être dédupliquées par identifiant client ou mécanisme serveur équivalent. Aucune file offline n'est créée.
+
+## 0.2 Amendement tracé des caractères v0.1 — normatif
+
+Décidé par le mainteneur le 26 décembre 2026. En cas de conflit avec une formulation plus ancienne du présent document, les règles ci-dessous prévalent. Le détail technique est dans `docs/adr/ADR-0058-drawing-engine.md`.
+
+### Périmètre
+
+- Le tracé d'un caractère attendu, avec ou sans guide, entre dans le périmètre V1 : le tracé de l'utilisateur est comparé au modèle de traits de ce caractère.
+- La reconnaissance libre d'un caractère dessiné entre dans le périmètre pour un seul usage : retrouver un caractère dans la bibliothèque. Elle ne sert jamais à noter une réponse.
+- Restent hors scope : l'OCR d'images, la reconnaissance d'un texte manuscrit de plusieurs caractères, l'écriture cursive et tout service de reconnaissance en ligne.
+
+### Données
+
+- Les modèles de traits sont dérivés de KanjiVG (CC BY-SA 3.0) à la construction du jeu de données. Ils restent dans une frontière de licence séparée, avec attribution visible dans Sources et licences.
+- Aucun SVG tiers n'est injecté dans la page : le client ne reçoit que des listes de points.
+
+### Évaluation
+
+- Le serveur fait autorité. L'évaluateur qui produit les défauts et la note tourne côté backend.
+- Quand un tracé peut compter pour la progression, le modèle du caractère n'est pas envoyé au client avant la fin de la tentative.
+- Exception : si le délai mesuré entre la fin d'un trait et son retour dépasse le seuil fixé par l'ADR, l'entraînement, qui ne compte jamais, peut être évalué côté client.
+- Les défauts signalés forment une liste fermée : ordre, sens, placement, longueur, forme, trait manquant, trait en trop, traits fusionnés.
+- La note va de A à D. Elle est calculée par une règle déterministe et documentée.
+- Les coordonnées brutes d'un tracé ne sont ni enregistrées ni journalisées. Seuls le résultat et les codes de défaut peuvent être conservés.
+
+### Effet sur la progression
+
+- Un tracé réalisé avec le guide visible ne fait jamais progresser une carte.
+- Un tracé sans guide peut compter comme une récupération vérifiée sur une carte d'écriture dédiée. C'est un réglage du parcours, prérempli par l'orientation d'apprentissage, avec une note minimale réglable.
+- Toute carte reste faisable sans dessiner.
+
+### Core agnostique
+
+Le moteur ne manipule que des traits, c'est-à-dire des suites de points. Rien de propre au japonais n'entre dans le core.
 
 ---
 
@@ -5874,8 +5908,6 @@ Explicitement repoussé :
 ```text
 speech recognition
 pronunciation scoring
-handwriting recognition
-kanji stroke recognition
 OCR
 AI-generated courses
 AI-generated answers
@@ -5889,6 +5921,8 @@ leaderboards publics
 FSRS optimisé
 native Android/iOS LockLearn app
 ```
+
+`handwriting recognition` et `kanji stroke recognition` ont été retirés de cette liste par l'amendement 0.2. L'OCR et la reconnaissance d'un texte manuscrit de plusieurs caractères restent hors scope.
 
 ---
 
