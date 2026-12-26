@@ -20,7 +20,8 @@ mainteneur avant toute mise en œuvre.
 2. [Fonctionnalités](02-fonctionnalites.md)
 3. [Mode d'intégration](03-integration.md)
 4. [Propositions graphiques](04-propositions.md) — maquettes dans `proposals/`.
-5. Plan de travail : [`docs/plan/UX-R.md`](../../plan/UX-R.md)
+5. [Mini-jeux](05-mini-jeux.md) — exemple d'interface dans `proposals/c-jeux.html`.
+6. Plan de travail : [`docs/plan/UX-R.md`](../../plan/UX-R.md)
 
 ## Décisions du mainteneur (2026-12-26)
 

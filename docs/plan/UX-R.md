@@ -175,8 +175,10 @@ one signed build verified); today it is untested.
 ## UX-R.11 — Mini-games
 
 ### Deliverables
-- [ ] Practice games on already-introduced cards, starting with two, playable
-      without a session limit.
+- [ ] Practice games on already-introduced cards, playable without a session
+      limit, each with a timed and an untimed mode. Proposals and order:
+      `docs/ux/redesign/05-mini-jeux.md` (first: Karuta, Jumeaux, Shiritori).
+- [ ] End-of-run recap that offers a real targeted review of the missed cards.
 - [ ] Advisory long-session notice with a per-Profile threshold; the user can
       always continue.
 - [ ] For child Profiles, an optional hard time limit set by the Profile owner
