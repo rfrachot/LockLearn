@@ -31,14 +31,17 @@ Earlier mission logs are in the Git history of this file (up to `2a105509`).
 - Before stable 1.0.0: encrypted-backup restore drill, install from the published
   HACS pre-release, functional field tests and physical Companion tests
   (`docs/BETA_VALIDATION.md`).
-- The maintainer decided on 2026-12-26 that a complete visual redesign comes
-  before stable 1.0.0. Its scope is not defined yet; interface and phone tests
-  wait for it.
+- The maintainer decided on 2026-12-26 that a complete visual redesign, with
+  kana/kanji drawing practice, comes before stable 1.0.0. The preparatory study
+  is in `docs/ux/redesign/` and the draft plan in `docs/plan/UX-R.md`. Interface
+  and phone tests wait for it.
 - Signed dataset publication is untested: no signing key is configured.
 - `chore/ai-agent-model-routing` is superseded by the agent profiles described in
   `AGENTS.md` section 11 and can be deleted.
 
 ## Next action
 
-Define the scope of the visual redesign (spec and plan update first). The backup
-restore drill does not depend on it and can run now.
+The maintainer's scope decisions are recorded in `docs/ux/redesign/README.md`.
+Run work package UX-R.0 (spec amendment and ADRs), then the following packages
+in order, one merged change each. The backup restore drill does not
+depend on the redesign and can run now.

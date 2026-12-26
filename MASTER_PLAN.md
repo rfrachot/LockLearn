@@ -30,7 +30,7 @@
 | P5 | Useful panel | complete | yes | `docs/plan/P5.md` |
 | P6 | Hardening/release | complete; stable release awaits beta field acceptance | yes | `docs/plan/P6.md` |
 | UX-B5 | No-dead-end UX v0.3 / beta.5 follow-up | implemented; beta.4 field acceptance pending | yes | `docs/ux/LOCKLEARN_UX_NO_DEAD_END_V0_3_WIREFRAMES.md` |
-| UX-R | Complete visual redesign | planned; scope to define | yes | to be written |
+| UX-R | Complete visual redesign and drawing practice | scope decided; UX-R.0 next | yes | `docs/plan/UX-R.md` |
 | P7 | V1.1/research | later | no | `docs/plan/P7.md` |
 
 ## Work-package index
@@ -129,6 +129,24 @@
 - **P7.2** — Advanced stats and optional HA sensors
 - **P7.3** — Image/audio learning renderers
 - **P7.4** — Future research backlog
+
+### UX-R
+
+- **UX-R.0** — Decisions, spec amendment and ADRs
+- **UX-R.1** — Design system foundation
+- **UX-R.2** — App shell and navigation
+- **UX-R.3** — Home
+- **UX-R.4** — Learn, Quiz and Exam screens
+- **UX-R.5** — Progress
+- **UX-R.6** — Management screens
+- **UX-R.7** — Stroke data
+- **UX-R.8** — Drawing practice
+- **UX-R.9** — Standalone app entry point (spike, then build)
+- **UX-R.10** — Card and kanji library
+- **UX-R.11** — Mini-games
+- **UX-R.12** — Offline answering
+- **UX-R.13** — Content by JLPT level
+- **UX-R.14** — Qualification and beta
 
 ### UX beta.5 hardening
 

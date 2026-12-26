@@ -20,8 +20,8 @@ test instance. Beta.4 includes the closed-book exam flow, durable mobile-event
 outbox and the no-dead-end UX hardening. Stable `1.0.0` follows only after
 explicit beta acceptance.
 
-A complete visual redesign comes before stable `1.0.0`. Its scope still has to be
-defined in the spec and plan. Interface and phone tests wait for it.
+A complete visual redesign comes before stable `1.0.0`. A preparatory study is in
+`docs/ux/redesign/`; its scope was decided on 2026-12-26 (`docs/plan/UX-R.md`). Interface and phone tests wait for it.
 
 ## Candidate
 
