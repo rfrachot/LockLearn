@@ -126,24 +126,26 @@ class ToleranceProfile:
             raise DrawingError("tolerances must be positive and fine <= coarse")
 
 
+# The fine tolerances decide between A and B. They are close to what the eye
+# accepts as "on the model": the guide stroke is 0.034 wide.
 STANDARD_PROFILE = ToleranceProfile(
     profile_id="standard",
-    shape_fine=0.04,
+    shape_fine=0.025,
     shape_coarse=0.09,
-    placement_fine=0.07,
+    placement_fine=0.045,
     placement_coarse=0.15,
-    length_ratio_fine=1.3,
+    length_ratio_fine=1.2,
     length_ratio_coarse=1.8,
     length_slack=0.05,
     match_limit=0.22,
 )
 CHILD_PROFILE = ToleranceProfile(
     profile_id="child",
-    shape_fine=0.056,
+    shape_fine=0.035,
     shape_coarse=0.126,
-    placement_fine=0.098,
+    placement_fine=0.063,
     placement_coarse=0.21,
-    length_ratio_fine=1.5,
+    length_ratio_fine=1.35,
     length_ratio_coarse=2.2,
     length_slack=0.07,
     match_limit=0.28,
