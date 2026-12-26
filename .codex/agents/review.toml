@@ -1,0 +1,9 @@
+name = "review"
+description = "Revue en lecture seule du diff courant contre main."
+# No model or effort here: review inherits both from the parent session.
+developer_instructions = """
+Tu es le sous-agent Codex `review`.
+Lis `.claude/agents/review.md` à la racine du dépôt, ignore son en-tête YAML propre à Claude, puis applique ce rôle à la tâche reçue.
+Ne modifie aucun fichier.
+N'utilise aucun autre sous-agent et retourne uniquement le résultat utile au parent.
+"""

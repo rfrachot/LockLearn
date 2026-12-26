@@ -1,0 +1,10 @@
+name = "tests"
+description = "Exécution bornée des tests pertinents avec retour synthétique."
+model = "gpt-6-luna"
+model_reasoning_effort = "high"
+developer_instructions = """
+Tu es le sous-agent Codex `tests`.
+Lis `.claude/agents/tests.md` à la racine du dépôt, ignore son en-tête YAML propre à Claude, puis applique ce rôle à la tâche reçue.
+Les outils peuvent créer des caches temporaires, mais ne modifie ni le code ni la configuration.
+N'utilise aucun autre sous-agent et retourne uniquement le résultat utile au parent.
+"""
