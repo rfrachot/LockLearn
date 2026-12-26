@@ -45,8 +45,12 @@ Earlier mission logs are in the Git history of this file (up to `2a105509`).
   recognition and a development playground are written and tested. Nothing is
   reachable from the panel yet. Remaining work and first measurements:
   `docs/ux/redesign/06-moteur-de-dessin.md` and UX-R.7, UX-R.8, UX-R.10 in
-  `docs/plan/UX-R.md`. Tolerances are provisional: they were tuned on simulated
-  drawings only, so no drawing may count for SRS before a trial with real ones.
+  `docs/plan/UX-R.md`. Tolerances were first tuned on simulated drawings. The
+  maintainer tried the playground on 2026-12-26, found the grading too kind,
+  and accepted the tightened fine tolerances (A against B) the same day; the
+  coarse ones are unchanged. No drawing may count for SRS before the trial
+  with finger and stylus, adults and children. The playground starts with
+  `npm run playground` from `frontend` (`DEVELOPMENT.md`).
   When the evaluator is exposed over WebSocket it must run outside the event
   loop and be rate-limited: the largest accepted drawing takes 0.2 to 0.4 s
   (ADR-0058, input limits).

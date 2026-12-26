@@ -230,9 +230,13 @@ Effet, mesuré sur des tracés simulés des 21 caractères d'essai, profil stand
 | Traits décalés d'au plus 12 % | 19 % | 4 % |
 
 Le tracé du mainteneur obtient maintenant B, avec des remarques sur les traits 3
-et 4. Ces valeurs restent provisoires : elles reposent sur un seul vrai tracé.
-Point encore ouvert : un trait doit s'écarter de 15 % du côté de la case pour
-compter comme un défaut marqué, ce qui paraît large.
+et 4.
+
+Décision du mainteneur, le 26 décembre 2026, après un nouvel essai : ce réglage
+est conservé. Les tolérances larges ne sont pas modifiées : un trait doit
+s'écarter de 15 % du côté de la case pour compter comme un défaut marqué. Ce
+point pourra être revu lors de l'essai au doigt et au stylet, avec des adultes
+et des enfants, qui reste à faire avant qu'un tracé puisse compter.
 
 ### Reste à vérifier avec de vrais tracés
 
