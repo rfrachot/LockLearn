@@ -18,6 +18,12 @@ export const MAX_POINTS_PER_STROKE = 2048;
 export const MIN_POINT_DISTANCE = 0.004;
 /** A touch is ignored for this long after a stylus was used: palm rejection. */
 export const PALM_REJECTION_MS = 1500;
+/**
+ * A captured pointer may leave the surface. Positions are kept within this
+ * range, well inside what the backend evaluator accepts.
+ */
+export const MIN_COORDINATE = -1;
+export const MAX_COORDINATE = 2;
 
 export interface StrokeModelPayload {
   version: number;
@@ -88,6 +94,10 @@ export function pointerKind(pointerType: string): PointerKind {
   return pointerType === "pen" || pointerType === "touch" ? pointerType : "mouse";
 }
 
+function clampCoordinate(value: number): number {
+  return Math.min(MAX_COORDINATE, Math.max(MIN_COORDINATE, value));
+}
+
 /** Convert a client position to the unit box of a surface rectangle. */
 export function toUnit(
   clientX: number,
@@ -96,16 +106,21 @@ export function toUnit(
 ): Point {
   const side = Math.min(rect.width, rect.height);
   if (side <= 0) return [0, 0];
-  return [(clientX - rect.left) / side, (clientY - rect.top) / side];
+  return [
+    clampCoordinate((clientX - rect.left) / side),
+    clampCoordinate((clientY - rect.top) / side),
+  ];
 }
 
 /**
  * Decides which pointer may draw. One pointer draws at a time, and a touch is
  * refused while a stylus is in use or was used a moment ago, so that a resting
- * palm does not add strokes.
+ * palm does not add strokes. A stylus takes over from a touch, because the palm
+ * often lands before the tip.
  */
 export class PointerGate {
   private activePointerId: number | undefined;
+  private activeKind: PointerKind | undefined;
   private lastPenTime = Number.NEGATIVE_INFINITY;
 
   get active(): number | undefined {
@@ -113,7 +128,9 @@ export class PointerGate {
   }
 
   accepts(sample: Pick<PointerSample, "pointerId" | "kind" | "time">): boolean {
-    if (this.activePointerId !== undefined) return false;
+    if (this.activePointerId !== undefined) {
+      return sample.kind === "pen" && this.activeKind === "touch";
+    }
     if (
       sample.kind === "touch" &&
       sample.time - this.lastPenTime < PALM_REJECTION_MS
@@ -126,6 +143,7 @@ export class PointerGate {
   begin(sample: Pick<PointerSample, "pointerId" | "kind" | "time">): boolean {
     if (!this.accepts(sample)) return false;
     this.activePointerId = sample.pointerId;
+    this.activeKind = sample.kind;
     if (sample.kind === "pen") this.lastPenTime = sample.time;
     return true;
   }
@@ -136,8 +154,14 @@ export class PointerGate {
 
   end(sample: Pick<PointerSample, "pointerId" | "kind" | "time">): void {
     if (!this.owns(sample.pointerId)) return;
-    this.activePointerId = undefined;
+    this.reset();
     if (sample.kind === "pen") this.lastPenTime = sample.time;
+  }
+
+  /** Forget the drawing pointer, for instance when the surface leaves the page. */
+  reset(): void {
+    this.activePointerId = undefined;
+    this.activeKind = undefined;
   }
 
   /** A stylus hovering or touching elsewhere also counts as "in use". */

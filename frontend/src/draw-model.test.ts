@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest";
 
 import {
   DRAW_LABELS,
+  MAX_COORDINATE,
   MAX_POINTS_PER_STROKE,
+  MIN_COORDINATE,
   MIN_POINT_DISTANCE,
   PALM_REJECTION_MS,
   PointerGate,
@@ -36,6 +38,12 @@ describe("drawing surface coordinates", () => {
     expect(toUnit(250, 200, rect)).toEqual([0.5, 0.5]);
     expect(toUnit(400, 350, rect)).toEqual([1, 1]);
     expect(toUnit(10, 10, { left: 0, top: 0, width: 0, height: 0 })).toEqual([0, 0]);
+  });
+
+  it("keeps a pointer that left the surface within the accepted range", () => {
+    const rect = { left: 100, top: 50, width: 300, height: 300 };
+    expect(toUnit(1e9, -1e9, rect)).toEqual([MAX_COORDINATE, MIN_COORDINATE]);
+    expect(toUnit(40, 500, rect)).toEqual([-0.2, 1.5]);
   });
 
   it("treats unknown pointer types as a mouse", () => {
@@ -72,6 +80,32 @@ describe("pointer gate", () => {
     );
     expect(gate.accepts({ pointerId: 3, kind: "pen", time: 2001 })).toBe(true);
     expect(gate.accepts({ pointerId: 4, kind: "mouse", time: 2001 })).toBe(true);
+  });
+
+  it("lets a stylus take over from a palm that landed first", () => {
+    const gate = new PointerGate();
+    expect(gate.begin({ pointerId: 1, kind: "touch", time: 0 })).toBe(true);
+    expect(gate.begin({ pointerId: 2, kind: "pen", time: 20 })).toBe(true);
+    expect(gate.owns(1)).toBe(false);
+    gate.end({ pointerId: 1, kind: "touch", time: 30 });
+    expect(gate.active).toBe(2);
+    expect(gate.begin({ pointerId: 3, kind: "pen", time: 40 })).toBe(false);
+    expect(gate.begin({ pointerId: 4, kind: "mouse", time: 40 })).toBe(false);
+  });
+
+  it("does not let a stylus interrupt a mouse stroke", () => {
+    const gate = new PointerGate();
+    expect(gate.begin({ pointerId: 1, kind: "mouse", time: 0 })).toBe(true);
+    expect(gate.begin({ pointerId: 2, kind: "pen", time: 20 })).toBe(false);
+  });
+
+  it("forgets the drawing pointer on reset but remembers the stylus", () => {
+    const gate = new PointerGate();
+    expect(gate.begin({ pointerId: 1, kind: "pen", time: 100 })).toBe(true);
+    gate.reset();
+    expect(gate.active).toBeUndefined();
+    expect(gate.begin({ pointerId: 2, kind: "touch", time: 200 })).toBe(false);
+    expect(gate.begin({ pointerId: 3, kind: "pen", time: 200 })).toBe(true);
   });
 
   it("counts a hovering stylus as in use", () => {

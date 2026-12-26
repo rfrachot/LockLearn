@@ -237,8 +237,9 @@ export class LockLearnDrawSurface extends LitElement {
   @state() private strokeCount = 0;
   @state() private playing = false;
 
-  @query("canvas") private canvas?: HTMLCanvasElement;
-  @query(".pad") private pad?: HTMLElement;
+  // Both are null until the first render.
+  @query("canvas") private canvas!: HTMLCanvasElement | null;
+  @query(".pad") private pad!: HTMLElement | null;
 
   private strokes: DrawnStroke[] = [];
   private recorder = new StrokeRecorder();
@@ -276,17 +277,27 @@ export class LockLearnDrawSurface extends LitElement {
     if (typeof ResizeObserver !== "undefined") {
       this.resizeObserver = new ResizeObserver(() => this.resizeCanvas());
     }
+    // Nothing is rendered on the first connection: firstUpdated observes then.
+    this.observeCanvas();
   }
 
   disconnectedCallback(): void {
     super.disconnectedCallback();
     this.resizeObserver?.disconnect();
     this.resizeObserver = undefined;
+    // A stroke in progress cannot end once the surface has left the page.
+    this.gate.reset();
+    this.recorder.finish();
+    this.activeRect = undefined;
   }
 
   protected firstUpdated(): void {
-    if (this.canvas !== undefined) this.resizeObserver?.observe(this.canvas);
+    this.observeCanvas();
     this.resizeCanvas();
+  }
+
+  private observeCanvas(): void {
+    if (this.canvas) this.resizeObserver?.observe(this.canvas);
   }
 
   protected updated(changed: PropertyValues<this>): void {
@@ -329,8 +340,16 @@ export class LockLearnDrawSurface extends LitElement {
     if (event.pointerType === "mouse" && event.button !== 0) return;
     this.activeRect = this.pad?.getBoundingClientRect();
     const sample = this.sample(event);
+    const interrupted = this.gate.active;
     if (!this.gate.begin(sample)) return;
     event.preventDefault();
+    if (interrupted !== undefined) {
+      try {
+        this.pad?.releasePointerCapture(interrupted);
+      } catch {
+        // The interrupted pointer was not captured or is already gone.
+      }
+    }
     try {
       this.pad?.setPointerCapture(event.pointerId);
     } catch {
@@ -338,6 +357,8 @@ export class LockLearnDrawSurface extends LitElement {
     }
     this.activeKind = sample.kind;
     this.recorder.finish();
+    // A stylus took over from a resting palm: what the palm drew is erased.
+    if (interrupted !== undefined) this.redraw();
     this.recorder.add(sample);
     this.paintLive();
   }
@@ -354,6 +375,7 @@ export class LockLearnDrawSurface extends LitElement {
     }
   }
 
+  /** Also ends a stroke whose pointer capture was lost without a pointerup. */
   private onPointerUp(event: PointerEvent): void {
     if (!this.gate.owns(event.pointerId)) return;
     this.gate.end(this.sample(event));
@@ -394,7 +416,7 @@ export class LockLearnDrawSurface extends LitElement {
 
   private resizeCanvas(): void {
     const canvas = this.canvas;
-    if (canvas === undefined) return;
+    if (!canvas) return;
     const side = Math.round(canvas.clientWidth * (globalThis.devicePixelRatio || 1));
     if (side > 0 && canvas.width !== side) {
       canvas.width = side;
@@ -410,8 +432,8 @@ export class LockLearnDrawSurface extends LitElement {
 
   private redraw(): void {
     const context = this.canvas?.getContext("2d");
-    if (this.canvas === undefined || context == null) return;
-    context.clearRect(0, 0, this.canvas.width, this.canvas.height);
+    if (!context) return;
+    context.clearRect(0, 0, context.canvas.width, context.canvas.height);
     const feedback = drawingFeedback(this.defects);
     this.strokes.forEach((stroke, index) => {
       const tone = feedback.drawn.get(index)?.severity ?? "ink";
@@ -421,7 +443,7 @@ export class LockLearnDrawSurface extends LitElement {
 
   private paintLive(): void {
     const context = this.canvas?.getContext("2d");
-    if (context == null) return;
+    if (!context) return;
     const ink = this.recorder.ink;
     this.paintInk(context, ink.slice(-2), this.activeKind, this.tone("ink"));
   }
@@ -550,6 +572,7 @@ export class LockLearnDrawSurface extends LitElement {
           @pointermove=${this.onPointerMove}
           @pointerup=${this.onPointerUp}
           @pointercancel=${this.onPointerCancel}
+          @lostpointercapture=${this.onPointerUp}
           @keydown=${this.onKeyDown}
           @contextmenu=${(event: Event) => event.preventDefault()}
         ></div>

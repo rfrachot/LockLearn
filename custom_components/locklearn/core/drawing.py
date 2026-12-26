@@ -271,16 +271,18 @@ def drawing_from_payload(value: object) -> tuple[Polyline, ...]:
             if not isinstance(raw_point, list | tuple) or len(raw_point) != 2:
                 raise DrawingError("each point must be an [x, y] pair")
             x, y = raw_point
-            if not _is_number(x) or not _is_number(y):
-                raise DrawingError("coordinates must be numbers")
-            points.append((float(x), float(y)))
+            points.append((_coordinate(x), _coordinate(y)))
         strokes.append(tuple(points))
     return tuple(strokes)
 
 
 def validate_drawing(strokes: Sequence[Sequence[Point]]) -> tuple[Polyline, ...]:
     """Return the drawing as immutable polylines after enforcing input limits."""
-    drawing = tuple(tuple((float(x), float(y)) for x, y in stroke) for stroke in strokes)
+    if len(strokes) > MAX_STROKES:
+        raise DrawingError(f"a drawing may not exceed {MAX_STROKES} strokes")
+    drawing = tuple(
+        tuple((_coordinate(x), _coordinate(y)) for x, y in stroke) for stroke in strokes
+    )
     _check_strokes(drawing, minimum_points=1, label="drawing")
     return drawing
 
@@ -444,8 +446,15 @@ class _Comparison:
     shape_distance: float
 
 
-def _is_number(value: object) -> bool:
-    return isinstance(value, int | float) and not isinstance(value, bool)
+def _coordinate(value: object) -> float:
+    """Return one coordinate as a float, refusing anything that is not a number."""
+    if isinstance(value, bool) or not isinstance(value, int | float):
+        raise DrawingError("coordinates must be numbers")
+    try:
+        return float(value)
+    except OverflowError as err:
+        # An integer too large for a float, as JSON allows.
+        raise DrawingError("coordinates are out of range") from err
 
 
 def _check_strokes(strokes: Sequence[Polyline], *, minimum_points: int, label: str) -> None:
@@ -531,6 +540,9 @@ def _compare(drawn: Sequence[Point], model: Sequence[Point]) -> _Comparison:
         target = [(x - model_centre[0], y - model_centre[1]) for x, y in model]
         forward_shape = _mean_distance(centred, target)
         backward_shape = _mean_distance(centred[::-1], target)
+    elif model_length >= _TINY_STROKE:
+        # A tap where a real stroke is expected: the whole model stroke is missing.
+        forward_shape = sum(math.dist(point, model_centre) for point in model) / len(model)
     reversed_direction = directed and backward_shape < forward_shape * _REVERSED_RATIO
     oriented = drawn[::-1] if reversed_direction else drawn
     return _Comparison(
@@ -669,19 +681,30 @@ def _match(
     """Pair drawn strokes with model strokes at minimum total distance."""
     if not drawn:
         return {}
+    limit = profile.match_limit
     size = max(len(drawn), len(model))
-    cost = [[profile.match_limit] * size for _ in range(size)]
+    model_centres = [_centroid(candidate) for candidate in model]
+    distance = [[math.inf] * size for _ in range(size)]
+    # Leaving a stroke unmatched costs the limit, and so does any pair beyond it:
+    # a stray stroke then cannot change how the other strokes are paired.
+    cost = [[limit] * size for _ in range(size)]
     for drawn_index, stroke in enumerate(drawn):
+        centre = _centroid(stroke)
         for model_index, candidate in enumerate(model):
+            # The mean distance between two strokes is never below the distance
+            # between their centres, so far strokes need no full comparison.
+            if math.dist(centre, model_centres[model_index]) > limit:
+                continue
+            measured = _compare(stroke, candidate).distance
+            distance[drawn_index][model_index] = measured
             cost[drawn_index][model_index] = (
-                _compare(stroke, candidate).distance
-                + abs(drawn_index - model_index) * _ORDER_TIE_BREAK
+                min(measured, limit) + abs(drawn_index - model_index) * _ORDER_TIE_BREAK
             )
     columns = _assign(cost)
     return {
         drawn_index: model_index
         for drawn_index, model_index in enumerate(columns[: len(drawn)])
-        if model_index < len(model) and cost[drawn_index][model_index] <= profile.match_limit
+        if model_index < len(model) and distance[drawn_index][model_index] <= limit
     }
 
 
@@ -754,6 +777,9 @@ def _find_merged(
             for drawn_index, stroke in enumerate(drawn):
                 current = pairs.get(drawn_index)
                 if current is not None and current not in run:
+                    continue
+                # Every stroke of the run must be free or held by this very stroke.
+                if any(index in matched_models and index != current for index in run):
                     continue
                 comparison = _compare(_resample(stroke, _SAMPLES), joined)
                 if comparison.distance > limit or comparison.reversed_direction:

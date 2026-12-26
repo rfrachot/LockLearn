@@ -66,6 +66,8 @@ def flatten_svg_path(data: str) -> list[Point]:
         values = [float(item) for item in raw]
         position += arity
         base = current if relative else (0.0, 0.0)
+        if kind != "M" and not points:
+            raise StrokePathError("path data must start with a move command")
 
         if kind == "M":
             if points:

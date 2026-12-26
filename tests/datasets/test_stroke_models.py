@@ -91,6 +91,9 @@ def test_smooth_and_quadratic_curves_continue_the_previous_control_point() -> No
         "M0,0 A5,5 0 0 1 10,10",
         "M0,0 L1,1 <script>",
         "M0,0 Z 4,4",
+        "L10,10 20,20",
+        "C0,10,10,10,10,0 L5,5",
+        "Z",
     ],
 )
 def test_invalid_or_unsupported_paths_are_rejected(data: str) -> None:

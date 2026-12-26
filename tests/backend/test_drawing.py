@@ -335,3 +335,86 @@ def test_tolerance_profiles_are_named_and_validated() -> None:
             length_slack=0.05,
             match_limit=0.22,
         )
+
+
+def _segment(start: Point, end: Point, count: int = 12) -> list[Point]:
+    return [
+        (
+            start[0] + (end[0] - start[0]) * step / (count - 1),
+            start[1] + (end[1] - start[1]) * step / (count - 1),
+        )
+        for step in range(count)
+    ]
+
+
+def test_a_number_too_large_for_a_float_is_rejected_as_a_drawing_error() -> None:
+    huge = 10**400
+    with pytest.raises(DrawingError, match="out of range"):
+        drawing_from_payload([[[huge, 0.5]]])
+    with pytest.raises(DrawingError, match="out of range"):
+        StrokeModel.from_payload({"version": 1, "strokes": [[[0, 0], [1, -huge]]]})
+    with pytest.raises(DrawingError, match="out of range"):
+        evaluate_character(MODELS["一"], [[(huge, 0.5)]])
+
+
+def test_a_merged_stroke_does_not_hide_a_stroke_drawn_twice() -> None:
+    across = _segment((0.2, 0.3), (0.8, 0.3))
+    down = _segment((0.8, 0.3), (0.8, 0.8))
+    model = StrokeModel(strokes=(tuple(across), tuple(down)))
+
+    result = evaluate_character(model, [across, across + down], guided=True)
+
+    assert result.grade is Grade.D
+    assert DefectKind.EXTRA_STROKE in _kinds(result.defects)
+    assert DefectKind.MERGED_STROKES not in _kinds(result.defects)
+
+
+def test_no_two_drawn_strokes_are_ever_assigned_to_the_same_model_stroke() -> None:
+    generator = random.Random(11)
+    for _ in range(300):
+        model = MODELS[generator.choice(sorted(MODELS))]
+        drawing: Drawing = []
+        for _ in range(generator.randint(0, len(model.strokes) + 3)):
+            index = generator.randrange(len(model.strokes))
+            stroke = list(model.strokes[index])
+            if index + 1 < len(model.strokes) and generator.random() < 0.4:
+                stroke += list(model.strokes[index + 1])
+            drawing.append(stroke)
+
+        result = evaluate_character(model, _jitter(drawing, 0.02), guided=True)
+
+        assigned = [index for index in result.assignments if index is not None]
+        assert len(assigned) == len(set(assigned))
+
+
+@pytest.mark.parametrize("character", ["一", "く"])
+@pytest.mark.parametrize("guided", [True, False])
+def test_a_tap_is_not_a_readable_one_stroke_character(character: str, guided: bool) -> None:
+    result = evaluate_character(MODELS[character], [[(0.3, 0.3)]], guided=guided)
+
+    assert result.grade is Grade.D
+
+
+def test_a_tap_is_refused_where_a_real_stroke_is_expected() -> None:
+    model = MODELS["十"]
+    start = model.strokes[0][0]
+
+    verdict = evaluate_stroke(model, 0, [start])
+
+    assert not verdict.accepted
+
+
+def test_a_stray_stroke_does_not_change_how_the_others_are_paired() -> None:
+    model = StrokeModel(
+        strokes=(
+            tuple(_segment((0.2, 0.2), (0.8, 0.2))),
+            tuple(_segment((0.2, 0.4), (0.8, 0.4))),
+        )
+    )
+    near_the_first = _segment((0.2, 0.28), (0.8, 0.28))
+    stray = _segment((0.2, -0.3), (0.8, -0.3))
+
+    result = evaluate_character(model, [near_the_first, stray], guided=True)
+
+    assert result.assignments == (0, None)
+    assert [defect.model_index for defect in result.defects if defect.drawn_index is None] == [1]

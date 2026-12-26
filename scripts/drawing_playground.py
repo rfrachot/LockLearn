@@ -7,7 +7,8 @@ of the frontend dev server can be used with a finger, a stylus or a mouse:
     cd frontend && npm run playground
 
 It listens on 127.0.0.1 unless told otherwise, reads stroke models from one
-JSON file and never stores or logs a drawing.
+JSON file and never stores or logs a drawing. It has no authentication: keep it
+on the loopback address and let the frontend dev server relay the requests.
 """
 
 from __future__ import annotations
@@ -37,6 +38,8 @@ from custom_components.locklearn.core.drawing import (  # noqa: E402
 
 DEFAULT_MODELS = ROOT / "tests" / "fixtures" / "kanjivg" / "stroke_models.json"
 MAX_BODY_BYTES = 4 * 1024 * 1024
+REQUEST_TIMEOUT_SECONDS = 30
+LOOPBACK_HOSTS = {"127.0.0.1", "::1", "localhost"}
 
 
 class Playground:
@@ -78,12 +81,33 @@ class Playground:
         )
         return result.to_payload()
 
+    def post(self, path: str, raw: bytes) -> tuple[HTTPStatus, dict[str, Any]]:
+        """Answer one POST request; a malformed body is a client error, never a crash."""
+        operations = {"/stroke": self.stroke, "/character": self.character}
+        operation = operations.get(path)
+        if operation is None:
+            return HTTPStatus.NOT_FOUND, {"error": "not found"}
+        try:
+            body = json.loads(raw)
+            if not isinstance(body, dict):
+                raise DrawingError("body must be an object")
+            started = time.perf_counter()
+            result = operation(body)
+            elapsed = (time.perf_counter() - started) * 1000
+        except (DrawingError, ValueError) as err:
+            return HTTPStatus.BAD_REQUEST, {"error": str(err)}
+        except RecursionError:
+            return HTTPStatus.BAD_REQUEST, {"error": "body is nested too deeply"}
+        return HTTPStatus.OK, {"result": result, "server_ms": round(elapsed, 3)}
+
 
 def make_handler(playground: Playground) -> type[BaseHTTPRequestHandler]:
     """Build the request handler bound to one loaded playground."""
 
     class Handler(BaseHTTPRequestHandler):
         server_version = "LockLearnDrawingPlayground"
+        # A client that stops sending must not hold a thread for ever.
+        timeout = REQUEST_TIMEOUT_SECONDS
 
         def log_message(self, format: str, *args: object) -> None:
             """Stay silent: request bodies hold drawings and are never logged."""
@@ -116,11 +140,6 @@ def make_handler(playground: Playground) -> type[BaseHTTPRequestHandler]:
                 self._send(HTTPStatus.NOT_FOUND, {"error": "not found"})
 
         def do_POST(self) -> None:
-            operations = {"/stroke": playground.stroke, "/character": playground.character}
-            operation = operations.get(urlsplit(self.path).path)
-            if operation is None:
-                self._send(HTTPStatus.NOT_FOUND, {"error": "not found"})
-                return
             try:
                 length = int(self.headers.get("Content-Length", "0"))
             except ValueError:
@@ -128,17 +147,7 @@ def make_handler(playground: Playground) -> type[BaseHTTPRequestHandler]:
             if not 0 < length <= MAX_BODY_BYTES:
                 self._send(HTTPStatus.REQUEST_ENTITY_TOO_LARGE, {"error": "invalid body size"})
                 return
-            try:
-                body = json.loads(self.rfile.read(length))
-                if not isinstance(body, dict):
-                    raise DrawingError("body must be an object")
-                started = time.perf_counter()
-                result = operation(body)
-                elapsed = (time.perf_counter() - started) * 1000
-            except (DrawingError, ValueError) as err:
-                self._send(HTTPStatus.BAD_REQUEST, {"error": str(err)})
-                return
-            self._send(HTTPStatus.OK, {"result": result, "server_ms": round(elapsed, 3)})
+            self._send(*playground.post(urlsplit(self.path).path, self.rfile.read(length)))
 
     return Handler
 
@@ -152,6 +161,12 @@ def main(argv: list[str] | None = None) -> int:
     arguments = parser.parse_args(argv)
 
     playground = Playground(arguments.models)
+    if arguments.host not in LOOPBACK_HOSTS:
+        print(
+            f"Warning: {arguments.host} is not a loopback address and this server "
+            "has no authentication. Use it on a trusted network only.",
+            file=sys.stderr,
+        )
     server = ThreadingHTTPServer((arguments.host, arguments.port), make_handler(playground))
     print(
         f"Drawing playground API on http://{arguments.host}:{arguments.port} "

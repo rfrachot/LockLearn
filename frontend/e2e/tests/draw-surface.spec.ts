@@ -119,6 +119,51 @@ test("ignores a resting palm while a stylus is in use", async ({ page }) => {
   expect(state.strokes).toHaveLength(1);
 });
 
+test("lets a stylus take over from a palm that landed first", async ({ page }) => {
+  const pad = await open(page);
+  await drawWithPointer(pad, "touch", 31, ["down", "move"]);
+  await drawWithPointer(pad, "pen", 32);
+  expect((await harness(page)).strokeEvents).toBe(1);
+
+  await drawWithPointer(pad, "touch", 31, ["up"]);
+  const state = await harness(page);
+  expect(state.strokeEvents).toBe(1);
+  expect(state.strokes).toHaveLength(1);
+});
+
+test("keeps working after being moved in the page during a stroke", async ({ page }) => {
+  const pad = await open(page);
+  await drawWithPointer(pad, "touch", 41, ["down", "move"]);
+  await page.evaluate(() => {
+    const surface = document.querySelector("locklearn-draw-surface");
+    if (surface === null) throw new Error("no drawing surface");
+    const holder = document.createElement("div");
+    document.body.append(holder);
+    holder.append(surface);
+    surface.style.setProperty("--ll-draw-max-size", "200px");
+  });
+
+  // The interrupted stroke is dropped and the next pointer may draw.
+  await drawWithPointer(pad, "touch", 42);
+  expect((await harness(page)).strokeEvents).toBe(1);
+
+  // The ink bitmap follows the new size of the surface.
+  await expect
+    .poll(() =>
+      page
+        .locator("locklearn-draw-surface canvas")
+        .evaluate(
+          (canvas: HTMLCanvasElement) =>
+            canvas.width - Math.round(canvas.clientWidth * window.devicePixelRatio),
+        ),
+    )
+    .toBe(0);
+  const width = await page
+    .locator("locklearn-draw-surface canvas")
+    .evaluate((canvas: HTMLCanvasElement) => canvas.clientWidth);
+  expect(width).toBeLessThanOrEqual(200);
+});
+
 test("lets only one finger draw at a time", async ({ page }) => {
   const pad = await open(page);
   await drawWithPointer(pad, "touch", 21, ["down", "move"]);

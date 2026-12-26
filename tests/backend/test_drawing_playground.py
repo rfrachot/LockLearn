@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import json
+from http import HTTPStatus
+
 import pytest
 
 from custom_components.locklearn.core.drawing import DrawingError
@@ -49,3 +52,37 @@ def test_playground_grades_a_whole_character(playground: Playground) -> None:
 def test_playground_rejects_invalid_requests(playground: Playground, body: dict) -> None:
     with pytest.raises(DrawingError):
         playground.stroke(body)
+
+
+def test_playground_answers_a_post_request(playground: Playground) -> None:
+    stroke = playground.payloads["一"]["strokes"][0]
+    raw = json.dumps({"character": "一", "index": 0, "stroke": stroke}).encode()
+
+    status, answer = playground.post("/stroke", raw)
+
+    assert status is HTTPStatus.OK
+    assert answer["result"]["accepted"] is True
+    assert playground.post("/unknown", raw)[0] is HTTPStatus.NOT_FOUND
+
+
+def _character_body(strokes: str) -> bytes:
+    return ('{"character": "一", "strokes": ' + strokes + "}").encode()
+
+
+@pytest.mark.parametrize(
+    "raw",
+    [
+        b"not json",
+        b"[]",
+        _character_body("[[[1" + "0" * 400 + ", 0.5]]]"),
+        _character_body("[" * 200_000 + "]" * 200_000),
+    ],
+    ids=["not-json", "not-an-object", "huge-integer", "deep-nesting"],
+)
+def test_playground_answers_a_malformed_body_with_a_client_error(
+    playground: Playground, raw: bytes
+) -> None:
+    status, answer = playground.post("/character", raw)
+
+    assert status is HTTPStatus.BAD_REQUEST
+    assert set(answer) == {"error"}
