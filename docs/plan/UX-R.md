@@ -71,6 +71,8 @@ up: read `AGENTS.md`, `PROJECT.md`, this file and the files it names.
       WebSocket commands with backend ACL.
 - [ ] A screen showing what was deduced and why; every setting stays editable
       and the questionnaire can be retaken.
+- [ ] Child Profiles get a child-worded questionnaire about the child's own
+      goals and tastes, even when an adult enters the answers.
 - [ ] Existing Profiles keep their current behaviour until they opt in.
 
 ### Exit criteria
@@ -177,6 +179,8 @@ one signed build verified); today it is untested.
       without a session limit.
 - [ ] Advisory long-session notice with a per-Profile threshold; the user can
       always continue.
+- [ ] For child Profiles, an optional hard time limit set by the Profile owner
+      and enforced by the backend.
 
 ### Exit criteria
 - [ ] Games record practice events only and never change SRS state.

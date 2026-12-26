@@ -31,9 +31,9 @@ mainteneur avant toute mise en œuvre.
 | 3 | Effet du dessin sur la progression | Réglage utilisateur, dont la valeur initiale dépend de l'orientation d'apprentissage du profil (ligne 6). |
 | 4 | Périmètre avant la 1.0 | **Tout** : tracé, saisie de la lecture, révision ciblée, objectif et série, mini-jeux, bibliothèque de kanji, hors connexion. |
 | 5 | Kanji par niveau JLPT | Après avoir testé la publication signée des jeux de données. |
-| 6 | Orientation d'apprentissage | À la première utilisation, quelques questions indirectes déduisent l'objectif du profil et préremplissent ses réglages. Tout reste modifiable. |
+| 6 | Orientation d'apprentissage | À la première utilisation, quelques questions indirectes déduisent l'objectif du profil et préremplissent ses réglages. Tout reste modifiable. Pour un enfant, les questions s'adressent à lui, même si un adulte répond pour lui. |
 | 7 | Mini-jeux | Sans limite de durée. |
-| 8 | Temps passé | L'application peut signaler qu'une séance trop longue devient contre-productive ; l'utilisateur reste libre de continuer. |
+| 8 | Temps passé | L'application peut signaler qu'une séance trop longue devient contre-productive ; l'utilisateur reste libre de continuer. Pour un profil enfant, le propriétaire peut fixer une vraie limite. |
 
 Restent exclus : classements, monnaie ou boutique, application native,
 reconnaissance libre de l'écriture.

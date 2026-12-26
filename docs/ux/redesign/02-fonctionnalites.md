@@ -136,8 +136,9 @@ réglages est à fixer dans la spec.
   modifiable, et le questionnaire peut être refait.
 - Les règles de fond ne sont pas des réglages : une réponse déjà visible ne fait
   jamais progresser une carte, quelle que soit l'orientation.
-- Un profil enfant reçoit un questionnaire adapté ; qui choisit pour lui (lui ou
-  le propriétaire du profil) reste à décider.
+- Un profil enfant reçoit un questionnaire adapté, formulé pour l'enfant : ce
+  sont ses objectifs et ses goûts qui comptent, même si un adulte saisit les
+  réponses à sa place.
 
 Cela règle la question de la valeur par défaut du dessin : elle dépend de
 l'orientation, et non d'un choix unique pour tous.
@@ -150,5 +151,6 @@ l'orientation, et non d'un choix unique pour tous.
   contre-productive. C'est un conseil : l'utilisateur peut continuer, et le seuil
   dépend du profil. La spec demande déjà de ne pas transformer la fatigue en
   échecs ; ce message en est le prolongement.
-- Question ouverte : pour un profil enfant, le propriétaire peut-il fixer une
-  vraie limite plutôt qu'un simple conseil ?
+- Pour un profil enfant, le propriétaire du profil peut fixer une vraie limite
+  de temps à la place du simple conseil. Cette limite est appliquée par le
+  backend, pas seulement par l'interface.
