@@ -23,19 +23,21 @@ up: read `AGENTS.md`, `PROJECT.md`, this file and the files it names.
       mnemonic per character where possible (`docs/ux/redesign/07-contenu.md`).
 - [x] Drawing engine goals: guide (ghost character, stroke numbers), touch and
       stylus, draw-to-search, highlighted stroke defects, A to D grade.
-- [ ] Maintainer validates the engine recommendation (own engine on KanjiVG
-      data, `docs/ux/redesign/06-moteur-de-dessin.md`) and the mnemonic
-      writing method.
+- [x] Drawing engine: own engine on KanjiVG data, written now, ahead of the
+      other packages (`docs/adr/ADR-0058-drawing-engine.md`).
+- [x] Stroke evaluation runs on the backend unless the measured delay is too
+      high; then practice may be evaluated in the client.
+- [x] Mnemonics are reviewed by another language model; vocabulary and mnemonic
+      proposals are exported in an exchange format.
 - [ ] Amend `SPEC_V1.md`: own design system instead of HA theme inheritance;
-      guided stroke tracing; §131 wording: tracing against a known model and
-      free recognition for library lookup enter the scope, as does a
-      same-device two-player game; networked multiplayer stays out.
+      a same-device two-player game enters the scope; networked multiplayer
+      stays out. Drawing and free recognition are already covered by
+      amendment 0.2.
 - [ ] ADR: design system, theming and font bundling (licences, bundle budget).
-- [ ] ADR: drawing practice, stroke validation and its SRS signal (per-Track
-      setting, on by default; unguided fully validated drawing counts on a
-      dedicated writing card; guided drawing never counts). It also settles
-      where the evaluator runs, the defect list, the A to D grade and the
-      minimum grade that counts.
+- [x] ADR-0058 and spec amendment 0.2: drawing practice, stroke validation and
+      its SRS signal (per-Track setting; unguided drawing may count on a
+      dedicated writing card; guided drawing never counts), where the evaluator
+      runs, the defect list and the A to D grade.
 - [ ] ADR: one frontend, two entry points (HA panel and standalone app).
 - [ ] ADR: offline answering (queue, replay, multi-device conflicts).
 - [ ] Spec + ADR: learning orientation (first-use questionnaire, deterministic
@@ -240,6 +242,9 @@ parallel with the interface packages once UX-R.0 is merged.
 - [ ] French meanings from an audited source or written by the project.
 - [ ] Original mnemonics under CC BY-SA 4.0 for kana, components and kanji, each
       carrying a review state; an unreviewed text is labelled as such.
+- [ ] Export and re-import of vocabulary and mnemonic proposals as CSV and
+      JSONL, in the format of `docs/ux/redesign/07-contenu.md`, for review by
+      another language model.
 - [ ] Kanji by JLPT level, labelled as an estimate, once a list has passed the
       licence audit.
 - [ ] Signed dataset published level by level.

@@ -67,8 +67,9 @@ CC BY-SA 4.0.
 2. **Composants.** Un mot-clé français par composant, toujours le même.
 3. **Kanji.** Une phrase qui relie les mots-clés des composants au sens du
    kanji. La décomposition vient de KanjiVG.
-4. **Rédaction.** Premier jet assisté par IA, puis relecture par une personne
-   qui connaît le japonais. Chaque texte porte un état : brouillon ou relu.
+4. **Rédaction.** Premier jet assisté par IA, puis relecture par un autre
+   modèle de langage (décision du mainteneur, 2026-12-26). Chaque texte porte
+   un état : brouillon, relu par un modèle, relu par une personne, rejeté.
 5. **Publication.** Niveau par niveau. Un brouillon n'est affiché qu'avec la
    mention « suggestion non relue ».
 6. **Moyen personnel.** L'utilisateur peut écrire le sien, enregistré comme une
@@ -77,8 +78,36 @@ CC BY-SA 4.0.
 La règle existante reste valable : afficher le moyen mnémotechnique avant de
 répondre empêche la carte de progresser.
 
+### Format d'échange pour la relecture
+
+Le vocabulaire et les propositions de moyens mnémotechniques doivent pouvoir
+sortir du projet et y revenir (décision du mainteneur, 2026-12-26). Le pipeline
+produit donc deux fichiers de même contenu :
+
+- un CSV en UTF-8, lisible dans un tableur ;
+- un JSONL, une ligne par élément, pour un programme ou un modèle.
+
+| Colonne | Contenu |
+|---|---|
+| `id` | Identifiant stable de l'élément |
+| `kind` | `kana`, `component`, `kanji` ou `word` |
+| `glyph` | Le caractère ou le mot |
+| `reading` | Lecture |
+| `meaning_fr` | Sens en français |
+| `components` | Composants et leurs mots-clés |
+| `mnemonic_fr` | Proposition de moyen mnémotechnique |
+| `review_state` | `draft`, `model_reviewed`, `human_reviewed` ou `rejected` |
+| `reviewer` | Nom du modèle ou de la personne |
+| `comment` | Remarque du relecteur |
+| `mnemonic_fr_revised` | Texte corrigé par le relecteur, vide s'il est accepté |
+
+Le relecteur remplit les quatre dernières colonnes. Le pipeline réimporte le
+fichier et refuse une ligne dont l'identifiant ou le caractère a changé.
+
 ### Points d'attention
 
+- **Relecture par un modèle.** Deux modèles peuvent partager la même erreur.
+  L'état distingue donc « relu par un modèle » de « relu par une personne ».
 - **Volume.** Plus de 2 000 textes pour les kanji d'usage courant. La relecture
   humaine est le vrai coût.
 - **Droit d'auteur.** Le statut d'un texte rédigé par IA varie selon les pays.

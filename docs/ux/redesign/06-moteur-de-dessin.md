@@ -7,6 +7,10 @@ Aucun essai sur appareil n'a été fait.
 
 ## Recommandation
 
+**Validée par le mainteneur le 2026-12-26**, qui demande aussi que le moteur soit
+écrit dès maintenant. La décision est consignée dans
+`docs/adr/ADR-0058-drawing-engine.md` et dans l'amendement 0.2 de la spec.
+
 Construire un moteur propre à LockLearn, découpé en petits modules, sur les
 données KanjiVG, en reprenant des algorithmes publiés plutôt qu'une bibliothèque
 entière.
@@ -107,19 +111,22 @@ jamais. Sans guide, la note minimale pour compter est un réglage du parcours,
 prérempli par l'orientation d'apprentissage (B si l'écriture est l'objectif, C
 sinon).
 
-## À trancher dans l'ADR du lot UX-R.0
+## Décisions prises le 2026-12-26
 
 1. **Où tourne l'évaluateur.** La règle du projet veut que le serveur fasse
    autorité et que la réponse ne soit pas envoyée avant la tentative.
-   Recommandation : un seul évaluateur, côté serveur. En entraînement, chaque
+   Décision : côté serveur, tant que cela n'ajoute pas trop de délai ; sinon
+   côté client. Le budget proposé est de 100 ms en médiane et 250 ms au 95e
+   centile entre la fin d'un trait et son retour. En entraînement, chaque
    trait est envoyé et corrigé aussitôt. En tracé sans guide qui compte, le
    caractère entier est envoyé, puis le serveur renvoie la note, les défauts et
    le modèle. Une copie côté navigateur ne sera écrite que si le délai mesuré
    rend l'entraînement désagréable.
 2. **Tracé hors connexion.** Avec un évaluateur côté serveur, le tracé n'est pas
    disponible hors connexion dans la première version.
-3. **Amendement de la spec §131.** La reconnaissance libre entre dans le
-   périmètre, pour la recherche dans la bibliothèque uniquement.
+3. **Spec.** L'amendement 0.2 fait entrer le tracé et la reconnaissance libre
+   dans le périmètre, cette dernière pour la recherche dans la bibliothèque
+   uniquement.
 
 ## Essai préalable
 
