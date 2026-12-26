@@ -20,6 +20,9 @@ test instance. Beta.4 includes the closed-book exam flow, durable mobile-event
 outbox and the no-dead-end UX hardening. Stable `1.0.0` follows only after
 explicit beta acceptance.
 
+Physical phone tests are on hold while a complete visual redesign is being
+considered. The redesign has no defined scope or target version yet.
+
 ## Candidate
 
 Candidates already identified for V1.1/future evaluation include richer media,
