@@ -247,7 +247,11 @@ do not edit the HA state database directly.
 - Plan statuses for P5.7, P6 and UX-B5 aligned with recorded evidence.
 - Integrate into `main` with a merge commit, not a squash, so beta tags stay in
   the history of `main`.
-- Still pending: beta.4 functional field tests, physical Companion tests and the
-  encrypted-backup restore drill. The beta.4 tag/release waits for them.
+- CI had drifted through unpinned dependencies (`habluetooth`, mypy, ruff). The
+  HA 2026.9.3 versions now live in `constraints-ha-2026.9.3.txt`; update it
+  together with the harness.
+- The maintainer explicitly approved merging and publishing beta.4 before field
+  tests. Still pending: functional field tests, physical Companion tests and the
+  encrypted-backup restore drill. Stable 1.0.0 waits for them.
 - `chore/ai-agent-model-routing` (10 commits, conflicting) is not integrated and
   needs a maintainer decision.

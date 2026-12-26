@@ -4,7 +4,7 @@ All notable changes will be documented here.
 
 ## [Unreleased]
 
-## [1.0.0-beta.4] - 2026-10-11
+## [1.0.0-beta.4] - 2026-12-26
 
 ### Added
 - Add the P7.1 exam experience: representative frozen MCQ questions, server-private

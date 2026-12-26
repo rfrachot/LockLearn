@@ -10,8 +10,8 @@ published.
 - `custom_components/locklearn/manifest.json` is the Home Assistant/HACS release
   version and is mirrored by `INTEGRATION_VERSION` in
   `custom_components/locklearn/const.py`; CI requires them to match.
-- The latest published prerelease is `1.0.0-beta.3`; the current unpublished
-  field-validation candidate is `1.0.0-beta.4`; the stable target remains `1.0.0`.
+- The current field-validation prerelease is `1.0.0-beta.4`, which follows
+  `1.0.0-beta.3`; the stable target remains `1.0.0`.
 - `frontend/package.json` is private npm toolchain metadata and is not the LockLearn product version.
   The shipped frontend identity comes from the integration version plus the committed bundle hash.
 - Dataset/package versions are independent of the LockLearn software version.
@@ -23,8 +23,8 @@ the Home Assistant beta field-validation cycle below is explicitly accepted.
 
 ## Beta field-validation sequence
 
-`1.0.0-beta.4` is the next field-validation candidate prepared locally from the
-merged P7.1 branch. `1.0.0-beta.3` is the latest published prerelease;
+`1.0.0-beta.4` is the current field-validation prerelease, tagged from `main`.
+`1.0.0-beta.3` is its predecessor;
 `1.0.0-beta.1` remains immutable and field-blocked by missing target
 configuration, while beta.2 and beta.3 remain immutable published artifacts.
 
