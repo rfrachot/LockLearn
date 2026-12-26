@@ -48,7 +48,7 @@ Earlier mission logs are in the Git history of this file (up to `2a105509`).
   `docs/plan/UX-R.md`. Tolerances are provisional: they were tuned on simulated
   drawings only, so no drawing may count for SRS before a trial with real ones.
   When the evaluator is exposed over WebSocket it must run outside the event
-  loop and be rate-limited: the largest accepted drawing takes about 0.3 s
+  loop and be rate-limited: the largest accepted drawing takes 0.2 to 0.4 s
   (ADR-0058, input limits).
 - `tests/backend/test_config_flow.py::test_options_flow_persists_explicit_uninstall_policy`
   failed once at teardown in CI on the HA minimum job ("Lingering timer", a

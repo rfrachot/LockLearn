@@ -74,9 +74,12 @@ Two modes share the same comparison:
   strokes and reports every defect at once.
 
 In character mode a drawn stroke is assigned to at most one model stroke and a
-model stroke to at most one drawn stroke. A stroke too far from every model
-stroke stays unassigned and is reported as `extra_stroke`; it does not change
-how the other strokes are assigned. A stroke reported as `merged_strokes` only
+model stroke to at most one drawn stroke. As many strokes as possible are
+assigned within the profile's match limit; among those assignments the smallest
+total distance wins. A drawing shifted as a whole therefore keeps every stroke
+assigned to its own model stroke. A stroke too far from every model stroke
+stays unassigned and is reported as `extra_stroke`; it does not change how the
+other strokes are assigned. A stroke reported as `merged_strokes` only
 covers model strokes that no other drawn stroke holds. A tap where a real
 stroke is expected counts as a marked shape defect, not only as a short stroke.
 
@@ -128,10 +131,12 @@ The backend rejects a drawing with more than 64 strokes, a stroke with more than
 within -1 and 2.
 
 Evaluation time is therefore bounded, but not negligible for a hostile input:
-the largest accepted drawing against a 64-stroke model took about 0.3 s on the
+the largest accepted drawing against a 64-stroke model took 0.2 to 0.4 s on the
 development machine, against about 1 ms for a real character. The WebSocket
 commands must therefore run the evaluator outside the event loop and limit how
-often one connection may call it.
+often one connection may call it. They parse what they receive with
+`drawing_from_payload` and check that the stroke index is an integer: the
+evaluator functions themselves expect well-formed sequences.
 
 ### Privacy
 

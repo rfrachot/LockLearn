@@ -175,8 +175,9 @@ Study and recommendation: `docs/ux/redesign/06-moteur-de-dessin.md`.
       before a drawing is allowed to count.
 - [ ] WebSocket commands for stroke and character evaluation with backend ACL,
       reading stroke models from the active content generation (needs UX-R.7).
-      The evaluator runs outside the event loop and calls are rate-limited per
-      connection (ADR-0058, input limits).
+      The evaluator runs outside the event loop, calls are rate-limited per
+      connection, and received strokes are parsed with `drawing_from_payload`
+      (ADR-0058, input limits).
 - [ ] Drawing practice screens in Learn and Review; labels moved to the shared
       catalog.
 - [ ] Practice events recorded through WebSocket commands with backend ACL; SRS

@@ -157,7 +157,7 @@ par programme. Elles ne remplacent pas des tracés faits par des personnes.
 | Kana et kanji d'usage courant | Tous présents dans KanjiVG |
 | Taille des modèles pour 2 311 caractères | 1,7 Mo, 0,5 Mo une fois compressés |
 | Calcul de l'évaluateur | Moins de 0,5 ms par trait et environ 1 ms par caractère |
-| Pire cas accepté : 64 traits de 2 048 points contre un modèle de 64 traits | Environ 0,3 seconde |
+| Pire cas accepté : 64 traits de 2 048 points contre un modèle de 64 traits | 0,2 à 0,4 seconde |
 | Aller-retour par la page d'essai, sur la même machine | 4 à 14 ms |
 | Tracé recopié sur le modèle, avec tremblement | Note A pour les 21 caractères d'essai |
 | Mauvais caractère tracé à la place du bon | Note D pour les 420 paires essayées |
@@ -188,6 +188,15 @@ posée avant lui ; la surface continue de fonctionner après avoir été déplac
 dans la page ; le convertisseur refuse un tracé qui ne commence pas par un
 déplacement.
 
+Une seconde relecture, portant sur ces corrections, a trouvé une régression
+introduite par l'une d'elles : en mode guidé, un tracé fidèle mais décalé en
+bloc passait de B à D, parce que les traits étaient appariés à leurs voisins.
+La règle d'appariement a été reprise : le plus de traits possible sont appariés
+dans la limite de distance, puis la distance totale la plus faible l'emporte.
+Vérifié sur 37 000 tracés décalés des caractères d'essai et sur 34 kanji
+courants lus dans KanjiVG : les notes sont redevenues celles d'avant, et un
+trait parasite ne change toujours pas l'appariement des autres.
+
 ### Reste à vérifier avec de vrais tracés
 
 - Les défauts annoncés sont-ils les bons pour des tracés faits au doigt et au
@@ -195,6 +204,9 @@ déplacement.
 - Le délai par trait sur l'hôte Home Assistant réel, à comparer au budget de
   100 ms en médiane et 250 ms au 95e centile.
 - Le taux de réussite de la recherche sur des tracés réels.
+- Le message donné pour un simple point posé à la place d'un trait : il est
+  refusé, mais annoncé « mauvais ordre » quand il tombe près d'un petit trait
+  du modèle, et « trop court » sinon.
 
 Un tracé ne doit pas compter pour la progression avant ces vérifications.
 
