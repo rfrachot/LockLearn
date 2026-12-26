@@ -8,6 +8,7 @@ import json
 import stat
 import subprocess
 import sys
+import zipfile
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -207,7 +208,10 @@ def test_bundled_registry_pins_the_bundled_starter() -> None:
     key = store.resolve("locklearn-starter-2026-01")
     assert key.algorithm is SignatureAlgorithm.LEGACY_ED25519
     assert key.status is KeyStatus.DEPRECATED
-    assert len(key.pinned_manifest_sha256) == 1
+    bundled = ROOT / "custom_components/locklearn/datasets/bundled/japanese-starter-1.0.0.zip"
+    with zipfile.ZipFile(bundled) as archive:
+        digest = hashlib.sha256(archive.read("manifest.json")).hexdigest()
+    assert key.pinned_manifest_sha256 == frozenset({digest})
 
 
 def _registry(tmp_path: Path, row: dict[str, object], *, version: int = 2) -> Path:
@@ -286,9 +290,14 @@ def test_key_generation_writes_private_files_and_prints_public_row(tmp_path: Pat
 
 def test_key_generation_refuses_the_repository_and_existing_directories(tmp_path: Path) -> None:
     with pytest.raises(ValueError, match="outside the repository"):
-        generate_signing_key.generate("k", "a", "b", ROOT / "datasets" / "staging" / "keys")
+        generate_signing_key.generate(
+            "k",
+            "2027-01-01T00:00:00Z",
+            "2029-01-01T00:00:00Z",
+            ROOT / "datasets" / "staging" / "keys",
+        )
     with pytest.raises(FileExistsError):
-        generate_signing_key.generate("k", "a", "b", tmp_path)
+        generate_signing_key.generate("k", "2027-01-01T00:00:00Z", "2029-01-01T00:00:00Z", tmp_path)
 
 
 def test_key_generation_command_prints_no_private_material(tmp_path: Path) -> None:
@@ -323,3 +332,51 @@ def test_release_build_must_use_a_registered_key(tmp_path: Path) -> None:
     package = _write_zip(tmp_path / "unregistered.zip", manifest, signature, list(payloads.items()))
     with pytest.raises(TrustError, match="unknown signing key"):
         _require_registered_key(package)
+
+
+@pytest.mark.parametrize(
+    "name", ["signature.ml-dsa-65", "SIGNATURE.ML-DSA-65", "SIGNATURE.ml-dsa-65/"]
+)
+def test_ml_dsa_member_name_variants_are_rejected(tmp_path: Path, name: str) -> None:
+    manifest, signature, payloads = _components(tmp_path)
+    members: list[tuple[str | zipfile.ZipInfo, bytes]] = list(payloads.items())
+    members.append((name, b"" if name.endswith("/") else bytes(3309)))
+    package = _write_zip(
+        tmp_path / "variant.zip", manifest, signature, members, include_ml_dsa_signature=False
+    )
+    with pytest.raises(ArchiveStructureError):
+        _validate(package)
+
+
+@pytest.mark.filterwarnings("ignore:Duplicate name")
+def test_duplicate_ml_dsa_member_is_rejected(tmp_path: Path) -> None:
+    manifest, signature, payloads = _components(tmp_path)
+    members: list[tuple[str | zipfile.ZipInfo, bytes]] = list(payloads.items())
+    members.append(("SIGNATURE.ml-dsa-65", bytes(3309)))
+    package = _write_zip(tmp_path / "dup.zip", manifest, signature, members)
+    with pytest.raises(ArchiveStructureError, match="duplicate"):
+        _validate(package)
+
+
+def test_registry_rejects_duplicate_key_ids(tmp_path: Path) -> None:
+    (tmp_path / "signing_keys.json").write_text(
+        json.dumps({"schema_version": 2, "keys": [_hybrid_row(), _hybrid_row()]}),
+        encoding="utf-8",
+    )
+    with pytest.raises(DatasetManagerError):
+        load_runtime_trust_store(tmp_path)
+
+
+def test_key_generation_refuses_an_inverted_validity_window(tmp_path: Path) -> None:
+    with pytest.raises(ValueError, match="later than valid_from"):
+        generate_signing_key.generate(
+            "k", "2029-01-01T00:00:00Z", "2027-01-01T00:00:00Z", tmp_path / "keys"
+        )
+    assert not (tmp_path / "keys").exists()
+
+
+def test_release_workflow_requires_both_secrets_and_a_registered_key() -> None:
+    workflow = (ROOT / ".github/workflows/datasets.yml").read_text(encoding="utf-8")
+    assert 'test -n "$LOCKLEARN_DATASET_SIGNING_KEY_B64"' in workflow
+    assert 'test -n "$LOCKLEARN_DATASET_SIGNING_KEY_MLDSA65_B64"' in workflow
+    assert "args+=(--require-registered-key)" in workflow

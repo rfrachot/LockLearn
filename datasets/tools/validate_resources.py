@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import base64
 import hashlib
 import json
 import re
@@ -314,11 +315,15 @@ def validate() -> None:
         if algorithm == "ed25519+ml-dsa-65":
             if "ml_dsa_65_public_key_b64" not in row or "pinned_manifest_sha256" in row:
                 raise ValueError("a hybrid signing key needs its ML-DSA-65 part and no pin")
+            if len(base64.b64decode(row["ml_dsa_65_public_key_b64"], validate=True)) != 1952:
+                raise ValueError("an ML-DSA-65 public key must contain 1952 raw bytes")
         elif algorithm == "ed25519":
             if not row.get("pinned_manifest_sha256") or row.get("status") == "active":
                 raise ValueError("an Ed25519-only signing key must be pinned and not active")
         else:
             raise ValueError(f"unknown signing key algorithm: {algorithm!r}")
+        if len(base64.b64decode(row.get("public_key_b64", ""), validate=True)) != 32:
+            raise ValueError("an Ed25519 public key must contain 32 raw bytes")
 
     if source_builds.get("schema_version") != 1:
         raise ValueError("source build registry schema_version must be 1")

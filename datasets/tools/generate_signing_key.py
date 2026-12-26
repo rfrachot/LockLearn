@@ -42,6 +42,10 @@ def _write_secret(path: Path, raw: bytes) -> None:
 
 def generate(key_id: str, valid_from: str, valid_until: str, secrets_dir: Path) -> dict[str, str]:
     """Create the key files and return the public registry row."""
+    if datetime.fromisoformat(valid_until.replace("Z", "+00:00")) <= datetime.fromisoformat(
+        valid_from.replace("Z", "+00:00")
+    ):
+        raise ValueError("valid_until must be later than valid_from")
     target = secrets_dir.resolve()
     if target == ROOT or ROOT in target.parents:
         raise ValueError("the secrets directory must be outside the repository")
@@ -49,8 +53,15 @@ def generate(key_id: str, valid_from: str, valid_until: str, secrets_dir: Path) 
     ed25519 = secrets.token_bytes(32)
     ml_dsa_65_seed = secrets.token_bytes(32)
     signer = DatasetSigner.from_raw(ed25519=ed25519, ml_dsa_65_seed=ml_dsa_65_seed)
-    _write_secret(target / ED25519_SECRET_FILE, ed25519)
-    _write_secret(target / ML_DSA_65_SECRET_FILE, ml_dsa_65_seed)
+    try:
+        _write_secret(target / ED25519_SECRET_FILE, ed25519)
+        _write_secret(target / ML_DSA_65_SECRET_FILE, ml_dsa_65_seed)
+    except OSError:
+        # Never leave half a key behind.
+        for name in (ED25519_SECRET_FILE, ML_DSA_65_SECRET_FILE):
+            (target / name).unlink(missing_ok=True)
+        target.rmdir()
+        raise
     return {
         "key_id": key_id,
         "algorithm": "ed25519+ml-dsa-65",

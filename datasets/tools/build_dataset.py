@@ -230,8 +230,11 @@ def _require_registered_key(archive_path: Path) -> None:
     """Refuse a build that no installed integration could verify."""
     with zipfile.ZipFile(archive_path) as archive:
         manifest_bytes = archive.read("manifest.json")
-        signature = archive.read("SIGNATURE.ed25519")
-        ml_dsa_65_signature = archive.read("SIGNATURE.ml-dsa-65")
+        try:
+            signature = archive.read("SIGNATURE.ed25519")
+            ml_dsa_65_signature = archive.read("SIGNATURE.ml-dsa-65")
+        except KeyError as err:
+            raise ValueError("the built archive does not carry both signatures") from err
     manifest = parse_manifest(manifest_bytes)
     load_runtime_trust_store().verify(
         key_id=manifest.signing_key_id,

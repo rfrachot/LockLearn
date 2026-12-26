@@ -18,7 +18,7 @@ All notable changes will be documented here.
   both must verify; Home Assistant 2026.6 is the first release whose
   `cryptography` library can verify ML-DSA (spec amendment 0.4, ADR-0063).
   The bundled starter keeps its Ed25519 signature under a legacy key pinned to
-  its exact manifest. Signed publication now needs two repository secrets.
+  its exact manifest. Signed publication now needs two secrets in the `dataset-release` environment.
 - Frame the interface redesign (spec amendment 0.3, ADR-0059 to ADR-0062): own
   design system with light and dark themes and bundled open-licence fonts; one
   frontend with two entry points, the Home Assistant panel and an installable

@@ -183,7 +183,7 @@ Décidé par le mainteneur le 27 décembre 2026. En cas de conflit avec une form
 
 ### Clés privées
 
-- Les deux clés privées de production n'existent que dans les secrets du dépôt GitHub. Elles n'entrent ni dans le dépôt, ni dans l'intégration, ni dans un journal.
+- Les deux clés privées de production n'existent que dans les secrets de l'environnement de publication GitHub. Elles n'entrent ni dans le dépôt, ni dans l'intégration, ni dans un journal.
 
 ### Version minimale de Home Assistant
 

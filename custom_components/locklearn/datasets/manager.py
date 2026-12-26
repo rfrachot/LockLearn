@@ -983,7 +983,10 @@ def load_runtime_trust_store(resources: Path | None = None) -> TrustStore:
         except (ValueError, TypeError) as err:
             raise DatasetManagerError("invalid signing key registry value") from err
         keys.append(key)
-    return TrustStore(tuple(keys))
+    try:
+        return TrustStore(tuple(keys))
+    except TrustError as err:
+        raise DatasetManagerError("invalid signing key registry value") from err
 
 
 def _parse_release_catalog(

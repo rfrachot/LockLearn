@@ -54,7 +54,11 @@ exposed by `cryptography` 48.
   never from the package. Removing the ML-DSA file from a package cannot
   downgrade the check.
 - The manifest format does not change. A package signed this way is rejected
-  by older integrations as an unknown key, which is the intended outcome.
+  by older integrations, which do not accept the extra archive member; this is
+  the intended outcome.
+- Signatures are checked when a package is installed. A dataset already
+  installed and cached is not re-verified at each start, as before; today the
+  only one is the pinned starter.
 
 ### Keys and registry
 
@@ -91,7 +95,8 @@ canonical content hash.
 
 - The floor moves from 2025.2 to **2026.6.0** (HACS), and the minimum CI lane
   to 2026.6.4 on Python 3.14.
-- No fallback verifier is written for older versions.
+- No fallback verifier is written for older versions. On an older Home
+  Assistant the integration refuses to load with an explicit message.
 
 ## Alternatives considered
 

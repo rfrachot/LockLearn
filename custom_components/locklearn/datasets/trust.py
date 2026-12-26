@@ -14,9 +14,16 @@ from dataclasses import dataclass
 from datetime import datetime
 from enum import StrEnum
 
-from cryptography.exceptions import InvalidSignature
+from cryptography.exceptions import InvalidSignature, UnsupportedAlgorithm
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
-from cryptography.hazmat.primitives.asymmetric.mldsa import MLDSA65PublicKey
+
+try:
+    from cryptography.hazmat.primitives.asymmetric.mldsa import MLDSA65PublicKey
+except ImportError as err:  # cryptography < 48, shipped before Home Assistant 2026.6
+    raise ImportError(
+        "LockLearn requires Home Assistant 2026.6 or newer: dataset signatures need "
+        "ML-DSA support from cryptography 48"
+    ) from err
 
 ED25519_PUBLIC_KEY_BYTES = 32
 ED25519_SIGNATURE_BYTES = 64
@@ -156,6 +163,8 @@ class TrustStore:
                 )
             except (InvalidSignature, ValueError) as err:
                 raise TrustError("invalid ML-DSA-65 manifest signature") from err
+            except UnsupportedAlgorithm as err:
+                raise TrustError("ML-DSA-65 is not supported by this installation") from err
         if key.status is KeyStatus.REVOKED:
             raise TrustError(f"signing key is revoked: {key_id}")
         if usage is KeyUsage.NEW_BUILD and key.status is not KeyStatus.ACTIVE:
