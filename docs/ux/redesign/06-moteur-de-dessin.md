@@ -197,6 +197,43 @@ Vérifié sur 37 000 tracés décalés des caractères d'essai et sur 34 kanji
 courants lus dans KanjiVG : les notes sont redevenues celles d'avant, et un
 trait parasite ne change toujours pas l'appariement des autres.
 
+### Premier réglage sur un vrai tracé
+
+Le 26 décembre 2026, le mainteneur a essayé la page d'essai et jugé la notation
+trop indulgente : un 本 recopié sur le guide, avec un troisième trait trop
+vertical et un quatrième trait parti trop à gauche, obtenait A sans aucun défaut
+signalé.
+
+Mesures de ce tracé : les traits 3 et 4 s'écartaient du modèle de 6 à 7 % du côté
+de la case en moyenne, soit environ deux largeurs du trait fantôme. Aucun seuil
+n'était franchi, car la tolérance fine valait 7 % pour la position et 4 % pour
+la forme.
+
+Les tolérances fines, qui séparent A de B, ont été resserrées :
+
+| Tolérance fine | Avant | Après |
+|---|---|---|
+| Position d'un trait | 7 % du côté de la case | 4,5 % |
+| Forme d'un trait | 4 % | 2,5 % |
+| Rapport de longueur | 1,3 | 1,2 |
+
+Le profil enfant reste 1,4 fois plus large. Les tolérances larges, qui séparent
+B de C et décident du refus d'un trait en mode pas à pas, n'ont pas changé.
+
+Effet, mesuré sur des tracés simulés des 21 caractères d'essai, profil standard :
+
+| Soin du tracé simulé | Note A avant | Note A après |
+|---|---|---|
+| Traits décalés d'au plus 3 % | 100 % | 99 % |
+| Traits décalés d'au plus 5 % | 99 % | 71 % |
+| Traits décalés d'au plus 8 % | 64 % | 18 % |
+| Traits décalés d'au plus 12 % | 19 % | 4 % |
+
+Le tracé du mainteneur obtient maintenant B, avec des remarques sur les traits 3
+et 4. Ces valeurs restent provisoires : elles reposent sur un seul vrai tracé.
+Point encore ouvert : un trait doit s'écarter de 15 % du côté de la case pour
+compter comme un défaut marqué, ce qui paraît large.
+
 ### Reste à vérifier avec de vrais tracés
 
 - Les défauts annoncés sont-ils les bons pour des tracés faits au doigt et au

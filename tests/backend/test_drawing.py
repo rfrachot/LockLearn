@@ -459,3 +459,57 @@ def test_a_small_overall_shift_never_loses_a_stroke_in_guided_mode(
 
     assert result.assignments == tuple(range(len(model.strokes)))
     assert result.grade in {Grade.A, Grade.B}
+
+
+# Approximate copy of a drawing of 本 made by the maintainer over the guide in
+# the playground: the third stroke falls too steeply and the fourth starts too
+# far left. It looked loose and was graded A before the fine tolerances changed.
+LOOSE_TRACING_OF_HON: Drawing = [
+    [(0.174, 0.313), (0.465, 0.298), (0.704, 0.274), (0.842, 0.263)],
+    [(0.494, 0.117), (0.518, 0.327), (0.537, 0.566), (0.542, 0.685), (0.496, 0.912)],
+    [
+        (0.449, 0.286),
+        (0.446, 0.375),
+        (0.430, 0.458),
+        (0.370, 0.613),
+        (0.274, 0.697),
+        (0.160, 0.742),
+    ],
+    [(0.449, 0.286), (0.561, 0.339), (0.668, 0.434), (0.752, 0.542), (0.859, 0.609)],
+    [(0.315, 0.692), (0.513, 0.692), (0.721, 0.692)],
+]
+
+
+def test_a_visibly_loose_tracing_is_not_graded_a() -> None:
+    drawing = [_dense(tuple(stroke)) for stroke in LOOSE_TRACING_OF_HON]
+
+    result = evaluate_character(MODELS["本"], drawing, guided=True)
+
+    assert result.grade is Grade.B
+    assert {defect.severity for defect in result.defects} == {Severity.MINOR}
+    assert {defect.drawn_index for defect in result.defects} == {2, 3}
+    assert DefectKind.WRONG_SHAPE in {
+        defect.kind for defect in result.defects if defect.drawn_index == 2
+    }
+
+
+def test_a_loose_stroke_is_still_accepted_step_by_step_with_a_remark() -> None:
+    stroke = _dense(tuple(LOOSE_TRACING_OF_HON[2]))
+
+    verdict = evaluate_stroke(MODELS["本"], 2, stroke)
+
+    assert verdict.accepted
+    assert verdict.defects
+
+
+@pytest.mark.parametrize("character", sorted(MODELS))
+def test_a_careful_tracing_with_small_stroke_offsets_keeps_grade_a(character: str) -> None:
+    model = MODELS[character]
+    drawing = [
+        [(x + 0.02 * (-1) ** index, y - 0.015 * (-1) ** index) for x, y in _dense(stroke)]
+        for index, stroke in enumerate(model.strokes)
+    ]
+
+    result = evaluate_character(model, _jitter(drawing, 0.005), guided=True)
+
+    assert result.grade is Grade.A

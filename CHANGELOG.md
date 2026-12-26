@@ -21,6 +21,8 @@ All notable changes will be documented here.
   drawing surface: they are now drawn above the ink instead of under it, and
   each number sits next to its own stroke, clear of the other strokes, instead
   of piling up where several strokes start.
+- Tighten the fine tolerances of the stroke evaluator after a first real
+  drawing: a visibly loose tracing no longer gets grade A with no remark.
 
 ## [1.0.0-beta.4] - 2026-12-26
 
