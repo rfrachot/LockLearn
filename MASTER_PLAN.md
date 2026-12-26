@@ -146,7 +146,7 @@
 - **UX-R.10** — Card and kanji library
 - **UX-R.11** — Mini-games
 - **UX-R.12** — Offline answering
-- **UX-R.13** — Content by JLPT level
+- **UX-R.13** — Content expansion and mnemonics
 - **UX-R.14** — Qualification and beta
 
 ### UX beta.5 hardening

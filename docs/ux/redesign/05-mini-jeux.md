@@ -88,17 +88,20 @@ relance aussitôt. En mode Tranquille, seul le joueur décide d'arrêter.
 - Profil enfant : cibles plus grandes, mode Tranquille par défaut, et la limite
   de temps éventuelle fixée par le propriétaire du profil.
 
-## Limites et questions ouvertes
+## Limites et décisions
 
 - **Contenu actuel.** Le pack fourni contient les kana et vingt mots, sans kanji
   isolés. Les jeux de kana sont jouables tout de suite ; Shiritori et les jeux
-  de kanji prendront leur intérêt avec plus de contenu.
-- **Place dans la navigation.** La barre est limitée à cinq entrées. Proposition
-  de la maquette : « Jouer » remplace « Dessiner », et le tracé se retrouve dans
-  Apprendre, Réviser et Jouer. À décider.
+  de kanji prendront leur intérêt avec plus de contenu. **Décidé le
+  2026-12-26 :** le contenu sera fortement étoffé, voir
+  [7. Contenu](07-contenu.md).
+- **Place dans la navigation.** La barre est limitée à cinq entrées. **Décidé le
+  2026-12-26 :** « Jouer » remplace « Dessiner », et le tracé se retrouve dans
+  Apprendre, Réviser et Jouer.
 - **Duel sur la même tablette.** Karuta se prête bien à deux joueurs face à
-  face. La spec exclut le multijoueur en temps réel ; un duel sur un seul
-  appareil n'utilise pas le réseau, mais demande une décision explicite.
+  face. **Décidé le 2026-12-26 :** le duel sur un seul appareil est retenu. Il
+  n'utilise pas le réseau ; la spec, qui exclut le multijoueur en temps réel,
+  doit le préciser.
 - **Message de pause.** Le texte proposé dit qu'on retient moins bien après une
   longue séance. C'est une formulation prudente d'un effet connu, pas un chiffre
   mesuré par LockLearn ; le seuil par défaut reste à choisir.

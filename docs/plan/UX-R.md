@@ -16,13 +16,26 @@ up: read `AGENTS.md`, `PROJECT.md`, this file and the files it names.
 ### Deliverables
 - [x] Visual direction: C "Veilleuse" only for now; A and B are later themes.
 - [x] Feature scope for 1.0: everything in this plan.
+- [x] Navigation: "Play" replaces "Draw" in the five-entry bar; drawing is
+      reached from Learn, Review and Play.
+- [x] Same-device two-player Karuta is in scope; networked multiplayer is not.
+- [x] Content: large expansion from licence-compatible sources, with one
+      mnemonic per character where possible (`docs/ux/redesign/07-contenu.md`).
+- [x] Drawing engine goals: guide (ghost character, stroke numbers), touch and
+      stylus, draw-to-search, highlighted stroke defects, A to D grade.
+- [ ] Maintainer validates the engine recommendation (own engine on KanjiVG
+      data, `docs/ux/redesign/06-moteur-de-dessin.md`) and the mnemonic
+      writing method.
 - [ ] Amend `SPEC_V1.md`: own design system instead of HA theme inheritance;
-      guided stroke tracing; §131 wording (tracing against a known model is not
-      free handwriting recognition).
+      guided stroke tracing; §131 wording: tracing against a known model and
+      free recognition for library lookup enter the scope, as does a
+      same-device two-player game; networked multiplayer stays out.
 - [ ] ADR: design system, theming and font bundling (licences, bundle budget).
 - [ ] ADR: drawing practice, stroke validation and its SRS signal (per-Track
       setting, on by default; unguided fully validated drawing counts on a
-      dedicated writing card; guided drawing never counts).
+      dedicated writing card; guided drawing never counts). It also settles
+      where the evaluator runs, the defect list, the A to D grade and the
+      minimum grade that counts.
 - [ ] ADR: one frontend, two entry points (HA panel and standalone app).
 - [ ] ADR: offline answering (queue, replay, multi-device conflicts).
 - [ ] Spec + ADR: learning orientation (first-use questionnaire, deterministic
@@ -55,8 +68,9 @@ up: read `AGENTS.md`, `PROJECT.md`, this file and the files it names.
 ## UX-R.2 — App shell and navigation
 
 ### Deliverables
-- [ ] At most five primary destinations; management routes (profiles, tracks,
-      packs, sources, settings) behind one secondary entry.
+- [ ] At most five primary destinations, "Play" among them and no "Draw"
+      entry; management routes (profiles, tracks, packs, sources, settings)
+      behind one secondary entry.
 - [ ] Mobile and wide layouts; existing ten routes keep working URLs.
 - [ ] A way back to the Home Assistant menu from the panel.
 
@@ -125,7 +139,9 @@ one signed build verified); today it is untested.
 
 ### Deliverables
 - [ ] KanjiVG stroke asset package for kana and the taught kanji, sanitized at
-      build, kept as a separate CC BY-SA 3.0 boundary with attribution.
+      build, kept as a separate CC BY-SA 3.0 boundary with attribution. Strokes
+      are converted to point lists; the same data yields the reference patterns
+      for draw-to-search and the component breakdown used by mnemonics.
 - [ ] Stable mapping from CardDefinition to stroke asset.
 
 ### Exit criteria
@@ -134,11 +150,19 @@ one signed build verified); today it is untested.
 
 ## UX-R.8 — Drawing practice
 
+Study and recommendation: `docs/ux/redesign/06-moteur-de-dessin.md`.
+
 ### Deliverables
+- [ ] Preliminary trial with the measurements listed in the study; the
+      maintainer accepts the results before the build starts.
 - [ ] Pointer-based drawing surface (finger, stylus, mouse) with three guide
-      levels: none, outline, outline with stroke numbers.
-- [ ] Per-stroke validation against the model (order, direction, position) with
-      documented tolerances and a test corpus.
+      levels: none, outline, outline with stroke numbers. Stylus pressure only
+      changes ink width; palm contact is ignored while a stylus is in use.
+- [ ] Per-stroke validation against the model with documented tolerances and a
+      test corpus. Reported defects: order, direction, position, length, shape,
+      missing, extra and merged strokes, each shown on the drawing.
+- [ ] A to D grade computed from the defects by a documented, deterministic
+      rule, with wider shape tolerance for child Profiles.
 - [ ] Practice events recorded through WebSocket commands with backend ACL; SRS
       effect exactly as decided in the UX-R.0 ADR, behind the per-Track setting.
 - [ ] Measured false-acceptance rate of the validator on the test corpus before
@@ -167,7 +191,10 @@ one signed build verified); today it is untested.
 
 ### Deliverables
 - [ ] Browsable, searchable library of the Track's cards with readings,
-      meanings, stroke order and personal progress.
+      meanings, stroke order, mnemonic and personal progress.
+- [ ] Draw-to-search: the user draws an unknown kanji and picks it from a short
+      candidate list. Recognition runs on the device, with no network call.
+- [ ] Personal mnemonic stored as a private annotation.
 
 ### Exit criteria
 - [ ] Backend ACL filters every entry; private annotations stay private.
@@ -179,6 +206,7 @@ one signed build verified); today it is untested.
       limit, each with a timed and an untimed mode. Proposals and order:
       `docs/ux/redesign/05-mini-jeux.md` (first: Karuta, Jumeaux, Shiritori).
 - [ ] End-of-run recap that offers a real targeted review of the missed cards.
+- [ ] Karuta for two players on one device, with no network exchange.
 - [ ] Advisory long-session notice with a per-Profile threshold; the user can
       always continue.
 - [ ] For child Profiles, an optional hard time limit set by the Profile owner
@@ -197,13 +225,29 @@ one signed build verified); today it is untested.
 - [ ] The server stays the authority: a replayed answer is applied at most once
       and conflicts are resolved by documented rules.
 
-## UX-R.13 — Content by JLPT level
+## UX-R.13 — Content expansion and mnemonics
 
 **Prerequisite:** UX-R.7 prerequisite met; each source audited in
-`DATA_SOURCES.md`.
+`DATA_SOURCES.md`. Plan and sources: `docs/ux/redesign/07-contenu.md`.
+
+This package changes the dataset pipeline, not the interface. It can run in
+parallel with the interface packages once UX-R.0 is merged.
 
 ### Deliverables
-- [ ] Signed dataset with kanji organised by level.
+- [ ] Complete kana, then kanji by Japanese school year with their components,
+      common words grouped by the kanji they use, and example sentences limited
+      to known words.
+- [ ] French meanings from an audited source or written by the project.
+- [ ] Original mnemonics under CC BY-SA 4.0 for kana, components and kanji, each
+      carrying a review state; an unreviewed text is labelled as such.
+- [ ] Kanji by JLPT level, labelled as an estimate, once a list has passed the
+      licence audit.
+- [ ] Signed dataset published level by level.
+
+### Exit criteria
+- [ ] Sources & Licences lists every source; no content comes from a source
+      outside the audited registry.
+- [ ] Showing a mnemonic before the answer still prevents SRS promotion.
 
 ## UX-R.14 — Qualification and beta
 
@@ -218,5 +262,5 @@ one signed build verified); today it is untested.
 
 ## Explicitly out of UX-R
 
-Leaderboards, purchasable items, XP shop, native apps and free handwriting
-recognition.
+Leaderboards, purchasable items, XP shop, native apps and networked
+multiplayer.

@@ -21,7 +21,9 @@ mainteneur avant toute mise en œuvre.
 3. [Mode d'intégration](03-integration.md)
 4. [Propositions graphiques](04-propositions.md) — maquettes dans `proposals/`.
 5. [Mini-jeux](05-mini-jeux.md) — exemple d'interface dans `proposals/c-jeux.html`.
-6. Plan de travail : [`docs/plan/UX-R.md`](../../plan/UX-R.md)
+6. [Moteur de dessin](06-moteur-de-dessin.md) — réutiliser ou construire.
+7. [Contenu et moyens mnémotechniques](07-contenu.md)
+8. Plan de travail : [`docs/plan/UX-R.md`](../../plan/UX-R.md)
 
 ## Décisions du mainteneur (2026-12-26)
 
@@ -35,17 +37,29 @@ mainteneur avant toute mise en œuvre.
 | 6 | Orientation d'apprentissage | À la première utilisation, quelques questions indirectes déduisent l'objectif du profil et préremplissent ses réglages. Tout reste modifiable. Pour un enfant, les questions s'adressent à lui, même si un adulte répond pour lui. |
 | 7 | Mini-jeux | Sans limite de durée. |
 | 8 | Temps passé | L'application peut signaler qu'une séance trop longue devient contre-productive ; l'utilisateur reste libre de continuer. Pour un profil enfant, le propriétaire peut fixer une vraie limite. |
+| 9 | Navigation | « Jouer » remplace « Dessiner » dans la barre. Le tracé se retrouve dans Apprendre, Réviser et Jouer. |
+| 10 | Duel | Karuta à deux joueurs sur la même tablette, sans réseau. |
+| 11 | Contenu | Étoffer fortement les dictionnaires avec des sources compatibles avec le modèle de licence. Si possible, un moyen mnémotechnique par caractère. Voir [7](07-contenu.md). |
+| 12 | Dessin | Le moteur doit servir cinq objectifs : guide (caractère fantôme, numéros des traits), tablette, téléphone et stylet, recherche d'un kanji en le dessinant, mise en valeur des défauts du tracé, note de A à D. La recherche par le dessin lève l'exclusion précédente de la reconnaissance libre. |
 
 Restent exclus : classements, monnaie ou boutique, application native,
-reconnaissance libre de l'écriture.
+multijoueur en réseau.
+
+En attente de validation par le mainteneur : la recommandation de construire un
+moteur de dessin propre au projet ([6](06-moteur-de-dessin.md)) et la méthode de
+rédaction des moyens mnémotechniques ([7](07-contenu.md)).
 
 Ces décisions fixent le périmètre. Elles ne remplacent pas le lot UX-R.0 :
 l'amendement de la spec et les ADR restent à écrire avant de développer.
 
 ## Points d'attention
 
-- La spec exclut aujourd'hui la « reconnaissance de tracé » (§131) : elle doit
-  être amendée avant de développer le dessin.
-- La publication signée des jeux de données n'a jamais été testée.
+- La spec exclut aujourd'hui la reconnaissance de tracé, la reconnaissance
+  libre de l'écriture et le multijoueur en temps réel (§131) : elle doit être
+  amendée avant de développer le dessin, la recherche par le dessin et le duel.
+- La publication signée des jeux de données n'a jamais été testée. Sans elle,
+  aucun nouveau contenu ne peut être installé.
+- Aucun jeu de moyens mnémotechniques réutilisable n'a été trouvé : ils sont à
+  rédiger, puis à faire relire par une personne qui connaît le japonais.
 - L'application KanjiNoMichi n'a pas pu être explorée ; seule sa page de
   présentation a été lue.
