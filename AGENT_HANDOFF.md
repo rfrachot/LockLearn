@@ -2,14 +2,16 @@
 
 Earlier mission logs are in the Git history of this file (up to `2a105509`).
 
-## Current state (2026-12-26)
+## Current state (2026-12-27)
 
 - `v1.0.0-beta.4` is tagged on `2a105509` and published as a GitHub
   pre-release. It is still the latest release.
 - `main` is ahead of that tag with unreleased work only: the redesign study
-  (`docs/ux/redesign/`), the draft plan `docs/plan/UX-R.md` and the drawing
-  engine foundation (pull requests #24 to #31). CI is green 8/8 on `main` and
-  the Dataset pipeline is active and green.
+  (`docs/ux/redesign/`), the plan `docs/plan/UX-R.md`, the drawing engine
+  foundation, the UX-R.0 framing and the hybrid dataset signature (pull
+  requests #24 to #34). CI is green 8/8 on `main` (`1dfb044e`).
+- Only `main` exists on GitHub. Six old local branches predate the history
+  rewrite and must stay local.
 - No pull request is open and no feature mission is in progress.
 - The private HA test instance has run the beta.4 code since 2026-10-11, through
   a manual copy. Its state database is on schema v6. Details and rollback
@@ -21,8 +23,9 @@ Earlier mission logs are in the Git history of this file (up to `2a105509`).
 ## Working facts
 
 - Never install code older than beta.4 over the migrated `state.db`.
-- `constraints-ha-2026.9.3.txt` pins the packages the HA pytest harness patches.
-  Update it together with the harness, otherwise every HA test fails at setup.
+- `constraints-ha-2026.9.3.txt` and `constraints-ha-2026.6.4.txt` pin the
+  packages the HA pytest harness patches, one file per CI lane. Update each
+  together with its harness, otherwise every HA test fails at setup.
 - CI runs only on the self-hosted runners: `docs/development/self_hosted_ci.md`.
 - Integrate release lines into `main` with a merge commit so tags stay in its
   history.
@@ -33,6 +36,26 @@ Earlier mission logs are in the Git history of this file (up to `2a105509`).
 - The maintainer runs dev servers from this working tree on the same machine.
   Check whether a port is already in use before starting a server, and stop
   only the processes you started, by their PID.
+
+- The self-hosted CI runners share this machine, and the `frontend-e2e` job uses
+  port 4173: never leave a local server on that port.
+- Maintainer's standing rules for agents: work autonomously and write every
+  decision in the repository; merge a pull request yourself only when CI is
+  green on its exact head commit
+  (`gh pr merge <n> --merge --admin --match-head-commit <sha>`), with a merge
+  commit, never a squash. Pushing a tag or publishing a release still needs an
+  explicit request.
+- Signing keys: tests use the fixed test keys written in the test files. A
+  throwaway key for a local end-to-end trial may be generated with
+  `datasets/tools/generate_signing_key.py` outside the repository and then
+  destroyed. Never add a development key to
+  `custom_components/locklearn/datasets/resources/signing_keys.json` on `main`
+  and never put one in GitHub secrets: every key in that registry is trusted by
+  every installation. Creating the production key and registering its public
+  part is the maintainer's task. Never open, print or copy a private key file.
+- The private HA test instance must run Home Assistant 2026.6 or newer before
+  code from `main` is copied to it (ADR-0063); its version was not rechecked
+  after the floor was raised.
 
 ## Pending
 
@@ -92,5 +115,6 @@ maintainer's scope decisions are recorded in `docs/ux/redesign/README.md`.
 
 Waiting on the maintainer: the dataset signing key, now two secrets created
 with `datasets/tools/generate_signing_key.py` (`DATA_UPDATES.md`, "Signing
-key"; it blocks UX-R.7 and UX-R.13), the trial of the drawing engine with finger and stylus, and the
-backup restore drill, which does not depend on the redesign and can run now.
+key"; it blocks UX-R.7 and UX-R.13), the qualified review of ADR-0063 before that
+key is created, the trial of the drawing engine with finger and stylus, and
+the backup restore drill, which does not depend on the redesign and can run now.
