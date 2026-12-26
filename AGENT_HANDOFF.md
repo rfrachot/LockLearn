@@ -36,8 +36,14 @@ Earlier mission logs are in the Git history of this file (up to `2a105509`).
   is in `docs/ux/redesign/` and the draft plan in `docs/plan/UX-R.md`. Interface
   and phone tests wait for it.
 - Signed dataset publication is untested: no signing key is configured.
-- `chore/ai-agent-model-routing` is superseded by the agent profiles described in
-  `AGENTS.md` section 11 and can be deleted.
+- Two recommendations of the study await the maintainer's validation: building
+  LockLearn's own drawing engine on KanjiVG data
+  (`docs/ux/redesign/06-moteur-de-dessin.md`) and the method for writing
+  mnemonics (`docs/ux/redesign/07-contenu.md`).
+- `tests/backend/test_config_flow.py::test_options_flow_persists_explicit_uninstall_policy`
+  failed once at teardown in CI on the HA minimum job ("Lingering timer", a
+  delayed storage write) on a documentation-only change and passed on rerun.
+  Treat it as a flaky test to fix, not as a regression.
 
 ## Next action
 

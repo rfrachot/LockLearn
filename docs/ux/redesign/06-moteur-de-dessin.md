@@ -1,0 +1,148 @@
+# 6. Moteur de dessin : réutiliser ou construire ?
+
+Étude du 2026-12-26, préparée avec l'aide de l'IA. Les licences citées ont été
+lues sur les pages publiques des projets ce jour-là. Elles doivent être
+revérifiées dans les fichiers de licence eux-mêmes avant toute intégration.
+Aucun essai sur appareil n'a été fait.
+
+## Recommandation
+
+Construire un moteur propre à LockLearn, découpé en petits modules, sur les
+données KanjiVG, en reprenant des algorithmes publiés plutôt qu'une bibliothèque
+entière.
+
+Aucune bibliothèque trouvée ne couvre plus de deux des cinq objectifs. Les deux
+plus difficiles, montrer les défauts et noter le tracé, ne sont couverts par
+aucune.
+
+## Les cinq objectifs face à l'existant
+
+| Objectif | Hanzi Writer | KanjiCanvas, Tecack | Moteur LockLearn |
+|---|---|---|---|
+| Guide : caractère fantôme, numéros des traits | Fantôme et animation ; pas de numéros dans la documentation lue | Non | Oui |
+| Tablette, téléphone, stylet | Doigt et souris ; stylet non vérifié | Canevas simple ; stylet non vérifié | Oui, voir plus bas |
+| Dictionnaire : retrouver un kanji en le dessinant | Non, il faut connaître le caractère attendu | Oui, c'est son rôle | À écrire, même famille d'algorithme |
+| Apprentissage : comparer au modèle, montrer les défauts | Accepte ou refuse chaque trait, peut refuser un trait tracé à l'envers, n'explique pas l'erreur | Non | Oui |
+| Note A à D | Non, seulement un nombre d'erreurs | Non, une liste de candidats | Oui |
+| Données et licence | Code MIT. Données japonaises : paquet annoncé expérimental, sous licences cumulées (Arphic Public License et LGPL ; licence Unicode en plus pour le fork le plus récent) | Code MIT. Origine et licence des modèles de référence non indiquées dans le README | KanjiVG, CC BY-SA 3.0, déjà au registre du projet |
+
+Pistes écartées :
+
+- **kanjidraw** : code sous AGPL v3+, incompatible avec la distribution MIT du
+  projet sans audit.
+- **Reconnaissance par réseau de neurones** : modèles de plusieurs Mo face à un
+  budget de 500 Kio ; les deux modèles trouvés sont l'un sous LGPL, l'autre sous
+  une licence à usage restreint, et les conditions de leurs données
+  d'entraînement n'ont pas pu être vérifiées. À réévaluer seulement si la reconnaissance par traits ne suffit pas.
+- **Services de reconnaissance en ligne** : contraires au fonctionnement local.
+
+### Pourquoi ne pas assembler Hanzi Writer et KanjiCanvas
+
+- Trois descriptions différentes du même caractère (contours, modèles de
+  reconnaissance, KanjiVG pour les numéros), qui peuvent diverger.
+- Deux licences de données à auditer, dont une hors de la liste admise par la
+  spec §77.
+- Les défauts et la note resteraient à écrire, et ils demandent d'accéder au
+  cœur de la comparaison des traits.
+- Règles du projet : aucune dépendance chargée depuis un CDN, budget de taille,
+  composants Lit typés.
+
+### Ce qu'on reprend quand même
+
+- De Hanzi Writer : le principe d'une validation trait par trait avec tolérance
+  réglable et indice après plusieurs erreurs. Son code MIT sert de référence.
+- De KanjiCanvas : la reconnaissance indépendante de l'ordre et du nombre de
+  traits. Son code MIT peut être repris avec mention ; les modèles de référence
+  seront régénérés depuis KanjiVG par le pipeline du projet.
+- De KanjiVG : la géométrie, l'ordre et le type de chaque trait.
+
+## Architecture proposée
+
+| Module | Rôle | Où |
+|---|---|---|
+| Surface de saisie | Capte les traits au doigt, au stylet et à la souris | Frontend |
+| Modèle de tracé | Traits de chaque caractère, convertis depuis KanjiVG à la construction du jeu de données | Asset signé |
+| Guide | Fantôme, numéros, point de départ, sens, animation d'un trait | Frontend |
+| Évaluateur | Compare le tracé au modèle et liste les défauts | À décider, voir « À trancher » |
+| Notation | Transforme les défauts en note A à D | Avec l'évaluateur |
+| Reconnaissance libre | Propose des candidats pour un caractère inconnu | Frontend, hors du fil principal |
+
+**Surface de saisie.** Un seul code pour doigt, stylet et souris (Pointer
+Events). La page ne défile pas pendant le tracé. La pression du stylet règle
+l'épaisseur de l'encre et n'entre jamais dans la note. Quand un stylet est
+utilisé, la paume posée sur l'écran est ignorée. Boutons « annuler le dernier
+trait » et « effacer » accessibles au pouce, disposition pour gaucher.
+
+**Modèle de tracé.** KanjiVG décrit la ligne centrale de chaque trait, dans
+l'ordre. Le fantôme sera donc dessiné comme un trait épais et arrondi, ce qui
+s'accorde avec le filament du style « Veilleuse ». Le SVG d'origine n'est jamais
+injecté dans la page : le pipeline le convertit en listes de points.
+
+**Défauts signalés.** Ordre, sens, placement, longueur, forme, trait manquant,
+trait en trop, deux traits fusionnés. Chaque défaut est montré sur le dessin :
+numéro attendu, flèche de sens, trait modèle en surimpression.
+
+Non jugés dans la première version : crochets de fin de trait, pleins et déliés.
+Un doigt sur un écran ne permet pas de les mesurer de façon fiable.
+
+**Reconnaissance libre.** Elle sert au mode dictionnaire : dessiner un kanji
+inconnu, choisir parmi une dizaine de candidats, ouvrir sa fiche. Elle tourne
+sur l'appareil, sans réseau. Elle tolère un ordre des traits faux ; un nombre de
+traits très éloigné ou une écriture cursive la dégradent.
+
+## Note A à D (proposition)
+
+| Note | Condition |
+|---|---|
+| A | Tous les traits, dans l'ordre et le bon sens ; forme et proportions dans la tolérance fine. |
+| B | Ordre et sens corrects ; défauts légers de forme, de longueur ou de placement. |
+| C | Caractère reconnaissable, avec une erreur d'ordre ou de sens, ou des défauts marqués. |
+| D | Trait manquant ou en trop, ou caractère non reconnaissable. |
+
+Les seuils sont à calibrer sur un corpus de tracés réels (doigt et stylet,
+adultes et enfants). Pour un profil enfant, la tolérance de forme est plus large.
+
+Effet sur la progression, à confirmer dans l'ADR : un tracé avec guide ne compte
+jamais. Sans guide, la note minimale pour compter est un réglage du parcours,
+prérempli par l'orientation d'apprentissage (B si l'écriture est l'objectif, C
+sinon).
+
+## À trancher dans l'ADR du lot UX-R.0
+
+1. **Où tourne l'évaluateur.** La règle du projet veut que le serveur fasse
+   autorité et que la réponse ne soit pas envoyée avant la tentative.
+   Recommandation : un seul évaluateur, côté serveur. En entraînement, chaque
+   trait est envoyé et corrigé aussitôt. En tracé sans guide qui compte, le
+   caractère entier est envoyé, puis le serveur renvoie la note, les défauts et
+   le modèle. Une copie côté navigateur ne sera écrite que si le délai mesuré
+   rend l'entraînement désagréable.
+2. **Tracé hors connexion.** Avec un évaluateur côté serveur, le tracé n'est pas
+   disponible hors connexion dans la première version.
+3. **Amendement de la spec §131.** La reconnaissance libre entre dans le
+   périmètre, pour la recherche dans la bibliothèque uniquement.
+
+## Essai préalable
+
+À faire en tête du lot UX-R.8, avant d'engager le développement :
+
+- convertir une vingtaine de caractères KanjiVG en modèles de tracé ;
+- évaluer des tracés réels et vérifier que les défauts annoncés sont les bons ;
+- mesurer le délai par trait sur l'hôte Home Assistant réel ;
+- mesurer, sur 200 caractères, la part des tracés dont le bon kanji figure dans
+  les cinq premiers candidats ;
+- mesurer la taille des données pour les kana et les 2 136 kanji d'usage courant.
+
+Le développement ne commence que si ces mesures sont jugées suffisantes par le
+mainteneur.
+
+## Sources consultées
+
+- Hanzi Writer : <https://github.com/chanind/hanzi-writer>,
+  <https://hanziwriter.org/docs.html>
+- Données japonaises pour Hanzi Writer :
+  <https://github.com/chanind/hanzi-writer-data-jp>,
+  <https://www.npmjs.com/package/@k1low/hanzi-writer-data-jp>
+- KanjiCanvas : <https://github.com/asdfjkl/kanjicanvas>
+- Tecack : <https://github.com/ublib/tecack>
+- kanjidraw : <https://github.com/obfusk/kanjidraw>
+- KanjiVG : <https://github.com/KanjiVG/kanjivg>
