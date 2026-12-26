@@ -73,6 +73,13 @@ Two modes share the same comparison:
 - **character mode** receives the whole drawing, assigns drawn strokes to model
   strokes and reports every defect at once.
 
+In character mode a drawn stroke is assigned to at most one model stroke and a
+model stroke to at most one drawn stroke. A stroke too far from every model
+stroke stays unassigned and is reported as `extra_stroke`; it does not change
+how the other strokes are assigned. A stroke reported as `merged_strokes` only
+covers model strokes that no other drawn stroke holds. A tap where a real
+stroke is expected counts as a marked shape defect, not only as a short stroke.
+
 Stroke endings (hooks), thick and thin lines and pressure are not judged.
 
 ### Grade
@@ -116,7 +123,15 @@ the backend.
 ### Input limits
 
 The backend rejects a drawing with more than 64 strokes, a stroke with more than
-2 048 points, or a non-finite coordinate. Evaluation time is therefore bounded.
+2 048 points, a coordinate that is not a finite number, or a coordinate beyond
+4 unit-box lengths from the origin. The drawing surface keeps what it sends
+within -1 and 2.
+
+Evaluation time is therefore bounded, but not negligible for a hostile input:
+the largest accepted drawing against a 64-stroke model took about 0.3 s on the
+development machine, against about 1 ms for a real character. The WebSocket
+commands must therefore run the evaluator outside the event loop and limit how
+often one connection may call it.
 
 ### Privacy
 

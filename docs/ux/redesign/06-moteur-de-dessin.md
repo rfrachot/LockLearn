@@ -156,15 +156,37 @@ par programme. Elles ne remplacent pas des tracés faits par des personnes.
 | Conversion de KanjiVG `r20260714` | 6 589 caractères convertis sans échec en 6 secondes |
 | Kana et kanji d'usage courant | Tous présents dans KanjiVG |
 | Taille des modèles pour 2 311 caractères | 1,7 Mo, 0,5 Mo une fois compressés |
-| Calcul de l'évaluateur | Environ 0,1 ms par trait et 0,8 ms par caractère |
+| Calcul de l'évaluateur | Moins de 0,5 ms par trait et environ 1 ms par caractère |
+| Pire cas accepté : 64 traits de 2 048 points contre un modèle de 64 traits | Environ 0,3 seconde |
 | Aller-retour par la page d'essai, sur la même machine | 4 à 14 ms |
 | Tracé recopié sur le modèle, avec tremblement | Note A pour les 21 caractères d'essai |
 | Mauvais caractère tracé à la place du bon | Note D pour les 420 paires essayées |
 | Recherche parmi 2 311 caractères, sur 1 156 tracés déformés de cinq façons | Bon caractère en tête dans 97 à 99,6 % des cas, dans les cinq premiers dans au moins 99,7 % |
 | Durée d'une recherche | Environ 14 ms |
 
-Le calcul côté serveur est négligeable. Le délai ressenti dépendra donc du
-réseau entre l'appareil et Home Assistant, qui n'a pas été mesuré.
+Le calcul côté serveur est négligeable pour un vrai caractère. Le délai ressenti
+dépendra donc du réseau entre l'appareil et Home Assistant, qui n'a pas été
+mesuré. Le pire cas ne peut venir que d'un envoi volontairement abusif : au
+branchement, le calcul devra tourner hors de la boucle principale de Home
+Assistant et le nombre d'appels par connexion devra être limité.
+
+### Relecture indépendante
+
+Une relecture du code par un second agent, avant fusion, a trouvé trois défauts
+confirmés, corrigés avec leurs tests de non-régression :
+
+- un nombre entier démesuré dans un tracé faisait planter l'évaluateur au lieu
+  d'être refusé proprement ;
+- un trait tracé en double pouvait passer inaperçu quand un autre trait en
+  regroupait deux, et la note restait C au lieu de D ;
+- un simple point posé à la place d'un caractère d'un seul trait obtenait C au
+  lieu de D.
+
+Elle a aussi conduit à durcir quatre points : un trait parasite ne change plus
+l'appariement des autres traits ; le stylet reprend la main quand la paume s'est
+posée avant lui ; la surface continue de fonctionner après avoir été déplacée
+dans la page ; le convertisseur refuse un tracé qui ne commence pas par un
+déplacement.
 
 ### Reste à vérifier avec de vrais tracés
 

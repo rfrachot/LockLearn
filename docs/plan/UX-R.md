@@ -159,7 +159,8 @@ Study and recommendation: `docs/ux/redesign/06-moteur-de-dessin.md`.
 ### Deliverables
 - [x] Pointer-based drawing surface (finger, stylus, mouse) with three guide
       levels: none, outline, outline with stroke numbers. Stylus pressure only
-      changes ink width; palm contact is ignored while a stylus is in use
+      changes ink width; palm contact is ignored while a stylus is in use, and
+      a stylus takes over from a palm that landed first
       (`frontend/src/draw-surface.ts`).
 - [x] Backend stroke evaluator, in stroke mode and whole-character mode.
       Reported defects: order, direction, position, length, shape, missing,
@@ -174,6 +175,8 @@ Study and recommendation: `docs/ux/redesign/06-moteur-de-dessin.md`.
       before a drawing is allowed to count.
 - [ ] WebSocket commands for stroke and character evaluation with backend ACL,
       reading stroke models from the active content generation (needs UX-R.7).
+      The evaluator runs outside the event loop and calls are rate-limited per
+      connection (ADR-0058, input limits).
 - [ ] Drawing practice screens in Learn and Review; labels moved to the shared
       catalog.
 - [ ] Practice events recorded through WebSocket commands with backend ACL; SRS
