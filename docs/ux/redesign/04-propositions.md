@@ -43,3 +43,21 @@ identité qui ne ressemble ni à Home Assistant ni à KanjiNoMichi.
 - de C, le principe « une seule chose mise en avant par écran » pendant une session.
 
 Ce choix reste une affaire de goût : il revient au mainteneur.
+
+## Décision : C par défaut, A et B en thèmes
+
+Les trois maquettes diffèrent par la structure (navigation, mise en page,
+composants), pas seulement par les couleurs. Maintenir trois structures
+reviendrait à maintenir trois interfaces. La décision se traduit donc ainsi :
+
+- **une seule structure**, celle de C (navigation, écrans, composants) ;
+- **trois thèmes** appliqués à cette structure : couleurs, polices, formes et
+  mouvements de C (défaut), A et B, chacun en clair et en sombre ;
+- le thème est une préférence de profil : un enfant peut garder « Touche ! »
+  pendant qu'un adulte reste sur « Veilleuse » ;
+- les polices d'un thème ne sont chargées que si ce thème est utilisé.
+
+Conséquence à accepter : six variantes à tester à chaque changement d'écran
+(trois thèmes, deux modes). Les éléments propres à A et B qui ne sont pas un
+simple habillage (les cases du cahier, les touches épaisses) seront repris quand
+le système de composants le permet, sans garantie de fidélité complète.

@@ -59,3 +59,18 @@ dans cette étude.
 - **Hors connexion.** Les réponses sont validées par le serveur. Un vrai mode
   hors connexion demanderait une file d'attente et des règles de conflit : à
   traiter après la 1.0.
+
+## Décision : option C, avec un seul moteur
+
+Il ne s'agit pas de deux applications. Il y a un seul backend (l'intégration) et
+un seul code d'interface. Seule change la « porte d'entrée », c'est-à-dire la
+façon d'obtenir la connexion à Home Assistant :
+
+- dans le panneau, HA fournit la connexion déjà ouverte ;
+- dans l'application autonome, un petit module de connexion l'établit lui-même.
+
+Tout le reste (écrans, thèmes, logique, commandes) est strictement commun. Le
+surcoût d'entretien se limite au module de connexion, à la gestion du cache de
+l'application installée et à une série de tests supplémentaire.
+
+L'essai technique décrit plus haut reste obligatoire avant de s'engager.

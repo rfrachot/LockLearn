@@ -1,8 +1,12 @@
 # UX-R — Complete visual redesign and drawing practice — 1.0 blocker
 
 > Draft work packages for `MASTER_PLAN.md`. `SPEC_V1.md` remains normative.
-> Study and mock-ups: `docs/ux/redesign/`. Status: **DRAFT — waiting for the
-> maintainer decisions listed in UX-R.0**. Do not start UX-R.1+ before UX-R.0.
+> Study and mock-ups: `docs/ux/redesign/`. Status: **scope decided by the
+> maintainer on 2026-12-26** (`docs/ux/redesign/README.md`). Do not start
+> UX-R.1+ before the spec amendment and ADRs of UX-R.0 are merged.
+
+Deliver the work packages in order, each as its own reviewed and merged change.
+The whole scope ships before 1.0, but not as one branch.
 
 Each work package is written so that a session with no other context can pick it
 up: read `AGENTS.md`, `PROJECT.md`, this file and the files it names.
@@ -10,14 +14,17 @@ up: read `AGENTS.md`, `PROJECT.md`, this file and the files it names.
 ## UX-R.0 — Decisions, spec amendment and ADRs
 
 ### Deliverables
-- [ ] Record the chosen visual direction from `docs/ux/redesign/04-propositions.md`.
-- [ ] Record the feature scope for 1.0 from `docs/ux/redesign/02-fonctionnalites.md`.
+- [x] Visual direction: C "Veilleuse" by default; A and B kept as themes.
+- [x] Feature scope for 1.0: everything in this plan.
 - [ ] Amend `SPEC_V1.md`: own design system instead of HA theme inheritance;
       guided stroke tracing; §131 wording (tracing against a known model is not
       free handwriting recognition).
 - [ ] ADR: design system, theming and font bundling (licences, bundle budget).
-- [ ] ADR: drawing practice, stroke validation and its SRS signal (default:
-      practice only, no box promotion).
+- [ ] ADR: drawing practice, stroke validation and its SRS signal (per-Track
+      setting, on by default; unguided fully validated drawing counts on a
+      dedicated writing card; guided drawing never counts).
+- [ ] ADR: one frontend, two entry points (HA panel and standalone app).
+- [ ] ADR: offline answering (queue, replay, multi-device conflicts).
 - [ ] Update `docs/REQUIREMENTS_TRACEABILITY.md`.
 
 ### Exit criteria
@@ -29,14 +36,18 @@ up: read `AGENTS.md`, `PROJECT.md`, this file and the files it names.
 
 ### Deliverables
 - [ ] Design tokens (colour, type, spacing, radius, motion) as CSS custom
-      properties, light and dark, independent of Home Assistant theme variables.
+      properties, independent of Home Assistant theme variables.
+- [ ] One structure (layout, navigation, components) taken from mock-up C, and
+      three themes on top of it: "Veilleuse" (default), "Cahier d'encre" and
+      "Touche !", each light and dark. Theme is a per-Profile preference; a
+      theme's fonts load only when it is used.
 - [ ] Bundled open-licence fonts with recorded licences; Japanese text strategy
       (subset or system fallback) that respects the agreed bundle budget.
 - [ ] Shared Lit components: button, card, chip, progress, sheet, navigation.
-- [ ] Screenshot-based visual regression in Playwright for both themes.
+- [ ] Screenshot-based visual regression in Playwright for the six variants.
 
 ### Exit criteria
-- [ ] WCAG AA contrast in both themes; visible focus; `prefers-reduced-motion`.
+- [ ] WCAG AA contrast in all six variants; visible focus; `prefers-reduced-motion`.
 - [ ] No runtime CDN request; `npm run check:bundle` passes with the new budget.
 
 ## UX-R.2 — App shell and navigation
@@ -111,25 +122,63 @@ one signed build verified); today it is untested.
 - [ ] Per-stroke validation against the model (order, direction, position) with
       documented tolerances and a test corpus.
 - [ ] Practice events recorded through WebSocket commands with backend ACL; SRS
-      effect exactly as decided in the UX-R.0 ADR.
+      effect exactly as decided in the UX-R.0 ADR, behind the per-Track setting.
+- [ ] Measured false-acceptance rate of the validator on the test corpus before
+      drawing is allowed to count.
 - [ ] A non-drawing alternative for every card.
 
 ### Exit criteria
 - [ ] Works on a phone, a tablet and a desktop; never promotes an SRS box when
       the model was visible.
 
-## UX-R.9 — Standalone app shell (spike, then decision)
+## UX-R.9 — Standalone app entry point (spike, then build)
 
 ### Deliverables
 - [ ] Real-instance spike of the points listed in
       `docs/ux/redesign/03-integration.md`, with recorded evidence.
-- [ ] ADR accepting or rejecting the standalone/PWA entry point; implementation
-      work packages added only if accepted.
+- [ ] Installable standalone entry point that reuses the whole frontend; only the
+      connection module differs from the panel. If the spike fails, stop and
+      report to the maintainer instead of working around it.
 
 ### Exit criteria
 - [ ] Security review of browser-side token storage is recorded.
 
-## UX-R.10 — Qualification and beta
+## UX-R.10 — Card and kanji library
+
+### Deliverables
+- [ ] Browsable, searchable library of the Track's cards with readings,
+      meanings, stroke order and personal progress.
+
+### Exit criteria
+- [ ] Backend ACL filters every entry; private annotations stay private.
+
+## UX-R.11 — Mini-games
+
+### Deliverables
+- [ ] Timed practice games on already-introduced cards, starting with two.
+
+### Exit criteria
+- [ ] Games record practice events only and never change SRS state.
+
+## UX-R.12 — Offline answering (standalone app only)
+
+### Deliverables
+- [ ] Implementation of the UX-R.0 offline ADR: local queue, idempotent replay,
+      visible "not yet saved" state.
+
+### Exit criteria
+- [ ] The server stays the authority: a replayed answer is applied at most once
+      and conflicts are resolved by documented rules.
+
+## UX-R.13 — Content by JLPT level
+
+**Prerequisite:** UX-R.7 prerequisite met; each source audited in
+`DATA_SOURCES.md`.
+
+### Deliverables
+- [ ] Signed dataset with kanji organised by level.
+
+## UX-R.14 — Qualification and beta
 
 ### Deliverables
 - [ ] Accessibility, FR/EN, CJK, performance and real Home Assistant checks.
@@ -142,6 +191,5 @@ one signed build verified); today it is untested.
 
 ## Explicitly out of UX-R
 
-Leaderboards, purchasable items, XP shop, native apps, offline answering, free
-handwriting recognition and timed mini-games. Mini-games and a card library are
-post-1.0 candidates (`docs/plan/P7.md`).
+Leaderboards, purchasable items, XP shop, native apps and free handwriting
+recognition.

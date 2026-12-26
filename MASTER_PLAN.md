@@ -30,7 +30,7 @@
 | P5 | Useful panel | complete | yes | `docs/plan/P5.md` |
 | P6 | Hardening/release | complete; stable release awaits beta field acceptance | yes | `docs/plan/P6.md` |
 | UX-B5 | No-dead-end UX v0.3 / beta.5 follow-up | implemented; beta.4 field acceptance pending | yes | `docs/ux/LOCKLEARN_UX_NO_DEAD_END_V0_3_WIREFRAMES.md` |
-| UX-R | Complete visual redesign and drawing practice | study done; decisions pending | yes | `docs/plan/UX-R.md` |
+| UX-R | Complete visual redesign and drawing practice | scope decided; UX-R.0 next | yes | `docs/plan/UX-R.md` |
 | P7 | V1.1/research | later | no | `docs/plan/P7.md` |
 
 ## Work-package index
@@ -141,8 +141,12 @@
 - **UX-R.6** — Management screens
 - **UX-R.7** — Stroke data
 - **UX-R.8** — Drawing practice
-- **UX-R.9** — Standalone app shell (spike, then decision)
-- **UX-R.10** — Qualification and beta
+- **UX-R.9** — Standalone app entry point (spike, then build)
+- **UX-R.10** — Card and kanji library
+- **UX-R.11** — Mini-games
+- **UX-R.12** — Offline answering
+- **UX-R.13** — Content by JLPT level
+- **UX-R.14** — Qualification and beta
 
 ### UX beta.5 hardening
 

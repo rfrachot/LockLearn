@@ -22,18 +22,21 @@ mainteneur avant toute mise en œuvre.
 4. [Propositions graphiques](04-propositions.md) — maquettes dans `proposals/`.
 5. Plan de travail : [`docs/plan/UX-R.md`](../../plan/UX-R.md)
 
-## Décisions attendues du mainteneur
+## Décisions du mainteneur (2026-12-26)
 
-Rien ne doit être développé avant ces réponses (lot UX-R.0 du plan).
-
-| # | Question | Recommandation |
+| # | Sujet | Décision |
 |---|---|---|
-| 1 | Quelle direction graphique ? | A, « Cahier d'encre » |
-| 2 | Quel mode d'intégration ? | Refaire le design dans le panneau, et tester en parallèle une application autonome installable |
-| 3 | Le tracé sans guide fait-il progresser une carte ? | Non dans la première version |
-| 4 | Quelles fonctions avant la 1.0 ? | Tracé guidé, saisie de la lecture, révision ciblée, objectif du jour et série |
-| 5 | Mini-jeux, bibliothèque de kanji, hors connexion ? | Après la 1.0 |
-| 6 | Kanji par niveau JLPT ? | Après avoir testé la publication signée des jeux de données |
+| 1 | Direction graphique | **C, « Veilleuse », par défaut.** A et B restent disponibles comme thèmes au choix. |
+| 2 | Intégration | Panneau Home Assistant **et** application autonome installable, à condition de partager le même moteur et le même code. |
+| 3 | Effet du dessin sur la progression | Réglage utilisateur ; valeur par défaut : le choix le plus pertinent pour l'apprentissage (voir `02-fonctionnalites.md`). |
+| 4 | Périmètre avant la 1.0 | **Tout** : tracé, saisie de la lecture, révision ciblée, objectif et série, mini-jeux, bibliothèque de kanji, hors connexion. |
+| 5 | Kanji par niveau JLPT | Après avoir testé la publication signée des jeux de données. |
+
+Restent exclus : classements, monnaie ou boutique, application native,
+reconnaissance libre de l'écriture.
+
+Ces décisions fixent le périmètre. Elles ne remplacent pas le lot UX-R.0 :
+l'amendement de la spec et les ADR restent à écrire avant de développer.
 
 ## Points d'attention
 

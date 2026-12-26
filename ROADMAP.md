@@ -21,7 +21,7 @@ outbox and the no-dead-end UX hardening. Stable `1.0.0` follows only after
 explicit beta acceptance.
 
 A complete visual redesign comes before stable `1.0.0`. A preparatory study is in
-`docs/ux/redesign/`; its scope is not decided yet. Interface and phone tests wait for it.
+`docs/ux/redesign/`; its scope was decided on 2026-12-26 (`docs/plan/UX-R.md`). Interface and phone tests wait for it.
 
 ## Candidate
 

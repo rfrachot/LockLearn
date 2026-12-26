@@ -7,7 +7,9 @@ confidentialité le 2026-12-26. L'application elle-même n'a pas pu être explor
 
 ## Tableau de décision
 
-« Avant 1.0 » est une recommandation, à confirmer par le mainteneur.
+La colonne « Recommandation » est l'avis initial de l'étude. Le mainteneur a
+décidé le 2026-12-26 de tout livrer avant la 1.0, sauf les lignes « Écarté » et
+les niveaux JLPT, qui attendent la publication signée des données.
 
 | Fonction | Dans KanjiNoMichi | Dans LockLearn aujourd'hui | Recommandation |
 |---|---|---|---|
@@ -76,3 +78,27 @@ Elle exclut la gamification complexe et les classements publics. Proposition :
 Un jeu chronométré donne un signal peu fiable sur ce qui est réellement retenu.
 S'ils sont ajoutés, ils doivent être enregistrés comme de l'entraînement et ne
 jamais modifier le SRS. « Kanji mystère » réutiliserait les données de tracé.
+
+## Décisions du 2026-12-26
+
+**Effet du dessin sur la progression.** C'est un réglage par parcours, activé
+par défaut. Proposition pour la valeur par défaut, à confirmer dans l'ADR :
+
+- écrire un caractère de mémoire est un rappel plus exigeant que le
+  reconnaître. Il compte donc, mais sur une carte « écriture » distincte de la
+  carte « reconnaissance » : savoir lire 駅 ne prouve pas qu'on sait l'écrire ;
+- il ne compte que sans guide, sans indice, et si tous les traits sont validés ;
+- avec un guide visible, il ne compte jamais. Ce point n'est pas réglable : c'est
+  une règle de fond du projet.
+
+Risque : si la validation accepte un tracé faux, la carte progresse à tort. Le
+lot de dessin doit mesurer ce taux d'erreur sur un jeu d'essai avant activation.
+
+**Mini-jeux, bibliothèque, hors connexion : avant la 1.0.** Deux réserves
+demeurent, indépendantes du calendrier :
+
+- les mini-jeux chronométrés sont enregistrés comme entraînement et ne modifient
+  jamais le SRS ;
+- le hors connexion change une règle actuelle (une réponse non confirmée par le
+  serveur n'est pas enregistrée). Il lui faut un ADR : file d'attente, rejeu,
+  conflits entre appareils. Il n'a de sens que dans l'application installée.

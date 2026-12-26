@@ -41,7 +41,7 @@ Earlier mission logs are in the Git history of this file (up to `2a105509`).
 
 ## Next action
 
-Get the maintainer's answers to the six decisions listed in
-`docs/ux/redesign/README.md`, then run work package UX-R.0 (spec amendment and
-ADRs). Do not start UX-R.1+ before that. The backup restore drill does not
+The maintainer's scope decisions are recorded in `docs/ux/redesign/README.md`.
+Run work package UX-R.0 (spec amendment and ADRs), then the following packages
+in order, one merged change each. The backup restore drill does not
 depend on the redesign and can run now.
