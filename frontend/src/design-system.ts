@@ -181,6 +181,13 @@ export class LlProgress extends LitElement {
       flex: 1;
       border-radius: 2px;
       background: var(--ll-tick-off);
+      transition:
+        background-color var(--ll-motion-enter),
+        transform var(--ll-motion-enter) var(--ll-ease);
+    }
+    /* Seen, not finished: half the light. */
+    .tick.started {
+      background: color-mix(in srgb, var(--ll-tick) 45%, var(--ll-tick-off));
     }
     .tick.on,
     .fill {
@@ -191,11 +198,14 @@ export class LlProgress extends LitElement {
     }
     .fill {
       height: 100%;
+      transition: width var(--ll-motion-enter) var(--ll-ease);
     }
   `;
 
   @property({ type: Number }) value = 0;
   @property({ type: Number }) max = 0;
+  /** Steps begun but not finished, drawn after the finished ones. */
+  @property({ type: Number }) started = 0;
   /** Accessible name, required. */
   @property() label = "";
 
@@ -213,7 +223,10 @@ export class LlProgress extends LitElement {
       ${ticks
         ? Array.from(
             { length: max },
-            (_unused, index) => html`<span class="tick ${index < value ? "on" : ""}"></span>`,
+            (_unused, index) =>
+              html`<span
+                class="tick ${index < value ? "on" : index < value + this.started ? "started" : ""}"
+              ></span>`,
           )
         : html`<span class="bar"
             ><div class="fill" style="width: ${max === 0 ? 0 : (value / max) * 100}%"></div
@@ -251,6 +264,33 @@ export class LlSheet extends LitElement {
       }
       dialog::backdrop {
         background: var(--ll-scrim, rgb(0 0 0 / 50%));
+      }
+      dialog[open] {
+        animation: rise var(--ll-motion-enter) var(--ll-ease) backwards;
+      }
+      dialog[open]::backdrop {
+        animation: fade var(--ll-motion-enter) backwards;
+      }
+      @keyframes rise {
+        from {
+          opacity: 0;
+          transform: translateY(32px);
+        }
+      }
+      @keyframes fade {
+        from {
+          opacity: 0;
+        }
+      }
+      /* The bottom of a large screen is far from the hand and from the eye. */
+      @media (min-width: 700px) {
+        dialog {
+          width: min(560px, 100%);
+          max-height: min(86vh, 720px);
+          margin: auto;
+          border-bottom: 1px solid var(--ll-line);
+          border-radius: var(--ll-radius-lit);
+        }
       }
       header {
         display: flex;

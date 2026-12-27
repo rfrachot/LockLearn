@@ -45,8 +45,20 @@ All notable changes will be documented here.
   drawing surface for finger, stylus and mouse, and free recognition for library
   lookup. It is not reachable from the panel yet: stroke data still has to be
   published as a signed dataset.
+- An unfinished quiz, calibration or learning session can be ended from Home, Learn
+  or Review. The answers already given are kept.
+- Add short animations: a new card slides in, a right or wrong answer is underlined
+  by a movement, and a finished session is celebrated. They are off when the device
+  asks for reduced motion.
 
 ### Changed
+- The progress of a session counts cards, not questions, so its total no longer
+  moves when a card is asked again. The last answer fills the bar.
+- Learn and Review only show a start button when a card is ready. Otherwise they
+  offer the Track that has something to do.
+- On a wide screen "Manage" opens in the middle instead of at the bottom.
+- "My learning" lists the answers in one card, and gathers the choices kept for
+  coming functions in one place. Home no longer repeats the Profile name.
 - The current day no longer counts as missed in the streak before it is over. The
   streak could show zero in the morning after a forgiven day.
 - Remove "Target retention" from the Track form: it had no effect. Stored values are
@@ -66,6 +78,8 @@ All notable changes will be documented here.
   daily limit for child Profiles. Nothing is implemented yet.
 
 ### Fixed
+- A quiz started when no card was ready no longer stays forever as a session to
+  resume, and no longer hides the last real one.
 - Saving a Track, even only its name, no longer removes sentences, conjugation and
   culture from its sessions. In a Track saved before, set them back to "Normal" under
   "Fine tuning".

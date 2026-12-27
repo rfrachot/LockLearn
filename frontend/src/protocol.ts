@@ -1344,6 +1344,14 @@ export async function completeSession(
   });
 }
 
+/** Ends a session from its identifier only, whatever its current version. */
+export async function endSession(
+  hass: HomeAssistantLike,
+  sessionId: string,
+): Promise<SessionState> {
+  return completeSession(hass, await getSession(hass, sessionId));
+}
+
 export async function setCardUserState(
   hass: HomeAssistantLike,
   profileId: string,

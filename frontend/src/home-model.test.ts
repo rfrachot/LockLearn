@@ -54,7 +54,13 @@ describe("home action", () => {
       last_session: session("quiz", "paused", "2026-09-02T08:00:00+00:00"),
     });
     const action = homeAction(dashboard(old, recent), [ready(old, { available_now: 9 }, {})]);
-    expect(action).toMatchObject({ kind: "resume", track: recent, answered: 2, total: 5 });
+    expect(action).toMatchObject({ kind: "resume", track: recent, mode: "quiz" });
+  });
+
+  it("ignores a session prepared without any card", () => {
+    const last = session("quiz", "active", "2026-09-02T08:00:00+00:00");
+    const empty = track("empty", { last_session: last && { ...last, question_count: 0 } });
+    expect(homeAction(dashboard(empty), []).kind).toBe("none");
   });
 
   it("does not resume a finished session or an exam", () => {

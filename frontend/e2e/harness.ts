@@ -525,7 +525,12 @@ const hass = {
             reportable: true,
             hint_used: false,
           },
-          session: { ...session("quiz"), version: 2, current_question: null },
+          session: {
+            ...session("quiz"),
+            version: 2,
+            current_question: null,
+            items: session("quiz").items.map((item) => ({ ...item, status: "answered" })),
+          },
         };
       case "locklearn/exam/history":
         return { items: [], cursor: null };

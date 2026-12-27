@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 
-import type { QuizFeedback, QuizQuestionPayload } from "./protocol";
+import type { QuizFeedback, QuizQuestionPayload, SessionState } from "./protocol";
 import { optionOutcome, quizInstruction } from "./quiz-model";
-import { blockerFilter, displayName, dueText, fillText } from "./session-ui";
+import { blockerFilter, displayName, dueText, fillText, sessionProgress } from "./session-ui";
 
 const payload: QuizQuestionPayload = {
   format: "free_text",
@@ -14,6 +14,30 @@ const payload: QuizQuestionPayload = {
   hint_blocks: [],
   content_type: "vocabulary",
 };
+
+describe("session progress", () => {
+  const progress = (...items: [string, string][]) =>
+    sessionProgress({
+      items: items.map(([card_key, status]) => ({ card_key, status })),
+    } as unknown as SessionState);
+
+  it("counts cards, so that asking one again does not move the total", () => {
+    expect(progress(["a", "answered"], ["b", "pending"])).toEqual({ done: 1, started: 0, total: 2 });
+    expect(progress(["a", "answered"], ["b", "pending"], ["a", "pending"])).toEqual({
+      done: 0,
+      started: 1,
+      total: 2,
+    });
+  });
+
+  it("is full once every question is answered", () => {
+    expect(progress(["a", "answered"], ["b", "answered"], ["a", "answered"])).toEqual({
+      done: 2,
+      started: 0,
+      total: 2,
+    });
+  });
+});
 
 describe("question instruction", () => {
   it("names the script of a typed reading", () => {

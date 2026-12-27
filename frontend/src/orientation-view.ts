@@ -1,4 +1,4 @@
-import { LitElement, css, html, nothing, type PropertyValues } from "lit";
+import { LitElement, css, html, nothing, type PropertyValues, type TemplateResult } from "lit";
 import { property, state } from "lit/decorators.js";
 
 import { interactiveAccessibilityStyles } from "./content-renderer";
@@ -158,6 +158,29 @@ export class LockLearnOrientationView extends LitElement {
       .answer {
         margin-top: var(--ll-space-1);
         font-weight: 700;
+      }
+      .entry + .entry {
+        margin-top: var(--ll-space-4);
+        padding-top: var(--ll-space-4);
+        border-top: 1px solid var(--ll-line);
+      }
+      .entry h2 {
+        color: var(--ll-muted);
+        font-family: var(--ll-font-ui);
+        font-size: var(--ll-text-small);
+        font-weight: 400;
+      }
+      .entry ul {
+        margin-top: var(--ll-space-2);
+        color: var(--ll-muted);
+        font-size: var(--ll-text-small);
+      }
+      li::first-letter {
+        text-transform: uppercase;
+      }
+      .entry .muted,
+      .entry .actions {
+        margin-top: var(--ll-space-2);
       }
       ul {
         display: grid;
@@ -408,11 +431,13 @@ export class LockLearnOrientationView extends LitElement {
           </ll-card>`
         : nothing}
       ${this.renderExam(data)}
-      ${visibleQuestions(data.questions, stored.answers).map((question) => {
+      <ll-card>${visibleQuestions(data.questions, stored.answers).map((question) => {
         const title = this.wording(`orientation.q.${question.id}`);
-        const settings = shownSettings(data.settings, question.id);
+        const settings = shownSettings(data.settings, question.id).filter(
+          (setting) => setting.used_now,
+        );
         const answered = question.id in stored.answers;
-        return html`<ll-card>
+        return html`<div class="entry">
           <div class="row">
             <div>
               <h2>${title}</h2>
@@ -433,7 +458,6 @@ export class LockLearnOrientationView extends LitElement {
                     ${setting.status === "kept"
                       ? html`<ll-chip tone="active">${this.t("orientation.byHand")}</ll-chip>`
                       : nothing}
-                    ${this.renderLater(setting)}
                   </li>`,
                 )}
               </ul>`}
@@ -450,8 +474,12 @@ export class LockLearnOrientationView extends LitElement {
           ${question.id === "reminder_time" && (stored.answers.reminder_time ?? "never") !== "never"
             ? html`<p class="muted">${this.t("orientation.reminderHelp")}</p>`
             : nothing}
-        </ll-card>`;
-      })}
+        </div>`;
+      })}</ll-card>
+      ${this.renderSoon(
+        this.settingsForLater(data.settings, data.questions, stored.answers),
+        (setting) => html`<li>${this.describe(setting, setting.current)}</li>`,
+      )}
       ${this.canEdit()
         ? html`<div class="actions">
               <ll-button @click=${() => this.ask(null)}>${this.t("orientation.again")}</ll-button>
@@ -557,24 +585,27 @@ export class LockLearnOrientationView extends LitElement {
   private renderReview() {
     const preview = this.preview;
     if (preview === undefined) return nothing;
-    const questions = visibleQuestions(this.data?.questions ?? [], preview.answers).filter(
-      (question) => shownSettings(preview.settings, question.id).length > 0,
+    const all = this.data?.questions ?? [];
+    const usedNow = (question: OrientationQuestion) =>
+      shownSettings(preview.settings, question.id).filter((setting) => setting.used_now);
+    const questions = visibleQuestions(all, preview.answers).filter(
+      (question) => usedNow(question).length > 0,
     );
+    const later = this.settingsForLater(preview.settings, all, preview.answers);
     return html`
       <h1 tabindex="-1">${this.t("orientation.reviewTitle")}</h1>
       <p>${this.t("orientation.reviewBody")}</p>
-      ${questions.length === 0 ? html`<p>${this.t("orientation.nothing")}</p>` : nothing}
+      ${questions.length + later.length === 0 ? html`<p>${this.t("orientation.nothing")}</p>` : nothing}
       ${questions.map(
         (question) => html`<ll-card>
           <h2>${this.wording(`orientation.q.${question.id}`)}</h2>
           <p class="answer">${this.answerText(question, preview.answers)}</p>
           <ul>
-            ${shownSettings(preview.settings, question.id).map((setting) =>
-              this.renderPlanned(setting),
-            )}
+            ${usedNow(question).map((setting) => this.renderPlanned(setting))}
           </ul>
         </ll-card>`,
       )}
+      ${this.renderSoon(later, (setting) => this.renderPlanned(setting))}
       <div class="actions">
         <ll-button variant="primary" ?disabled=${this.busy} @click=${() => void this.apply()}>
           ${this.t("orientation.apply")}
@@ -618,14 +649,33 @@ export class LockLearnOrientationView extends LitElement {
                 this.describe(setting, setting.current),
               )}
       </span>
-      ${this.renderLater(setting)}
     </li>`;
   }
 
-  private renderLater(setting: OrientationSetting) {
-    return setting.used_now
+  /** Choices kept for functions that do not exist yet, told once instead of on every line. */
+  private settingsForLater(
+    settings: readonly OrientationSetting[],
+    questions: readonly OrientationQuestion[],
+    answers: OrientationAnswers,
+  ): OrientationSetting[] {
+    return visibleQuestions(questions, answers)
+      .flatMap((question) => shownSettings(settings, question.id))
+      .filter((setting) => !setting.used_now);
+  }
+
+  private renderSoon(
+    settings: readonly OrientationSetting[],
+    line: (setting: OrientationSetting) => TemplateResult,
+  ) {
+    return settings.length === 0
       ? nothing
-      : html`<ll-chip>${this.t("orientation.later")}</ll-chip>`;
+      : html`<ll-card>
+          <h2>${this.t("orientation.soon")}</h2>
+          <p class="muted">${this.t("orientation.soonBody")}</p>
+          <ul>
+            ${settings.map(line)}
+          </ul>
+        </ll-card>`;
   }
 
   private describe(setting: OrientationSetting, value: unknown): string {

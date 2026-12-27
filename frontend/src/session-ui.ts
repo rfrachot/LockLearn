@@ -4,7 +4,12 @@ import "./design-system";
 import { contentRendererStyles, interactiveAccessibilityStyles } from "./content-renderer";
 import type { TranslationKey, UiLanguage } from "./i18n";
 import { ICONS } from "./icons";
-import type { AvailabilityBlocker, ConcernedCardsFilter } from "./protocol";
+import type {
+  AvailabilityBlocker,
+  ConcernedCardsFilter,
+  DashboardTrack,
+  SessionState,
+} from "./protocol";
 
 /** Parts shared by the Learn, Quiz and Exam screens (UX-R.4). */
 
@@ -67,10 +72,39 @@ export function dueText(
   return due.getTime() > now && minutes <= 90 ? `${time} · ${inAbout} ${minutes} min` : time;
 }
 
-/** Leave button, filament and position: what stays on screen during a session. */
+/** "Name · Japanese → Japanese (Latin)": never a bare language code. */
+export function trackLabel(track: DashboardTrack, locale: UiLanguage): string {
+  const name = (code: string) => displayName("language", code, locale) || code;
+  return `${track.name} · ${name(track.source_language)} → ${name(track.target_language)}`;
+}
+
+export interface SessionProgress {
+  done: number;
+  started: number;
+  total: number;
+}
+
+/**
+ * Progress in cards, not in questions. Learning asks the same card again and adds
+ * a question each time: counting questions would move the total under the eyes.
+ */
+export function sessionProgress(session: SessionState): SessionProgress {
+  const cards = new Map<string, { answered: number; asked: number }>();
+  for (const item of session.items) {
+    const card = cards.get(item.card_key) ?? { answered: 0, asked: 0 };
+    card.asked += 1;
+    if (item.status === "answered") card.answered += 1;
+    cards.set(item.card_key, card);
+  }
+  const all = [...cards.values()];
+  const done = all.filter((card) => card.answered === card.asked).length;
+  const started = all.filter((card) => card.answered > 0).length - done;
+  return { done, started, total: all.length };
+}
+
+/** Leave button, filament and count: what stays on screen during a session. */
 export function renderCockpit(options: {
-  position: number;
-  count: number;
+  progress: SessionProgress;
   progressLabel: string;
   leaveLabel: string;
   onLeave?: () => void;
@@ -88,11 +122,20 @@ export function renderCockpit(options: {
           ${ICONS.close}
         </button>`}
     <ll-progress
-      .value=${options.position}
-      .max=${options.count}
+      .value=${options.progress.done}
+      .started=${options.progress.started}
+      .max=${options.progress.total}
       .label=${options.progressLabel}
     ></ll-progress>
-    <span class="count">${options.position + 1} / ${options.count}</span>
+    <span class="count">${options.progress.done} / ${options.progress.total}</span>
+  </div>`;
+}
+
+/** End of a session: the full filament and a short burst of light. */
+export function renderCelebration(): TemplateResult {
+  return html`<div class="celebration" aria-hidden="true">
+    ${Array.from({ length: 12 }, (_unused, index) => html`<i style="--turn: ${index * 30}deg"></i>`)}
+    <span>${ICONS.check}</span>
   </div>`;
 }
 
@@ -537,6 +580,109 @@ export const sessionStyles = css`
   .option.rest {
     color: var(--ll-muted);
     background: transparent;
+  }
+
+  /* One card replaces another: the new one comes from the side of what follows. */
+  .enter {
+    animation: enter var(--ll-motion-enter) var(--ll-ease) backwards;
+  }
+
+  .answer,
+  .verdict {
+    animation: reveal var(--ll-motion-enter) var(--ll-ease) backwards;
+  }
+
+  .option.good {
+    animation: glow var(--ll-motion-reward) var(--ll-ease);
+  }
+
+  .option.bad {
+    animation: shake calc(var(--ll-motion-reward) * 0.6) ease-in-out;
+  }
+
+  .celebration {
+    position: relative;
+    display: grid;
+    place-items: center;
+    justify-self: center;
+    width: 112px;
+    height: 112px;
+  }
+
+  .celebration span {
+    display: grid;
+    place-items: center;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    color: var(--ll-on-lamp);
+    background: var(--ll-lamp);
+    animation: pop var(--ll-motion-reward) var(--ll-ease) backwards;
+  }
+
+  .celebration i {
+    position: absolute;
+    width: 6px;
+    height: 16px;
+    border-radius: 3px;
+    background: var(--ll-tick);
+    transform: rotate(var(--turn)) translateY(-44px);
+    animation: ray var(--ll-motion-reward) var(--ll-ease) backwards;
+  }
+
+  @keyframes enter {
+    from {
+      opacity: 0;
+      transform: translateX(28px);
+    }
+  }
+
+  @keyframes reveal {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+  }
+
+  @keyframes glow {
+    0% {
+      box-shadow: 0 0 0 0 var(--ll-ok);
+    }
+    40% {
+      transform: scale(1.025);
+      box-shadow: 0 0 0 5px color-mix(in srgb, var(--ll-ok) 45%, transparent);
+    }
+    100% {
+      box-shadow: 0 0 0 14px transparent;
+    }
+  }
+
+  @keyframes shake {
+    20%,
+    60% {
+      transform: translateX(-7px);
+    }
+    40%,
+    80% {
+      transform: translateX(7px);
+    }
+  }
+
+  @keyframes pop {
+    from {
+      opacity: 0;
+      transform: scale(0.3);
+    }
+    60% {
+      transform: scale(1.15);
+    }
+  }
+
+  @keyframes ray {
+    from {
+      opacity: 0;
+      transform: rotate(var(--turn)) translateY(-16px) scaleY(0.2);
+    }
   }
 
   @media (max-width: 600px) {

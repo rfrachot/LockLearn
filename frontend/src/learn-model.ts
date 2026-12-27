@@ -11,7 +11,9 @@ export function isResumableLearnSession(
 ): last is DashboardSession {
   return last !== null && last !== undefined &&
     ["learn", "learning", "bounded"].includes(last.session_type) &&
-    ["active", "paused"].includes(last.status);
+    ["active", "paused"].includes(last.status) &&
+    // Prepared without any card: there is nothing to go back to.
+    last.question_count > 0;
 }
 
 export function isIntroductionQuestion(

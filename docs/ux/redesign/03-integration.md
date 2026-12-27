@@ -135,4 +135,5 @@ Résultats :
   est créé, Chrome ne signale aucun obstacle à l'installation et la page de connexion
   de Home Assistant accepte l'adresse. Défaut trouvé et corrigé : Cloudflare gardait
   `sw.js` en cache 4 heures ; l'adresse n'a plus d'extension.
-- Points 1 à 8 : à remplir.
+- 2026-12-27, même instance, essais du mainteneur : points 1, 2 et 7 réussis.
+- Points 3, 4, 5, 6 et 8 : à remplir.

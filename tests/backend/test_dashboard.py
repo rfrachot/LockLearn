@@ -75,6 +75,14 @@ async def test_dashboard_is_private_and_aggregates_track_home_state(
         "q1",
         {"result": "known"},
     )
+    # Started when no card was ready: it must not hide the unfinished session.
+    await runtime.storage.async_create_session(
+        "session-empty",
+        profile_id,
+        track_id,
+        session_type="quiz",
+        items=(),
+    )
     await runtime.storage.repositories.scheduler.async_materialize_day(
         profile_id=profile_id,
         scheduler_config_version=1,

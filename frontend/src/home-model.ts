@@ -15,7 +15,7 @@ export interface TrackReadiness {
 
 /** The one thing to do now. Every number comes from the backend. */
 export type HomeAction =
-  | { kind: "resume"; track: DashboardTrack; sessionId: string; answered: number; total: number }
+  | { kind: "resume"; track: DashboardTrack; sessionId: string; mode: "learn" | "quiz" }
   | { kind: "review" | "learn"; track: DashboardTrack; count: number }
   | { kind: "none"; nextAtUtc: string | null };
 
@@ -42,8 +42,7 @@ export function homeAction(
       kind: "resume",
       track: unfinished,
       sessionId: unfinished.last_session.session_id,
-      answered: unfinished.last_session.answered_count,
-      total: unfinished.last_session.question_count,
+      mode: isResumableQuizSession(unfinished.last_session) ? "quiz" : "learn",
     };
   }
   for (const [kind, mode] of [["review", "quiz"], ["learn", "learn"]] as const) {
