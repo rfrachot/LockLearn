@@ -114,12 +114,17 @@ up: read `AGENTS.md`, `PROJECT.md`, this file and the files it names.
 ## UX-R.3 — Home
 
 ### Deliverables
-- [ ] One primary action from the existing `next-action` logic; due reviews, new
-      cards, daily goal and streak (spec streak rules, one grace day).
-- [ ] Profile switcher and per-Track summary.
+- [x] One primary action from the existing `next-action` logic; due reviews, new
+      cards, daily goal and streak (spec streak rules, one grace day). The order is:
+      an unfinished session, due reviews, learning, then the next known time.
+- [x] Profile switcher (in the header since UX-R.2) and per-Track summary. A child
+      Profile sees one choice and the goal, without the list of Tracks.
+- [x] The current day no longer breaks the streak or uses the grace day before it
+      is over.
 
 ### Exit criteria
-- [ ] Every figure shown maps to an existing backend read model; none is invented.
+- [x] Every figure shown maps to an existing backend read model; none is invented.
+      The study's "about 6 minutes" is left out: the backend has no such estimate.
 
 ## UX-R.4 — Learn, Quiz and Exam screens
 

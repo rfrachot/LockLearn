@@ -519,6 +519,10 @@ class StatsService:
                 streak += 1
                 day -= timedelta(days=1)
                 continue
+            if day == local_today:
+                # The day is not over: it can neither break the streak nor use grace.
+                day -= timedelta(days=1)
+                continue
             if remaining_grace > 0:
                 remaining_grace -= 1
                 grace_used += 1

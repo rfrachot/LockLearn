@@ -354,6 +354,14 @@ const hass = {
             timezone: profile.timezone,
           },
           generated_at_utc: now,
+          streak: {
+            days: 4,
+            grace_days: 1,
+            grace_days_used: 1,
+            goal_fraction: 0.8,
+            goal_minimum_cards: 1,
+            today: { due_opening: 10, treated_due: 3, target: 8, status: "missed" },
+          },
           tracks: message.profile_id === otherProfile.profile_id ? [] : [dashboardTrack, dashboardTrack2],
         };
       case "locklearn/tracks/list":

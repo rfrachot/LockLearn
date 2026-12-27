@@ -6,6 +6,14 @@ import type { DashboardResponse, HomeAssistantLike } from "./protocol";
 const dashboard: DashboardResponse = {
   profile: { profile_id: "p1", name: "Learner", preset: "standard", timezone: "Europe/Paris" },
   generated_at_utc: "2026-09-30T20:00:00+00:00",
+  streak: {
+    days: 0,
+    grace_days: 1,
+    grace_days_used: 0,
+    goal_fraction: 0.8,
+    goal_minimum_cards: 1,
+    today: { due_opening: 0, treated_due: 0, target: 0, status: "neutral" },
+  },
   tracks: [
     {
       track_id: "current",

@@ -400,7 +400,10 @@ export class LockLearnLearnView extends LitElement {
     ) {
       this.trackId = this.externalSession.track_id ?? this.trackId;
       this.applySession(this.externalSession);
-      this.notice = this.t("learn.targetedSession");
+      // Home opens ordinary sessions the same way.
+      if (this.externalSession.settings.leeches_only === true) {
+        this.notice = this.t("learn.targetedSession");
+      }
       this.dispatchEvent(
         new CustomEvent("locklearn-session-handoff-consumed", {
           bubbles: true,

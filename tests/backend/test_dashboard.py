@@ -134,6 +134,8 @@ async def test_dashboard_is_private_and_aggregates_track_home_state(
         "preset": "standard",
         "timezone": "Europe/Paris",
     }
+    assert result["streak"]["days"] == 0
+    assert result["streak"]["today"]["status"] == "neutral"
     assert len(result["tracks"]) == 1
     card = result["tracks"][0]
     assert card["track_id"] == track_id

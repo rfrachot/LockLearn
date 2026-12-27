@@ -12,6 +12,14 @@ describe("dashboard payload shape", () => {
         timezone: "Europe/Paris",
       },
       generated_at_utc: "2026-09-26T20:00:00+00:00",
+      streak: {
+        days: 0,
+        grace_days: 1,
+        grace_days_used: 0,
+        goal_fraction: 0.8,
+        goal_minimum_cards: 1,
+        today: { due_opening: 0, treated_due: 0, target: 0, status: "neutral" },
+      },
       tracks: [
         {
           track_id: "track-1",

@@ -12,9 +12,9 @@ Earlier mission logs are in the Git history of this file (up to `2a105509`).
   requests #24 to #34). CI is green 8/8 on `main` (`1dfb044e`).
 - Only `main` exists on GitHub. Six old local branches predate the history
   rewrite and must stay local.
-- UX-R.1 (design system, #36) and UX-R.2 (app shell, #37) are merged. UX-R.2b
-  (learning orientation) is on `feat/ux-r2b-learning-orientation`, merged once its
-  CI is green. None has been tried on a real Home Assistant; check there that the
+- UX-R.1 (design system, #36), UX-R.2 (app shell, #37) and UX-R.2b (learning
+  orientation, #38) are merged. UX-R.3 (home) is on `feat/ux-r3-home`, merged once
+  its CI is green. None has been tried on a real Home Assistant; check there that the
   menu button opens the sidebar and that reminders arrive after the questionnaire.
 - The maintainer accepted on 2026-12-27 the longer questionnaire (six to eight
   questions) as a first version. Values marked † in ADR-0062 were chosen during
@@ -128,7 +128,7 @@ The next session starts without the earlier conversations: this file,
 `AGENTS.md`, `PROJECT.md` and `docs/plan/UX-R.md` are the starting point. The
 maintainer's scope decisions are recorded in `docs/ux/redesign/README.md`.
 
-1. Once UX-R.2b is merged, start UX-R.3 (home), then the following packages in
+1. Once UX-R.3 is merged, start UX-R.4 (learn, quiz and exam screens), then the following packages in
    order, one merged change each. UX-R.13 (content) may run in parallel.
 
 Waiting on the maintainer: the dataset signing key, now two secrets created

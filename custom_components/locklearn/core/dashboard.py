@@ -137,7 +137,9 @@ class DashboardService:
                 }
             )
 
+        profile_stats = await self._stats.async_get(profile_id=profile_id)
         return {
+            "streak": dict(profile_stats["streak"]),
             "profile": {
                 "profile_id": profile_id,
                 "name": str(profile["name"]),

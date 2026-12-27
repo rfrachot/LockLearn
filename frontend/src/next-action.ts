@@ -14,7 +14,7 @@ export interface ReadyAlternative {
   availableNow: number;
 }
 
-function ranked(
+export function ranked(
   candidates: Array<{ track: DashboardTrack; availableNow: number }>,
 ): Array<{ track: DashboardTrack; availableNow: number }> {
   return candidates.sort(
