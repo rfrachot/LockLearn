@@ -58,6 +58,8 @@ import {
   renderBlockers,
   renderChoices,
   renderCelebration,
+  renderConfetti,
+  renderSparks,
   renderCockpit,
   sessionProgress,
   trackLabel,
@@ -83,6 +85,9 @@ export class LockLearnQuizView extends LitElement {
   @state() private errorMessage = "";
   @state() private notice = "";
   @state() private feedback?: QuizFeedback;
+  /** Right answers in a row since this screen shows the session. */
+  private streak = 0;
+  private countedQuestion?: string;
   @state() private pendingAnswer?: Record<string, unknown>;
   @state() private pendingSession?: SessionState;
   @state() private freeText = "";
@@ -126,6 +131,10 @@ export class LockLearnQuizView extends LitElement {
       }
 
       .verdict h3 {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--ll-space-3);
         font: 700 var(--ll-text-title) / 1.25 var(--ll-font-display);
       }
 
@@ -158,6 +167,7 @@ export class LockLearnQuizView extends LitElement {
   }
 
   protected willUpdate(changed: Map<PropertyKey, unknown>): void {
+    if (changed.has("feedback")) this.countAnswer();
     if (!changed.has("profile")) return;
     // Refreshing the same Profile must not undo a choice made on this screen.
     const preferred = preferredQuizFormat(this.profile);
@@ -260,7 +270,19 @@ export class LockLearnQuizView extends LitElement {
     this.questionId = this.session?.current_question?.question_id ?? null;
   }
 
+  /** One answer counts once, even when it is checked again or confirmed later. */
+  private countAnswer(): void {
+    const question = this.session?.current_question?.question_id;
+    if (this.feedback === undefined || question === undefined || question === this.countedQuestion) {
+      return;
+    }
+    if (this.feedback.result === "unrecognized") return;
+    this.countedQuestion = question;
+    this.streak = this.feedback.result === "correct" ? this.streak + 1 : 0;
+  }
+
   private applySession(session: SessionState): void {
+    if (session.id !== this.session?.id) this.streak = 0;
     const nextQuestionId = session.current_question?.question_id ?? null;
     const changed = nextQuestionId !== this.questionId;
     this.session = session;
@@ -1070,11 +1092,19 @@ export class LockLearnQuizView extends LitElement {
   private renderCompleted(session: SessionState) {
     const calibration = session.type === "calibration";
     const summary = session.calibration_summary;
+    const perfect = !calibration && session.question_count >= 3 && this.streak >= session.question_count;
     return html`
+      ${perfect ? renderConfetti() : nothing}
       <ll-card class="enter">
         <section class="setup">
           ${renderCelebration()}
-          <h2>${this.t(calibration ? "quiz.calibrationCompleted" : "quiz.completed")}</h2>
+          <h2>${this.t(
+            calibration
+              ? "quiz.calibrationCompleted"
+              : perfect
+                ? "quiz.perfect"
+                : "quiz.completed",
+          )}</h2>
           <p>${this.t(calibration ? "quiz.calibrationCompletedBody" : "quiz.completedBody")}</p>
           ${calibration && summary !== undefined
             ? html`<dl>
@@ -1264,7 +1294,15 @@ export class LockLearnQuizView extends LitElement {
     const tone = feedback.result === "correct" ? "ok" : feedback.result === "wrong" ? "ko" : "";
     return html`
       <div class="verdict" role="status" aria-live="polite">
-        <h3 class=${tone}>${this.feedbackLabel(feedback.result)}</h3>
+        <h3 class=${tone}>
+          ${feedback.result === "correct"
+            ? html`<span class="success" aria-hidden="true">${ICONS.check}${renderSparks()}</span>`
+            : nothing}
+          ${this.feedbackLabel(feedback.result)}
+          ${this.streak >= 3
+            ? html`<span class="streak">${this.t("play.streak", { n: this.streak })}</span>`
+            : nothing}
+        </h3>
         ${typed
           ? html`<p>
               ${labelled(this.t("quiz.yourAnswer"), this.locale())} ${contentText(typed, payload.answer_language)}

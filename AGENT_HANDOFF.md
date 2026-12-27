@@ -22,12 +22,10 @@ Earlier mission logs are in the Git history of this file (up to `2a105509`).
   questionnaire.
 - UX-R.7/8 (writing practice, ADR-0064, #45) and UX-R.11 (first games, #46) are
   merged. What remains of both is listed in
-  `docs/plan/UX-R.md`: writing cards that count, practice events, review of the
-  missed cards, long-session notice and child time limit.
+  `docs/plan/UX-R.md`: writing cards that count, practice events, long-session notice and child time limit.
 - UX-R.9 (standalone app, #43) is merged: the maintainer reported every device trial
-  as good on 2026-12-27. The test instance runs `185534e`; the corrections from the
-  first trial of drawing and games (`docs/plan/UX-R.md`, UX-R.11, "Field feedback")
-  are not installed there yet.
+  as good on 2026-12-27. The test instance runs `bb1999d` (#47,
+  corrections from the first trial of drawing and games).
 - A development signing key, `locklearn-dev-2026-12`, was generated on 2026-12-27 at
   the maintainer's request, on their Windows PC, outside the repository. It is valid
   until 2027-06-27, serves local dataset builds only, and is not registered anywhere.

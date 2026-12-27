@@ -139,6 +139,27 @@ export function renderCelebration(): TemplateResult {
   </div>`;
 }
 
+/** For records and faultless sessions. Outside any card, so that nothing clips it. */
+export function renderConfetti(): TemplateResult {
+  // Spread without randomness: a new render must not move pieces that are falling.
+  return html`<div class="confetti" aria-hidden="true">
+    ${Array.from(
+      { length: 80 },
+      (_unused, index) => html`<i
+        class="tint-${index % 4}"
+        style="left: ${(index * 61.8) % 100}%; --delay: ${(index * 37) % 100}; --drift: ${((index * 53) % 90) - 45}px; --spin: ${360 + ((index * 97) % 540)}deg"
+      ></i>`,
+    )}
+  </div>`;
+}
+
+/** A small burst around a success that is not the end of anything. */
+export function renderSparks(): TemplateResult {
+  return html`<span class="sparks" aria-hidden="true">
+    ${Array.from({ length: 8 }, (_unused, index) => html`<i style="--turn: ${index * 45}deg"></i>`)}
+  </span>`;
+}
+
 export interface SessionChoice<Value extends string> {
   value: Value;
   label: string;
@@ -631,6 +652,134 @@ export const sessionStyles = css`
     background: var(--ll-tick);
     transform: rotate(var(--turn)) translateY(-44px);
     animation: ray var(--ll-motion-reward) var(--ll-ease) backwards;
+  }
+
+  /* A second ring leaves the first one: the light spreads. */
+  .celebration::before,
+  .celebration::after {
+    content: "";
+    position: absolute;
+    width: 56px;
+    height: 56px;
+    border: 2px solid var(--ll-lamp);
+    border-radius: 50%;
+    opacity: 0;
+    animation: ripple calc(var(--ll-motion-party) * 0.5) var(--ll-ease);
+  }
+
+  .celebration::after {
+    animation-delay: calc(var(--ll-motion-party) * 0.12);
+  }
+
+  .confetti {
+    position: fixed;
+    inset: 0;
+    z-index: 5;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .confetti i {
+    position: absolute;
+    top: -20px;
+    width: 9px;
+    height: 15px;
+    border-radius: 2px;
+    background: var(--ll-lamp);
+    opacity: 0;
+    animation: fall var(--ll-motion-party) linear
+      calc(var(--delay) * var(--ll-motion-party) / 200);
+  }
+
+  .confetti .tint-1 {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--ll-ok);
+  }
+
+  .confetti .tint-2 {
+    background: var(--ll-tick);
+  }
+
+  .confetti .tint-3 {
+    width: 7px;
+    height: 18px;
+    background: var(--ll-srs-leech);
+  }
+
+  .sparks {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    pointer-events: none;
+  }
+
+  .sparks i {
+    grid-area: 1 / 1;
+    width: 5px;
+    height: 12px;
+    border-radius: 3px;
+    background: var(--ll-tick);
+    opacity: 0;
+    animation: spark var(--ll-motion-reward) var(--ll-ease);
+  }
+
+  .success {
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    color: var(--ll-surface);
+    background: var(--ll-ok);
+    animation: pop calc(var(--ll-motion-reward) * 0.6) var(--ll-ease) backwards;
+  }
+
+  .streak {
+    justify-self: center;
+    padding: var(--ll-space-1) var(--ll-space-4);
+    border-radius: var(--ll-radius-pill);
+    color: var(--ll-on-lamp);
+    background: var(--ll-lamp);
+    font: 700 var(--ll-text-body) / 1.5 var(--ll-font-display);
+    animation: pop var(--ll-motion-reward) var(--ll-ease) backwards;
+  }
+
+  @keyframes ripple {
+    from {
+      opacity: 0.9;
+    }
+    to {
+      opacity: 0;
+      transform: scale(3.2);
+    }
+  }
+
+  @keyframes fall {
+    0% {
+      opacity: 1;
+    }
+    75% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+      transform: translate(var(--drift), 100vh) rotate(var(--spin)) rotateX(var(--spin));
+    }
+  }
+
+  @keyframes spark {
+    from {
+      opacity: 1;
+      transform: rotate(var(--turn)) translateY(-10px) scaleY(0.4);
+    }
+    to {
+      opacity: 0;
+      transform: rotate(var(--turn)) translateY(-46px);
+    }
   }
 
   @keyframes enter {

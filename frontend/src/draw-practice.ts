@@ -17,7 +17,7 @@ import {
   evaluateStroke,
   type HomeAssistantLike,
 } from "./protocol";
-import { fillText, labelled, sessionStyles, type Translate } from "./session-ui";
+import { fillText, labelled, renderSparks, sessionStyles, type Translate } from "./session-ui";
 
 export type DrawMode = "guided" | "memory";
 
@@ -71,6 +71,7 @@ export class LockLearnDrawPractice extends LitElement {
         animation: reveal var(--ll-motion-enter) var(--ll-ease) backwards;
       }
       .grade b {
+        position: relative;
         flex: none;
         display: grid;
         place-items: center;
@@ -294,7 +295,7 @@ export class LockLearnDrawPractice extends LitElement {
   private renderResult() {
     const result = this.result!;
     return html`<div class="grade ${result.grade}">
-        <b>${result.grade}</b>
+        <b>${result.grade}${result.grade === "A" ? renderSparks() : nothing}</b>
         <h3>${this.t(`draw.grade.${result.grade}`)}</h3>
       </div>
       ${result.defects.length === 0

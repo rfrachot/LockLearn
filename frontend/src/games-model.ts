@@ -23,6 +23,8 @@ export interface GameItem {
   sign: PracticeText;
   clue: PracticeText;
   groups: readonly string[];
+  /** Cards that teach it, in both directions. */
+  cards: readonly string[];
 }
 
 export const MINIMUM_ITEMS: Record<GameName, number> = { karuta: 4, twins: 2, typing: 1 };
@@ -39,13 +41,19 @@ function signRank(text: PracticeText): number {
 export function gameItems(cards: readonly PracticeCard[]): GameItem[] {
   const items = new Map<string, GameItem>();
   for (const card of cards) {
-    if (items.has(card.learning_item_id) || card.prompt.text === card.answer.text) continue;
+    if (card.prompt.text === card.answer.text) continue;
+    const known = items.get(card.learning_item_id);
+    if (known !== undefined) {
+      items.set(known.id, { ...known, cards: [...known.cards, card.card_key] });
+      continue;
+    }
     const reversed = signRank(card.answer) > signRank(card.prompt);
     items.set(card.learning_item_id, {
       id: card.learning_item_id,
       sign: reversed ? card.answer : card.prompt,
       clue: reversed ? card.prompt : card.answer,
       groups: card.confusable_group_ids,
+      cards: [card.card_key],
     });
   }
   return [...items.values()];

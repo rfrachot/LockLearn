@@ -169,3 +169,10 @@ Final repository gate on 2026-09-23:
 dates, spacing and constraints apply first and are unchanged. Availability returns
 `focus_counts`, the number of cards ready for each filter, not limited by the
 session length. The older `leeches_only` setting is unchanged.
+
+## Addition: chosen cards (UX-R.11, 2026-12-27)
+
+`settings.card_keys` (1 to 100 keys) keeps only the named cards, such as those missed
+in a game. It follows the same rule: it narrows the eligible cards and never makes one
+due. Unknown keys are ignored. Availability accepts it too, so the client knows how
+many of these cards can be reviewed now.

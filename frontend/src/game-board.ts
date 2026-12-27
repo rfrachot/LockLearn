@@ -20,7 +20,7 @@ import { interfaceLanguage, translate, type UiLanguage } from "./i18n";
 import { ICONS } from "./icons";
 import { scriptOf, shuffled } from "./practice-model";
 import type { HomeAssistantLike } from "./protocol";
-import { contentText, fillText, sessionStyles, type Translate } from "./session-ui";
+import { contentText, fillText, renderSparks, sessionStyles, type Translate } from "./session-ui";
 
 export interface GameOverDetail {
   score: number;
@@ -53,7 +53,12 @@ export class LockLearnGameBoard extends LitElement {
   @state() private lights = LIGHTS;
   @state() private asked?: GameItem;
   /** Signs on screen: the Karuta mat, or the two twins. */
-  @state() private choices: (GameItem | null)[] = [];
+  @state() private choices: GameItem[] = [];
+  /** Cards that left the Karuta mat. Their place stays empty, as on a real one. */
+  @state() private taken: ReadonlySet<string> = new Set();
+  /** Right answers in a row. */
+  @state() private streak = 0;
+  private deal = 0;
   /** What was just answered; undefined while a question is open. */
   @state() private outcome?: { right: boolean; chosen?: string; player?: 0 | 1 };
   @state() private typed = "";
@@ -200,10 +205,17 @@ export class LockLearnGameBoard extends LitElement {
         border-color: var(--ll-ko);
         animation: shake calc(var(--ll-motion-reward) * 0.6) ease-in-out;
       }
-      .gone {
-        min-height: 92px;
-        border: 1px dashed var(--ll-line);
-        border-radius: var(--ll-radius-control);
+      .sign.away {
+        border-color: var(--ll-ok);
+        pointer-events: none;
+        animation: fly var(--ll-motion-reward) cubic-bezier(0.4, 0, 0.7, 0.2) forwards;
+      }
+      .score {
+        display: inline-block;
+        transform-origin: left center;
+      }
+      .score.bump {
+        animation: bump calc(var(--ll-motion-reward) * 0.6) var(--ll-ease);
       }
       .falling {
         display: grid;
@@ -232,8 +244,7 @@ export class LockLearnGameBoard extends LitElement {
       .flipped {
         transform: rotate(180deg);
       }
-      .duel .sign,
-      .duel .gone {
+      .duel .sign {
         min-height: 64px;
         font-size: 1.6rem;
       }
@@ -241,6 +252,25 @@ export class LockLearnGameBoard extends LitElement {
         from {
           opacity: 0;
           transform: translateY(18px) scale(0.9);
+        }
+      }
+      /* It is lifted, then goes up while it fades: the other cards do not move. */
+      @keyframes fly {
+        25% {
+          opacity: 1;
+          transform: scale(1.12) rotate(-2deg);
+          box-shadow: 0 10px 24px color-mix(in srgb, var(--ll-ok) 40%, transparent);
+        }
+        100% {
+          opacity: 0;
+          transform: translateY(-90px) scale(0.7) rotate(8deg);
+          visibility: hidden;
+        }
+      }
+      @keyframes bump {
+        40% {
+          color: var(--ll-ok);
+          transform: scale(1.5);
         }
       }
       @keyframes taken {
@@ -326,11 +356,12 @@ export class LockLearnGameBoard extends LitElement {
       this.asked = target;
       this.choices = shuffled(pair);
     } else if (this.game === "karuta") {
-      if (this.choices.every((item) => item === null)) {
+      if (this.left().length === 0) {
+        this.deal += 1;
+        this.taken = new Set();
         this.choices = pickDistinct(this.items, this.child || this.duel ? CHILD_MAT_SIZE : MAT_SIZE);
       }
-      const left = this.choices.filter((item) => item !== null);
-      this.asked = nextItem(left, this.misses, undefined);
+      this.asked = nextItem(this.left(), this.misses, undefined);
     } else {
       this.asked = nextItem(this.items, this.misses, previous);
       void this.updateComplete.then(() => this.field?.focus());
@@ -341,6 +372,10 @@ export class LockLearnGameBoard extends LitElement {
       this.frame = requestAnimationFrame(this.runClock);
     }
     this.startTimer();
+  }
+
+  private left(): GameItem[] {
+    return this.choices.filter((item) => !this.taken.has(item.id));
   }
 
   private startTimer(): void {
@@ -369,6 +404,9 @@ export class LockLearnGameBoard extends LitElement {
     clearTimeout(this.timer);
     this.spent += performance.now() - this.askedAt + (right ? 0 : SPRINT_PENALTY * 1000);
     this.outcome = { right, chosen, player };
+    this.streak = right ? this.streak + 1 : 0;
+    // A right card flies at once; a missed one stays to be looked at.
+    if (right && this.game === "karuta") this.taken = new Set([...this.taken, asked.id]);
     if (right) {
       this.score += 1;
     } else {
@@ -385,11 +423,11 @@ export class LockLearnGameBoard extends LitElement {
     this.timer = setTimeout(
       () => {
         if (this.game === "karuta" && (right || this.duel || this.pace !== "calm")) {
-          this.choices = this.choices.map((item) => (item?.id === asked.id ? null : item));
+          this.taken = new Set([...this.taken, asked.id]);
         }
         const over =
           (this.timed && this.lights === 0) || (this.sprint && this.score >= SPRINT_GOAL);
-        const matDone = this.duel && this.choices.every((item) => item === null);
+        const matDone = this.duel && this.left().length === 0;
         if (over || matDone) this.end();
         else this.ask();
       },
@@ -414,8 +452,13 @@ export class LockLearnGameBoard extends LitElement {
               <ll-button variant="quiet" @click=${() => this.end()}>${this.t("play.stop")}</ll-button>
             </div>`
         : html`<div class="top">
-              <span class="score" role="status" aria-label=${this.t("play.score", { n: this.score })}
-                >${this.sprint ? `${this.score} / ${SPRINT_GOAL}` : this.score}</span
+              <span role="status" aria-label=${this.t("play.score", { n: this.score })}
+                >${keyed(
+                  this.score,
+                  html`<span class="score ${this.score > 0 ? "bump" : ""}"
+                    >${this.sprint ? `${this.score} / ${SPRINT_GOAL}` : this.score}</span
+                  >`,
+                )}</span
               >
               ${this.timed ? this.renderLights() : nothing}
               ${this.sprint ? html`<span class="clock" aria-hidden="true"></span>` : nothing}
@@ -485,10 +528,12 @@ export class LockLearnGameBoard extends LitElement {
   private renderSigns(asked: GameItem, player?: 0 | 1) {
     const outcome = this.outcome;
     return this.choices.map((item, index) => {
-      if (item === null) return html`<span class="gone" aria-hidden="true"></span>`;
+      const away = this.taken.has(item.id);
       const mine = player === undefined || outcome?.player === player;
       const tone =
-        outcome === undefined
+        away
+          ? "away"
+          : outcome === undefined
           ? ""
           : item.id === asked.id
             ? outcome.right
@@ -498,11 +543,12 @@ export class LockLearnGameBoard extends LitElement {
               ? "bad"
               : "";
       return keyed(
-        `${item.id}-${this.game === "twins" ? this.question : ""}`,
+        `${item.id}-${this.game === "twins" ? this.question : this.deal}`,
         html`<button
           class="sign ${tone} ${[...item.sign.text].length > 2 ? "long" : ""}"
           style="--i: ${index}"
-          ?disabled=${outcome !== undefined}
+          ?disabled=${away || outcome !== undefined}
+          aria-hidden=${away ? "true" : nothing}
           @click=${() => this.choose(item, player)}
         >
           ${contentText(item.sign.text, item.sign.language)}
@@ -564,10 +610,15 @@ export class LockLearnGameBoard extends LitElement {
   private renderLesson(asked: GameItem) {
     const outcome = this.outcome;
     if (outcome === undefined || outcome.right) {
-      return outcome?.right ? html`<b aria-label=${this.t("play.right")}>${ICONS.check}</b>` : nothing;
+      if (!outcome?.right) return nothing;
+      return this.streak >= 5 && this.streak % 5 === 0
+        ? html`<span class="streak">${this.t("play.streak", { n: this.streak })}</span>`
+        : html`<span class="success" role="img" aria-label=${this.t("play.right")}
+            >${ICONS.check}${renderSparks()}</span
+          >`;
     }
     const other = this.choices.find(
-      (item) => item !== null && item.id === outcome.chosen && item.id !== asked.id,
+      (item) => item.id === outcome.chosen && item.id !== asked.id,
     );
     const line = (item: GameItem) =>
       html`${contentText(item.sign.text, item.sign.language)} =

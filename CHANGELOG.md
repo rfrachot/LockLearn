@@ -9,7 +9,13 @@ All notable changes will be documented here.
   on one screen), Twins for signs that look alike, and Fast fingers to type a
   reading. Each has a quick pace with three lights, a sprint to twenty right answers
   with a best time, and a calm pace without a clock, and every mistake is explained.
-  Games never change reviews; the records stay on the device. Home shows them according to the answer given in "My learning".
+  Games never change reviews; the records stay on the device. The cards missed in a
+  game can be gone over at once, and reviewed for real when they are due.
+- Add celebrations: a card taken in Karuta flies away, right answers in a row are
+  counted in games and quizzes, and records, faultless quizzes and duel victories
+  bring confetti. Nothing moves when the device asks for reduced motion.
+- Show every screen from its top, also after "back" and at the start or the end of a
+  session. Home shows them according to the answer given in "My learning".
 - Add writing practice for kana and kanji, under Review and under each new card in
   Learn: follow the model stroke by stroke, or draw from memory, and get a grade from
   A to D with what to improve. It is practice only: reviews never change, and no

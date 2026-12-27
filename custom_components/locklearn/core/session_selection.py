@@ -24,6 +24,8 @@ REVIEW_FOCUS_STATES: dict[str, frozenset[str]] = {
     "acquired": frozenset({"review"}),
 }
 
+MAX_CHOSEN_CARDS = 100
+
 
 class SessionSelectionError(ValueError):
     """Raised when a session selection request cannot be interpreted safely."""
@@ -164,6 +166,7 @@ class SessionSelectionService:
         if not isinstance(raw_allow_early, bool):
             raise SessionSelectionError("allow_early_learning must be boolean")
         self._focus_states(settings)
+        self._chosen_cards(settings)
 
     async def async_prepare(
         self,
@@ -195,6 +198,7 @@ class SessionSelectionService:
         allowed_types = self._allowed_content_types(effective_settings)
         leeches_only = bool(settings.get("leeches_only", False))
         focus_states = self._focus_states(settings)
+        chosen_cards = self._chosen_cards(settings)
         allow_early_learning = bool(settings.get("allow_early_learning", False))
         weights = await self._tracks.async_get_content_weights(track_id)
         now = self._clock.now()
@@ -207,6 +211,7 @@ class SessionSelectionService:
             allowed_types=allowed_types,
             leeches_only=leeches_only,
             focus_states=focus_states,
+            chosen_cards=chosen_cards,
             session_type=session_type,
         )
         candidates = [
@@ -326,6 +331,7 @@ class SessionSelectionService:
         allowed_types = self._allowed_content_types(effective_settings)
         leeches_only = bool(effective_settings.get("leeches_only", False))
         focus_states = self._focus_states(effective_settings)
+        chosen_cards = self._chosen_cards(effective_settings)
         allow_early_learning = bool(effective_settings.get("allow_early_learning", False))
         weights = await self._tracks.async_get_content_weights(track_id)
         now = self._clock.now()
@@ -339,6 +345,7 @@ class SessionSelectionService:
             for row in raw_rows
             if (not leeches_only or str(row["state"]) == "leech")
             and (focus_states is None or str(row["state"]) in focus_states)
+            and (chosen_cards is None or str(row["card_key"]) in chosen_cards)
             and (allowed_types is None or str(row["content_type"]) in allowed_types)
             and self._weight(str(row["content_type"]), weights) > 0
         ]
@@ -514,6 +521,7 @@ class SessionSelectionService:
             allowed_types=allowed_types,
             leeches_only=leeches_only,
             focus_states=focus_states,
+            chosen_cards=chosen_cards,
             session_type=session_type,
         )
         candidates = [
@@ -681,6 +689,7 @@ class SessionSelectionService:
         allowed_types: frozenset[str] | None = None,
         leeches_only: bool = False,
         focus_states: frozenset[str] | None = None,
+        chosen_cards: frozenset[str] | None = None,
         session_type: str = "learn",
     ) -> list[_Candidate]:
         """Build the shared per-card eligibility pool for start and availability."""
@@ -711,6 +720,8 @@ class SessionSelectionService:
             if leeches_only and candidate.state != "leech":
                 continue
             if focus_states is not None and candidate.state not in focus_states:
+                continue
+            if chosen_cards is not None and candidate.card_key not in chosen_cards:
                 continue
             if allowed_types is not None and candidate.content_type not in allowed_types:
                 continue
@@ -1011,6 +1022,26 @@ class SessionSelectionService:
                 "review_focus must be one of: " + ", ".join(sorted(REVIEW_FOCUS_STATES))
             )
         return REVIEW_FOCUS_STATES[raw]
+
+    @staticmethod
+    def _chosen_cards(settings: dict[str, Any]) -> frozenset[str] | None:
+        """Return the only cards wanted, such as those missed in a game.
+
+        Like the other filters it only narrows what is eligible: a chosen card that is
+        not due stays out of the session.
+        """
+        raw = settings.get("card_keys")
+        if raw is None:
+            return None
+        if (
+            not isinstance(raw, (list, tuple))
+            or not 1 <= len(raw) <= MAX_CHOSEN_CARDS
+            or not all(isinstance(key, str) and key for key in raw)
+        ):
+            raise SessionSelectionError(
+                f"card_keys must be a list of 1 to {MAX_CHOSEN_CARDS} card keys"
+            )
+        return frozenset(raw)
 
     @staticmethod
     def _allowed_content_types(settings: dict[str, Any]) -> frozenset[str] | None:

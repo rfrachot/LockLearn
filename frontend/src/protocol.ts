@@ -1277,6 +1277,7 @@ export async function startQuizSession(
   requestedCards?: number,
   quizFormat: QuizFormat = "mixed",
   reviewFocus?: ReviewFocus,
+  cardKeys?: readonly string[],
 ): Promise<SessionState> {
   return hass.callWS<SessionState>({
     type: "locklearn/session/start_v04",
@@ -1288,6 +1289,7 @@ export async function startQuizSession(
       ...(requestedCards === undefined ? {} : { requested_cards: requestedCards }),
       quiz_format: quizFormat,
       ...(reviewFocus === undefined ? {} : { review_focus: reviewFocus }),
+      ...(cardKeys === undefined ? {} : { card_keys: cardKeys }),
       option_count: 4,
     },
   });
