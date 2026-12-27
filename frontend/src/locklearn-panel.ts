@@ -9,6 +9,7 @@ import "./exam-view";
 import "./management-view";
 import "./dataset-view";
 import "./stats-view";
+import "./home-view";
 import "./orientation-view";
 import { canInviteToOrientation, wordingKey } from "./orientation-model";
 import type { LockLearnManagementView, ManagementRoute } from "./management-view";
@@ -355,81 +356,8 @@ export class LockLearnPanel extends LitElement {
     .guard-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
     .guard-actions button { min-height: 44px; padding: 9px 12px; }
 
-    .home-header {
-      display: flex;
-      align-items: end;
-      justify-content: space-between;
-      gap: 16px;
-      margin-bottom: 18px;
-    }
-
-    .invite {
-      margin-bottom: 18px;
-    }
-
     .invite h2 {
       margin: 0;
-    }
-
-    .home-header h1 {
-      margin: 0;
-    }
-
-    .track-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-      gap: 16px;
-    }
-
-    .track-card {
-      padding: 20px;
-      border: 1px solid var(--ll-line);
-      border-radius: 12px;
-      background: var(--ll-surface);
-      box-shadow: none;
-    }
-
-    .track-card h2 {
-      margin: 0;
-      font-size: 1.15rem;
-    }
-
-    .track-languages {
-      margin-top: 4px;
-      color: var(--ll-muted);
-      font-size: 0.85rem;
-    }
-
-    .metrics {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 12px;
-      margin-top: 18px;
-    }
-
-    .metric {
-      min-width: 0;
-      padding: 12px;
-      border-radius: 10px;
-      background: var(--ll-raised);
-    }
-
-    .metric-label {
-      color: var(--ll-muted);
-      font-size: 0.78rem;
-    }
-
-    .metric-value {
-      margin-top: 4px;
-      font-weight: 650;
-      line-height: 1.25;
-    }
-
-    .metric-detail {
-      margin-top: 4px;
-      color: var(--ll-muted);
-      font-size: 0.78rem;
-      line-height: 1.3;
     }
 
     .state-card h1,
@@ -506,6 +434,7 @@ export class LockLearnPanel extends LitElement {
       return;
     }
     this.levelTest = false;
+    if (next === "home" && this.activeRoute !== "home") void this.loadDashboard();
     this.activeRoute = next;
   };
 
@@ -657,11 +586,11 @@ export class LockLearnPanel extends LitElement {
       return nothing;
     }
     const child = profile.preset === "child";
-    return html`<ll-card lit class="invite">
+    return html`<ll-card class="invite">
       <h2>${this.t(wordingKey("orientation.inviteTitle", child))}</h2>
       <p>${this.t(wordingKey("orientation.intro", child))}</p>
       <div class="play-actions">
-        <ll-button variant="primary" @click=${() => this.selectRoute("learning")}>
+        <ll-button @click=${() => this.selectRoute("learning")}>
           ${this.t("orientation.start")}
         </ll-button>
         <ll-button variant="quiet" @click=${() => this.dismissInvite(profile.profile_id)}>
@@ -1009,7 +938,8 @@ export class LockLearnPanel extends LitElement {
   }
 
   private renderHome() {
-    if (this.dashboardLoading) {
+    // Coming back refreshes the figures without hiding the ones already there.
+    if (this.dashboardLoading && this.dashboard?.profile.profile_id !== this.selectedProfileId) {
       return html`<section class="page"><p>${this.t("dashboard.loading")}</p></section>`;
     }
     if (this.dashboardError) {
@@ -1021,103 +951,13 @@ export class LockLearnPanel extends LitElement {
     if (this.dashboard === undefined) {
       return html`<section class="page"><p>${this.t("dashboard.noTracks")}</p></section>`;
     }
-    return html`
-      <section>
-        <div class="home-header">
-          <h1>${this.dashboard.profile.name}</h1>
-        </div>
-        ${this.renderOrientationInvite()}
-        ${this.dashboard.tracks.length === 0
-          ? html`<section class="page"><p>${this.t("dashboard.noTracks")}</p></section>`
-          : html`<div class="track-grid">
-              ${this.dashboard.tracks.map((track) => html`
-                <article class="track-card">
-                  <h2>${track.name}</h2>
-                  <div class="track-languages">
-                    ${track.source_language} → ${track.target_language}
-                  </div>
-                  <div class="metrics">
-                    <div class="metric">
-                      <div class="metric-label">${this.t("dashboard.dueToday")}</div>
-                      <div class="metric-value">${track.due_today}</div>
-                    </div>
-                    <div class="metric">
-                      <div class="metric-label">${this.t("dashboard.accuracy")}</div>
-                      <div class="metric-value">${this.formatAccuracy(track.recent_verified_accuracy.accuracy)}</div>
-                      <div class="metric-detail">
-                        ${track.recent_verified_accuracy.correct}/${track.recent_verified_accuracy.total}
-                      </div>
-                    </div>
-                    <div class="metric">
-                      <div class="metric-label">${this.t("dashboard.latestVerified")}</div>
-                      <div class="metric-value">
-                        ${track.recent_verified_retention === null
-                          ? this.t("dashboard.noVerified")
-                          : track.recent_verified_retention.retained
-                            ? this.t("dashboard.retained")
-                            : this.t("dashboard.notRetained")}
-                      </div>
-                      ${track.recent_verified_retention === null
-                        ? nothing
-                        : html`<div class="metric-detail">
-                            ${this.formatDateTime(
-                              track.recent_verified_retention.created_at_utc,
-                              this.dashboard?.profile.timezone,
-                            )}
-                          </div>`}
-                    </div>
-                    <div class="metric">
-                      <div class="metric-label">${this.t("dashboard.lastSession")}</div>
-                      <div class="metric-value">
-                        ${track.last_session === null
-                          ? this.t("dashboard.noSession")
-                          : `${track.last_session.answered_count}/${track.last_session.question_count} ${this.t("dashboard.answered")}`}
-                      </div>
-                      ${track.last_session === null
-                        ? nothing
-                        : html`<div class="metric-detail">
-                            ${this.formatDateTime(
-                              track.last_session.completed_at_utc ??
-                                track.last_session.last_activity_at_utc,
-                              this.dashboard?.profile.timezone,
-                            )}
-                          </div>`}
-                    </div>
-                    <div class="metric">
-                      <div class="metric-label">${this.t("dashboard.nextNotification")}</div>
-                      <div class="metric-value">
-                        ${track.next_notification === null
-                          ? this.t("dashboard.noNotification")
-                          : this.formatDateTime(
-                              track.next_notification.effective_for_utc,
-                              this.dashboard?.profile.timezone,
-                            )}
-                      </div>
-                    </div>
-                  </div>
-                </article>
-              `)}
-            </div>`}
-      </section>
-    `;
-  }
-
-  private formatAccuracy(value: number | null): string {
-    if (value === null) return "—";
-    return new Intl.NumberFormat(this.locale(), {
-      style: "percent",
-      maximumFractionDigits: 0,
-    }).format(value);
-  }
-
-  private formatDateTime(value: string, timeZone?: string): string {
-    const date = new Date(value);
-    if (Number.isNaN(date.getTime())) return "—";
-    return new Intl.DateTimeFormat(this.locale(), {
-      dateStyle: "short",
-      timeStyle: "short",
-      ...(timeZone === undefined ? {} : { timeZone }),
-    }).format(date);
+    return html`<locklearn-home-view
+      .hass=${this.hass}
+      .profile=${this.profiles.find((profile) => profile.profile_id === this.selectedProfileId)}
+      .dashboard=${this.dashboard}
+      @locklearn-open-session=${this.openTargetedSession}
+      >${this.renderOrientationInvite()}</locklearn-home-view
+    >`;
   }
 
   private renderState(message: string) {

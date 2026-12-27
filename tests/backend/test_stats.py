@@ -285,10 +285,20 @@ async def test_streak_uses_due_goal_neutral_day_and_one_grace_day(tmp_path: Path
         assert payload["due_today"] == 1
         assert payload["streak"]["days"] == 1
         assert payload["streak"]["grace_days"] == 1
-        assert payload["streak"]["grace_days_used"] == 1
+        # Today can still be done, so it does not use the grace day yet.
+        assert payload["streak"]["grace_days_used"] == 0
         assert payload["streak"]["today"]["status"] == "missed"
         assert payload["streak"]["today"]["due_opening"] == 1
         assert payload["streak"]["today"]["treated_due"] == 0
+
+        for day, expected_days, expected_grace in ((24, 1, 1), (25, 0, 1)):
+            clock.current = datetime(2026, 9, day, 8, 0, tzinfo=UTC)
+            payload = await stats.async_get(
+                profile_id=identity["profile_id"],
+                track_id=identity["track_id"],
+            )
+            assert payload["streak"]["days"] == expected_days
+            assert payload["streak"]["grace_days_used"] == expected_grace
     finally:
         await storage.async_close()
 

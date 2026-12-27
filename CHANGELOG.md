@@ -13,6 +13,9 @@ All notable changes will be documented here.
   Progress), at the bottom on phones and at the top on wide screens. Profiles,
   Tracks, Packs, Sources and Settings move behind "Manage", and existing URLs keep
   working. A button opens the Home Assistant menu when its sidebar is hidden.
+- Rebuild Home: one button for the thing to do now (resume, review or learn), the
+  goal of the day, the streak and a short summary of each Track. A child Profile
+  sees a simpler version. Verified accuracy and retention stay under Progress.
 - Add "My learning" (ADR-0062): a short questionnaire about wishes and habits, in
   child wording for a child Profile, that suggests settings. Every change is shown
   with its reason before it is applied, a setting changed by hand is kept, and
@@ -27,6 +30,8 @@ All notable changes will be documented here.
   published as a signed dataset.
 
 ### Changed
+- The current day no longer counts as missed in the streak before it is over. The
+  streak could show zero in the morning after a forgiven day.
 - Remove "Target retention" from the Track form: it had no effect. Stored values are
   kept.
 - **Breaking:** raise the minimum Home Assistant version from 2025.2 to 2026.6.

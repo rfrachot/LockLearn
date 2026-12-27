@@ -907,6 +907,8 @@ export interface DashboardResponse {
     timezone: string;
   };
   generated_at_utc: string;
+  /** Daily due goal and streak of the whole Profile, computed by the backend. */
+  streak: StatsStreak;
   tracks: DashboardTrack[];
 }
 
