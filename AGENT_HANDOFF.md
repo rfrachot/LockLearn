@@ -12,12 +12,10 @@ Earlier mission logs are in the Git history of this file (up to `2a105509`).
   requests #24 to #34). CI is green 8/8 on `main` (`1dfb044e`).
 - Only `main` exists on GitHub. Six old local branches predate the history
   rewrite and must stay local.
-- UX-R.1 (design system) is written on the local branch
-  `feat/ux-r1-design-system`, not pushed. Frontend checks passed on Windows: lint,
-  types, 134 unit tests, 28 E2E tests, bundle and font budgets. Not run: backend
-  tests and mypy (no backend change; the release smoke now also requires the font
-  licences), and no trial on a real Home Assistant.
-- No pull request is open.
+- UX-R.1 (design system) is in pull request #36, merged once its CI is green. It
+  has not been tried on a real Home Assistant.
+- The maintainer authorized on 2026-12-27, for every UX-R package: push, open the
+  pull request, and merge it when CI is entirely green.
 - The private HA test instance has run the beta.4 code since 2026-10-11, through
   a manual copy. Its state database is on schema v6. Details and rollback
   constraints: `docs/qualification/1.0.0-beta.4-preflight.md`.
@@ -64,8 +62,9 @@ Earlier mission logs are in the Git history of this file (up to `2a105509`).
 
 - Since 2026-12-27 the maintainer also works from a personal Windows PC. It has
   Python 3.14 and a portable Node 24.20.0 in
-  `%LOCALAPPDATA%\Programs\node-v24.20.0` (not on `PATH`), but no `.venv`, WSL,
-  Docker or `gh`. Home Assistant tests need Linux.
+  `%LOCALAPPDATA%\Programs\node-v24.20.0` (not on `PATH`), and `gh`, but no
+  `.venv` or Docker. WSL cannot start until virtualization is enabled in the
+  firmware. Home Assistant tests need Linux: they run in CI meanwhile.
 
 ## Pending
 
@@ -120,12 +119,8 @@ The next session starts without the earlier conversations: this file,
 `AGENTS.md`, `PROJECT.md` and `docs/plan/UX-R.md` are the starting point. The
 maintainer's scope decisions are recorded in `docs/ux/redesign/README.md`.
 
-1. Push `feat/ux-r1-design-system` and open its pull request once the maintainer
-   asks. Its first `frontend-e2e` run fails on purpose: the Linux reference
-   screenshots do not exist yet. Take them from the `locklearn-e2e-results`
-   artifact, review and commit them (`TESTING.md`, "Visual references").
-2. Then UX-R.2 (app shell, built on `ll-nav`) and the following packages in order,
-   one merged change each. UX-R.13 (content) may run in parallel.
+1. If #36 is merged, start UX-R.2 (app shell, built on `ll-nav`), then the
+   following packages in order, one merged change each. UX-R.13 (content) may run in parallel.
 
 Waiting on the maintainer: the dataset signing key, now two secrets created
 with `datasets/tools/generate_signing_key.py` (`DATA_UPDATES.md`, "Signing

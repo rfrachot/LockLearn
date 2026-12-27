@@ -70,9 +70,8 @@ up: read `AGENTS.md`, `PROJECT.md`, this file and the files it names.
 - [x] Bundled open-licence fonts with recorded licences; Japanese text strategy
       (subset or system fallback) that respects the agreed bundle budget.
 - [x] Shared Lit components: button, card, chip, progress, sheet, navigation.
-- [ ] Screenshot-based visual regression in Playwright for light and dark. Written,
-      with Windows references; the Linux references used by CI are still missing
-      (`TESTING.md`).
+- [x] Screenshot-based visual regression in Playwright for light and dark, with
+      Windows and Linux references (`TESTING.md`).
 
 ### Exit criteria
 - [x] WCAG AA contrast in light and dark; visible focus; `prefers-reduced-motion`.
