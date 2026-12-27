@@ -1,3 +1,4 @@
+import { pictureOf } from "./illustrations";
 import { katakanaToHiragana, romajiToHiragana } from "./japanese-input";
 import { scriptOf, shuffled } from "./practice-model";
 import type { PracticeCard, PracticeText } from "./protocol";
@@ -7,7 +8,7 @@ import type { PracticeCard, PracticeText } from "./protocol";
  * change a review: a game is played with copies of the texts, on the device.
  */
 
-export const GAMES = ["karuta", "twins", "typing"] as const;
+export const GAMES = ["karuta", "pictures", "twins", "typing"] as const;
 export type GameName = (typeof GAMES)[number];
 /** Against the clock, as fast as possible to a set number of answers, or neither. */
 export type Pace = "timed" | "sprint" | "calm";
@@ -27,7 +28,12 @@ export interface GameItem {
   cards: readonly string[];
 }
 
-export const MINIMUM_ITEMS: Record<GameName, number> = { karuta: 4, twins: 2, typing: 1 };
+export const MINIMUM_ITEMS: Record<GameName, number> = {
+  karuta: 4,
+  pictures: 4,
+  twins: 2,
+  typing: 1,
+};
 
 type Random = () => number;
 
@@ -57,6 +63,16 @@ export function gameItems(cards: readonly PracticeCard[]): GameItem[] {
     });
   }
   return [...items.values()];
+}
+
+/** Items asked by their picture instead of their reading. */
+export function pictureItems(items: readonly GameItem[]): GameItem[] {
+  return items.flatMap((item) => {
+    const picture = pictureOf(item.sign, item.clue);
+    return picture === undefined
+      ? []
+      : [{ ...item, clue: { text: picture, language: "", script: null } }];
+  });
 }
 
 /** Never two items with the same sign or the same reading: one answer is right. */
@@ -136,7 +152,7 @@ export function typedMatches(typed: string, item: GameItem): boolean {
 
 /** Seconds for one answer: a little less every five right answers, never too few. */
 export function secondsFor(game: GameName, score: number, child: boolean): number {
-  const [start, floor] = { karuta: [7, 2], twins: [4.5, 1.5], typing: [8, 3] }[game];
+  const [start, floor] = { karuta: [7, 2], pictures: [7, 2], twins: [4.5, 1.5], typing: [8, 3] }[game];
   const seconds = Math.max(floor, start * 0.9 ** Math.floor(score / 5));
   return child ? seconds * 1.5 : seconds;
 }

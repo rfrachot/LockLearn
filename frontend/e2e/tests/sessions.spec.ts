@@ -83,6 +83,16 @@ test("quiz texts carry the language of their content", async ({ page }) => {
   await expect(quiz(page).getByText("river", { exact: true })).toHaveAttribute("lang", "en");
 });
 
+test("a picture only comes with the answer", async ({ page }) => {
+  const picture = page.locator("locklearn-quiz-view .picture");
+  await main(page).getByRole("button", { name: "Review" }).click();
+  await quiz(page).getByRole("button", { name: "Start quiz" }).click();
+  await expect(page.locator("locklearn-quiz-view").getByText("日本", { exact: true })).toBeVisible();
+  await expect(picture).toHaveCount(0);
+  await page.locator("locklearn-quiz-view button.option").first().click();
+  await expect(picture).toHaveText("🗾");
+});
+
 test("a wrong choice is shown next to the right answer", async ({ page }) => {
   await main(page).getByRole("button", { name: "Review" }).click();
   await quiz(page).getByRole("button", { name: "Start quiz" }).click();

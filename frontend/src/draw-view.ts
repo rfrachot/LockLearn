@@ -5,6 +5,7 @@ import { keyed } from "lit/directives/keyed.js";
 import "./draw-practice";
 import type { DrawingGrade } from "./draw-model";
 import type { DrawMode, DrawnEventDetail } from "./draw-practice";
+import { pictureOf } from "./illustrations";
 import { interfaceLanguage, translate, type UiLanguage } from "./i18n";
 import { drawingRun, maskedWord, scriptOf } from "./practice-model";
 import {
@@ -19,6 +20,7 @@ import {
   fillText,
   renderCelebration,
   renderConfetti,
+  renderPicture,
   renderChoices,
   renderCockpit,
   sessionStyles,
@@ -70,6 +72,9 @@ export class LockLearnDrawView extends LitElement {
           border-color: var(--ll-lamp-text);
           transform: translateY(-2px);
         }
+      }
+      .picture {
+        font-size: 3rem;
       }
       .glyph:focus-visible {
         outline: 3px solid var(--ll-lamp-text);
@@ -297,6 +302,10 @@ export class LockLearnDrawView extends LitElement {
         ${this.t(this.mode === "memory" ? "draw.askMemory" : "draw.askGuided")}
         ${script === null ? nothing : html`<ll-chip>${this.t(`draw.script.${script}`)}</ll-chip>`}
       </h2>
+      ${renderPicture(
+        // The picture says the word on screen, not another word with this character.
+        pictureOf({ text: word?.text ?? entry.character, language: entry.language }),
+      )}
       <p class="clue">
         ${shown === null ? nothing : html`<strong>${contentText(shown, entry.language)}</strong>`}
         ${word === undefined ? nothing : contentText(word.clue.text, word.clue.language)}
