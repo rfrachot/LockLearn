@@ -3,6 +3,8 @@ import { basename } from "node:path";
 import { fileURLToPath, URL } from "node:url";
 import { defineConfig, type Plugin } from "vite";
 
+import { standaloneServer } from "./e2e/standalone-server";
+
 // The bundle finds its fonts next to itself. In development the module lives in
 // `src/`, so the dev server answers `/src/fonts/` from the shipped files.
 const devFonts: Plugin = {
@@ -24,7 +26,7 @@ const devFonts: Plugin = {
 };
 
 export default defineConfig({
-  plugins: [devFonts],
+  plugins: [devFonts, standaloneServer],
   server: {
     // Development only: the drawing playground calls the local evaluator.
     // `npm run playground` starts both.

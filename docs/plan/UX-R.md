@@ -260,13 +260,16 @@ Study and recommendation: `docs/ux/redesign/06-moteur-de-dessin.md`.
 - [x] Harness check of the login and command chain (2026-12-26, recorded in
       `docs/ux/redesign/03-integration.md`).
 - [ ] Real-instance and device checks of the remaining points listed there.
-- [ ] Entry page and service worker served without the 31-day static cache.
+- [x] Entry page and service worker served without the 31-day static cache.
 - [ ] Installable standalone entry point that reuses the whole frontend; only the
       connection module differs from the panel. If the spike fails, stop and
       report to the maintainer instead of working around it.
+      Written and tested on a fake Home Assistant; open until the device checks.
 
 ### Exit criteria
 - [ ] Security review of browser-side token storage is recorded.
+      Written in `docs/security/standalone-token-storage.md`; the maintainer's
+      decision is pending.
 
 ## UX-R.10 — Card and kanji library
 

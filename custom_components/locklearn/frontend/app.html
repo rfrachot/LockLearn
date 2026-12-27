@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'"
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#eff5f5" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0f1f29" />
+    <meta name="apple-mobile-web-app-title" content="LockLearn" />
+    <meta name="locklearn-panel" content="{{PANEL_URL}}" />
+    <title>LockLearn</title>
+    <link rel="manifest" href="/locklearn_app/manifest.webmanifest" />
+    <link rel="icon" type="image/png" href="/locklearn_static/icon-192.png" />
+    <link rel="apple-touch-icon" href="/locklearn_static/icon-192.png" />
+    <link rel="stylesheet" href="{{CSS_URL}}" />
+    <script type="module" src="{{APP_URL}}"></script>
+  </head>
+  <body>
+    <noscript>LockLearn needs JavaScript.</noscript>
+    <locklearn-app></locklearn-app>
+  </body>
+</html>

@@ -103,3 +103,29 @@ ne serait pas vue.
 l'installation sur Android et iPad, l'accès à distance, le comportement dans
 l'application mobile de Home Assistant, et la revue de sécurité du stockage du
 jeton dans le navigateur.
+
+## Essai sur l'instance réelle (UX-R.9)
+
+Le code d'essai existe depuis le 2026-12-27 : page d'entrée
+`/locklearn_app/`, connexion, installation et mise à jour. Il est testé sur un faux
+Home Assistant. Les points ci-dessous demandent l'instance réelle et des appareils.
+**Si l'un des points 1 à 6 échoue, le lot s'arrête et le mainteneur décide.**
+
+Préparation : une sauvegarde de Home Assistant, version 2026.6 ou plus récente, le
+dossier `custom_components/locklearn` de la branche copié à la place de l'ancien,
+puis un redémarrage. L'installation sur téléphone demande une adresse en
+`https://` : sur une adresse `http://`, l'application s'ouvre mais ne s'installe pas
+sur Android et n'a pas de cache.
+
+| # | Appareil | À faire | Attendu |
+|---|---|---|---|
+| 1 | Ordinateur | Ouvrir `/locklearn_app/`, se connecter sans cocher la case, puis recharger | L'accueil s'affiche ; après rechargement, la connexion est redemandée |
+| 2 | Ordinateur | Cocher « Rester connecté », se connecter, recharger, puis « Gérer » et « Se déconnecter » | L'accueil revient sans mot de passe ; après déconnexion, la session a disparu du profil Home Assistant |
+| 3 | Android, Chrome, https | Installer l'application, l'ouvrir par son icône, se connecter | Plein écran, sans barre d'adresse, même après la connexion |
+| 4 | iPad, Safari, https | « Sur l'écran d'accueil », ouvrir par l'icône, se connecter, fermer, rouvrir | Plein écran ; la connexion revient bien dans l'application et est conservée |
+| 5 | Téléphone, hors de la maison | Ouvrir l'application par l'accès à distance et répondre à une carte | Même comportement qu'à la maison |
+| 6 | Téléphone | Laisser l'application en veille 10 minutes, revenir, répondre à une carte | La réponse passe, sans rechargement |
+| 7 | Application mobile Home Assistant | Ouvrir LockLearn par le menu | Le panneau fonctionne comme avant |
+| 8 | Ordinateur | Après la première connexion, outils du navigateur, « Cache Storage » | Aucune adresse contenant `?code=` |
+
+Résultats : à remplir.

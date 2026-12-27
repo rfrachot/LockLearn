@@ -60,6 +60,27 @@ only (`core/orientation.py`, ADR-0062); the frontend owns the wording. A new
 question or answer needs its keys in `i18n.ts`, with a `.child` variant when a child
 reads it.
 
+## Two entry points
+
+The panel and the standalone app (ADR-0060) show the same `locklearn-panel` element.
+Only the object given as `hass` differs, behind `HomeAssistantLike` (`protocol.ts`).
+
+- `standalone.py` serves `/locklearn_app/`: page, manifest and service worker,
+  without the 31-day cache of the static files. Script addresses carry the hash of
+  their content.
+- `locklearn-app.ts`: sign-in screen, then the panel. `ha-auth.ts` holds the tokens,
+  `ha-connection.ts` the WebSocket. It opens when a command needs it, and never sends
+  a command twice.
+- `service-worker.ts` keeps the app shell only (rules in `shell-cache.ts`). It must
+  export nothing. A new release waits until the user agrees to reload.
+- `router.ts` keeps routes under the entry point that is open.
+- `e2e/standalone-server.ts` imitates the integration and the Home Assistant sign-in
+  for `npm run dev`; change it together with `standalone.py`.
+
+The app is a trial: do not link to it or announce it before the device checks
+(`docs/ux/redesign/03-integration.md`) and the decision on
+`docs/security/standalone-token-storage.md`.
+
 ## State management
 
 There is no global third-party state framework. Lit component state plus backend
@@ -69,7 +90,8 @@ use backend subscriptions rather than polling.
 ## WebSocket interface
 
 All application calls use Home Assistant `hass.callWS`. The panel has no direct
-database or runtime HTTP API.
+database or runtime HTTP API. The standalone app sends the same commands through its
+own WebSocket, and uses HTTP only for the Home Assistant sign-in.
 
 Protocol mismatch is fail-visible: frontend/backend protocol version is compared
 and an older loaded custom element triggers a hard-reload overlay instead of
@@ -134,5 +156,5 @@ npm run check:bundle
 npm run test:e2e
 ```
 
-The committed production bundle is
-`custom_components/locklearn/frontend/locklearn-panel.js`.
+The committed production bundles are `locklearn-panel.js`, `locklearn-app.js` and
+`locklearn-sw.js` in `custom_components/locklearn/frontend/`.

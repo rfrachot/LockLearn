@@ -15,8 +15,18 @@ Earlier mission logs are in the Git history of this file (up to `2a105509`).
 - UX-R.1 (design system, #36), UX-R.2 (app shell, #37) and UX-R.2b (learning
   orientation, #38) and UX-R.3 (home, #39) are merged. UX-R.4 (Learn, Quiz and
   Exam, #40) is merged. UX-R.5 (Progress, #41) is merged. UX-R.6
-  (management) is on `feat/ux-r6-management`, merged once its CI is green. None has been tried on a real Home Assistant; check there that the
+  (management, #42) is merged. None has been tried on a real Home Assistant; check there that the
   menu button opens the sidebar and that reminders arrive after the questionnaire.
+- UX-R.9 (standalone app) is on `feat/ux-r9-standalone`. **Do not merge it on green CI
+  alone**: ADR-0060 asks first for the device checks (table at the end of
+  `docs/ux/redesign/03-integration.md`) and the maintainer's decision on
+  `docs/security/standalone-token-storage.md`. The maintainer runs the checks.
+- A development signing key, `locklearn-dev-2026-12`, was generated on 2026-12-27 at
+  the maintainer's request, on their Windows PC, outside the repository. It is valid
+  until 2027-06-27, serves local dataset builds only, and is not registered anywhere.
+  The rule below on development keys applies to it.
+- `custom_components/locklearn/brand/icon.png` is damaged: its lower third does not
+  decode. The app icons (`frontend/icon-*.png`) are a redrawn copy of the same design.
 - The maintainer accepted on 2026-12-27 the longer questionnaire (six to eight
   questions) as a first version. Values marked † in ADR-0062 were chosen during
   implementation and may still be adjusted.
@@ -132,9 +142,11 @@ The next session starts without the earlier conversations: this file,
 `AGENTS.md`, `PROJECT.md` and `docs/plan/UX-R.md` are the starting point. The
 maintainer's scope decisions are recorded in `docs/ux/redesign/README.md`.
 
-1. Once UX-R.6 is merged: UX-R.7 (stroke data) needs the dataset signing key, and
-   UX-R.8 needs UX-R.7. Without the key, continue with UX-R.9 (standalone app), then
-   the packages that do not need it, one merged change each. UX-R.13 (content) may run in parallel.
+1. Record the results of the UX-R.9 device checks, then merge it or stop, as the
+   maintainer decides.
+2. UX-R.7 (stroke data) can be developed with the development key; its published
+   dataset still needs the production key. UX-R.8 needs UX-R.7. Then the other
+   packages, one merged change each. UX-R.13 (content) may run in parallel.
 
 Waiting on the maintainer: the dataset signing key, now two secrets created
 with `datasets/tools/generate_signing_key.py` (`DATA_UPDATES.md`, "Signing

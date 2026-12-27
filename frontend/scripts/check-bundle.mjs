@@ -12,6 +12,11 @@ const check = (label, bytes, capKib) => budgets.push({ label, bytes, cap: capKib
 const bundle = await readFile(new URL("locklearn-panel.js", frontendUrl));
 check("Panel bundle (gzip)", gzipSync(bundle, { level: 9 }).byteLength, 500);
 
+for (const [name, cap] of [["locklearn-app.js", 25], ["locklearn-sw.js", 5]]) {
+  const script = await readFile(new URL(name, frontendUrl));
+  check(`Standalone ${name} (gzip)`, gzipSync(script, { level: 9 }).byteLength, cap);
+}
+
 const fonts = await Promise.all(
   (await readdir(fontsUrl))
     .filter((name) => name.endsWith(".woff2"))

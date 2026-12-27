@@ -27,6 +27,10 @@ All notable changes will be documented here.
 - Rebuild Profiles, Tracks, Packs, Sources & Licences and Settings with plain words.
   "Fine tuning" replaces weights and priorities with "none, less, normal, more" and
   "Main Track".
+- Add a trial entry point for the standalone app (ADR-0060) at `/locklearn_app/`: the
+  same screens in full screen, with the Home Assistant sign-in and, over HTTPS,
+  installation on a phone or tablet. It is not announced in the interface until it is
+  checked on real devices.
 - Add targeted review to Quiz: difficult cards, cards to work on or acquired cards,
   among those already due.
 - Add "My learning" (ADR-0062): a short questionnaire about wishes and habits, in
