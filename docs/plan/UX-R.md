@@ -80,14 +80,16 @@ up: read `AGENTS.md`, `PROJECT.md`, this file and the files it names.
 ## UX-R.2 — App shell and navigation
 
 ### Deliverables
-- [ ] At most five primary destinations, "Play" among them and no "Draw"
+- [x] At most five primary destinations, "Play" among them and no "Draw"
       entry; management routes (profiles, tracks, packs, sources, settings)
       behind one secondary entry.
-- [ ] Mobile and wide layouts; existing ten routes keep working URLs.
-- [ ] A way back to the Home Assistant menu from the panel.
+- [x] Mobile and wide layouts; existing ten routes keep working URLs. Quiz and exam
+      share the "Review" destination. `/locklearn/play` is new and leads to Learn
+      and Review until UX-R.11.
+- [x] A way back to the Home Assistant menu from the panel.
 
 ### Exit criteria
-- [ ] Keyboard navigation and existing E2E flows pass.
+- [x] Keyboard navigation and existing E2E flows pass.
 
 ## UX-R.2b — Learning orientation
 

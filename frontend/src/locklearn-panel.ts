@@ -10,7 +10,14 @@ import "./management-view";
 import "./dataset-view";
 import "./stats-view";
 import type { LockLearnManagementView, ManagementRoute } from "./management-view";
-import { isRouteVisible, visibleNavigation } from "./navigation";
+import {
+  REVIEW_MODES,
+  isRouteVisible,
+  managementNavigation,
+  primaryNavigation,
+  primaryRouteOf,
+  type NavigationItem,
+} from "./navigation";
 import {
   SCHEME_PREFERENCES,
   applySchemePreference,
@@ -18,7 +25,10 @@ import {
   readSchemePreference,
   saveSchemePreference,
 } from "./color-scheme";
+import "./design-system";
 import { installFonts } from "./fonts";
+import { needsHaMenuButton, toggleHaMenu } from "./ha-menu";
+import { ICONS } from "./icons";
 import { VEILLEUSE_LIGHT, themeStyles } from "./theme";
 import { defaultProfileId, groupProfiles } from "./profile-switcher";
 import {
@@ -50,6 +60,7 @@ type PendingNavigation =
   | { kind: "route"; route: RouteName }
   | { kind: "profile"; profileId: string };
 
+const WIDE_LAYOUT_PX = 960;
 const HARD_RELOAD_OVERLAY_ID = "locklearn-hard-reload-required";
 
 async function withTimeout<T>(promise: Promise<T>, timeoutMs: number): Promise<T> {
@@ -93,12 +104,23 @@ export class LockLearnPanel extends LitElement {
   @state() private navigationSaving = false;
   @state() private loadFailures = 0;
   @state() private diagnosticNotice = "";
+  /** Set by Home Assistant when its sidebar does not fit. */
+  @property({ type: Boolean }) narrow = false;
+  @state() private wide = false;
+  @state() private manageOpen = false;
   @state() private schemePreference = readSchemePreference();
   @state() private online = globalThis.navigator?.onLine ?? true;
 
   private loadGeneration = 0;
   private dashboardGeneration = 0;
   private initialLoadStarted = false;
+  // The panel width, not the window width: the Home Assistant sidebar takes room.
+  private readonly sizeObserver =
+    typeof ResizeObserver === "undefined"
+      ? undefined
+      : new ResizeObserver(([entry]) => {
+          this.wide = entry.contentRect.width >= WIDE_LAYOUT_PX;
+        });
 
   static styles = css`
     ${themeStyles}
@@ -119,81 +141,162 @@ export class LockLearnPanel extends LitElement {
       grid-template-rows: auto 1fr;
     }
 
+    .shell.narrow {
+      --ll-bottom-inset: calc(61px + max(8px, env(safe-area-inset-bottom)));
+      grid-template-rows: auto 1fr auto;
+    }
+
     header {
       position: sticky;
       top: 0;
       z-index: 1;
       display: flex;
       align-items: center;
-      gap: 20px;
+      gap: var(--ll-space-3);
       min-height: 64px;
-      padding: 0 24px;
+      padding: 0 var(--ll-space-5);
       border-bottom: 1px solid var(--ll-line);
       background: var(--ll-surface);
     }
 
+    .narrow header {
+      min-height: 56px;
+      padding: 0 var(--ll-space-3);
+    }
+
     .brand {
-      font-family: var(--ll-font-display);
-      font-size: 1.15rem;
-      font-weight: 700;
+      font: 700 1.15rem/1.2 var(--ll-font-display);
       white-space: nowrap;
     }
 
-    .profile-switcher {
-      min-width: 170px;
+    header ll-nav {
+      align-self: flex-start;
+      margin-inline: auto;
     }
 
-    .profile-switcher,
-    .scheme-switcher {
-      display: grid;
-      gap: 2px;
-      color: var(--ll-muted);
-      font-size: 0.75rem;
+    .narrow > ll-nav {
+      position: sticky;
+      bottom: 0;
+      z-index: 1;
     }
 
-    .profile-switcher select,
-    .scheme-switcher select {
+    .profile-select {
+      flex: 0 1 220px;
       min-width: 0;
-      padding: 7px 28px 7px 9px;
-      border: 1px solid var(--ll-edge);
-      border-radius: 8px;
-      color: var(--ll-text);
-      background: var(--ll-surface);
-      font: inherit;
-      font-size: 0.9rem;
+      margin-inline-end: auto;
     }
 
-    nav {
+    header ll-nav ~ .profile-select {
+      margin-inline-end: 0;
+    }
+
+    select {
+      min-height: 44px;
+      padding: 7px 28px 7px 12px;
+      border: 1px solid var(--ll-edge);
+      border-radius: var(--ll-radius-control);
+      color: var(--ll-text);
+      background: var(--ll-raised);
+      font: inherit;
+    }
+
+    .bar-button {
+      display: inline-flex;
+      flex: none;
+      align-items: center;
+      justify-content: center;
+      gap: var(--ll-space-2);
+      min-width: 44px;
+      min-height: 44px;
+      padding: 0 10px;
+      border: 0;
+      border-radius: var(--ll-radius-control);
+      color: var(--ll-muted);
+      background: transparent;
+      cursor: pointer;
+    }
+
+    .bar-button:hover {
+      color: var(--ll-text);
+      background: var(--ll-raised);
+    }
+
+    .manage-list {
+      display: grid;
+      gap: var(--ll-space-1);
+      margin: var(--ll-space-4) 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .manage-list button {
+      width: 100%;
+      min-height: 52px;
+      padding: 0 var(--ll-space-4);
+      border: 1px solid transparent;
+      border-radius: var(--ll-radius-control);
+      color: var(--ll-text);
+      background: transparent;
+      text-align: start;
+      cursor: pointer;
+    }
+
+    .manage-list button:hover {
+      background: var(--ll-raised);
+    }
+
+    .manage-list button[aria-current] {
+      border-color: var(--ll-edge);
+      background: var(--ll-raised);
+      color: var(--ll-lamp-text);
+      font-weight: 700;
+    }
+
+    .scheme-choice {
       display: flex;
       align-items: center;
-      gap: 4px;
-      min-width: 0;
-      overflow-x: auto;
-      scrollbar-width: thin;
+      justify-content: space-between;
+      gap: var(--ll-space-4);
+      padding: var(--ll-space-4) var(--ll-space-4) 0;
+      border-top: 1px solid var(--ll-line);
+    }
+
+    .review-modes {
+      display: flex;
+      gap: var(--ll-space-2);
+      margin-bottom: var(--ll-space-4);
+    }
+
+    .review-modes button {
+      min-height: 44px;
+      padding: 0 var(--ll-space-4);
+      border: 1px solid var(--ll-edge);
+      border-radius: var(--ll-radius-pill);
+      color: var(--ll-muted);
+      background: transparent;
+      cursor: pointer;
+    }
+
+    .review-modes button[aria-current] {
+      color: var(--ll-lamp-text);
+      background: var(--ll-raised);
+      font-weight: 700;
+    }
+
+    .play-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--ll-space-3);
     }
 
     button {
       font: inherit;
     }
 
-    .nav-button,
     .primary-button {
       border: 0;
       border-radius: 8px;
       cursor: pointer;
-    }
-
-    .nav-button {
-      padding: 9px 11px;
-      color: var(--ll-muted);
-      background: transparent;
-      white-space: nowrap;
-    }
-
-    .nav-button[aria-current="page"] {
-      color: var(--ll-text);
-      background: var(--ll-raised);
-      font-weight: 600;
     }
 
     main {
@@ -239,7 +342,7 @@ export class LockLearnPanel extends LitElement {
 
     .connection-banner {
       position: sticky;
-      top: 64px;
+      top: 56px;
       z-index: 2;
       padding: 8px 16px;
       text-align: center;
@@ -342,53 +445,17 @@ export class LockLearnPanel extends LitElement {
       color: var(--ll-muted);
     }
 
-    @media (max-width: 720px) {
-      header {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 8px;
-        padding: 14px 16px 10px;
-      }
-
-      .brand,
-      nav {
-        grid-column: 1 / -1;
-      }
-
-      .profile-switcher {
-        min-width: 0;
-      }
-
-      .profile-switcher select,
-      .scheme-switcher select {
-        width: 100%;
-      }
-
-      nav {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        width: 100%;
-        overflow-x: visible;
-      }
-
-      .nav-button {
-        width: 100%;
-        min-width: 0;
-        padding-inline: 8px;
-        overflow: hidden;
-        text-overflow: ellipsis;
-      }
-
-      main {
-        width: min(100% - 24px, 1100px);
-        padding-top: 18px;
-      }
+    .narrow main {
+      width: min(100% - 24px, 1100px);
+      padding-top: 18px;
     }
   `;
 
   connectedCallback(): void {
     super.connectedCallback();
     installFonts();
+    this.wide = this.getBoundingClientRect().width >= WIDE_LAYOUT_PX;
+    this.sizeObserver?.observe(this);
     applySchemePreference(this, this.schemePreference);
     globalThis.addEventListener?.("popstate", this.handlePopState);
     globalThis.addEventListener?.("beforeunload", this.handleBeforeUnload);
@@ -401,6 +468,7 @@ export class LockLearnPanel extends LitElement {
     globalThis.removeEventListener?.("beforeunload", this.handleBeforeUnload);
     globalThis.removeEventListener?.("online", this.handleConnectivity);
     globalThis.removeEventListener?.("offline", this.handleConnectivity);
+    this.sizeObserver?.disconnect();
     super.disconnectedCallback();
   }
 
@@ -716,67 +784,49 @@ export class LockLearnPanel extends LitElement {
       `;
     }
 
-    const navigation = visibleNavigation(this.profiles);
-    const groups = groupProfiles(this.profiles);
+    const primary = primaryNavigation(this.profiles);
+    const navigation = primary.length === 0
+      ? nothing
+      : html`<ll-nav
+          ?wide=${this.wide}
+          .label=${this.t("nav.main")}
+          .current=${primaryRouteOf(this.activeRoute) ?? ""}
+          .items=${primary.map((item) => ({
+            id: item.route,
+            label: this.t(item.labelKey),
+            icon: ICONS[item.icon],
+          }))}
+          @ll-navigate=${(event: CustomEvent<{ id: string }>) =>
+            this.selectRoute(event.detail.id as RouteName)}
+        ></ll-nav>`;
     return html`
-      <div class="shell">
+      <div class="shell ${this.wide ? "wide" : "narrow"}">
         <header>
-          <div class="brand">${this.t("app.title")}</div>
-          ${this.profiles.length === 0
-            ? nothing
-            : html`<label class="profile-switcher">
-                <span>${this.t("profile.select")}</span>
-                <select
-                  .value=${this.selectedProfileId ?? ""}
-                  @change=${this.selectProfile}
-                >
-                  ${groups.mine.length === 0
-                    ? nothing
-                    : html`<optgroup label=${this.t("profile.mine")}>
-                        ${groups.mine.map(
-                          (profile) =>
-                            html`<option value=${profile.profile_id}>${profile.name}</option>`,
-                        )}
-                      </optgroup>`}
-                  ${groups.shared.length === 0
-                    ? nothing
-                    : html`<optgroup label=${this.t("profile.shared")}>
-                        ${groups.shared.map(
-                          (profile) =>
-                            html`<option value=${profile.profile_id}>${profile.name}</option>`,
-                        )}
-                      </optgroup>`}
-                </select>
-              </label>`}
-          <label class="scheme-switcher">
-            <span>${this.t("scheme.label")}</span>
-            <select @change=${this.selectScheme}>
-              ${SCHEME_PREFERENCES.map(
-                (preference) =>
-                  html`<option value=${preference} ?selected=${preference === this.schemePreference}>
-                    ${this.t(`scheme.${preference}`)}
-                  </option>`,
-              )}
-            </select>
-          </label>
-          <nav aria-label="LockLearn">
-            ${navigation.map(
-              (item) => html`
-                <button
-                  class="nav-button"
-                  aria-current=${this.activeRoute === item.route ? "page" : nothing}
-                  @click=${() => this.selectRoute(item.route)}
-                >
-                  ${this.t(item.labelKey as Parameters<typeof translate>[1])}
-                </button>
-              `,
-            )}
-          </nav>
+          ${needsHaMenuButton(this.narrow, this.hass)
+            ? html`<button
+                class="bar-button"
+                aria-label=${this.t("nav.haMenu")}
+                @click=${() => toggleHaMenu(this)}
+              >
+                ${ICONS.menu}
+              </button>`
+            : nothing}
+          ${this.wide ? html`<div class="brand">${this.t("app.title")}</div>${navigation}` : nothing}
+          ${this.renderProfileSelect()}
+          <button
+            class="bar-button"
+            aria-haspopup="dialog"
+            aria-label=${this.t("nav.manage")}
+            @click=${() => (this.manageOpen = true)}
+          >
+            ${ICONS.manage}${this.wide ? html`<span>${this.t("nav.manage")}</span>` : nothing}
+          </button>
         </header>
         ${this.online
           ? nothing
           : html`<div class="connection-banner" role="status">${this.t("state.offline")}</div>`}
         <main>
+          ${this.renderReviewModes()}
           ${this.profiles.length === 0
             ? html`<locklearn-management-view
                 .hass=${this.hass}
@@ -840,11 +890,10 @@ export class LockLearnPanel extends LitElement {
                         @locklearn-refresh=${() => void this.refreshManagement()}
                         @locklearn-dirty-state-changed=${this.handleManagementDirty}
                       ></locklearn-management-view>`
-                    : html`<section class="page">
-                    <h1>${this.routeLabel(this.activeRoute)}</h1>
-                    <p>${this.t("route.placeholder")}</p>
-                  </section>`}
+                    : this.renderPlay()}
         </main>
+        ${this.wide ? nothing : navigation}
+        ${this.renderManageSheet()}
         ${this.pendingNavigation === undefined
           ? nothing
           : html`<div class="guard-backdrop">
@@ -1000,11 +1049,85 @@ export class LockLearnPanel extends LitElement {
     return html`<main><section class="state-card"><p>${message}</p></section></main>`;
   }
 
-  private routeLabel(route: RouteName): string {
-    const item = visibleNavigation(this.profiles).find((candidate) => candidate.route === route);
-    return item === undefined
-      ? this.t("nav.home")
-      : this.t(item.labelKey as Parameters<typeof translate>[1]);
+  private renderProfileSelect() {
+    if (this.profiles.length === 0) return nothing;
+    const groups = groupProfiles(this.profiles);
+    const options = (profiles: VisibleProfile[], label: string) =>
+      profiles.length === 0
+        ? nothing
+        : html`<optgroup label=${label}>
+            ${profiles.map(
+              (profile) => html`<option value=${profile.profile_id}>${profile.name}</option>`,
+            )}
+          </optgroup>`;
+    return html`<select
+      class="profile-select"
+      aria-label=${this.t("profile.select")}
+      .value=${this.selectedProfileId ?? ""}
+      @change=${this.selectProfile}
+    >
+      ${options(groups.mine, this.t("profile.mine"))}
+      ${options(groups.shared, this.t("profile.shared"))}
+    </select>`;
+  }
+
+  private renderReviewModes() {
+    if (this.profiles.length === 0 || primaryRouteOf(this.activeRoute) !== "quiz") return nothing;
+    return html`<nav class="review-modes" aria-label=${this.t("nav.reviewModes")}>
+      ${REVIEW_MODES.map((mode) => this.renderRouteButton(mode))}
+    </nav>`;
+  }
+
+  private renderRouteButton(item: NavigationItem) {
+    return html`<button
+      aria-current=${this.activeRoute === item.route ? "page" : nothing}
+      @click=${() => {
+        this.manageOpen = false;
+        this.selectRoute(item.route);
+      }}
+    >
+      ${this.t(item.labelKey)}
+    </button>`;
+  }
+
+  private renderManageSheet() {
+    return html`<ll-sheet
+      .heading=${this.t("nav.manage")}
+      .closeLabel=${this.t("common.close")}
+      ?open=${this.manageOpen}
+      @ll-close=${() => (this.manageOpen = false)}
+    >
+      <ul class="manage-list">
+        ${managementNavigation(this.profiles).map(
+          (item) => html`<li>${this.renderRouteButton(item)}</li>`,
+        )}
+      </ul>
+      <label class="scheme-choice">
+        <span>${this.t("scheme.label")}</span>
+        <select @change=${this.selectScheme}>
+          ${SCHEME_PREFERENCES.map(
+            (preference) =>
+              html`<option value=${preference} ?selected=${preference === this.schemePreference}>
+                ${this.t(`scheme.${preference}`)}
+              </option>`,
+          )}
+        </select>
+      </label>
+    </ll-sheet>`;
+  }
+
+  /** The games come with UX-R.11; until then this screen leads somewhere useful. */
+  private renderPlay() {
+    return html`<section class="page">
+      <h1>${this.t("nav.play")}</h1>
+      <p>${this.t("play.body")}</p>
+      <div class="play-actions">
+        <ll-button variant="primary" @click=${() => this.selectRoute("learn")}>
+          ${this.t("play.learn")}
+        </ll-button>
+        <ll-button @click=${() => this.selectRoute("quiz")}>${this.t("play.review")}</ll-button>
+      </div>
+    </section>`;
   }
 }
 

@@ -1,7 +1,13 @@
 import { describe, expect, it } from "vitest";
 
-import { isRouteVisible, visibleNavigation } from "./navigation";
+import {
+  isRouteVisible,
+  managementNavigation,
+  primaryNavigation,
+  primaryRouteOf,
+} from "./navigation";
 import type { VisibleProfile } from "./protocol";
+import { ROUTES } from "./router";
 
 function profile(role: VisibleProfile["role"]): VisibleProfile {
   return {
@@ -16,20 +22,33 @@ function profile(role: VisibleProfile["role"]): VisibleProfile {
 
 describe("permission-aware navigation", () => {
   it("shows no product routes without any visible Profile", () => {
-    expect(visibleNavigation([])).toEqual([]);
+    expect(primaryNavigation([])).toEqual([]);
+    expect(managementNavigation([])).toEqual([]);
+    expect(ROUTES.some((route) => isRouteVisible(route, []))).toBe(false);
   });
 
   it("keeps Settings hidden for viewer/editor-only users", () => {
-    const routes = visibleNavigation([profile("viewer"), profile("editor")]).map(
-      (item) => item.route,
-    );
-    expect(routes).toContain("home");
-    expect(routes).toContain("sources");
-    expect(routes).not.toContain("settings");
+    const profiles = [profile("viewer"), profile("editor")];
+    expect(isRouteVisible("home", profiles)).toBe(true);
+    expect(isRouteVisible("sources", profiles)).toBe(true);
+    expect(isRouteVisible("settings", profiles)).toBe(false);
+    expect(managementNavigation(profiles).map((item) => item.route)).not.toContain("settings");
   });
 
-  it("shows Settings when at least one owned Profile is visible", () => {
+  it("lets an owner reach every route", () => {
     const profiles = [profile("viewer"), profile("owner")];
-    expect(isRouteVisible("settings", profiles)).toBe(true);
+    expect(ROUTES.filter((route) => !isRouteVisible(route, profiles))).toEqual([]);
+  });
+
+  it("has at most five main destinations, Play among them", () => {
+    const routes = primaryNavigation([profile("owner")]).map((item) => item.route);
+    expect(routes.length).toBeLessThanOrEqual(5);
+    expect(routes).toContain("play");
+  });
+
+  it("highlights Review for both quiz and exam, and nothing on management routes", () => {
+    expect(primaryRouteOf("quiz")).toBe("quiz");
+    expect(primaryRouteOf("exam")).toBe("quiz");
+    expect(primaryRouteOf("tracks")).toBeNull();
   });
 });

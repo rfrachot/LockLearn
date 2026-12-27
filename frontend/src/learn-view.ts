@@ -304,7 +304,7 @@ export class LockLearnLearnView extends LitElement {
     .known-snackbar {
       position: sticky;
       z-index: 1100;
-      bottom: max(16px, env(safe-area-inset-bottom));
+      bottom: calc(var(--ll-bottom-inset, 0px) + max(16px, env(safe-area-inset-bottom)));
       width: min(560px, 100%);
       margin: 0 auto max(16px, env(safe-area-inset-bottom));
       display: flex;

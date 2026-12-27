@@ -273,7 +273,7 @@ export class LockLearnManagementView extends LitElement {
       button { width: 100%; }
       .scope-actions.is-dirty {
         position: sticky;
-        bottom: 0;
+        bottom: var(--ll-bottom-inset, 0px);
         z-index: 10;
         margin-inline: -18px;
         margin-bottom: -18px;

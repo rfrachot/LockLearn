@@ -16,6 +16,7 @@ Routes:
 /locklearn/learn
 /locklearn/quiz
 /locklearn/exam
+/locklearn/play
 /locklearn/stats
 /locklearn/profiles
 /locklearn/tracks
@@ -23,6 +24,13 @@ Routes:
 /locklearn/sources
 /locklearn/settings
 ```
+
+The main navigation has five destinations (`navigation.ts`): Home, Learn, Review
+(quiz and exam), Play and Progress. The other routes are behind "Manage", with the
+Appearance choice. The layout is wide from 960 px of panel width, measured on the
+panel because the Home Assistant sidebar takes room; below that the navigation is
+at the bottom. A sticky element at the bottom of a view must add
+`var(--ll-bottom-inset, 0px)` to its offset.
 
 ## State management
 
@@ -81,7 +89,9 @@ native buttons/selects are preferred.
 
 The panel minimizes dependence on undocumented HA frontend internals; it primarily
 uses standard custom elements/CSS and the public `hass` object/WebSocket boundary.
-Compatibility lanes and Playwright protect the integration from frontend drift.
+The sidebar button is isolated in `ha-menu.ts`: the `narrow`, `dockedSidebar` and
+`kioskMode` properties and the `hass-toggle-menu` event, checked in the Home
+Assistant frontend of both supported lanes. Compatibility lanes and Playwright protect the integration from frontend drift.
 
 ## Build
 

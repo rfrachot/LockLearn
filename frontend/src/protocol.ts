@@ -28,6 +28,8 @@ export interface Page<T> {
 
 export interface HomeAssistantLike {
   callWS<T>(message: Record<string, unknown>): Promise<T>;
+  dockedSidebar?: string;
+  kioskMode?: boolean;
   language?: string;
   locale?: {
     language?: string;

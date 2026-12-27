@@ -7,6 +7,7 @@ describe("LockLearn router", () => {
     expect(parseRoute("/locklearn")).toBe("home");
     expect(parseRoute("/locklearn/quiz")).toBe("quiz");
     expect(parseRoute("/locklearn/sources")).toBe("sources");
+    expect(parseRoute("/locklearn/play")).toBe("play");
     expect(parseRoute("/stats")).toBe("stats");
     expect(parseRoute("/locklearn/unknown")).toBe("home");
   });

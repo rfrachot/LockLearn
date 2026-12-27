@@ -1,4 +1,21 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
+
+const main = (page: Page) => page.getByRole("navigation", { name: "Main navigation" });
+
+async function openMain(page: Page, name: string): Promise<void> {
+  await main(page).getByRole("button", { name, exact: true }).click();
+}
+
+async function openExam(page: Page): Promise<void> {
+  await openMain(page, "Review");
+  await page.getByRole("button", { name: "Exam", exact: true }).click();
+}
+
+async function openManagement(page: Page, name: string): Promise<void> {
+  await page.getByRole("button", { name: "Manage", exact: true }).click();
+  // The entries are slotted: they belong to the sheet element, not to its dialog.
+  await page.locator("ll-sheet").getByRole("button", { name, exact: true }).click();
+}
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/e2e/");
@@ -8,30 +25,30 @@ test.beforeEach(async ({ page }) => {
 test("core shell routes through Home, Learn, Quiz, Stats and Profiles", async ({ page }) => {
   await expect(page.getByText("Japanese Core", { exact: true })).toBeVisible();
 
-  await page.getByRole("button", { name: "Learn", exact: true }).click();
+  await openMain(page, "Learn");
   await expect(page.getByRole("button", { name: "Start learning" })).toBeVisible();
   await page.getByRole("button", { name: "Start learning" }).click();
   await expect(page.locator('[lang="ja"] ruby').first()).toBeVisible();
   await expect(page.locator('[lang="ja"] rt').first()).toContainText("に");
 
-  await page.getByRole("button", { name: "Quiz", exact: true }).click();
+  await openMain(page, "Review");
   await expect(page.getByRole("button", { name: "Start quiz" })).toBeVisible();
   await page.getByRole("button", { name: "Start quiz" }).click();
   await expect(page.getByText("日本", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: /1\. Japan/ }).click();
   await expect(page.getByText("Correct", { exact: true })).toBeVisible();
 
-  await page.getByRole("button", { name: "Stats", exact: true }).click();
+  await openMain(page, "Progress");
   await expect(page.getByRole("heading", { name: "Stats & difficulties" })).toBeVisible();
   await expect(page.getByText("80%")).toBeVisible();
 
-  await page.getByRole("button", { name: "Profiles", exact: true }).click();
+  await openManagement(page, "Profiles");
   await expect(page.getByRole("heading", { name: "Profiles" })).toBeVisible();
 });
 
 test("keyboard navigation exposes visible focus without polling", async ({ page }) => {
   await page.keyboard.press("Tab");
-  const focused = page.getByRole("combobox").first();
+  const focused = main(page).getByRole("button", { name: "Home" });
   await expect(focused).toBeFocused();
 
   const outlineStyle = await focused.evaluate((element) => {
@@ -47,7 +64,7 @@ test("keyboard navigation exposes visible focus without polling", async ({ page 
 
 
 test("Learn and Quiz explain readiness before a session starts", async ({ page }) => {
-  await page.getByRole("button", { name: "Learn", exact: true }).click();
+  await openMain(page, "Learn");
   await expect(page.getByText("Learning availability", { exact: true })).toBeVisible();
   await expect(
     page.getByText("No card is due within the normal learning plan right now.", { exact: true }),
@@ -57,13 +74,13 @@ test("Learn and Quiz explain readiness before a session starts", async ({ page }
   await expect(page.getByText("New cards still allowed today", { exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: "Continue now" })).toBeVisible();
 
-  await page.getByRole("button", { name: "Quiz", exact: true }).click();
+  await openMain(page, "Review");
   await expect(page.getByText("Quiz readiness", { exact: true })).toBeVisible();
   await expect(page.getByText(/1 cards ready for quiz/)).toBeVisible();
 });
 
 test("Exam exposes closed-book setup options before starting", async ({ page }) => {
-  await page.getByRole("button", { name: "Exam", exact: true }).click();
+  await openExam(page);
   await expect(page.getByRole("heading", { name: "Exam" })).toBeVisible();
   await expect(page.getByText("Answers are final. Corrections and score appear only at the end.")).toBeVisible();
   await expect(page.getByText("Content types", { exact: true })).toBeVisible();
@@ -76,7 +93,7 @@ test("Exam exposes closed-book setup options before starting", async ({ page }) 
 });
 
 test("Undo of an already-known introduction uses the canonical reversal", async ({ page }) => {
-  await page.getByRole("button", { name: "Learn", exact: true }).click();
+  await openMain(page, "Learn");
   await page.getByRole("button", { name: "Start learning" }).click();
   await page.evaluate(() => {
     const hass = (window as unknown as {
@@ -104,7 +121,7 @@ test("Undo of an already-known introduction uses the canonical reversal", async 
 });
 
 test("Save and leave keeps the selected Profile when refresh returns late", async ({ page }) => {
-  await page.getByRole("button", { name: "Tracks", exact: true }).click();
+  await openManagement(page, "Tracks");
   await page.evaluate(() => {
     const hass = (window as unknown as {
       __LOCKLEARN_E2E_HASS__: {
@@ -132,7 +149,7 @@ test("Save and leave keeps the selected Profile when refresh returns late", asyn
 });
 
 test("Discard restores saved Track details and plan values", async ({ page }) => {
-  await page.getByRole("button", { name: "Tracks", exact: true }).click();
+  await openManagement(page, "Tracks");
   const details = page.locator('locklearn-management-view form[data-save-scope="track-ja:details"]');
   const name = details.locator('input[name="name"]');
   await name.fill("Unsaved name");
@@ -151,7 +168,7 @@ test("Discard restores saved Track details and plan values", async ({ page }) =>
 });
 
 test("multi-Track cards keep advanced settings and plans attached to each Track", async ({ page }) => {
-  await page.getByRole("button", { name: "Tracks", exact: true }).click();
+  await openManagement(page, "Tracks");
   await expect(page.getByRole("heading", { name: "Japanese Core" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "French Core" })).toBeVisible();
 
@@ -179,7 +196,7 @@ test("multi-Track cards keep advanced settings and plans attached to each Track"
 });
 
 test("Companion targets render as separate readable cards", async ({ page }) => {
-  await page.getByRole("button", { name: "Settings", exact: true }).click();
+  await openManagement(page, "Settings");
   await expect(page.getByRole("heading", { name: "Pixel 9 Pro" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Galaxy Tab" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Test notification" })).toHaveCount(2);
@@ -188,7 +205,7 @@ test("Companion targets render as separate readable cards", async ({ page }) => 
 
 test("management cards do not overflow a mobile viewport", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.getByRole("button", { name: "Tracks", exact: true }).click();
+  await openManagement(page, "Tracks");
   await page.locator("summary").filter({ hasText: "Advanced Track settings" }).first().click();
 
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
@@ -198,7 +215,84 @@ test("management cards do not overflow a mobile viewport", async ({ page }) => {
 test("the header never widens the page", async ({ page }) => {
   for (const width of [390, 760, 1100]) {
     await page.setViewportSize({ width, height: 844 });
-    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
-    expect(overflow, `${width}px`).toBeLessThanOrEqual(0);
+    await expect
+      .poll(
+        () => page.evaluate(() => document.documentElement.scrollWidth - innerWidth),
+        { message: `${width}px` },
+      )
+      .toBeLessThanOrEqual(0);
   }
+});
+
+test("every route keeps its URL and highlights its destination", async ({ page }) => {
+  const destinations: Record<string, string | null> = {
+    "": "Home",
+    "/learn": "Learn",
+    "/quiz": "Review",
+    "/exam": "Review",
+    "/play": "Play",
+    "/stats": "Progress",
+    "/profiles": null,
+    "/tracks": null,
+    "/packs": null,
+    "/sources": null,
+    "/settings": null,
+  };
+  const current = main(page).locator("[aria-current]");
+  for (const [path, destination] of Object.entries(destinations)) {
+    await page.evaluate((url) => {
+      history.pushState({}, "", url);
+      dispatchEvent(new PopStateEvent("popstate"));
+    }, `/locklearn${path}`);
+    if (destination === null) await expect(current, path).toHaveCount(0);
+    else await expect(current, path).toHaveText(destination);
+    expect(new URL(page.url()).pathname).toBe(`/locklearn${path}`);
+  }
+});
+
+test("the phone layout keeps five destinations at the bottom", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const buttons = main(page).getByRole("button");
+  await expect(buttons).toHaveText(["Home", "Learn", "Review", "Play", "Progress"]);
+  await expect
+    .poll(async () => {
+      const box = await main(page).boundingBox();
+      return box === null ? 0 : Math.round(box.y + box.height);
+    })
+    .toBe(844);
+  await openMain(page, "Play");
+  await page.getByRole("button", { name: "Go to Review" }).click();
+  await expect(page.getByRole("button", { name: "Start quiz" })).toBeVisible();
+});
+
+test("an unsaved form is still protected from the Manage menu", async ({ page }) => {
+  await openManagement(page, "Tracks");
+  await page.locator('locklearn-management-view input[name="name"]').first().fill("Edited");
+  await openManagement(page, "Packs");
+  await expect(page.getByRole("dialog", { name: "Unsaved changes" })).toBeVisible();
+  await expect(page.getByRole("dialog", { name: "Manage" })).toBeHidden();
+});
+
+test("the Home Assistant menu can be opened when its sidebar is hidden", async ({ page }) => {
+  const button = page.getByRole("button", { name: "Open the Home Assistant menu" });
+  await expect(button).toHaveCount(0);
+  await page.evaluate(() => {
+    Object.assign(document.querySelector("locklearn-panel")!, { narrow: true });
+    document.body.addEventListener("hass-toggle-menu", () => (document.title = "menu opened"));
+  });
+  await button.click();
+  await expect(page).toHaveTitle("menu opened");
+});
+
+test("keyboard alone reaches a management screen", async ({ page }) => {
+  await page.getByRole("button", { name: "Manage", exact: true }).focus();
+  await page.keyboard.press("Enter");
+  const packs = page.locator("ll-sheet").getByRole("button", { name: "Packs" });
+  for (let step = 0; step < 6; step += 1) {
+    if (await packs.evaluate((element) => element.matches(":focus"))) break;
+    await page.keyboard.press("Tab");
+  }
+  await expect(packs).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("heading", { name: "Packs" }).first()).toBeVisible();
 });
