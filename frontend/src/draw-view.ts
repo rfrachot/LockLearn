@@ -5,7 +5,7 @@ import { keyed } from "lit/directives/keyed.js";
 import "./draw-practice";
 import type { DrawingGrade } from "./draw-model";
 import type { DrawMode, DrawnEventDetail } from "./draw-practice";
-import { languageFallback, translate, type UiLanguage } from "./i18n";
+import { interfaceLanguage, translate, type UiLanguage } from "./i18n";
 import { drawingRun, maskedWord, scriptOf } from "./practice-model";
 import {
   drawableCharacters,
@@ -64,9 +64,11 @@ export class LockLearnDrawView extends LitElement {
         cursor: pointer;
         transition: transform var(--ll-motion-fast) var(--ll-ease);
       }
-      .glyph:hover {
-        border-color: var(--ll-lamp-text);
-        transform: translateY(-2px);
+      @media (hover: hover) {
+        .glyph:hover {
+          border-color: var(--ll-lamp-text);
+          transform: translateY(-2px);
+        }
       }
       .glyph:focus-visible {
         outline: 3px solid var(--ll-lamp-text);
@@ -138,9 +140,7 @@ export class LockLearnDrawView extends LitElement {
   }
 
   private locale(): UiLanguage {
-    return languageFallback(
-      this.hass?.locale?.language ?? this.hass?.language ?? globalThis.navigator?.language ?? "en",
-    );
+    return interfaceLanguage(this.hass);
   }
 
   private readonly t: Translate = (key, values) =>

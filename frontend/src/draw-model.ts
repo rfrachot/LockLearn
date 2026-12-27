@@ -523,6 +523,8 @@ export interface DrawLabels {
   clear: string;
   strokeCount: (count: number) => string;
   defects: Record<DefectKind, string>;
+  /** Softer words for a defect that is hardly visible. */
+  minorDefects: Partial<Record<DefectKind, string>>;
 }
 
 /**
@@ -545,6 +547,11 @@ export const DRAW_LABELS: Record<UiLanguage, DrawLabels> = {
       extra_stroke: "Extra stroke",
       merged_strokes: "Several strokes drawn as one",
     },
+    minorDefects: {
+      misplaced: "Slightly out of place",
+      wrong_length: "Length slightly off",
+      wrong_shape: "Shape slightly off",
+    },
   },
   fr: {
     surface: "Zone de dessin",
@@ -560,6 +567,11 @@ export const DRAW_LABELS: Record<UiLanguage, DrawLabels> = {
       missing_stroke: "Trait manquant",
       extra_stroke: "Trait en trop",
       merged_strokes: "Plusieurs traits tracés d'un seul geste",
+    },
+    minorDefects: {
+      misplaced: "Un peu décalé",
+      wrong_length: "Longueur un peu différente",
+      wrong_shape: "Forme un peu différente",
     },
   },
 };

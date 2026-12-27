@@ -281,12 +281,12 @@ UX-R.7/8, not built yet.
 ### Deliverables
 - [x] Harness check of the login and command chain (2026-12-26, recorded in
       `docs/ux/redesign/03-integration.md`).
-- [ ] Real-instance and device checks of the remaining points listed there.
+- [x] Real-instance and device checks of the remaining points listed there
+      (2026-12-27).
 - [x] Entry page and service worker served without the 31-day static cache.
-- [ ] Installable standalone entry point that reuses the whole frontend; only the
+- [x] Installable standalone entry point that reuses the whole frontend; only the
       connection module differs from the panel. If the spike fails, stop and
       report to the maintainer instead of working around it.
-      Written and tested on a fake Home Assistant; open until the device checks.
 
 ### Exit criteria
 - [x] Security review of browser-side token storage is recorded
@@ -327,6 +327,24 @@ UX-R.7/8, not built yet.
 - [x] Games never change SRS state (they only call the read-only
       `locklearn/practice/deck`).
 - [ ] Practice events are recorded, for the notice and the time limit above.
+
+### Field feedback (2026-12-27)
+First trial of the drawing and the games by the maintainer, on a phone:
+
+- the evaluator was too severe on そ. Only the drawing was smoothed, not the model,
+  and a small lead at each corner added up. Both sides are now smoothed, and the
+  fine shape limit (A or B) lets samples slide a little along the stroke
+  (evaluator version 2). The limits did not change, and marked defects are still
+  judged point by point: otherwise 水 was accepted as a rough 木;
+- a minor defect is worded softly ("shape slightly off");
+- the quick pace starts and ends faster, and a third pace, "Sprint", measures the
+  time to twenty right answers. Pauses between questions are not counted and a
+  mistake adds three seconds, so times are comparable;
+- touch screens kept the last card touched highlighted: hover styles of answer
+  buttons now need a real pointer;
+- in a duel the reading is shown in both directions;
+- without a language from Home Assistant, every component follows the browser
+  (`interfaceLanguage`): some drawing texts were in English.
 
 ### Decisions (2026-12-27)
 - Frappe replaces Shiritori in the first set: the starter Pack has too few words

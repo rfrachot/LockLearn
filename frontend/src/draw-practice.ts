@@ -10,7 +10,7 @@ import {
   type StrokeModelPayload,
 } from "./draw-model";
 import type { DrawStrokeEventDetail, LockLearnDrawSurface } from "./draw-surface";
-import { languageFallback, translate, type UiLanguage } from "./i18n";
+import { interfaceLanguage, translate, type UiLanguage } from "./i18n";
 import {
   drawingModel,
   evaluateDrawing,
@@ -138,7 +138,7 @@ export class LockLearnDrawPractice extends LitElement {
   }
 
   private locale(): UiLanguage {
-    return languageFallback(this.hass?.locale?.language ?? this.hass?.language ?? "en");
+    return interfaceLanguage(this.hass);
   }
 
   private readonly t: Translate = (key, values) =>
@@ -226,7 +226,10 @@ export class LockLearnDrawPractice extends LitElement {
   }
 
   private describeDefect(defect: DefectPayload, withStroke = true): string {
-    const label = DRAW_LABELS[this.locale()].defects[defect.kind];
+    const labels = DRAW_LABELS[this.locale()];
+    const label =
+      (defect.severity === "minor" ? labels.minorDefects[defect.kind] : undefined) ??
+      labels.defects[defect.kind];
     if (!withStroke) return label;
     const expected = defect.drawn_index === null;
     const index = (expected ? defect.model_index : defect.drawn_index) ?? 0;

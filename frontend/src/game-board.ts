@@ -4,6 +4,9 @@ import { keyed } from "lit/directives/keyed.js";
 
 import {
   LIGHTS,
+  SPRINT_GOAL,
+  SPRINT_PENALTY,
+  formatTime,
   nextItem,
   pickDistinct,
   secondsFor,
@@ -13,7 +16,7 @@ import {
   type GameName,
   type Pace,
 } from "./games-model";
-import { languageFallback, translate, type UiLanguage } from "./i18n";
+import { interfaceLanguage, translate, type UiLanguage } from "./i18n";
 import { ICONS } from "./icons";
 import { scriptOf, shuffled } from "./practice-model";
 import type { HomeAssistantLike } from "./protocol";
@@ -25,12 +28,16 @@ export interface GameOverDetail {
   missed: GameItem[];
   /** Points of the two players of a duel. */
   duel?: readonly [number, number];
+  /** Seconds of a sprint that reached its goal, penalties included. */
+  time?: number;
 }
 
 const MAT_SIZE = 12;
 const CHILD_MAT_SIZE = 6;
 const RIGHT_PAUSE_MS = 450;
 const WRONG_PAUSE_MS = 2200;
+/** Time to read a correction when the player chose to go fast. */
+const FAST_WRONG_PAUSE_MS = 1500;
 
 /** One run of one game. It ends by itself when the lights are out, or on request. */
 export class LockLearnGameBoard extends LitElement {
@@ -54,9 +61,14 @@ export class LockLearnGameBoard extends LitElement {
   @state() private points: readonly [number, number] = [0, 0];
 
   @query("input") private field!: HTMLInputElement | null;
+  @query(".clock") private clock!: HTMLElement | null;
 
   private misses = new Map<string, number>();
   private timer?: ReturnType<typeof setTimeout>;
+  /** Milliseconds spent answering: pauses between questions are not counted. */
+  private spent = 0;
+  private askedAt = 0;
+  private frame = 0;
 
   static styles = [
     sessionStyles,
@@ -78,6 +90,9 @@ export class LockLearnGameBoard extends LitElement {
       }
       .score {
         font: 700 var(--ll-text-title) / 1 var(--ll-font-display);
+      }
+      .clock {
+        font-variant-numeric: tabular-nums;
       }
       .lights i {
         width: 14px;
@@ -159,8 +174,11 @@ export class LockLearnGameBoard extends LitElement {
       .twins .sign.long {
         font-size: min(11vw, 3.5rem);
       }
-      .sign:hover:enabled {
-        border-color: var(--ll-lamp-text);
+      /* A touch screen keeps the last card touched "hovered": it would stay marked. */
+      @media (hover: hover) {
+        .sign:hover:enabled {
+          border-color: var(--ll-lamp-text);
+        }
       }
       .sign:focus-visible {
         outline: 3px solid var(--ll-lamp-text);
@@ -245,17 +263,24 @@ export class LockLearnGameBoard extends LitElement {
   disconnectedCallback(): void {
     super.disconnectedCallback();
     clearTimeout(this.timer);
+    cancelAnimationFrame(this.frame);
   }
 
   /** Ends the run and gives its result; also what the "Stop" button does. */
   end(): void {
     clearTimeout(this.timer);
+    cancelAnimationFrame(this.frame);
     const missed = this.items
       .filter((item) => this.misses.has(item.id))
       .sort((one, other) => (this.misses.get(other.id) ?? 0) - (this.misses.get(one.id) ?? 0));
     this.dispatchEvent(
       new CustomEvent<GameOverDetail>("locklearn-game-over", {
-        detail: { score: this.score, missed, ...(this.duel ? { duel: this.points } : {}) },
+        detail: {
+          score: this.score,
+          missed,
+          ...(this.duel ? { duel: this.points } : {}),
+          ...(this.sprint && this.score >= SPRINT_GOAL ? { time: this.spent / 1000 } : {}),
+        },
         bubbles: true,
         composed: true,
       }),
@@ -263,7 +288,7 @@ export class LockLearnGameBoard extends LitElement {
   }
 
   private locale(): UiLanguage {
-    return languageFallback(this.hass?.locale?.language ?? this.hass?.language ?? "en");
+    return interfaceLanguage(this.hass);
   }
 
   private readonly t: Translate = (key, values) =>
@@ -272,6 +297,20 @@ export class LockLearnGameBoard extends LitElement {
   private get timed(): boolean {
     return this.pace === "timed" && !this.duel;
   }
+
+  private get sprint(): boolean {
+    return this.pace === "sprint" && !this.duel;
+  }
+
+  /** The running time, drawn frame by frame while a question is open. */
+  private readonly runClock = (): void => {
+    if (this.outcome !== undefined) return;
+    if (this.clock !== null) {
+      const elapsed = this.spent + performance.now() - this.askedAt;
+      this.clock.textContent = formatTime(elapsed / 1000, this.locale());
+    }
+    this.frame = requestAnimationFrame(this.runClock);
+  };
 
   private ask(): void {
     this.outcome = undefined;
@@ -295,6 +334,11 @@ export class LockLearnGameBoard extends LitElement {
     } else {
       this.asked = nextItem(this.items, this.misses, previous);
       void this.updateComplete.then(() => this.field?.focus());
+    }
+    this.askedAt = performance.now();
+    if (this.sprint) {
+      cancelAnimationFrame(this.frame);
+      this.frame = requestAnimationFrame(this.runClock);
     }
     this.startTimer();
   }
@@ -323,6 +367,7 @@ export class LockLearnGameBoard extends LitElement {
     const asked = this.asked;
     if (asked === undefined || this.outcome !== undefined) return;
     clearTimeout(this.timer);
+    this.spent += performance.now() - this.askedAt + (right ? 0 : SPRINT_PENALTY * 1000);
     this.outcome = { right, chosen, player };
     if (right) {
       this.score += 1;
@@ -339,15 +384,20 @@ export class LockLearnGameBoard extends LitElement {
     }
     this.timer = setTimeout(
       () => {
-        if (this.game === "karuta" && (right || this.duel || this.timed)) {
+        if (this.game === "karuta" && (right || this.duel || this.pace !== "calm")) {
           this.choices = this.choices.map((item) => (item?.id === asked.id ? null : item));
         }
-        const over = this.timed && this.lights === 0;
+        const over =
+          (this.timed && this.lights === 0) || (this.sprint && this.score >= SPRINT_GOAL);
         const matDone = this.duel && this.choices.every((item) => item === null);
         if (over || matDone) this.end();
         else this.ask();
       },
-      right ? RIGHT_PAUSE_MS : WRONG_PAUSE_MS,
+      right
+        ? RIGHT_PAUSE_MS
+        : this.pace === "calm" || this.duel
+          ? WRONG_PAUSE_MS
+          : FAST_WRONG_PAUSE_MS,
     );
   }
 
@@ -358,15 +408,17 @@ export class LockLearnGameBoard extends LitElement {
     return html`<div class="stack ${this.duel ? "duel" : ""}">
       ${this.duel
         ? html`<div class="flipped">${this.renderSide(asked, 1)}</div>
+            <div class="flipped" aria-hidden="true">${this.renderCall(asked)}</div>
             ${this.renderCall(asked)} ${this.renderSide(asked, 0)}
             <div class="actions">
               <ll-button variant="quiet" @click=${() => this.end()}>${this.t("play.stop")}</ll-button>
             </div>`
         : html`<div class="top">
               <span class="score" role="status" aria-label=${this.t("play.score", { n: this.score })}
-                >${this.score}</span
+                >${this.sprint ? `${this.score} / ${SPRINT_GOAL}` : this.score}</span
               >
               ${this.timed ? this.renderLights() : nothing}
+              ${this.sprint ? html`<span class="clock" aria-hidden="true"></span>` : nothing}
               <ll-button variant="quiet" @click=${() => this.end()}>${this.t("play.stop")}</ll-button>
             </div>
             ${this.timed

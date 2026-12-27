@@ -563,6 +563,8 @@ export const CATALOG = {
     "play.emptyBody": "The games use the cards you have already met. Learn a few, then come back.",
     "play.pace": "Pace",
     "play.timed": "Quick, against the clock",
+    "play.sprint": "Sprint, 20 right answers",
+    "play.bestTime": "Best time: {time}",
     "play.calm": "Calm, no clock",
     "play.neverCounts": "Games are practice: they never change your reviews. Records stay on this device.",
     "play.needsMore": "Meet a few more cards to unlock this game.",
@@ -1359,6 +1361,8 @@ export const CATALOG = {
     "play.emptyBody": "Les jeux utilisent les cartes que vous avez déjà vues. Apprenez-en quelques-unes, puis revenez.",
     "play.pace": "Rythme",
     "play.timed": "Vif, contre la montre",
+    "play.sprint": "Sprint, 20 bonnes réponses",
+    "play.bestTime": "Meilleur temps : {time}",
     "play.calm": "Tranquille, sans chrono",
     "play.neverCounts": "Les jeux sont un entraînement : ils ne changent jamais vos révisions. Les records restent sur cet appareil.",
     "play.needsMore": "Découvrez encore quelques cartes pour débloquer ce jeu.",
@@ -1608,6 +1612,16 @@ export function languageFallback(locale: string): UiLanguage {
     return base as UiLanguage;
   }
   return "en";
+}
+
+/** The language of Home Assistant, or of the browser when it is not known yet. */
+export function interfaceLanguage(hass?: {
+  language?: string;
+  locale?: { language?: string };
+}): UiLanguage {
+  return languageFallback(
+    hass?.locale?.language ?? hass?.language ?? globalThis.navigator?.language ?? "en",
+  );
 }
 
 export function translate(language: UiLanguage, key: TranslationKey): string {

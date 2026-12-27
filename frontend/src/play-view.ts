@@ -7,6 +7,7 @@ import type { GameOverDetail } from "./game-board";
 import {
   GAMES,
   MINIMUM_ITEMS,
+  formatTime,
   gameItems,
   pickDistinct,
   twinPairs,
@@ -14,7 +15,7 @@ import {
   type GameName,
   type Pace,
 } from "./games-model";
-import { languageFallback, translate, type UiLanguage } from "./i18n";
+import { interfaceLanguage, translate, type UiLanguage } from "./i18n";
 import {
   practiceDeck,
   type DashboardResponse,
@@ -49,7 +50,7 @@ export class LockLearnPlayView extends LitElement {
   @state() private items?: GameItem[];
   @state() private pace: Pace = "timed";
   @state() private run?: Run;
-  @state() private result?: GameOverDetail & { best: number; record: boolean };
+  @state() private result?: GameOverDetail & { best?: string; record: boolean };
   @state() private errorMessage = "";
 
   private generation = 0;
@@ -153,13 +154,15 @@ export class LockLearnPlayView extends LitElement {
   }
 
   /** A record is a small pleasure of this device: it is not learning data. */
-  private recordKey(game: GameName): string {
-    return `locklearn:game-record:${this.profile?.profile_id ?? ""}:${this.trackId}:${game}`;
+  private recordKey(game: GameName, pace: Pace): string {
+    const base = `locklearn:game-record:${this.profile?.profile_id ?? ""}:${this.trackId}:${game}`;
+    return pace === "sprint" ? `${base}:time` : base;
   }
 
-  private best(game: GameName): number {
+  /** The best score, or the best time of a sprint in seconds; 0 without one. */
+  private best(game: GameName, pace: Pace): number {
     try {
-      return Number(globalThis.localStorage?.getItem(this.recordKey(game)) ?? 0) || 0;
+      return Number(globalThis.localStorage?.getItem(this.recordKey(game, pace)) ?? 0) || 0;
     } catch {
       return 0;
     }
@@ -168,24 +171,37 @@ export class LockLearnPlayView extends LitElement {
   private finish(event: CustomEvent<GameOverDetail>): void {
     const run = this.run;
     if (run === undefined) return;
-    const { score } = event.detail;
-    const counts = this.pace === "timed" && !run.duel;
-    const before = this.best(run.game);
-    const record = counts && score > before;
+    const { score, time } = event.detail;
+    // A sprint stopped before its goal has no time to compare.
+    const value = run.duel || this.pace === "calm" ? undefined : this.pace === "sprint" ? time : score;
+    const before = this.best(run.game, this.pace);
+    const record =
+      value !== undefined &&
+      value > 0 &&
+      (before === 0 || (this.pace === "sprint" ? value < before : value > before));
     if (record) {
       try {
-        globalThis.localStorage?.setItem(this.recordKey(run.game), String(score));
+        globalThis.localStorage?.setItem(this.recordKey(run.game, this.pace), String(value));
       } catch {
         // Private browsing: the record lasts for this run only.
       }
     }
-    this.result = { ...event.detail, record, best: counts ? Math.max(score, before) : 0 };
+    const best = record ? value : before;
+    this.result = {
+      ...event.detail,
+      record,
+      best: run.duel || this.pace === "calm" || best === 0 ? undefined : this.bestText(this.pace, best),
+    };
+  }
+
+  private bestText(pace: Pace, value: number): string {
+    return pace === "sprint"
+      ? this.t("play.bestTime", { time: formatTime(value, this.locale()) })
+      : this.t("play.best", { n: value });
   }
 
   private locale(): UiLanguage {
-    return languageFallback(
-      this.hass?.locale?.language ?? this.hass?.language ?? globalThis.navigator?.language ?? "en",
-    );
+    return interfaceLanguage(this.hass);
   }
 
   private readonly t: Translate = (key, values) =>
@@ -255,6 +271,7 @@ export class LockLearnPlayView extends LitElement {
               legend: this.t("play.pace"),
               choices: [
                 { value: "timed", label: this.t("play.timed") },
+                { value: "sprint", label: this.t("play.sprint") },
                 { value: "calm", label: this.t("play.calm") },
               ],
               value: this.pace,
@@ -271,7 +288,10 @@ export class LockLearnPlayView extends LitElement {
   }
 
   private renderGame(game: GameName) {
-    const best = this.best(game);
+    const bests = (["timed", "sprint"] as const).flatMap((pace) => {
+      const value = this.best(game, pace);
+      return value === 0 ? [] : [this.bestText(pace, value)];
+    });
     const playable = this.playable(game);
     return html`<ll-card>
       <div class="game">
@@ -281,7 +301,7 @@ export class LockLearnPlayView extends LitElement {
           <p class="muted">
             ${this.t(playable ? `play.${game}.body` : "play.needsMore")}
           </p>
-          ${best === 0 ? nothing : html`<p class="muted">${this.t("play.best", { n: best })}</p>`}
+          ${bests.length === 0 ? nothing : html`<p class="muted">${bests.join(" · ")}</p>`}
         </div>
         <div class="actions">
           <ll-button
@@ -343,11 +363,15 @@ export class LockLearnPlayView extends LitElement {
               : this.t(result.record ? "play.record" : "play.over")}
           </h2>
           <p class="big">
-            ${result.duel === undefined ? result.score : `${result.duel[0]} – ${result.duel[1]}`}
+            ${result.duel !== undefined
+              ? `${result.duel[0]} – ${result.duel[1]}`
+              : result.time !== undefined
+                ? formatTime(result.time, this.locale())
+                : result.score}
           </p>
-          ${result.duel !== undefined || result.best === 0
+          ${result.best === undefined
             ? nothing
-            : html`<p class="muted center">${this.t("play.best", { n: result.best })}</p>`}
+            : html`<p class="muted center">${result.best}</p>`}
           <div class="actions">
             <ll-button variant="primary" @click=${() => this.start(run.game, run.duel)}
               >${this.t("play.again")}</ll-button

@@ -17,7 +17,7 @@ const SIGNS: Record<string, string> = {
 
 /** The sign that answers the reading on screen. */
 async function asked(page: Page): Promise<string> {
-  return SIGNS[(await board(page).locator(".call strong").innerText()).trim()];
+  return SIGNS[(await board(page).locator(".call strong").first().innerText()).trim()];
 }
 
 /** Waits for the pause after an answer to finish. */
@@ -77,6 +77,46 @@ test("Fast fingers accepts romaji and shows an unknown reading", async ({ page }
   await board(page).getByRole("button", { name: "Show me" }).click();
   await expect(board(page).locator(".lesson")).toContainText("=");
   await expect(board(page).getByRole("status")).toHaveText("1");
+});
+
+test("a sprint ends at twenty right answers and keeps the best time", async ({ page }) => {
+  test.setTimeout(45_000);
+  await play(page).getByText("Sprint, 20 right answers").click();
+  await play(page).getByRole("button", { name: "Play Twins" }).click();
+  await expect(board(page).locator(".clock")).toHaveText(/\d\.\d\u00a0s/);
+  for (let score = 1; score <= 20; score += 1) {
+    await nextQuestion(page);
+    await board(page).locator(".sign").getByText(await asked(page), { exact: true }).click();
+    if (score < 20) await expect(board(page).getByRole("status")).toHaveText(`${score} / 20`);
+  }
+  await expect(play(page).getByRole("heading", { name: "New record!" })).toBeVisible();
+  await expect(play(page).getByText(/^Best time: \d/)).toBeVisible();
+  await play(page).getByRole("button", { name: "Other games" }).click();
+  await expect(play(page).getByText(/^Best time: \d/)).toBeVisible();
+});
+
+test("the called reading faces both players of a duel", async ({ page }) => {
+  await play(page).getByRole("button", { name: "Two players" }).click();
+  await expect(board(page).locator(".call strong")).toHaveCount(2);
+  await expect(board(page).locator(".flipped .call strong")).toHaveText(
+    await board(page).locator(":not(.flipped) > .call strong").innerText(),
+  );
+});
+
+test.describe("on a touch screen", () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
+
+  test("no card stays marked after a mistake", async ({ page }) => {
+    await play(page).getByText("Calm, no clock").click();
+    await play(page).getByRole("button", { name: "Play Karuta" }).click();
+    const cards = board(page).locator(".sign");
+    await cards.filter({ hasNotText: await asked(page) }).first().tap();
+    await expect(board(page).locator(".sign.bad")).toHaveCount(1);
+    await nextQuestion(page);
+    await page.waitForTimeout(400);
+    const borders = await cards.evaluateAll((all) => all.map((card) => getComputedStyle(card).borderColor));
+    expect(new Set(borders).size).toBe(1);
+  });
 });
 
 test("a Karuta duel gives the point of a wrong card to the other player", async ({ page }) => {

@@ -3,7 +3,7 @@ import { property, state } from "lit/decorators.js";
 
 import "./bar-chart";
 import "./design-system";
-import { languageFallback, translate, type TranslationKey, type UiLanguage } from "./i18n";
+import { interfaceLanguage, translate, type TranslationKey, type UiLanguage } from "./i18n";
 import {
   createCardAnnotation,
   getStats,
@@ -236,9 +236,7 @@ export class LockLearnStatsView extends LitElement {
   }
 
   private locale(): UiLanguage {
-    return languageFallback(
-      this.hass?.locale?.language ?? this.hass?.language ?? globalThis.navigator?.language ?? "en",
-    );
+    return interfaceLanguage(this.hass);
   }
 
   private readonly t = (

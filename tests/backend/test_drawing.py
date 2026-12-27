@@ -27,6 +27,7 @@ from custom_components.locklearn.core.drawing import (
     evaluate_stroke,
     tolerance_profile,
 )
+from custom_components.locklearn.core.strokes import StrokeLibrary
 
 FIXTURE = Path(__file__).resolve().parents[1] / "fixtures" / "kanjivg" / "stroke_models.json"
 Drawing = list[list[Point]]
@@ -491,6 +492,64 @@ def test_a_visibly_loose_tracing_is_not_graded_a() -> None:
     assert DefectKind.WRONG_SHAPE in {
         defect.kind for defect in result.defects if defect.drawn_index == 2
     }
+
+
+# Copy of a drawing of そ made by the maintainer with a finger over the guide on a
+# phone (field trial of 2026-12-27). It follows the model closely, and was graded B
+# for its shape by the first version of the evaluator.
+CAREFUL_TRACING_OF_SO: list[Point] = [
+    (0.341, 0.2),
+    (0.406, 0.195),
+    (0.496, 0.171),
+    (0.574, 0.145),
+    (0.625, 0.136),
+    (0.647, 0.16),
+    (0.625, 0.195),
+    (0.561, 0.251),
+    (0.47, 0.335),
+    (0.393, 0.406),
+    (0.315, 0.468),
+    (0.257, 0.516),
+    (0.235, 0.544),
+    (0.276, 0.539),
+    (0.38, 0.503),
+    (0.496, 0.477),
+    (0.612, 0.451),
+    (0.716, 0.432),
+    (0.8, 0.42),
+    (0.69, 0.451),
+    (0.587, 0.496),
+    (0.522, 0.535),
+    (0.477, 0.587),
+    (0.453, 0.658),
+    (0.464, 0.729),
+    (0.496, 0.78),
+    (0.535, 0.813),
+    (0.593, 0.832),
+    (0.645, 0.833),
+    (0.716, 0.823),
+]
+
+
+def test_a_careful_tracing_of_a_long_stroke_with_corners_gets_grade_a() -> None:
+    model = StrokeLibrary.load().model("そ")
+
+    result = evaluate_character(model, [CAREFUL_TRACING_OF_SO], guided=True)
+
+    assert result.defects == ()
+    assert result.grade is Grade.A
+
+
+def test_every_shipped_kana_can_be_traced_without_defect() -> None:
+    library = StrokeLibrary.load()
+    kana = [chr(code) for code in (*range(0x3041, 0x3097), *range(0x30A1, 0x30FB))]
+    for character in kana:
+        if character not in library:
+            continue
+        model = library.model(character)
+        drawing = _jitter(_trace(model), 0.008)
+        result = evaluate_character(model, drawing, guided=True)
+        assert result.grade is Grade.A, (character, result.defects)
 
 
 def test_a_loose_stroke_is_still_accepted_step_by_step_with_a_remark() -> None:

@@ -19,7 +19,7 @@ import {
   setExamPaused,
   startExam,
 } from "./protocol";
-import { languageFallback, translate, type UiLanguage } from "./i18n";
+import { interfaceLanguage, translate, type UiLanguage } from "./i18n";
 import { quizInstruction } from "./quiz-model";
 import {
   contentText,
@@ -204,9 +204,7 @@ export class LockLearnExamView extends LitElement {
   }
 
   private locale(): UiLanguage {
-    return languageFallback(
-      this.hass?.locale?.language ?? this.hass?.language ?? globalThis.navigator?.language ?? "en",
-    );
+    return interfaceLanguage(this.hass);
   }
 
   private readonly t: Translate = (key, values) =>

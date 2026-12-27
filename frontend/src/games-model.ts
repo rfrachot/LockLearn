@@ -9,9 +9,13 @@ import type { PracticeCard, PracticeText } from "./protocol";
 
 export const GAMES = ["karuta", "twins", "typing"] as const;
 export type GameName = (typeof GAMES)[number];
-export type Pace = "timed" | "calm";
+/** Against the clock, as fast as possible to a set number of answers, or neither. */
+export type Pace = "timed" | "sprint" | "calm";
 
 export const LIGHTS = 3;
+/** Right answers that end a sprint, and the seconds a mistake adds to its time. */
+export const SPRINT_GOAL = 20;
+export const SPRINT_PENALTY = 3;
 
 /** One thing to know: a sign and what it says. */
 export interface GameItem {
@@ -124,9 +128,22 @@ export function typedMatches(typed: string, item: GameItem): boolean {
 
 /** Seconds for one answer: a little less every five right answers, never too few. */
 export function secondsFor(game: GameName, score: number, child: boolean): number {
-  const [start, floor] = { karuta: [9, 3], twins: [6, 2.5], typing: [10, 4] }[game];
-  const seconds = Math.max(floor, start * 0.92 ** Math.floor(score / 5));
+  const [start, floor] = { karuta: [7, 2], twins: [4.5, 1.5], typing: [8, 3] }[game];
+  const seconds = Math.max(floor, start * 0.9 ** Math.floor(score / 5));
   return child ? seconds * 1.5 : seconds;
+}
+
+/** A time to beat, such as "42,3 s" or "1:05,3". */
+export function formatTime(seconds: number, language: string): string {
+  const tenths = Math.round(seconds * 10);
+  const minutes = Math.floor(tenths / 600);
+  const rest = (tenths - minutes * 600) / 10;
+  const text = new Intl.NumberFormat(language, {
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1,
+    minimumIntegerDigits: minutes > 0 ? 2 : 1,
+  }).format(rest);
+  return minutes > 0 ? `${minutes}:${text}` : `${text}\u00a0s`;
 }
 
 /** What is asked next: the items missed come back sooner than the others. */

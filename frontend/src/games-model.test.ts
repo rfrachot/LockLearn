@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   gameItems,
+  formatTime,
   nextItem,
   pickDistinct,
   secondsFor,
@@ -84,9 +85,15 @@ describe("typing", () => {
 
 describe("rhythm", () => {
   it("gets faster down to a floor, and leaves children more time", () => {
-    expect(secondsFor("twins", 0, false)).toBe(6);
-    expect(secondsFor("twins", 500, false)).toBe(2.5);
-    expect(secondsFor("twins", 0, true)).toBe(9);
+    expect(secondsFor("twins", 0, false)).toBe(4.5);
+    expect(secondsFor("twins", 500, false)).toBe(1.5);
+    expect(secondsFor("twins", 0, true)).toBe(6.75);
+  });
+
+  it("writes a time to beat in the language of the reader", () => {
+    expect(formatTime(42.34, "fr")).toBe("42,3\u00a0s");
+    expect(formatTime(65.3, "en")).toBe("1:05.3");
+    expect(formatTime(59.96, "en")).toBe("1:00.0");
   });
 
   it("brings missed items back sooner, never twice in a row", () => {
