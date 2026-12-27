@@ -3,8 +3,7 @@
 - **Date:** 2026-12-27. **Scope:** UX-R.9, ADR-0060.
 - **Author:** written with AI assistance, by the author of the code. It is not an
   independent review.
-- **Status:** awaiting the maintainer's decision. The standalone app must not be
-  released before it.
+- **Status:** accepted by the maintainer on 2026-12-27.
 
 ## What is stored
 
@@ -45,7 +44,8 @@ components. No dataset text reaches a style.
   there or is removed.
 - Behaviour behind the maintainer's remote access.
 
-## Decision to take
+## Decision
 
-Accept "Stay signed in" as an explicit choice, off by default, with the shared-origin
-risk above; or remove it, and sign in at each opening. **Maintainer:** pending.
+"Stay signed in" is kept as an explicit choice, off by default, with the shared-origin
+risk above. **Maintainer:** accepted on 2026-12-27. The alternative was to remove it and
+sign in at each opening.

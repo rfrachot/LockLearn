@@ -4,8 +4,8 @@
 
 Accepted by the maintainer on 2026-12-26 for the principle (panel and
 installable standalone app, one engine, one code base). Written on 2026-12-27
-with AI assistance. The token-storage rules are **proposed**: they must pass a
-recorded security review (UX-R.9) before the standalone entry is released.
+with AI assistance. The token-storage rules were accepted by the maintainer on
+2026-12-27, after the recorded review `docs/security/standalone-token-storage.md`.
 
 Normative source: `SPEC_V1.md` §0.3. Study and harness check:
 `docs/ux/redesign/03-integration.md`.

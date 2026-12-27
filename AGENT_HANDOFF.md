@@ -22,8 +22,9 @@ Earlier mission logs are in the Git history of this file (up to `2a105509`).
   questionnaire.
 - UX-R.9 (standalone app) is on `feat/ux-r9-standalone` (draft #43). **Do not merge it on green CI
   alone**: ADR-0060 asks first for the device checks (table at the end of
-  `docs/ux/redesign/03-integration.md`) and the maintainer's decision on
-  `docs/security/standalone-token-storage.md`. The maintainer runs the checks.
+  `docs/ux/redesign/03-integration.md`), run by the maintainer; 3, 4, 5, 6 and 8 are
+  open. Token storage ("Stay signed in", off by default) was accepted on 2026-12-27.
+  The test instance runs `da617eb`.
 - A development signing key, `locklearn-dev-2026-12`, was generated on 2026-12-27 at
   the maintainer's request, on their Windows PC, outside the repository. It is valid
   until 2027-06-27, serves local dataset builds only, and is not registered anywhere.

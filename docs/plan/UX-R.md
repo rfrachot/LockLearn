@@ -287,9 +287,9 @@ UX-R.7/8, not built yet.
       Written and tested on a fake Home Assistant; open until the device checks.
 
 ### Exit criteria
-- [ ] Security review of browser-side token storage is recorded.
-      Written in `docs/security/standalone-token-storage.md`; the maintainer's
-      decision is pending.
+- [x] Security review of browser-side token storage is recorded
+      (`docs/security/standalone-token-storage.md`), accepted by the maintainer on
+      2026-12-27.
 
 ## UX-R.10 — Card and kanji library
 
