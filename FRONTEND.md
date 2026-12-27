@@ -71,6 +71,8 @@ Only the object given as `hass` differs, behind `HomeAssistantLike` (`protocol.t
 - `locklearn-app.ts`: sign-in screen, then the panel. `ha-auth.ts` holds the tokens,
   `ha-connection.ts` the WebSocket. It opens when a command needs it, and never sends
   a command twice.
+- The service worker address has no `.js`: Cloudflare caches by extension for hours
+  and rewrites `Cache-Control`, seen on the real instance.
 - `service-worker.ts` keeps the app shell only (rules in `shell-cache.ts`). It must
   export nothing. A new release waits until the user agrees to reload.
 - `router.ts` keeps routes under the entry point that is open.

@@ -73,7 +73,7 @@ async function handle(
   const asset = (name: string) => `/locklearn_static/${name}?v=${release}`;
   const assets = ["locklearn-app.js", "locklearn-panel.js", "app.css"].map(asset);
   const path = url.pathname.slice("/locklearn_app/".length);
-  if (path === "sw.js") {
+  if (path === "service-worker") {
     const shell = {
       version: release,
       page: "/locklearn_app/",

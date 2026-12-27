@@ -106,7 +106,9 @@ class StandaloneAppView(HomeAssistantView):
         if path is None:
             # The installed app covers `/locklearn_app/` only, with its slash.
             raise web.HTTPFound(f"{APP_URL_PATH}/")
-        if path == "sw.js":
+        # No `.js` in this address: a CDN in front of Home Assistant (Cloudflare) caches
+        # by extension for hours, whatever the headers say, and would hide a release.
+        if path == "service-worker":
             return self._document(self._shell.service_worker, "text/javascript")
         if path == "manifest.webmanifest":
             return self._document(self._shell.manifest, "application/manifest+json")

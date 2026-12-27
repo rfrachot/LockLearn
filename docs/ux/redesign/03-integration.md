@@ -128,4 +128,11 @@ sur Android et n'a pas de cache.
 | 7 | Application mobile Home Assistant | Ouvrir LockLearn par le menu | Le panneau fonctionne comme avant |
 | 8 | Ordinateur | Après la première connexion, outils du navigateur, « Cache Storage » | Aucune adresse contenant `?code=` |
 
-Résultats : à remplir.
+Résultats :
+
+- 2026-12-27, instance réelle (Home Assistant 2026.12.2), par le navigateur de test,
+  en `https://` à travers Cloudflare et sans se connecter : la page s'ouvre, le cache
+  est créé, Chrome ne signale aucun obstacle à l'installation et la page de connexion
+  de Home Assistant accepte l'adresse. Défaut trouvé et corrigé : Cloudflare gardait
+  `sw.js` en cache 4 heures ; l'adresse n'a plus d'extension.
+- Points 1 à 8 : à remplir.

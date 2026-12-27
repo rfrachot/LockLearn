@@ -117,7 +117,7 @@ export class LockLearnApp extends LitElement {
     globalThis.document.documentElement.lang = this.language();
     globalThis.addEventListener("pagehide", this.revokeTemporarySession);
     // Before the sign-in, so that the page is under this worker when it returns.
-    watchForUpdates(`${APP_BASE}/sw.js`, `${APP_BASE}/`, (activate) => {
+    watchForUpdates(`${APP_BASE}/service-worker`, `${APP_BASE}/`, (activate) => {
       this.activateUpdate = activate;
     }).catch(() => undefined);
     void this.start();

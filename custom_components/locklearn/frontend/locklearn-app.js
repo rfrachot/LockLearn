@@ -247,8 +247,8 @@ let A = class extends HTMLElement {
   }
 };
 A.elementStyles = [], A.shadowRootOptions = { mode: "open" }, A[T("elementProperties")] = /* @__PURE__ */ new Map(), A[T("finalized")] = /* @__PURE__ */ new Map(), Ue?.({ ReactiveElement: A }), (L.reactiveElementVersions ??= []).push("2.1.2");
-const F = globalThis, ie = (n) => n, M = F.trustedTypes, ne = M ? M.createPolicy("lit-html", { createHTML: (n) => n }) : void 0, ve = "$lit$", m = `lit$${Math.random().toFixed(9).slice(2)}$`, _e = "?" + m, Ie = `<${_e}>`, _ = document, P = () => _.createComment(""), C = (n) => n === null || typeof n != "object" && typeof n != "function", J = Array.isArray, He = (n) => J(n) || typeof n?.[Symbol.iterator] == "function", D = `[ 	
-\f\r]`, E = /<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g, re = /-->/g, oe = />/g, $ = RegExp(`>|${D}(?:([^\\s"'>=/]+)(${D}*=${D}*(?:[^ 	
+const F = globalThis, ie = (n) => n, M = F.trustedTypes, ne = M ? M.createPolicy("lit-html", { createHTML: (n) => n }) : void 0, ve = "$lit$", m = `lit$${Math.random().toFixed(9).slice(2)}$`, _e = "?" + m, Ie = `<${_e}>`, _ = document, P = () => _.createComment(""), C = (n) => n === null || typeof n != "object" && typeof n != "function", J = Array.isArray, He = (n) => J(n) || typeof n?.[Symbol.iterator] == "function", j = `[ 	
+\f\r]`, E = /<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g, re = /-->/g, oe = />/g, $ = RegExp(`>|${j}(?:([^\\s"'>=/]+)(${j}*=${j}*(?:[^ 	
 \f\r"'\`<>=]|("|')|))|$)`, "g"), ae = /'/g, ce = /"/g, be = /^(?:script|style|textarea|title)$/i, Re = (n) => (e, ...t) => ({ _$litType$: n, strings: e, values: t }), k = Re(1), w = /* @__PURE__ */ Symbol.for("lit-noChange"), h = /* @__PURE__ */ Symbol.for("lit-nothing"), le = /* @__PURE__ */ new WeakMap(), v = _.createTreeWalker(_, 129);
 function Ae(n, e) {
   if (!J(n) || !n.hasOwnProperty("raw")) throw Error("invalid template strings array");
@@ -280,7 +280,7 @@ class O {
       if (i.nodeType === 1) {
         if (i.hasAttributes()) for (const l of i.getAttributeNames()) if (l.endsWith(ve)) {
           const f = u[o++], g = i.getAttribute(l).split(m), I = /([.?@])?(.*)/.exec(f);
-          a.push({ type: 1, index: r, name: I[2], strings: g, ctor: I[1] === "." ? Ne : I[1] === "?" ? ze : I[1] === "@" ? je : N }), i.removeAttribute(l);
+          a.push({ type: 1, index: r, name: I[2], strings: g, ctor: I[1] === "." ? Ne : I[1] === "?" ? ze : I[1] === "@" ? De : N }), i.removeAttribute(l);
         } else l.startsWith(m) && (a.push({ type: 6, index: r }), i.removeAttribute(l));
         if (be.test(i.tagName)) {
           const l = i.textContent.split(m), f = l.length - 1;
@@ -326,7 +326,7 @@ class Le {
     for (; a !== void 0; ) {
       if (o === a.index) {
         let d;
-        a.type === 2 ? d = new U(r, r.nextSibling, this, e) : a.type === 1 ? d = new a.ctor(r, a.name, a.strings, this, e) : a.type === 6 && (d = new De(r, this, e)), this._$AV.push(d), a = s[++c];
+        a.type === 2 ? d = new U(r, r.nextSibling, this, e) : a.type === 1 ? d = new a.ctor(r, a.name, a.strings, this, e) : a.type === 6 && (d = new je(r, this, e)), this._$AV.push(d), a = s[++c];
       }
       o !== a?.index && (r = v.nextNode(), o++);
     }
@@ -437,7 +437,7 @@ class ze extends N {
     this.element.toggleAttribute(this.name, !!e && e !== h);
   }
 }
-class je extends N {
+class De extends N {
   constructor(e, t, s, i, r) {
     super(e, t, s, i, r), this.type = 5;
   }
@@ -450,7 +450,7 @@ class je extends N {
     typeof this._$AH == "function" ? this._$AH.call(this.options?.host ?? this.element, e) : this._$AH.handleEvent(e);
   }
 }
-class De {
+class je {
   constructor(e, t, s) {
     this.element = e, this.type = 6, this._$AN = void 0, this._$AM = t, this.options = s;
   }
@@ -964,7 +964,7 @@ const ft = $e`
     }
   }
 `;
-var gt = Object.defineProperty, j = (n, e, t, s) => {
+var gt = Object.defineProperty, D = (n, e, t, s) => {
   for (var i = void 0, r = n.length - 1, o; r >= 0; r--)
     (o = n[r]) && (i = o(e, t, i) || i);
   return i && gt(e, t, i), i;
@@ -990,7 +990,7 @@ const X = class X extends x {
     };
   }
   connectedCallback() {
-    super.connectedCallback(), de(this, he()), globalThis.document.documentElement.lang = this.language(), globalThis.addEventListener("pagehide", this.revokeTemporarySession), Ze(`${q}/sw.js`, `${q}/`, (e) => {
+    super.connectedCallback(), de(this, he()), globalThis.document.documentElement.lang = this.language(), globalThis.addEventListener("pagehide", this.revokeTemporarySession), Ze(`${q}/service-worker`, `${q}/`, (e) => {
       this.activateUpdate = e;
     }).catch(() => {
     }), this.start();
@@ -1156,16 +1156,16 @@ X.styles = $e`
     }
   `;
 let b = X;
-j([
+D([
   z()
 ], b.prototype, "status");
-j([
+D([
   z()
 ], b.prototype, "notice");
-j([
+D([
   z()
 ], b.prototype, "connection");
-j([
+D([
   z()
 ], b.prototype, "activateUpdate");
 async function mt(n) {

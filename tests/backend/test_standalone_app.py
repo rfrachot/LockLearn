@@ -50,7 +50,7 @@ async def test_app_documents_are_served_without_long_cache(
         ("", "text/html"),
         ("stats", "text/html"),
         ("manifest.webmanifest", "application/manifest+json"),
-        ("sw.js", "text/javascript"),
+        ("service-worker", "text/javascript"),
     ):
         response = await client.get(f"/locklearn_app/{path}")
         assert response.status == 200, path
