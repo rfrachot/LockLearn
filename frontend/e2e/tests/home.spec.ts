@@ -78,3 +78,21 @@ test("a child gets one simple choice, without the list of Tracks", async ({ page
   await expect(home(page).getByRole("button", { name: "Let’s go" })).toBeVisible();
   await expect(home(page).getByRole("heading", { name: "Your Tracks" })).toHaveCount(0);
 });
+
+test("Home offers the games only when the Profile asked for them", async ({ page }) => {
+  await expect(home(page).getByRole("heading", { name: "A quick game?" })).toHaveCount(0);
+  await page.evaluate(() => {
+    const view = document
+      .querySelector("locklearn-panel")!
+      .shadowRoot!.querySelector("locklearn-home-view") as HTMLElement & {
+      profile: { settings?: Record<string, unknown> };
+    };
+    view.profile = {
+      ...view.profile,
+      settings: { ...view.profile.settings, learning_preferences: { games_on_home: "featured" } },
+    };
+  });
+  await expect(home(page).getByRole("heading", { name: "A quick game?" })).toBeVisible();
+  await home(page).getByRole("button", { name: "Play" }).click();
+  await expect(page.locator("locklearn-play-view")).toBeVisible();
+});

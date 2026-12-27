@@ -262,8 +262,8 @@ test("the phone layout keeps five destinations at the bottom", async ({ page }) 
     })
     .toBe(844);
   await openMain(page, "Play");
-  await page.getByRole("button", { name: "Go to Review" }).click();
-  await expect(page.getByRole("button", { name: "Start quiz" })).toBeVisible();
+  await page.getByRole("button", { name: "Go to Writing" }).click();
+  await expect(page.locator("locklearn-draw-view")).toBeVisible();
 });
 
 test("an unsaved form is still protected from the Manage menu", async ({ page }) => {

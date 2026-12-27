@@ -7,6 +7,7 @@ import "./learn-view";
 import "./quiz-view";
 import "./draw-view";
 import "./exam-view";
+import "./play-view";
 import "./management-view";
 import "./dataset-view";
 import "./stats-view";
@@ -937,7 +938,13 @@ export class LockLearnPanel extends LitElement {
                         @locklearn-dirty-state-changed=${this.handleManagementDirty}
                         @locklearn-open-learning=${() => this.selectRoute("learning")}
                       ></locklearn-management-view>`
-                    : this.renderPlay()}
+                    : html`<locklearn-play-view
+                        .hass=${this.hass}
+                        .profile=${this.profiles.find(
+                          (profile) => profile.profile_id === this.selectedProfileId,
+                        )}
+                        .dashboard=${this.dashboard}
+                      ></locklearn-play-view>`}
         </main>
         ${this.wide || this.sessionActive ? nothing : navigation}
         ${this.renderManageSheet()}
@@ -1079,19 +1086,6 @@ export class LockLearnPanel extends LitElement {
     </ll-sheet>`;
   }
 
-  /** The games come with UX-R.11; until then this screen leads somewhere useful. */
-  private renderPlay() {
-    return html`<section class="page">
-      <h1>${this.t("nav.play")}</h1>
-      <p>${this.t("play.body")}</p>
-      <div class="play-actions">
-        <ll-button variant="primary" @click=${() => this.selectRoute("learn")}>
-          ${this.t("play.learn")}
-        </ll-button>
-        <ll-button @click=${() => this.selectRoute("quiz")}>${this.t("play.review")}</ll-button>
-      </div>
-    </section>`;
-  }
 }
 
 function showHardReloadOverlay(
