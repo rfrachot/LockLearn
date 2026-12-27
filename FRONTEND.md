@@ -49,6 +49,11 @@ series, one tab stop, arrow keys between days, and the chosen day written below.
 Card state colours are the `--ll-srs-*` tokens, in a fixed order; text never uses
 them. The harness has `?progress=empty` and `?progress=large` data sets.
 
+Management screens and Sources share `manage-ui.ts`. Their buttons are native because
+a shadow root button cannot submit a form. `tuning-model.ts` turns stored weights and
+priorities into words; it sends the weights only when one changed, for all content
+types, because a missing type counts zero.
+
 "My learning" (`orientation-view.ts`, route `learning`) shows the questions that the
 backend sends and explains the settings it returns. The mapping is in the backend
 only (`core/orientation.py`, ADR-0062); the frontend owns the wording. A new

@@ -14,8 +14,8 @@ Earlier mission logs are in the Git history of this file (up to `2a105509`).
   rewrite and must stay local.
 - UX-R.1 (design system, #36), UX-R.2 (app shell, #37) and UX-R.2b (learning
   orientation, #38) and UX-R.3 (home, #39) are merged. UX-R.4 (Learn, Quiz and
-  Exam, #40) is merged. UX-R.5 (Progress) is on `feat/ux-r5-progress`, merged once
-  its CI is green. None has been tried on a real Home Assistant; check there that the
+  Exam, #40) is merged. UX-R.5 (Progress, #41) is merged. UX-R.6
+  (management) is on `feat/ux-r6-management`, merged once its CI is green. None has been tried on a real Home Assistant; check there that the
   menu button opens the sidebar and that reminders arrive after the questionnaire.
 - The maintainer accepted on 2026-12-27 the longer questionnaire (six to eight
   questions) as a first version. Values marked † in ADR-0062 were chosen during
@@ -132,8 +132,9 @@ The next session starts without the earlier conversations: this file,
 `AGENTS.md`, `PROJECT.md` and `docs/plan/UX-R.md` are the starting point. The
 maintainer's scope decisions are recorded in `docs/ux/redesign/README.md`.
 
-1. Once UX-R.5 is merged, start UX-R.6 (management), then the following packages in
-   order, one merged change each. UX-R.13 (content) may run in parallel.
+1. Once UX-R.6 is merged: UX-R.7 (stroke data) needs the dataset signing key, and
+   UX-R.8 needs UX-R.7. Without the key, continue with UX-R.9 (standalone app), then
+   the packages that do not need it, one merged change each. UX-R.13 (content) may run in parallel.
 
 Waiting on the maintainer: the dataset signing key, now two secrets created
 with `datasets/tools/generate_signing_key.py` (`DATA_UPDATES.md`, "Signing

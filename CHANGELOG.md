@@ -24,6 +24,9 @@ All notable changes will be documented here.
   verified accuracy apart from answers only seen, the state of all cards, the last
   14 days, then difficult and confused cards with their words. Secondary figures are
   folded.
+- Rebuild Profiles, Tracks, Packs, Sources & Licences and Settings with plain words.
+  "Fine tuning" replaces weights and priorities with "none, less, normal, more" and
+  "Main Track".
 - Add targeted review to Quiz: difficult cards, cards to work on or acquired cards,
   among those already due.
 - Add "My learning" (ADR-0062): a short questionnaire about wishes and habits, in
@@ -59,6 +62,10 @@ All notable changes will be documented here.
   daily limit for child Profiles. Nothing is implemented yet.
 
 ### Fixed
+- Saving a Track, even only its name, no longer removes sentences, conjugation and
+  culture from its sessions. In a Track saved before, set them back to "Normal" under
+  "Fine tuning".
+- Home now offers the Track with the highest priority first; it did the opposite.
 - Stop reloading statistics at every Home Assistant state change, and clear personal
   mnemonics from the screen when the Profile changes.
 - Show the real value in lists filled at run time (Profile, Track, languages, Pack,

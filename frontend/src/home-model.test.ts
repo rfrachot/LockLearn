@@ -68,8 +68,8 @@ describe("home action", () => {
   });
 
   it("puts due reviews before learning, whatever the Track priority", () => {
-    const first = track("first");
-    const second = track("second", { priority: 2 });
+    const first = track("first", { priority: 3 });
+    const second = track("second");
     const action = homeAction(dashboard(first, second), [
       ready(first, {}, { available_now: 10 }),
       ready(second, { available_now: 2 }, { available_now: 2 }),
@@ -78,8 +78,8 @@ describe("home action", () => {
   });
 
   it("follows the Track priority between equal actions", () => {
-    const main = track("main", { priority: 1 });
-    const other = track("other", { priority: 2 });
+    const main = track("main", { priority: 3 });
+    const other = track("other", { priority: 1 });
     const action = homeAction(dashboard(other, main), [
       ready(other, {}, { available_now: 10 }),
       ready(main, {}, { available_now: 1 }),

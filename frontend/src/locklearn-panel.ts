@@ -914,6 +914,7 @@ export class LockLearnPanel extends LitElement {
                         .route=${this.activeRoute as ManagementRoute}
                         @locklearn-refresh=${() => void this.refreshManagement()}
                         @locklearn-dirty-state-changed=${this.handleManagementDirty}
+                        @locklearn-open-learning=${() => this.selectRoute("learning")}
                       ></locklearn-management-view>`
                     : this.renderPlay()}
         </main>

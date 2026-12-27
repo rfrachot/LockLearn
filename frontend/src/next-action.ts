@@ -19,7 +19,8 @@ export function ranked(
 ): Array<{ track: DashboardTrack; availableNow: number }> {
   return candidates.sort(
     (left, right) =>
-      left.track.priority - right.track.priority ||
+      // A higher priority goes first (SPEC_V1 section 27, ADR-0038).
+      right.track.priority - left.track.priority ||
       right.availableNow - left.availableNow ||
       left.track.track_id.localeCompare(right.track.track_id),
   );

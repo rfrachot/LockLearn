@@ -1,8 +1,9 @@
-import { LitElement, css, html, nothing } from "lit";
+import { LitElement, html, nothing } from "lit";
 import { property, state } from "lit/decorators.js";
 
-import { interactiveAccessibilityStyles } from "./content-renderer";
-import { languageFallback, translate, type UiLanguage } from "./i18n";
+import { languageFallback, translate, type TranslationKey, type UiLanguage } from "./i18n";
+import { manageStyles } from "./manage-ui";
+import { labelled } from "./session-ui";
 import {
   installDataset,
   listDatasetAttributions,
@@ -35,6 +36,14 @@ export function formatDatasetBytes(value: number): string {
   return `${amount.toFixed(amount >= 10 ? 1 : 2)} ${units[index]}`;
 }
 
+const STATE_LABELS: Record<DatasetStatusRecord["state"], TranslationKey> = {
+  error: "datasets.stateError",
+  update_available: "datasets.stateUpdate",
+  installed: "datasets.stateInstalled",
+  available: "datasets.stateAvailable",
+  unknown: "datasets.stateUnknown",
+};
+
 export class LockLearnDatasetView extends LitElement {
   @property({ attribute: false }) hass?: HomeAssistantLike;
   @property({ type: Boolean }) admin = false;
@@ -48,43 +57,11 @@ export class LockLearnDatasetView extends LitElement {
     { items: DatasetAttributionRecord[]; cursor: string | null; expanded: boolean; loading: boolean }
   > = {};
 
-  static styles = css`
-    ${interactiveAccessibilityStyles}
-    :host, .stack, .grid, .card, .actions, button, a { box-sizing: border-box; min-width: 0; max-width: 100%; }
-    :host { display: block; }
-    .stack { display: grid; gap: 16px; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(300px,1fr)); gap: 14px; }
-    .card { padding: 18px; border: 1px solid var(--ll-line); border-radius: 12px;
-      background: var(--ll-surface); overflow-wrap: anywhere; }
-    .card h2, .card h3 { margin-top: 0; }
-    .meta, .muted { color: var(--ll-muted); }
-    .meta { font-size: .86rem; }
-    .notice, .error, .warning { padding: 12px; border-radius: 9px; background: var(--ll-raised); line-height: 1.45; }
-    .error, .warning { color: var(--ll-ko); }
-    dl { display: grid; grid-template-columns: minmax(150px,auto) 1fr; gap: 6px 12px; margin: 0; }
-    dt { color: var(--ll-muted); }
-    dd { margin: 0; }
-    .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-    button { min-height: 40px; padding: 8px 12px; border: 1px solid var(--ll-edge); border-radius: 8px;
-      color: var(--ll-text); background: var(--ll-raised); font: inherit; cursor: pointer; }
-    button.primary { border-color: var(--ll-lamp); color: var(--ll-on-lamp); background: var(--ll-lamp); }
-    button:disabled { cursor: not-allowed; opacity: .55; }
-    ul { padding-left: 20px; }
-    a { color: var(--ll-lamp-text); }
-    @media (max-width: 600px) {
-      .grid, dl { grid-template-columns: 1fr; }
-      .actions { flex-direction: column; align-items: stretch; }
-      button { width: 100%; }
-    }
-  `;
-
-  connectedCallback(): void {
-    super.connectedCallback();
-    void this.load();
-  }
+  static styles = manageStyles;
 
   protected updated(changed: Map<PropertyKey, unknown>): void {
-    if (changed.has("hass") && this.hass !== undefined) void this.load();
+    // Home Assistant replaces `hass` at every state change: only its arrival matters.
+    if (changed.has("hass") && changed.get("hass") === undefined) void this.load();
   }
 
   private locale(): UiLanguage {
@@ -95,6 +72,13 @@ export class LockLearnDatasetView extends LitElement {
 
   private t(key: Parameters<typeof translate>[1]): string {
     return translate(this.locale(), key);
+  }
+
+  private day(value: string | null): string {
+    const date = new Date(value ?? "");
+    return Number.isNaN(date.getTime())
+      ? "—"
+      : new Intl.DateTimeFormat(this.locale(), { dateStyle: "medium" }).format(date);
   }
 
   private async load(): Promise<void> {
@@ -213,7 +197,7 @@ export class LockLearnDatasetView extends LitElement {
   protected render() {
     return html`
       <section class="stack">
-        <div>
+        <div class="intro">
           <h1>${this.t("datasets.title")}</h1>
           <p class="muted">${this.t("datasets.intro")}</p>
           ${this.admin
@@ -241,20 +225,16 @@ export class LockLearnDatasetView extends LitElement {
     return html`
       <article class="card">
         <h2>${dataset.name}</h2>
-        <dl>
-          <dt>${this.t("datasets.state")}</dt><dd>${dataset.state}</dd>
-          <dt>${this.t("datasets.installedVersion")}</dt><dd>${dataset.installed_version ?? "—"}</dd>
-          <dt>${this.t("datasets.availableVersion")}</dt><dd>${dataset.available_version ?? "—"}</dd>
-          <dt>${this.t("datasets.sourceAge")}</dt>
-          <dd>${dataset.source_age_days === null ? "—" : `${dataset.source_age_days} ${this.t("datasets.days")}`}</dd>
-          <dt>${this.t("datasets.disk")}</dt><dd>${formatDatasetBytes(dataset.cache_bytes)}</dd>
-          <dt>${this.t("datasets.builtAt")}</dt><dd>${dataset.built_at_utc ?? "—"}</dd>
-        </dl>
+        <p class="muted">
+          ${this.t(STATE_LABELS[dataset.state])}${dataset.installed_version === null
+            ? nothing
+            : html` · ${dataset.installed_version}`}
+        </p>
         ${hasWarning
           ? html`<div class="warning" role="status">
               ${dataset.error ? html`<div>${dataset.error}</div>` : nothing}
               ${dataset.stale_sources.length > 0
-                ? html`<div>${this.t("datasets.stale")}: ${dataset.stale_sources.join(", ")}</div>`
+                ? html`<div>${labelled(this.t("datasets.stale"), this.locale())} ${dataset.stale_sources.join(", ")}</div>`
                 : nothing}
             </div>`
           : nothing}
@@ -271,10 +251,20 @@ export class LockLearnDatasetView extends LitElement {
               </button>
             </div>`
           : nothing}
+        <details>
+          <summary>${this.t("datasets.details")}</summary>
+          <dl class="section-body">
+            <dt>${this.t("datasets.availableVersion")}</dt><dd>${dataset.available_version ?? "—"}</dd>
+            <dt>${this.t("datasets.sourceAge")}</dt>
+            <dd>${dataset.source_age_days === null ? "—" : `${dataset.source_age_days} ${this.t("datasets.days")}`}</dd>
+            <dt>${this.t("datasets.disk")}</dt><dd>${formatDatasetBytes(dataset.cache_bytes)}</dd>
+            <dt>${this.t("datasets.builtAt")}</dt><dd>${this.day(dataset.built_at_utc)}</dd>
+          </dl>
+        </details>
         <h3>${this.t("datasets.sources")}</h3>
         ${dataset.sources.length === 0
           ? html`<p class="muted">${this.t("datasets.noSources")}</p>`
-          : html`<ul>${dataset.sources.map((source) => {
+          : html`<ul class="rows">${dataset.sources.map((source) => {
               const sourceUrl = safeExternalUrl(source.homepage);
               const key = this.attributionKey(dataset.dataset_id, source.source_id);
               const page = this.attributionPages[key];
@@ -283,7 +273,7 @@ export class LockLearnDatasetView extends LitElement {
                   <strong>${source.name}</strong> — ${source.provider}
                   <div class="meta">${source.attribution_template}</div>
                   <div class="meta">
-                    ${this.t("datasets.upstream")}: ${source.upstream_version}
+                    ${labelled(this.t("datasets.upstream"), this.locale())} ${source.upstream_version}
                     ${source.upstream_date ? html` · ${source.upstream_date}` : nothing}
                     · ${source.provenance_records} ${this.t("datasets.records")}
                     ${source.modified_records > 0 ? html` · ${source.modified_records} ${this.t("datasets.modified")}` : nothing}
@@ -309,7 +299,7 @@ export class LockLearnDatasetView extends LitElement {
                                 <strong>${this.t("datasets.individualAttributions")}</strong>
                                 ${page.loading && page.items.length === 0
                                   ? html`<p>${this.t("datasets.loading")}</p>`
-                                  : html`<ul>
+                                  : html`<ul class="rows">
                                       ${page.items.map((item) => html`
                                         <li>
                                           ${item.attribution_text}
@@ -343,7 +333,7 @@ export class LockLearnDatasetView extends LitElement {
         <h3>${this.t("datasets.licenses")}</h3>
         ${dataset.licenses.length === 0
           ? html`<p class="muted">${this.t("datasets.noLicenses")}</p>`
-          : html`<ul>${dataset.licenses.map((license) => html`
+          : html`<ul class="rows">${dataset.licenses.map((license) => html`
               <li>
                 <strong>${license.name}</strong>
                 <span class="meta">(${license.license_id} · ${license.license_scope})</span>

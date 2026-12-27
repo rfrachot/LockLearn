@@ -156,7 +156,7 @@ test("Discard restores saved Track details and plan values", async ({ page }) =>
   await name.fill("Unsaved name");
   await details.getByRole("button", { name: "Discard changes" }).click();
   await expect(name).toHaveValue("Japanese Core");
-  await expect(details.getByText("No unsaved changes")).toBeVisible();
+  await expect(details.getByRole("button", { name: "Save changes" })).toBeHidden();
 
   await page.locator("summary").filter({ hasText: "Learning pace & goal" }).first().click();
   const plan = page.locator('locklearn-management-view form[data-save-scope="track-ja:plan"]');
@@ -165,7 +165,7 @@ test("Discard restores saved Track details and plan values", async ({ page }) =>
   await newPerDay.fill("5");
   await plan.getByRole("button", { name: "Discard changes" }).click();
   await expect(newPerDay).toHaveValue(savedValue);
-  await expect(plan.getByText("No unsaved changes")).toBeVisible();
+  await expect(plan.getByRole("button", { name: "Save changes" })).toBeHidden();
 });
 
 test("multi-Track cards keep advanced settings and plans attached to each Track", async ({ page }) => {
@@ -173,7 +173,7 @@ test("multi-Track cards keep advanced settings and plans attached to each Track"
   await expect(page.getByRole("heading", { name: "Japanese Core" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "French Core" })).toBeVisible();
 
-  const advanced = page.locator("summary").filter({ hasText: "Advanced Track settings" });
+  const advanced = page.locator("summary").filter({ hasText: "Fine tuning" });
   const plans = page.locator("summary").filter({ hasText: "Learning pace & goal" });
   await expect(advanced).toHaveCount(2);
   await expect(plans).toHaveCount(2);
@@ -189,11 +189,11 @@ test("multi-Track cards keep advanced settings and plans attached to each Track"
 
   await advanced.first().click();
   await plans.nth(1).click();
-  await expect(japaneseCard.getByText("Priority", { exact: true })).toBeVisible();
+  await expect(japaneseCard.getByText("Main Track", { exact: true })).toBeVisible();
   const frenchCard = page
     .getByRole("heading", { name: "French Core" })
     .locator("xpath=ancestor::article[1]");
-  await expect(frenchCard.getByRole("spinbutton", { name: /New cards \/ day/ })).toBeVisible();
+  await expect(frenchCard.getByRole("spinbutton", { name: /New cards per day/ })).toBeVisible();
 });
 
 test("Companion targets render as separate readable cards", async ({ page }) => {
@@ -201,13 +201,13 @@ test("Companion targets render as separate readable cards", async ({ page }) => 
   await expect(page.getByRole("heading", { name: "Pixel 9 Pro" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Galaxy Tab" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Test notification" })).toHaveCount(2);
-  await expect(page.locator("summary").filter({ hasText: "Advanced target settings" })).toHaveCount(2);
+  await expect(page.locator("form.target-card summary").filter({ hasText: "More options" })).toHaveCount(2);
 });
 
 test("management cards do not overflow a mobile viewport", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await openManagement(page, "Tracks");
-  await page.locator("summary").filter({ hasText: "Advanced Track settings" }).first().click();
+  await page.locator("summary").filter({ hasText: "Fine tuning" }).first().click();
 
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
   expect(overflow).toBeLessThanOrEqual(1);
