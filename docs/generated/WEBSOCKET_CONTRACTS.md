@@ -31,6 +31,9 @@ describes the additional LockLearn authorization boundary enforced by the backen
 | `locklearn/datasets/list` | `ws_datasets_list` | authenticated | — | `cursor` | `ERR_INVALID_REQUEST` |
 | `locklearn/datasets/refresh` | `ws_datasets_refresh` | ha-admin | — | — | — |
 | `locklearn/difficulties/list` | `ws_difficulties_list` | profile-acl | `profile_id` | `track_id` | `ERR_NOT_FOUND` |
+| `locklearn/drawing/characters` | `ws_drawing_characters` | profile-acl | `profile_id`, `track_id` | — | — |
+| `locklearn/drawing/evaluate` | `ws_drawing_evaluate` | profile-acl | `profile_id`, `character`, `strokes` | `stroke_index` | `ERR_INVALID_REQUEST`, `ERR_NOT_FOUND`, `ERR_TOO_MANY_CALLS` |
+| `locklearn/drawing/model` | `ws_drawing_model` | profile-acl | `profile_id`, `character` | — | `ERR_NOT_FOUND` |
 | `locklearn/exam/answer` | `ws_exam_answer` | session-via-profile-acl | `session_id`, `expected_version`, `question_id`, `selected_answer_id` | — | `ERR_INVALID_REQUEST`, `ERR_NOT_FOUND`, `ERR_STALE_SESSION` |
 | `locklearn/exam/finish` | `ws_exam_finish` | session-via-profile-acl | `session_id`, `expected_version` | — | `ERR_INVALID_REQUEST`, `ERR_NOT_FOUND`, `ERR_STALE_SESSION` |
 | `locklearn/exam/history` | `ws_exam_history` | profile-acl | `profile_id` | `cursor` | `ERR_INVALID_REQUEST` |
@@ -44,6 +47,7 @@ describes the additional LockLearn authorization boundary enforced by the backen
 | `locklearn/orientation/get` | `ws_orientation_get` | profile-acl | `profile_id` | — | `ERR_INVALID_REQUEST` |
 | `locklearn/orientation/preview` | `ws_orientation_preview` | profile-acl | `profile_id`, `answers` | — | `ERR_INVALID_REQUEST` |
 | `locklearn/packs/list` | `ws_packs_list` | authenticated | — | `cursor` | `ERR_INVALID_REQUEST` |
+| `locklearn/practice/deck` | `ws_practice_deck` | profile-acl | `profile_id`, `track_id` | — | — |
 | `locklearn/profiles/create` | `ws_profiles_create` | authenticated | `name` | `timezone` | `ERR_INVALID_REQUEST` |
 | `locklearn/profiles/delete` | `ws_profiles_delete` | profile-acl | `profile_id` | `confirmation` | `ERR_INVALID_REQUEST`, `ERR_NOT_FOUND` |
 | `locklearn/profiles/export` | `ws_profiles_export` | profile-acl | `profile_id` | — | — |

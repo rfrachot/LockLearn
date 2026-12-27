@@ -271,7 +271,7 @@ export class LockLearnHomeView extends LitElement {
       <slot></slot>
       ${dashboard.tracks.length === 0
         ? nothing
-        : html`${this.renderGoal(dashboard)}
+        : html`${this.renderWriting()}${this.renderGoal(dashboard)}
           ${this.isChild() ? nothing : this.renderTracks(dashboard)}`}
     </section>`;
   }
@@ -348,6 +348,25 @@ export class LockLearnHomeView extends LitElement {
               ${this.t("home.alsoNew")}
             </ll-button>
           </div>`}`;
+  }
+
+  /** Shown when the learning choices put writing forward (ADR-0062). */
+  private renderWriting() {
+    const preferences = this.profile?.settings?.learning_preferences;
+    const drawing =
+      typeof preferences === "object" && preferences !== null
+        ? (preferences as Record<string, unknown>).guided_drawing
+        : undefined;
+    if (drawing !== "featured") return nothing;
+    return html`<ll-card>
+      <div class="row">
+        <div>
+          <h2>${this.t("draw.homeTitle")}</h2>
+          <p class="muted">${this.t("draw.homeBody")}</p>
+        </div>
+        <ll-button @click=${() => navigateToRoute("draw")}>${this.t("draw.homeAction")}</ll-button>
+      </div>
+    </ll-card>`;
   }
 
   private renderGoal({ streak }: DashboardResponse) {

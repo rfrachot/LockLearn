@@ -69,6 +69,13 @@ each upstream license, especially attribution and ShareAlike obligations.
 Funding channels therefore remain separate from licensing rights.
 
 
+## Bundled stroke data
+
+`custom_components/locklearn/strokes/kanjivg.json.gz` is derived from **KanjiVG**
+(© Ulrich Apel and contributors) and stays under **CC BY-SA 3.0**. It sits in its
+own folder with its attribution, is not covered by the MIT licence, and is not merged
+with the CC BY-SA 4.0 learning content. "Sources & Licences" shows it. See ADR-0064.
+
 ## Bundled fonts
 
 Two fonts ship with the integration as reduced WOFF2 subsets, under the

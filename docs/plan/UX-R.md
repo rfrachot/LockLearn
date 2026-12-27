@@ -200,20 +200,21 @@ up: read `AGENTS.md`, `PROJECT.md`, this file and the files it names.
 
 ## UX-R.7 — Stroke data
 
-**Prerequisite:** signed dataset publication works (signing key configured and
-one signed build verified); today it is untested.
+The prerequisite of a signed dataset was lifted by ADR-0064: the stroke data ships
+with the integration, like the fonts, so that drawing does not wait for the production
+signing key.
 
 ### Deliverables
-- [ ] KanjiVG stroke asset package for kana and the taught kanji, sanitized at
-      build, kept as a separate CC BY-SA 3.0 boundary with attribution. Strokes
+- [x] KanjiVG stroke resource for all kana and the 2 965 kanji of JIS X 0208 level 1
+      (`custom_components/locklearn/strokes/`), converted at build, kept as a separate CC BY-SA 3.0 boundary with attribution. Strokes
       are converted to point lists; the same data yields the reference patterns
-      for draw-to-search and the component breakdown used by mnemonics. The
-      converter exists (`datasets/tools/stroke_models.py`); the recipe, the
-      content schema for stroke models and the signed package remain.
-- [ ] Stable mapping from CardDefinition to stroke asset.
+      for draw-to-search. Built by `datasets/tools/build_stroke_resource.py`.
+- [ ] Component breakdown used by mnemonics (needed by UX-R.13).
+- [x] Mapping from cards to strokes: by the characters of the card texts
+      (`core/practice.py`, `drawable_characters`), so every Pack benefits.
 
 ### Exit criteria
-- [ ] Sources & Licences shows the attribution; no raw third-party SVG is
+- [x] Sources & Licences shows the attribution; no raw third-party SVG is
       injected into the DOM.
 
 ## UX-R.8 — Drawing practice
@@ -237,18 +238,19 @@ Study and recommendation: `docs/ux/redesign/06-moteur-de-dessin.md`.
       with the real Home Assistant host: defects, thresholds and per-stroke
       delay against the ADR-0058 budget. The maintainer accepts the results
       before a drawing is allowed to count.
-- [ ] WebSocket commands for stroke and character evaluation with backend ACL,
-      reading stroke models from the active content generation (needs UX-R.7).
+- [x] WebSocket commands for stroke and character evaluation with backend ACL.
       The evaluator runs outside the event loop, calls are rate-limited per
-      connection, and received strokes are parsed with `drawing_from_payload`
+      Home Assistant user, and received strokes are parsed with `drawing_from_payload`
       (ADR-0058, input limits).
-- [ ] Drawing practice screens in Learn and Review; labels moved to the shared
-      catalog.
-- [ ] Practice events recorded through WebSocket commands with backend ACL; SRS
+- [x] Drawing practice in Review ("Writing": with the model or from memory), under a
+      new card in Learn, and on Home when the learning choices put it forward.
+- [ ] Writing cards and practice events: not in the first version, where nothing is
+      stored and no card changes. Practice events recorded through WebSocket commands with backend ACL; SRS
       effect exactly as decided in the UX-R.0 ADR, behind the per-Track setting.
 - [ ] Measured false-acceptance rate of the validator on the test corpus before
       drawing is allowed to count.
-- [ ] A non-drawing alternative for every card.
+- [x] A non-drawing alternative: no card asks for a drawing, and each drawing can be
+      skipped.
 
 ### Exit criteria
 - [ ] Works on a phone, a tablet and a desktop; never promotes an SRS box when

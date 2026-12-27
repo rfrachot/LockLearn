@@ -95,6 +95,15 @@ async def test_all_acl_scoped_websocket_endpoints_have_negative_access_coverage(
 
     outsider_reads = (
         {"type": "locklearn/orientation/get", "profile_id": profile_id},
+        {"type": "locklearn/practice/deck", "profile_id": profile_id, "track_id": track_id},
+        {"type": "locklearn/drawing/characters", "profile_id": profile_id, "track_id": track_id},
+        {"type": "locklearn/drawing/model", "profile_id": profile_id, "character": "日"},
+        {
+            "type": "locklearn/drawing/evaluate",
+            "profile_id": profile_id,
+            "character": "日",
+            "strokes": [],
+        },
         {"type": "locklearn/tracks/list", "profile_id": profile_id},
         {"type": "locklearn/stats/get", "profile_id": profile_id},
         {"type": "locklearn/dashboard/get", "profile_id": profile_id},

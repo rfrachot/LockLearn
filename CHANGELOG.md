@@ -5,6 +5,10 @@ All notable changes will be documented here.
 ## [Unreleased]
 
 ### Added
+- Add writing practice for kana and kanji, under Review and under each new card in
+  Learn: follow the model stroke by stroke, or draw from memory, and get a grade from
+  A to D with what to improve. It is practice only: reviews never change, and no
+  drawing is stored. Stroke data comes from KanjiVG (CC BY-SA 3.0).
 - Add the LockLearn design system (ADR-0059): "Veilleuse" colours in light and dark,
   an Appearance choice in the header (same as device, light or dark), bundled
   open-licence fonts for titles and Japanese content, and shared components for the
@@ -39,8 +43,7 @@ All notable changes will be documented here.
   deterministic backend stroke evaluator with a closed defect list and an A to D
   grade, the build-time conversion of KanjiVG paths into stroke models, a
   drawing surface for finger, stylus and mouse, and free recognition for library
-  lookup. It is not reachable from the panel yet: stroke data still has to be
-  published as a signed dataset.
+  lookup.
 - An unfinished quiz, calibration or learning session can be ended from Home, Learn
   or Review. The answers already given are kept.
 - Add short animations: a new card slides in, a right or wrong answer is underlined

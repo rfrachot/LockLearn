@@ -7,7 +7,9 @@ import { labelled } from "./session-ui";
 import {
   installDataset,
   listDatasetAttributions,
+  listBundledSources,
   listDatasets,
+  type BundledSourceRecord,
   refreshDatasets,
   type DatasetAttributionRecord,
   type DatasetStatusRecord,
@@ -52,6 +54,7 @@ export class LockLearnDatasetView extends LitElement {
   @state() private loading = false;
   @state() private errorMessage = "";
   @state() private notice = "";
+  @state() private bundled: BundledSourceRecord[] = [];
   @state() private attributionPages: Record<
     string,
     { items: DatasetAttributionRecord[]; cursor: string | null; expanded: boolean; loading: boolean }
@@ -86,7 +89,10 @@ export class LockLearnDatasetView extends LitElement {
     this.loading = true;
     this.errorMessage = "";
     try {
-      this.datasets = await listDatasets(this.hass);
+      [this.datasets, this.bundled] = await Promise.all([
+        listDatasets(this.hass),
+        listBundledSources(this.hass),
+      ]);
     } catch (error) {
       this.errorMessage = error instanceof Error ? error.message : String(error);
     } finally {
@@ -215,8 +221,33 @@ export class LockLearnDatasetView extends LitElement {
           : this.datasets.length === 0
             ? html`<p>${this.t("datasets.empty")}</p>`
             : html`<div class="grid">${this.datasets.map((dataset) => this.renderDataset(dataset))}</div>`}
+        ${this.bundled.map((source) => this.renderBundled(source))}
       </section>
     `;
+  }
+
+  /** Data that ships with LockLearn itself: its licence must be visible too. */
+  private renderBundled(source: BundledSourceRecord) {
+    const homepage = safeExternalUrl(source.url);
+    const license = safeExternalUrl(source.license_url);
+    return html`<article class="card">
+      <h2>${this.t("datasets.strokes")}</h2>
+      <p>${source.attribution}</p>
+      <p class="muted">
+        ${this.t("datasets.strokesBody")
+          .replace("{n}", new Intl.NumberFormat(this.locale()).format(source.character_count))
+          .replace("{release}", source.release)}
+      </p>
+      <p>
+        ${homepage
+          ? html`<a href=${homepage} target="_blank" rel="noopener noreferrer">${source.name}</a>`
+          : source.name}
+        ·
+        ${license
+          ? html`<a href=${license} target="_blank" rel="noopener noreferrer">${source.license_id}</a>`
+          : source.license_id}
+      </p>
+    </article>`;
   }
 
   private renderDataset(dataset: DatasetStatusRecord) {

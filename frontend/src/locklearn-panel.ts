@@ -5,6 +5,7 @@ import { interactiveAccessibilityStyles } from "./content-renderer";
 import { languageFallback, translate, type UiLanguage } from "./i18n";
 import "./learn-view";
 import "./quiz-view";
+import "./draw-view";
 import "./exam-view";
 import "./management-view";
 import "./dataset-view";
@@ -894,6 +895,14 @@ export class LockLearnPanel extends LitElement {
                         )}
                         .dashboard=${this.dashboard}
                       ></locklearn-exam-view>`
+                  : this.activeRoute === "draw"
+                    ? html`<locklearn-draw-view
+                        .hass=${this.hass}
+                        .profile=${this.profiles.find(
+                          (profile) => profile.profile_id === this.selectedProfileId,
+                        )}
+                        .dashboard=${this.dashboard}
+                      ></locklearn-draw-view>`
                   : this.activeRoute === "stats"
                     ? html`<locklearn-stats-view
                         .hass=${this.hass}
