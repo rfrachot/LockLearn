@@ -165,7 +165,9 @@ def stroke_model_from_paths(
     return StrokeModel(strokes=tuple(strokes))
 
 
-def stroke_models_from_kanjivg(archive: Path, characters: str) -> dict[str, StrokeModel]:
+def stroke_models_from_kanjivg(
+    archive: Path, characters: str, *, epsilon: float = DEFAULT_EPSILON
+) -> dict[str, StrokeModel]:
     """Read the requested characters from a KanjiVG ``main`` release archive."""
     wanted = set(characters)
     models: dict[str, StrokeModel] = {}
@@ -177,7 +179,7 @@ def stroke_models_from_kanjivg(archive: Path, characters: str) -> dict[str, Stro
             raise StrokePathError(
                 f"{character!r} appears more than once: use the 'main' release archive"
             )
-        models[character] = stroke_model_from_paths(record.payload["stroke_paths"])
+        models[character] = stroke_model_from_paths(record.payload["stroke_paths"], epsilon=epsilon)
     missing = sorted(wanted - set(models))
     if missing:
         raise StrokePathError(f"characters not found in the archive: {''.join(missing)}")

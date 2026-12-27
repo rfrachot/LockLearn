@@ -1,3 +1,4 @@
+import strokeFixture from "../../tests/fixtures/kanjivg/stroke_models.json";
 import "../src/locklearn-panel";
 import { progressDifficulties, progressStats } from "./progress-data";
 
@@ -266,6 +267,16 @@ const quizQuestion = {
   },
 };
 
+const practiceDeck: Record<string, unknown>[] = [];
+
+const strokeModel = (character: string) => {
+  const model = (strokeFixture.models as Record<string, { version: number; strokes: number[][][] }>)[
+    character
+  ];
+  if (model === undefined) throw new Error("no stroke data for this character");
+  return model;
+};
+
 function session(type: "learn" | "quiz") {
   const question = type === "learn" ? learnQuestion : quizQuestion;
   return {
@@ -394,6 +405,84 @@ const hass = {
           update_available: false,
         };
         return orientationState();
+      case "locklearn/practice/deck":
+        return { items: practiceDeck };
+      case "locklearn/drawing/characters":
+        return {
+          items: [
+            {
+              character: "本",
+              language: "ja",
+              stroke_count: 5,
+              seen: true,
+              words: [
+                { text: "日本", clue: { text: "にほん", language: "ja", script: "Hira" } },
+              ],
+            },
+            {
+              character: "一",
+              language: "ja",
+              stroke_count: 1,
+              seen: false,
+              words: [{ text: "一", clue: { text: "いち", language: "ja", script: "Hira" } }],
+            },
+          ],
+        };
+      case "locklearn/drawing/model":
+        return { model: strokeModel(String(message.character)) };
+      case "locklearn/drawing/evaluate": {
+        const model = strokeModel(String(message.character));
+        const strokes = message.strokes as number[][][];
+        if (message.stroke_index !== undefined) {
+          const index = Number(message.stroke_index);
+          // Rough stand-in for the backend: the stroke must start near the model.
+          const [x, y] = strokes[0][0];
+          const [mx, my] = model.strokes[index][0];
+          const accepted = Math.hypot(x - mx, y - my) < 0.15;
+          return {
+            verdict: {
+              accepted,
+              expected_index: index,
+              matched_index: null,
+              deviation: 0,
+              defects: accepted
+                ? []
+                : [
+                    {
+                      kind: "misplaced",
+                      severity: "major",
+                      drawn_index: index,
+                      model_index: index,
+                      detail: "",
+                    },
+                  ],
+            },
+          };
+        }
+        const complete = strokes.length === model.strokes.length;
+        return {
+          model,
+          result: {
+            grade: complete ? "A" : "D",
+            defects: complete
+              ? []
+              : [
+                  {
+                    kind: "missing_stroke",
+                    severity: "major",
+                    drawn_index: null,
+                    model_index: model.strokes.length - 1,
+                    detail: "",
+                  },
+                ],
+            assignments: [],
+            deviations: [],
+            alignment: { scale: 1, dx: 0, dy: 0 },
+            profile_id: "standard",
+            evaluator_version: 1,
+          },
+        };
+      }
       case "locklearn/dashboard/get":
         return {
           profile: {

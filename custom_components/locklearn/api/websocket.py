@@ -25,6 +25,14 @@ from ..core.content import GradingOutcome, GradingPolicyKind
 from ..core.content_reports import ContentReportError
 from ..core.dashboard import DashboardServiceError
 from ..core.difficulties import DifficultyServiceError
+from ..core.drawing import (
+    MAX_STROKES,
+    DrawingError,
+    drawing_from_payload,
+    evaluate_character,
+    evaluate_stroke,
+    tolerance_profile,
+)
 from ..core.exams import ExamError
 from ..core.grading import FreeTextGradingResult
 from ..core.integrity import IntegrityServiceError
@@ -32,6 +40,7 @@ from ..core.learning_sessions import LearningSessionError
 from ..core.operations import OperationContext
 from ..core.orientation import OrientationValidationError
 from ..core.planning import LearningPlan, LearningPlanValidationError
+from ..core.practice import drawable_characters
 from ..core.presentation import PresentationError
 from ..core.profiles import ProfileValidationError
 from ..core.progress_state import ProgressUserStateError
@@ -42,6 +51,7 @@ from ..core.selection import SelectionConstraintError
 from ..core.session_selection import SessionSelectionError
 from ..core.sessions import SessionQuestion, SessionValidationError
 from ..core.stats import StatsServiceError
+from ..core.strokes import StrokeLibraryError
 from ..core.tracks import TrackValidationError
 from ..datasets.manager import DatasetManagerError, DatasetStatus
 from ..notifications.delivery import NotificationDeliveryError
@@ -63,6 +73,7 @@ ERR_INVALID_REQUEST = "locklearn/invalid_request"
 ERR_STALE_SESSION = "locklearn/stale_session"
 ERR_OPERATION_IN_PROGRESS = "locklearn/operation_in_progress"
 ERR_DATASET_UNAVAILABLE = "locklearn/dataset_unavailable"
+ERR_TOO_MANY_CALLS = "locklearn/too_many_calls"
 ERR_PACK_VERSION_MISMATCH = "locklearn/pack_version_mismatch"
 
 _DEFAULT_PAGE_LIMIT = 50
@@ -1617,6 +1628,8 @@ async def ws_datasets_list(
     except ValueError as err:
         connection.send_error(msg["id"], ERR_INVALID_REQUEST, str(err))
         return
+    # Data shipped with the integration, outside the signed content (ADR-0064).
+    result["bundled_sources"] = [runtime.strokes.source] if runtime.strokes.source else []
     connection.send_result(msg["id"], result)
 
 
@@ -3589,6 +3602,133 @@ async def ws_orientation_apply(
     connection.send_result(msg["id"], result)
 
 
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "locklearn/practice/deck",
+        vol.Required("profile_id"): str,
+        vol.Required("track_id"): str,
+    }
+)
+@websocket_api.async_response
+async def ws_practice_deck(
+    hass: HomeAssistant, connection: ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """Return the cards already met in one Track, as texts for the games."""
+    runtime = _require_runtime(hass, connection, msg["id"])
+    if runtime is None:
+        return
+    if not await _require_profile_permission(
+        runtime, connection, msg["id"], msg["profile_id"], ProfilePermission.READ
+    ):
+        return
+    deck = await runtime.practice.async_deck(profile_id=msg["profile_id"], track_id=msg["track_id"])
+    connection.send_result(msg["id"], {"items": [card for card in deck if card["seen"]]})
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "locklearn/drawing/characters",
+        vol.Required("profile_id"): str,
+        vol.Required("track_id"): str,
+    }
+)
+@websocket_api.async_response
+async def ws_drawing_characters(
+    hass: HomeAssistant, connection: ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """List the characters of one Track that can be drawn."""
+    runtime = _require_runtime(hass, connection, msg["id"])
+    if runtime is None:
+        return
+    if not await _require_profile_permission(
+        runtime, connection, msg["id"], msg["profile_id"], ProfilePermission.READ
+    ):
+        return
+    deck = await runtime.practice.async_deck(profile_id=msg["profile_id"], track_id=msg["track_id"])
+    items = await hass.async_add_executor_job(drawable_characters, deck, runtime.strokes)
+    connection.send_result(msg["id"], {"items": items})
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "locklearn/drawing/model",
+        vol.Required("profile_id"): str,
+        vol.Required("character"): vol.All(str, vol.Length(min=1, max=8)),
+    }
+)
+@websocket_api.async_response
+async def ws_drawing_model(
+    hass: HomeAssistant, connection: ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """Return the strokes of one character, as point lists, for guided practice."""
+    runtime = _require_runtime(hass, connection, msg["id"])
+    if runtime is None:
+        return
+    if not await _require_profile_permission(
+        runtime, connection, msg["id"], msg["profile_id"], ProfilePermission.READ
+    ):
+        return
+    try:
+        model = runtime.strokes.model(msg["character"])
+    except (StrokeLibraryError, DrawingError) as err:
+        connection.send_error(msg["id"], ERR_NOT_FOUND, str(err))
+        return
+    connection.send_result(msg["id"], {"model": model.to_payload()})
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "locklearn/drawing/evaluate",
+        vol.Required("profile_id"): str,
+        vol.Required("character"): vol.All(str, vol.Length(min=1, max=8)),
+        vol.Required("strokes"): list,
+        # Step by step: only the stroke at this position is checked.
+        vol.Optional("stroke_index"): vol.All(int, vol.Range(min=0, max=MAX_STROKES - 1)),
+    }
+)
+@websocket_api.async_response
+async def ws_drawing_evaluate(
+    hass: HomeAssistant, connection: ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """Judge a drawing. Nothing is stored or logged, and no card changes (ADR-0058)."""
+    runtime = _require_runtime(hass, connection, msg["id"])
+    if runtime is None:
+        return
+    if not await _require_profile_permission(
+        runtime, connection, msg["id"], msg["profile_id"], ProfilePermission.READ
+    ):
+        return
+    if not runtime.drawing_budget.allow(connection.user.id):
+        connection.send_error(msg["id"], ERR_TOO_MANY_CALLS, "too many drawings, wait a moment")
+        return
+    profile = await runtime.storage.repositories.profiles.async_get(msg["profile_id"])
+    child = profile is not None and profile["preset"] == "child"
+
+    def evaluate() -> dict[str, Any]:
+        tolerance = tolerance_profile("child" if child else "standard")
+        model = runtime.strokes.model(msg["character"])
+        strokes = drawing_from_payload(msg["strokes"])
+        index = msg.get("stroke_index")
+        if index is None:
+            result = evaluate_character(model, strokes, profile=tolerance)
+            return {"result": result.to_payload(), "model": model.to_payload()}
+        if len(strokes) != 1:
+            raise DrawingError("one stroke is expected with stroke_index")
+        return {
+            "verdict": evaluate_stroke(model, index, strokes[0], profile=tolerance).to_payload()
+        }
+
+    try:
+        payload = await hass.async_add_executor_job(evaluate)
+    except StrokeLibraryError as err:
+        connection.send_error(msg["id"], ERR_NOT_FOUND, str(err))
+        return
+    except DrawingError as err:
+        connection.send_error(msg["id"], ERR_INVALID_REQUEST, str(err))
+        return
+    connection.send_result(msg["id"], payload)
+
+
 COMMANDS = (
     ws_bootstrap,
     ws_profiles_list,
@@ -3604,6 +3744,10 @@ COMMANDS = (
     ws_orientation_get,
     ws_orientation_preview,
     ws_orientation_apply,
+    ws_practice_deck,
+    ws_drawing_characters,
+    ws_drawing_model,
+    ws_drawing_evaluate,
     ws_tracks_list,
     ws_targets_discover,
     ws_targets_create,

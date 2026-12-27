@@ -21,10 +21,11 @@ const PRIMARY: readonly PrimaryItem[] = [
   { route: "stats", labelKey: "nav.progress", icon: "progress" },
 ];
 
-/** Two ways to review, both under the "Review" destination. */
+/** Three ways to review, both under the "Review" destination. */
 export const REVIEW_MODES: readonly NavigationItem[] = [
   { route: "quiz", labelKey: "nav.quiz" },
   { route: "exam", labelKey: "nav.exam" },
+  { route: "draw", labelKey: "nav.draw" },
 ];
 
 const MANAGEMENT: readonly NavigationItem[] = [

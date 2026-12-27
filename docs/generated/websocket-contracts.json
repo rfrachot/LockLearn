@@ -354,6 +354,57 @@
       "subscription": false
     },
     {
+      "access": "profile-acl",
+      "command": "locklearn/drawing/characters",
+      "errors": [],
+      "handler": "ws_drawing_characters",
+      "optional_request_fields": [],
+      "protocol_version": 3,
+      "required_request_fields": [
+        "profile_id",
+        "track_id"
+      ],
+      "response": "Home Assistant WebSocket result envelope; payload is handler-defined",
+      "subscription": false
+    },
+    {
+      "access": "profile-acl",
+      "command": "locklearn/drawing/evaluate",
+      "errors": [
+        "ERR_INVALID_REQUEST",
+        "ERR_NOT_FOUND",
+        "ERR_TOO_MANY_CALLS"
+      ],
+      "handler": "ws_drawing_evaluate",
+      "optional_request_fields": [
+        "stroke_index"
+      ],
+      "protocol_version": 3,
+      "required_request_fields": [
+        "profile_id",
+        "character",
+        "strokes"
+      ],
+      "response": "Home Assistant WebSocket result envelope; payload is handler-defined",
+      "subscription": false
+    },
+    {
+      "access": "profile-acl",
+      "command": "locklearn/drawing/model",
+      "errors": [
+        "ERR_NOT_FOUND"
+      ],
+      "handler": "ws_drawing_model",
+      "optional_request_fields": [],
+      "protocol_version": 3,
+      "required_request_fields": [
+        "profile_id",
+        "character"
+      ],
+      "response": "Home Assistant WebSocket result envelope; payload is handler-defined",
+      "subscription": false
+    },
+    {
       "access": "session-via-profile-acl",
       "command": "locklearn/exam/answer",
       "errors": [
@@ -568,6 +619,20 @@
       ],
       "protocol_version": 3,
       "required_request_fields": [],
+      "response": "Home Assistant WebSocket result envelope; payload is handler-defined",
+      "subscription": false
+    },
+    {
+      "access": "profile-acl",
+      "command": "locklearn/practice/deck",
+      "errors": [],
+      "handler": "ws_practice_deck",
+      "optional_request_fields": [],
+      "protocol_version": 3,
+      "required_request_fields": [
+        "profile_id",
+        "track_id"
+      ],
       "response": "Home Assistant WebSocket result envelope; payload is handler-defined",
       "subscription": false
     },

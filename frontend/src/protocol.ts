@@ -1,3 +1,9 @@
+import type {
+  CharacterResultPayload,
+  StrokeModelPayload,
+  StrokeVerdictPayload,
+} from "./draw-model";
+
 export const FRONTEND_PROTOCOL_VERSION = 3;
 
 export type ProfileRole = "owner" | "editor" | "viewer";
@@ -770,6 +776,125 @@ export async function deleteTrack(
     type: "locklearn/tracks/delete",
     track_id: trackId,
   });
+}
+
+export interface PracticeText {
+  text: string;
+  language: string | null;
+  script: string | null;
+}
+
+export interface DrawableCharacter {
+  character: string;
+  language: string | null;
+  stroke_count: number;
+  seen: boolean;
+  words: { text: string; clue: PracticeText }[];
+}
+
+/** One card already met, as texts: what the games play with. */
+export interface PracticeCard {
+  card_key: string;
+  learning_item_id: string;
+  content_type: string;
+  prompt: PracticeText;
+  answer: PracticeText;
+  seen: boolean;
+  confusable_group_ids: string[];
+}
+
+export async function practiceDeck(
+  hass: HomeAssistantLike,
+  profileId: string,
+  trackId: string,
+): Promise<PracticeCard[]> {
+  const { items } = await hass.callWS<{ items: PracticeCard[] }>({
+    type: "locklearn/practice/deck",
+    profile_id: profileId,
+    track_id: trackId,
+  });
+  return items;
+}
+
+export async function drawableCharacters(
+  hass: HomeAssistantLike,
+  profileId: string,
+  trackId: string,
+): Promise<DrawableCharacter[]> {
+  const { items } = await hass.callWS<{ items: DrawableCharacter[] }>({
+    type: "locklearn/drawing/characters",
+    profile_id: profileId,
+    track_id: trackId,
+  });
+  return items;
+}
+
+export async function drawingModel(
+  hass: HomeAssistantLike,
+  profileId: string,
+  character: string,
+): Promise<StrokeModelPayload> {
+  const { model } = await hass.callWS<{ model: StrokeModelPayload }>({
+    type: "locklearn/drawing/model",
+    profile_id: profileId,
+    character,
+  });
+  return model;
+}
+
+/** Step by step: one stroke against the one expected at this position. */
+export async function evaluateStroke(
+  hass: HomeAssistantLike,
+  profileId: string,
+  character: string,
+  index: number,
+  stroke: number[][],
+): Promise<StrokeVerdictPayload> {
+  const { verdict } = await hass.callWS<{ verdict: StrokeVerdictPayload }>({
+    type: "locklearn/drawing/evaluate",
+    profile_id: profileId,
+    character,
+    stroke_index: index,
+    strokes: [stroke],
+  });
+  return verdict;
+}
+
+export async function evaluateDrawing(
+  hass: HomeAssistantLike,
+  profileId: string,
+  character: string,
+  strokes: number[][][],
+): Promise<{ result: CharacterResultPayload; model: StrokeModelPayload }> {
+  return hass.callWS({
+    type: "locklearn/drawing/evaluate",
+    profile_id: profileId,
+    character,
+    strokes,
+  });
+}
+
+/** Data shipped with the integration, outside the signed content (ADR-0064). */
+export interface BundledSourceRecord {
+  source_id: string;
+  name: string;
+  url: string;
+  release: string;
+  license_id: string;
+  license_url: string;
+  attribution: string;
+  modified: boolean;
+  character_count: number;
+}
+
+export async function listBundledSources(
+  hass: HomeAssistantLike,
+): Promise<BundledSourceRecord[]> {
+  const page = await hass.callWS<{ bundled_sources?: BundledSourceRecord[] }>({
+    type: "locklearn/datasets/list",
+    limit: 1,
+  });
+  return page.bundled_sources ?? [];
 }
 
 export async function listPacks(

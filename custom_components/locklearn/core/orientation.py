@@ -103,7 +103,6 @@ _REMINDERS_PER_DAY = {"light": 1, "regular": 3, "sustained": 5}
 SETTINGS_NOT_USED_YET = frozenset(
     {
         "learning_preferences.writing_cards",
-        "learning_preferences.guided_drawing",
         "learning_preferences.games_on_home",
         "learning_preferences.session_notice_minutes",
     }
