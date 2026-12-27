@@ -5,6 +5,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import Any
+from zoneinfo import ZoneInfo
 
 from custom_components.locklearn.core.profiles import ProfileService
 from custom_components.locklearn.core.review_policy import ReviewPolicyV1
@@ -370,3 +372,32 @@ async def test_historical_daily_timezone_is_not_rewritten_after_profile_change(
         ]
     finally:
         await storage.async_close()
+
+
+def test_due_forecast_counts_each_scheduled_card_once_in_local_days() -> None:
+    zone = ZoneInfo("Europe/Paris")
+    now = datetime(2026, 10, 23, 8, 0, tzinfo=UTC)
+
+    def card(due: str | None, state: str = "review", user_state: str = "active") -> dict[str, Any]:
+        return {"state": state, "user_state": user_state, "next_due_at_utc": due}
+
+    forecast = StatsService._due_forecast(
+        (
+            card("2026-10-01T08:00:00+00:00"),  # overdue: counted today
+            card("2026-10-23T21:59:00+00:00"),  # 23:59 in Paris
+            card("2026-10-23T22:01:00+00:00"),  # already tomorrow in Paris
+            card("2026-10-25T22:30:00+00:00"),  # the day with 25 hours, still Sunday
+            card("2026-10-29T12:00:00+00:00", state="leech"),
+            card("2026-10-30T12:00:00+00:00"),  # after the last day
+            card(None, state="new"),
+            card("2026-10-24T08:00:00+00:00", user_state="suspended"),
+        ),
+        now=now,
+        today=now.astimezone(zone).date(),
+        zone=zone,
+    )
+
+    assert [day["local_date"] for day in forecast] == [
+        f"2026-10-{number}" for number in range(23, 30)
+    ]
+    assert [day["cards"] for day in forecast] == [2, 1, 1, 0, 0, 0, 1]

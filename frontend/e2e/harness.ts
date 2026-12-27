@@ -1,4 +1,5 @@
 import "../src/locklearn-panel";
+import { progressDifficulties, progressStats } from "./progress-data";
 
 const now = "2026-09-27T02:00:00+00:00";
 
@@ -245,6 +246,8 @@ function session(type: "learn" | "quiz") {
     current_question: question,
   };
 }
+
+const progressKind = new URLSearchParams(location.search).get("progress");
 
 // `?orientation` gives the Profile settings, so that the questionnaire is offered.
 const withOrientation = new URLSearchParams(location.search).has("orientation");
@@ -513,12 +516,16 @@ const hass = {
           },
         };
       case "locklearn/stats/get":
-        return {
+        return progressStats(progressKind, {
           profile_id: profile.profile_id,
           track_id: null,
           generated_at_utc: now,
           local_date: "2026-09-27",
           due_today: 2,
+          due_forecast: [2, 0, 1, 0, 0, 0, 0].map((cards, index) => ({
+            local_date: new Date(Date.UTC(2026, 8, 27 + index)).toISOString().slice(0, 10),
+            cards,
+          })),
           states: { new: 3, learning: 1, review: 2, relearning: 0, leech: 0 },
           latest_verified_retention: {
             result: "correct",
@@ -548,9 +555,9 @@ const hass = {
           },
           confusions: [],
           daily: [],
-        };
+        });
       case "locklearn/difficulties/list":
-        return { items: [] };
+        return { items: progressDifficulties(progressKind, profile.profile_id) };
       case "locklearn/packs/list":
         return { items: [pack], cursor: null };
       case "locklearn/targets/list":

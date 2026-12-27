@@ -43,6 +43,12 @@ Home (`home-view.ts`) shows one action chosen by `home-model.ts` from the sessio
 availability of each Track; its figures come from `locklearn/dashboard/get`. It is
 read again each time the learner comes back to it.
 
+Progress (`stats-view.ts`, figures in `stats-model.ts`) reads `locklearn/stats/get`
+and `locklearn/difficulties/list`. Daily counts use `ll-bars` (`bar-chart.ts`): one
+series, one tab stop, arrow keys between days, and the chosen day written below.
+Card state colours are the `--ll-srs-*` tokens, in a fixed order; text never uses
+them. The harness has `?progress=empty` and `?progress=large` data sets.
+
 "My learning" (`orientation-view.ts`, route `learning`) shows the questions that the
 backend sends and explains the settings it returns. The mapping is in the backend
 only (`core/orientation.py`, ADR-0062); the frontend owns the wording. A new

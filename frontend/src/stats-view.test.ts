@@ -1,12 +1,16 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  activityDays,
   canManageDifficulties,
+  difficultTracks,
   evidenceTotals,
   formatPercent,
   recentDaily,
-} from "./stats-view";
-import type { StatsDailyRecord } from "./protocol";
+  totalCards,
+} from "./stats-model";
+import { labelledBars } from "./bar-chart";
+import type { DifficultyRecord, StatsDailyRecord } from "./protocol";
 
 function row(
   date: string,
@@ -37,7 +41,7 @@ function row(
   };
 }
 
-describe("P5.7 statistics view helpers", () => {
+describe("Progress screen figures", () => {
   it("keeps remediation controls owner/editor only", () => {
     const base = {
       profile_id: "p1",
@@ -83,5 +87,38 @@ describe("P5.7 statistics view helpers", () => {
   it("formats null and fractional ratios without inventing evidence", () => {
     expect(formatPercent(null)).toBe("—");
     expect(formatPercent(0.823)).toBe("82%");
+  });
+
+  it("writes percentages the way the language does", () => {
+    expect(formatPercent(0.8, "fr")).toMatch(/^80\s%$/);
+  });
+
+  it("shows every day of the window, across a month and a year", () => {
+    const days = activityDays(
+      [row("2026-12-30", "t1", 4, 1), row("2026-12-30", "t2", 1, 1), row("2026-01-01", "t1", 9, 9)],
+      "2027-01-02",
+      5,
+    );
+    expect(days.map((day) => day.localDate)).toEqual([
+      "2026-12-29",
+      "2026-12-30",
+      "2026-12-31",
+      "2027-01-01",
+      "2027-01-02",
+    ]);
+    expect(days.map((day) => day.exposures)).toEqual([0, 5, 0, 0, 0]);
+    expect(days.map((day) => day.verified)).toEqual([0, 2, 0, 0, 0]);
+  });
+
+  it("counts every state and offers one targeted session for each Track", () => {
+    expect(totalCards({ new: 1, learning: 2, review: 3, relearning: 4, leech: 5 })).toBe(15);
+    const items = ["a", "b", "a"].map((track_id) => ({ track_id }) as DifficultyRecord);
+    expect(difficultTracks(items).map((item) => item.track_id)).toEqual(["a", "b"]);
+  });
+
+  it("labels few bars, and none when everything is zero", () => {
+    expect([...labelledBars([2, 9, 4], 0)].sort()).toEqual([0, 1]);
+    expect([...labelledBars([0, 0, 0], 0)]).toEqual([]);
+    expect([...labelledBars(Array.from({ length: 14 }, (_unused, day) => day), 0)]).toEqual([13]);
   });
 });

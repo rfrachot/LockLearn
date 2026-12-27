@@ -368,6 +368,7 @@ class LockLearnRuntime:
                     storage.repositories.review_events,
                     storage.repositories.user_annotations,
                     reviews,
+                    presentation=presentation,
                 ),
                 quiz=quiz,
                 quiz_sessions=quiz_sessions,

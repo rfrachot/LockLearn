@@ -7,6 +7,7 @@ from typing import Any, Protocol
 from uuid import uuid4
 
 from .clock import Clock, SystemClock
+from .presentation import PresentationError
 from .reviews import ReviewEventService
 
 
@@ -57,6 +58,10 @@ class DifficultiesAnnotationRepository(Protocol):
     async def async_delete(self, *, annotation_id: str, profile_id: str) -> bool: ...
 
 
+class DifficultiesPresentation(Protocol):
+    async def async_for_card(self, *, track_id: str, card_key: str) -> dict[str, Any]: ...
+
+
 class DifficultyService:
     """Expose leeches/confusions and prioritize personal mnemonic remediation."""
 
@@ -67,9 +72,11 @@ class DifficultyService:
         annotations: DifficultiesAnnotationRepository,
         reviews: ReviewEventService,
         *,
+        presentation: DifficultiesPresentation | None = None,
         clock: Clock | None = None,
         id_factory: Callable[[], str] | None = None,
     ) -> None:
+        self._presentation = presentation
         self._progress = progress
         self._review_events = review_events
         self._annotations = annotations
@@ -108,8 +115,11 @@ class DifficultyService:
                 limit=10,
             )
             item = dict(leech)
+            prompt, answer = await self._card_texts(str(leech["track_id"]), card_key)
             item.update(
                 {
+                    "prompt": prompt,
+                    "answer": answer,
                     "confusions": list(confusions),
                     "annotations": list(annotations),
                     "recommended_remediation": (
@@ -123,6 +133,31 @@ class DifficultyService:
             )
             result.append(item)
         return tuple(result)
+
+    async def _card_texts(
+        self, track_id: str, card_key: str
+    ) -> tuple[dict[str, Any] | None, dict[str, Any] | None]:
+        """Name the card for people; a card that left the Track has no text."""
+        if self._presentation is None:
+            return None, None
+        try:
+            card = await self._presentation.async_for_card(track_id=track_id, card_key=card_key)
+        except PresentationError:
+            return None, None
+        return self._facet_text(card.get("prompt")), self._facet_text(card.get("answer"))
+
+    @staticmethod
+    def _facet_text(facet: Any) -> dict[str, Any] | None:
+        if not isinstance(facet, dict):
+            return None
+        for block in facet.get("blocks", ()):
+            text = block.get("payload", {}).get("text")
+            if isinstance(text, str) and text:
+                return {
+                    "text": text,
+                    "language": block.get("language_tag") or facet.get("language_tag"),
+                }
+        return None
 
     async def async_list_confusions(
         self,
