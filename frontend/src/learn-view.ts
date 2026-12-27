@@ -3,11 +3,7 @@ import { property, state } from "lit/decorators.js";
 
 import "./concerned-cards";
 
-import {
-  contentRendererStyles,
-  interactiveAccessibilityStyles,
-  renderContentBlock,
-} from "./content-renderer";
+import { renderContentBlock } from "./content-renderer";
 import { languageFallback, translate, type UiLanguage } from "./i18n";
 import { findReadyAlternative, type ReadyAlternative } from "./next-action";
 import { navigateToRoute } from "./router";
@@ -43,13 +39,22 @@ import {
   type DashboardResponse,
   type DashboardTrack,
   type HomeAssistantLike,
-  type LearnContentBlock,
   type ReadyReminderStatus,
   type SessionAvailability,
   type SessionQuestion,
   type SessionState,
   type VisibleProfile,
 } from "./protocol";
+import {
+  dueText,
+  fillText,
+  labelled,
+  renderBlockers,
+  renderChoices,
+  renderCockpit,
+  sessionStyles,
+  type Translate,
+} from "./session-ui";
 
 function nowMs(): number {
   return globalThis.performance?.now() ?? Date.now();
@@ -95,6 +100,7 @@ export class LockLearnLearnView extends LitElement {
   @state() private knownBulkGuardVisible = false;
   @state() private calibrationFollowup?: CalibrationFollowupStatus;
 
+  private announced = false;
   private questionStartedAt = nowMs();
   private questionId: string | null = null;
   private availabilityTimer?: ReturnType<typeof globalThis.setTimeout>;
@@ -105,256 +111,39 @@ export class LockLearnLearnView extends LitElement {
     if (document.visibilityState === "visible") void this.refreshAvailability();
   };
 
-  static styles = css`
-    ${contentRendererStyles}
-    ${interactiveAccessibilityStyles}
-
-    :host {
-      display: block;
-      min-width: 0;
-      max-width: 100%;
-    }
-
-    .learn-shell,
-    .learn-card,
-    .toolbar,
-    .actions,
-    .secondary-actions,
-    .field-row,
-    .annotation,
-    label {
-      box-sizing: border-box;
-      min-width: 0;
-      max-width: 100%;
-    }
-
-    .learn-shell {
-      display: grid;
-      gap: 16px;
-    }
-
-    .toolbar,
-    .actions,
-    .secondary-actions,
-    .field-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .toolbar {
-      justify-content: space-between;
-      padding: 16px;
-      border: 1px solid var(--ll-line);
-      border-radius: 12px;
-      background: var(--ll-surface);
-    }
-
-    label {
-      display: grid;
-      gap: 6px;
-      color: var(--ll-muted);
-      font-size: 0.82rem;
-    }
-
-    select,
-    textarea {
-      box-sizing: border-box;
-      border: 1px solid var(--ll-edge);
-      border-radius: 8px;
-      color: var(--ll-text);
-      background: var(--ll-surface);
-      font: inherit;
-    }
-
-    select {
-      min-width: 220px;
-      padding: 9px;
-    }
-
-    textarea {
-      width: 100%;
-      min-height: 82px;
-      padding: 10px;
-      resize: vertical;
-    }
-
-    button {
-      box-sizing: border-box;
-      max-width: 100%;
-      min-height: 42px;
-      padding: 9px 14px;
-      border: 1px solid var(--ll-edge);
-      border-radius: 9px;
-      color: var(--ll-text);
-      background: var(--ll-raised);
-      font: inherit;
-      cursor: pointer;
-    }
-
-    button.primary {
-      border-color: var(--ll-lamp);
-      color: var(--ll-on-lamp);
-      background: var(--ll-lamp);
-    }
-
-    button:disabled {
-      cursor: not-allowed;
-      opacity: 0.55;
-    }
-
-    .learn-card {
-      display: grid;
-      gap: 18px;
-      padding: clamp(18px, 4vw, 32px);
-      border-radius: 14px;
-      background: var(--ll-surface);
-      box-shadow: none;
-    }
-
-    .progress {
-      display: flex;
-      justify-content: space-between;
-      gap: 12px;
-      color: var(--ll-muted);
-      font-size: 0.85rem;
-    }
-
-    .stage {
-      color: var(--ll-muted);
-      font-size: 0.85rem;
-      font-weight: 650;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-    }
-
-    .content {
-      display: grid;
-      gap: 12px;
-    }
-
-    .content-block.primary-content {
-      font-size: clamp(2rem, 8vw, 4.25rem);
-      line-height: 1.2;
-      text-align: center;
-    }
-
-    .answer {
-      padding-top: 18px;
-      border-top: 1px solid var(--ll-line);
-    }
-
-    .hint-state,
-    .notice,
-    .error {
-      padding: 10px 12px;
-      border-radius: 8px;
-      background: var(--ll-raised);
-    }
-
-    dl {
-      display: grid;
-      grid-template-columns: minmax(170px, auto) 1fr;
-      gap: 6px 12px;
-      margin: 12px 0 0;
-    }
-
-    dt {
-      color: var(--ll-muted);
-    }
-
-    dd {
-      margin: 0;
-      font-weight: 650;
-    }
-
-    .error {
-      color: var(--ll-ko);
-    }
-
-    .annotation {
-      display: grid;
-      gap: 8px;
-      padding-top: 14px;
-      border-top: 1px solid var(--ll-line);
-    }
-
-    .secondary-actions button {
-      background: transparent;
-    }
-
-    .bulk-guard {
-      position: fixed;
-      z-index: 1200;
-      inset: 0;
-      display: grid;
-      place-items: center;
-      padding: 20px;
-      background: var(--ll-scrim);
-    }
-
-    .bulk-guard-card {
-      width: min(520px, 100%);
-      display: grid;
-      gap: 14px;
-      padding: 20px;
-      border-radius: 14px;
-      background: var(--ll-surface);
-      box-shadow: var(--ll-shadow);
-    }
-
-    .known-snackbar {
-      position: sticky;
-      z-index: 1100;
-      bottom: calc(var(--ll-bottom-inset, 0px) + max(16px, env(safe-area-inset-bottom)));
-      width: min(560px, 100%);
-      margin: 0 auto max(16px, env(safe-area-inset-bottom));
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 12px 14px;
-      border-radius: 12px;
-      background: var(--ll-surface);
-      color: var(--ll-text);
-      box-shadow: var(--ll-shadow);
-    }
-
-    @media (max-width: 600px) {
-      .toolbar,
-      .actions,
-      .secondary-actions,
-      .field-row {
-        align-items: stretch;
-        flex-direction: column;
+  static styles = [
+    sessionStyles,
+    css`
+      .content {
+        display: grid;
+        gap: var(--ll-space-3);
       }
 
-      select,
-      button {
-        width: 100%;
-        min-width: 0;
-        max-width: 100%;
+      .answer {
+        padding-top: var(--ll-space-4);
+        border-top: 1px solid var(--ll-line);
       }
 
-      .actions,
-      .secondary-actions,
-      .field-row {
-        width: 100%;
+      .sheet-body {
+        padding-top: var(--ll-space-4);
       }
 
       .known-snackbar {
-        width: 100%;
-        align-items: stretch;
-        flex-direction: column;
+        position: sticky;
+        z-index: 1;
+        bottom: calc(var(--ll-bottom-inset, 0px) + max(16px, env(safe-area-inset-bottom)));
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--ll-space-3);
+        padding: var(--ll-space-3) var(--ll-space-4);
+        border: 1px solid var(--ll-line);
+        border-radius: var(--ll-radius-control);
+        background: var(--ll-surface);
+        box-shadow: var(--ll-shadow);
       }
-
-      .progress {
-        flex-direction: column;
-        gap: 4px;
-      }
-    }
-  `;
+    `,
+  ];
 
   connectedCallback(): void {
     super.connectedCallback();
@@ -380,7 +169,22 @@ export class LockLearnLearnView extends LitElement {
     if (changed.has("levelTest") && this.levelTest) this.calibrationSetup = true;
   }
 
+  /** The panel hides its menu while a session is on screen. */
+  private announce(): void {
+    const running = this.isRunning();
+    if (running === this.announced) return;
+    this.announced = running;
+    this.dispatchEvent(
+      new CustomEvent("locklearn-session-active", {
+        detail: { active: running },
+        bubbles: true,
+        composed: true,
+      }),
+    );
+  }
+
   protected updated(changed: Map<PropertyKey, unknown>): void {
+    this.announce();
     if (changed.has("profile") || changed.has("dashboard")) {
       const available = this.tracks();
       if (!available.some((track) => track.track_id === this.trackId)) {
@@ -422,9 +226,7 @@ export class LockLearnLearnView extends LitElement {
     return languageFallback(locale);
   }
 
-  private t(key: Parameters<typeof translate>[1]): string {
-    return translate(this.locale(), key);
-  }
+  private readonly t: Translate = (key, values) => fillText(translate(this.locale(), key), values);
 
   private tracks(): DashboardTrack[] {
     return this.dashboard?.tracks ?? [];
@@ -587,18 +389,7 @@ export class LockLearnLearnView extends LitElement {
   }
 
   private dueLabel(value: string | null): string {
-    if (value === null) return "";
-    const due = new Date(value);
-    if (Number.isNaN(due.getTime())) return "";
-    const minutes = Math.max(1, Math.ceil((due.getTime() - Date.now()) / 60_000));
-    const time = new Intl.DateTimeFormat(this.locale(), { timeStyle: "short" }).format(due);
-    return `${time} · ${this.t("learn.inAbout")} ${minutes} min`;
-  }
-
-  private nextLearningRecallLabel(): string {
-    return this.locale() === "fr"
-      ? "Prochain rappel d’une carte déjà commencée"
-      : "Next recall of a card already started";
+    return dueText(value, this.locale(), this.t("learn.inAbout"), this.profile?.timezone);
   }
 
   private continueCurrentEarly(): void {
@@ -715,13 +506,6 @@ export class LockLearnLearnView extends LitElement {
 
   private closeCalibrationSetup(): void {
     this.calibrationSetup = false;
-  }
-
-  private setCalibrationSize(event: Event): void {
-    const target = event.currentTarget;
-    if (!(target instanceof HTMLSelectElement)) return;
-    const value = Number.parseInt(target.value, 10);
-    if ([20, 30, 40].includes(value)) this.calibrationSize = value;
   }
 
   private async startCalibration(): Promise<void> {
@@ -1026,138 +810,89 @@ export class LockLearnLearnView extends LitElement {
   private renderReminderAction() {
     if (scheduledLearningReminderAt(this.availability) === null) return nothing;
     if (!this.hasNotificationTarget) {
-      return html`<button @click=${() => navigateToRoute("settings")}>
-        ${this.t("learn.configureNotifications")}
-      </button>`;
+      return html`<ll-button variant="quiet" @click=${() => navigateToRoute("settings")}
+        >${this.t("learn.configureNotifications")}</ll-button
+      >`;
     }
     return this.reminder?.active
-      ? html`<button @click=${() => void this.cancelReminder()} ?disabled=${this.loading}>
-          ${this.t("learn.cancelReminder")}
-        </button>`
-      : html`<button @click=${() => void this.armReminder()} ?disabled=${this.loading}>
-          ${this.locale() === "fr" ? "Me prévenir pour ce rappel" : "Notify me for this recall"}
-        </button>`;
+      ? html`<ll-button
+          variant="quiet"
+          @click=${() => void this.cancelReminder()}
+          ?disabled=${this.loading}
+          >${this.t("learn.cancelReminder")}</ll-button
+        >`
+      : html`<ll-button
+          variant="quiet"
+          @click=${() => void this.armReminder()}
+          ?disabled=${this.loading}
+          >${this.t("learn.remindRecall")}</ll-button
+        >`;
   }
 
-  private renderAvailabilitySummary() {
+  /** Returns the one useful date: the next recall, else the next available card. */
+  private renderNextStep() {
+    const nextRecall = scheduledLearningReminderAt(this.availability);
+    const nextAvailable = this.availability?.next_available_at_utc ?? null;
+    const at = nextRecall ?? nextAvailable;
+    if (at === null) return nothing;
+    const label =
+      nextRecall !== null
+        ? "learn.nextRecall"
+        : this.availability?.next_available_reason === "new_quota"
+          ? "learn.quotaReset"
+          : "learn.nextAvailable";
+    return html`<p class="muted">${labelled(this.t(label), this.locale())} <strong>${this.dueLabel(at)}</strong></p>`;
+  }
+
+  private renderContinueEarly(primary: boolean) {
     const availability = this.availability;
-    if (availability === undefined) return nothing;
-    const nextRecall = scheduledLearningReminderAt(availability);
-    const waitingStarted = scheduledLearningWaitingCount(availability);
-    const fr = this.locale() === "fr";
+    if (availability === undefined || availability.forceable_early <= 0) return nothing;
     return html`
-      <div class="notice" role="status">
-        <strong>${this.t("learn.readiness")}</strong>
-        ${availability.available_now > 0
-          ? html`<div>
-              ${fr
-                ? `Une nouvelle session de ${availability.available_now} cartes est disponible.`
-                : `A new session of ${availability.available_now} cards is available.`}
-            </div>`
-          : html`<div>${this.t("learn.noCardsReady")}</div>`}
-        <dl>
-          <dt>${fr ? "Cartes restant à découvrir dans ce parcours" : "Cards left to discover in this Track"}</dt>
-          <dd>${availability.new_cards}</dd>
-          <dt>${this.t("learn.startedCards")}</dt>
-          <dd>${availability.introduced_cards}</dd>
-          <dt>${fr ? "Cartes commencées en attente de leur prochaine étape" : "Started cards waiting for their next step"}</dt>
-          <dd>${waitingStarted}</dd>
-          <dt>${this.t("learn.newQuotaRemaining")}</dt>
-          <dd>${availability.remaining_new_quota}</dd>
-        </dl>
-        ${nextRecall === null
-          ? availability.next_available_reason === "new_quota" && availability.next_available_at_utc !== null
-            ? html`<div>
-                <strong>${this.t("learn.quotaReset")}:</strong>
-                ${this.dueLabel(availability.next_available_at_utc)}
-              </div>`
-            : availability.available_now === 0
-              ? html`<div class="muted">${this.t("learn.noExactTime")}</div>`
-              : nothing
-          : html`<div>
-              <strong>${this.nextLearningRecallLabel()}:</strong>
-              ${this.dueLabel(nextRecall)}
-            </div>`}
-        ${availability.forceable_early > 0 ? html`
-          <p class="muted">
-            ${availability.forceable_new > 0
-              ? this.t("learn.overrideNewHelp")
-              : this.t("learn.continueEarlyHelp")}
-          </p>
-          <button class="primary" @click=${() => void this.start(true)} ?disabled=${this.loading}>
-            ${this.t("learn.continueNow")}
-          </button>
-        ` : nothing}
+      <div class="actions">
+        <ll-button
+          variant=${primary ? "primary" : "secondary"}
+          @click=${() => void this.start(true)}
+          ?disabled=${this.loading}
+          >${this.t("learn.continueNow")}</ll-button
+        >
       </div>
+      <p class="muted">
+        ${this.t(availability.forceable_new > 0 ? "learn.overrideNewHelp" : "learn.continueEarlyHelp")}
+      </p>
     `;
+  }
+
+  /** True while cards are on screen: the setup and the menu step aside. */
+  private isRunning(): boolean {
+    return (
+      this.session !== undefined &&
+      this.session.current_question !== null &&
+      this.session.status !== "completed"
+    );
+  }
+
+  private leave(): void {
+    this.session = undefined;
+    this.errorMessage = "";
+    this.resetQuestionUi();
+    this.dispatchEvent(new CustomEvent("locklearn-session-left", { bubbles: true, composed: true }));
   }
 
   protected render() {
     if (this.profile === undefined) return nothing;
     if (!canAnswerProfile(this.profile)) {
-      return html`<section class="learn-card"><p>${this.t("learn.readOnly")}</p></section>`;
+      return html`<ll-card><p>${this.t("learn.readOnly")}</p></ll-card>`;
     }
-    const tracks = this.tracks();
-    if (tracks.length === 0) {
-      return html`<section class="learn-card"><p>${this.t("learn.noTracks")}</p></section>`;
+    if (this.tracks().length === 0) {
+      return html`<ll-card><p>${this.t("learn.noTracks")}</p></ll-card>`;
     }
-    const selected = this.selectedTrack();
-    const resumable = isResumableLearnSession(selected?.last_session);
-
     return html`
-      <section class="learn-shell">
-        <div class="toolbar">
-          <label>
-            <span>${this.t("learn.track")}</span>
-            <select .value=${this.trackId} @change=${this.setTrack} ?disabled=${this.loading}>
-              ${tracks.map(
-                (track) => html`
-                  <option value=${track.track_id} ?selected=${track.track_id === this.trackId}>
-                    ${track.name} · ${track.source_language} → ${track.target_language}
-                  </option>
-                `,
-              )}
-            </select>
-          </label>
-          <div class="actions">
-            ${this.session === undefined && resumable
-              ? html`<button class="primary" @click=${this.resume} ?disabled=${this.loading}>
-                  ${this.t("learn.resume")}
-                </button>`
-              : this.session === undefined ? html`<button class="primary" @click=${() => void this.start()} ?disabled=${this.loading}>
-                  ${this.t("learn.start")}
-                </button>` : nothing}
-          </div>
-          ${this.session === undefined ? html`<p class="muted">
-            ${resumable ? this.t("learn.resumeHelp") : this.t("learn.startHelp")}
-          </p>` : nothing}
-        </div>
-        ${this.session === undefined ? this.renderAvailabilitySummary() : nothing}
-        ${this.session === undefined ? this.renderNoDeadEndActions() : nothing}
+      <section class="stack">
         ${this.calibrationSetup
-          ? html`
-              <section class="learn-card" role="dialog" aria-labelledby="calibration-title">
-                <h2 id="calibration-title">${this.t("learn.calibrationTitle")}</h2>
-                <p>${this.t("learn.calibrationHelp")}</p>
-                <label>
-                  <span>${this.t("learn.calibrationSize")}</span>
-                  <select .value=${String(this.calibrationSize)} @change=${this.setCalibrationSize}>
-                    <option value="20">20</option>
-                    <option value="30">30</option>
-                    <option value="40">40</option>
-                  </select>
-                </label>
-                <div class="actions">
-                  <button class="primary" @click=${() => void this.startCalibration()} ?disabled=${this.loading}>
-                    ${this.t("learn.calibrationStart")}
-                  </button>
-                  <button @click=${this.closeCalibrationSetup} ?disabled=${this.loading}>
-                    ${this.t("common.close")}
-                  </button>
-                </div>
-              </section>
-            `
-          : nothing}
+          ? this.renderCalibrationSetup()
+          : this.session === undefined || this.session.question_count === 0
+            ? this.renderSetup()
+            : nothing}
         ${this.loading && this.session === undefined
           ? html`<div class="notice" role="status">${this.t("learn.loading")}</div>`
           : nothing}
@@ -1170,38 +905,46 @@ export class LockLearnLearnView extends LitElement {
         ${this.submissionSlow
           ? html`<div class="notice" role="status" aria-live="polite">
               <strong>${this.t("learn.answerUnconfirmed")}</strong>
-              <button @click=${() => void this.verifySubmission()}>${this.t("learn.verify")}</button>
-              ${this.retryRequest === undefined
-                ? nothing
-                : html`<button @click=${() => void this.retrySubmission()}>${this.t("learn.retryAnswer")}</button>`}
+              <div class="actions">
+                <ll-button @click=${() => void this.verifySubmission()}
+                  >${this.t("learn.verify")}</ll-button
+                >
+                ${this.retryRequest === undefined
+                  ? nothing
+                  : html`<ll-button @click=${() => void this.retrySubmission()}
+                      >${this.t("learn.retryAnswer")}</ll-button
+                    >`}
+              </div>
             </div>`
           : nothing}
         ${this.notice
           ? html`<div class="notice" role="status" aria-live="polite">${this.notice}</div>`
           : nothing}
         ${this.renderSession()}
-        ${this.knownBulkGuardVisible
-          ? html`<div class="bulk-guard" role="presentation">
-              <section class="bulk-guard-card" role="dialog" aria-modal="true" aria-labelledby="known-bulk-title">
-                <h2 id="known-bulk-title">${this.t("learn.bulkGuardTitle")}</h2>
-                <p>${this.t("learn.bulkGuardBody")}</p>
-                <div class="actions">
-                  <button class="primary" @click=${this.startCalibrationFromBulkGuard}>
-                    ${this.t("learn.bulkGuardCalibrate")}
-                  </button>
-                  <button @click=${this.dismissKnownBulkGuard}>
-                    ${this.t("learn.bulkGuardContinue")}
-                  </button>
-                </div>
-              </section>
-            </div>`
-          : nothing}
+        <ll-sheet
+          .open=${this.knownBulkGuardVisible}
+          .heading=${this.t("learn.bulkGuardTitle")}
+          .closeLabel=${this.t("common.close")}
+          @ll-close=${this.dismissKnownBulkGuard}
+        >
+          <div class="setup sheet-body">
+            <p>${this.t("learn.bulkGuardBody")}</p>
+            <div class="actions">
+              <ll-button variant="primary" @click=${this.startCalibrationFromBulkGuard}
+                >${this.t("learn.bulkGuardCalibrate")}</ll-button
+              >
+              <ll-button @click=${this.dismissKnownBulkGuard}
+                >${this.t("learn.bulkGuardContinue")}</ll-button
+              >
+            </div>
+          </div>
+        </ll-sheet>
         ${this.knownNoticeVisible && this.lastKnownCardKey !== undefined
           ? html`<div class="known-snackbar" role="status" aria-live="polite">
               <span>${this.t("learn.knownPending")}</span>
-              <button @click=${() => void this.undoKnownAlready()} ?disabled=${this.loading}>
-                ${this.t("learn.undo")}
-              </button>
+              <ll-button @click=${() => void this.undoKnownAlready()} ?disabled=${this.loading}
+                >${this.t("learn.undo")}</ll-button
+              >
             </div>`
           : nothing}
         ${this.concernedFilter === undefined
@@ -1218,6 +961,153 @@ export class LockLearnLearnView extends LitElement {
               @locklearn-concerned-cards-changed=${() => void this.refreshAvailability()}
             ></locklearn-concerned-cards>`}
       </section>
+    `;
+  }
+
+  private renderTrackChoice() {
+    return html`
+      <label class="field">
+        <span>${this.t("learn.track")}</span>
+        <select .value=${this.trackId} @change=${this.setTrack} ?disabled=${this.loading}>
+          ${this.tracks().map(
+            (track) => html`
+              <option value=${track.track_id} ?selected=${track.track_id === this.trackId}>
+                ${track.name} · ${track.source_language} → ${track.target_language}
+              </option>
+            `,
+          )}
+        </select>
+      </label>
+    `;
+  }
+
+  private renderCalibrationSetup() {
+    return html`<ll-card>
+      <section class="setup" aria-labelledby="calibration-title">
+        <h2 id="calibration-title">${this.t("learn.calibrationTitle")}</h2>
+        <p>${this.t("learn.calibrationHelp")}</p>
+        ${this.renderTrackChoice()}
+        ${renderChoices({
+          name: "calibration-size",
+          legend: this.t("learn.calibrationSize"),
+          choices: ["20", "30", "40"].map((value) => ({ value, label: value })),
+          value: String(this.calibrationSize),
+          onChange: (value) => (this.calibrationSize = Number(value)),
+          disabled: this.loading,
+        })}
+        <div class="actions">
+          <ll-button
+            variant="primary"
+            @click=${() => void this.startCalibration()}
+            ?disabled=${this.loading}
+            >${this.t("learn.calibrationStart")}</ll-button
+          >
+          <ll-button @click=${this.closeCalibrationSetup} ?disabled=${this.loading}
+            >${this.t("common.close")}</ll-button
+          >
+        </div>
+      </section>
+    </ll-card>`;
+  }
+
+  private renderSetup() {
+    const availability = this.availability;
+    const resumable =
+      this.session === undefined && isResumableLearnSession(this.selectedTrack()?.last_session);
+    const ready = availability?.available_now ?? 0;
+    const early = !resumable && ready === 0 && (availability?.forceable_early ?? 0) > 0;
+    const heading = resumable
+      ? this.t("learn.resumeTitle")
+      : ready > 0
+        ? this.t(ready === 1 ? "home.learnOne" : "home.learn", { n: ready })
+        : availability === undefined
+          ? this.t("learn.title")
+          : this.t("learn.noCardsReady");
+    return html`
+      <h1>${this.t("learn.title")}</h1>
+      <ll-card lit>
+        <div class="setup">
+          ${this.renderTrackChoice()}
+          <h2>${heading}</h2>
+          ${resumable || ready > 0 ? nothing : this.renderNextStep()}
+          ${early ? this.renderContinueEarly(true) : nothing}
+          <div class="actions">
+            ${resumable
+              ? html`<ll-button variant="primary" @click=${this.resume} ?disabled=${this.loading}
+                  >${this.t("learn.resume")}</ll-button
+                >`
+              : early
+                ? nothing
+                : html`<ll-button
+                  variant="primary"
+                  @click=${() => void this.start()}
+                  ?disabled=${this.loading}
+                  >${this.t("learn.start")}</ll-button
+                >`}
+            ${this.renderSetupAlternatives()}
+          </div>
+          <details>
+            <summary>${this.t("learn.details")}</summary>
+            <div class="details-body">
+              <p class="muted">${this.t(resumable ? "learn.resumeHelp" : "learn.startHelp")}</p>
+              ${availability === undefined
+                ? nothing
+                : html`<dl>
+                      <dt>${this.t("learn.cardsLeft")}</dt>
+                      <dd>${availability.new_cards}</dd>
+                      <dt>${this.t("learn.startedCards")}</dt>
+                      <dd>${availability.introduced_cards}</dd>
+                      <dt>${this.t("learn.waitingCards")}</dt>
+                      <dd>${scheduledLearningWaitingCount(availability)}</dd>
+                      <dt>${this.t("learn.newQuotaRemaining")}</dt>
+                      <dd>${availability.remaining_new_quota}</dd>
+                    </dl>
+                    ${ready === 0 && availability.next_available_at_utc === null
+                      ? html`<p class="muted">${this.t("learn.noExactTime")}</p>`
+                      : nothing}
+                    ${renderBlockers({
+                      t: this.t,
+                      blockers: availability.blockers,
+                      due: (value) => this.dueLabel(value),
+                      onView: (filter) => this.openConcerned(filter),
+                      disabled: this.loading,
+                    })}`}
+            </div>
+          </details>
+        </div>
+      </ll-card>
+    `;
+  }
+
+  private renderSetupAlternatives() {
+    const availability = this.availability;
+    if (availability === undefined) return nothing;
+    return html`
+      ${(this.calibrationFollowup?.pending_count ?? 0) > 0
+        ? html`<ll-button
+            @click=${() => void this.startCalibrationFollowup()}
+            ?disabled=${this.loading}
+            >${this.t("learn.calibrationFollowup")}</ll-button
+          >`
+        : availability.new_cards > 0
+          ? html`<ll-button
+              variant="quiet"
+              @click=${this.openCalibrationSetup}
+              ?disabled=${this.loading}
+              >${this.t("learn.quickCalibration")}</ll-button
+            >`
+          : nothing}
+      ${this.readyAlternative === undefined
+        ? nothing
+        : html`<ll-button
+            @click=${() => void this.openReadyAlternative()}
+            ?disabled=${this.loading}
+            >${this.t("learn.readyAlternative", {
+              track: this.readyAlternative.trackName,
+              mode: this.t(this.readyAlternative.mode === "learn" ? "learn.title" : "quiz.title"),
+            })}</ll-button
+          >`}
+      ${this.renderReminderAction()}
     `;
   }
 
@@ -1246,42 +1136,6 @@ export class LockLearnLearnView extends LitElement {
     }
   }
 
-  private blockerTitle(code: string): string {
-    const fr = this.locale() === "fr";
-    const labels: Record<string, [string, string]> = {
-      scheduled_step: ["Started card waiting for recall", "Carte déjà commencée en attente de rappel"],
-      known_already_verification: ["Already-known cards to verify", "Cartes déjà connues à vérifier"],
-      new_quota: ["New-card limit reached", "Limite de nouvelles cartes atteinte"],
-      sibling_gap: ["Similar cards are spaced", "Cartes similaires espacées"],
-      confusable_gap: ["Similar cards are spaced", "Cartes similaires espacées"],
-      buried: ["Cards temporarily set aside", "Cartes mises de côté temporairement"],
-      prerequisite: ["Prerequisites first", "Prérequis à apprendre d’abord"],
-      suspended: ["Suspended cards", "Cartes suspendues"],
-    };
-    const pair = labels[code] ?? ["Unavailable for now", "Indisponible pour le moment"];
-    return pair[fr ? 1 : 0];
-  }
-
-  private blockerBody(code: string, count: number): string {
-    const fr = this.locale() === "fr";
-    if (code === "scheduled_step") return fr ? `${count} carte(s) attendent leur prochaine étape d’apprentissage.` : `${count} card(s) are waiting for their next learning step.`;
-    if (code === "known_already_verification") return fr ? `${count} carte(s) marquées comme déjà connues seront vérifiées plus tard.` : `${count} already-known card(s) will be verified later.`;
-    if (code === "new_quota") return fr ? `${count} carte(s) attendent le prochain quota de nouvelles cartes.` : `${count} card(s) are waiting for the next new-card quota.`;
-    if (code === "sibling_gap" || code === "confusable_gap") return fr ? `${count} carte(s) similaires sont espacées pour limiter les confusions.` : `${count} similar card(s) are spaced to reduce confusion.`;
-    if (code === "prerequisite") return fr ? `${count} carte(s) attendent un prérequis.` : `${count} card(s) are waiting for a prerequisite.`;
-    if (code === "suspended") return fr ? `${count} carte(s) sont suspendues.` : `${count} card(s) are suspended.`;
-    if (code === "buried") return fr ? `${count} carte(s) sont temporairement mises de côté.` : `${count} card(s) are temporarily set aside.`;
-    return fr ? `${count} carte(s) ne sont pas disponibles pour le moment.` : `${count} card(s) are not available yet.`;
-  }
-
-  private blockerFilter(code: string): ConcernedCardsFilter {
-    if (code === "known_already_verification") return "known_pending";
-    if (code === "suspended") return "suspended";
-    if (code === "buried") return "buried";
-    if (code === "prerequisite") return "prerequisite_support";
-    return "current_waiting_context";
-  }
-
   private openConcerned(filter: ConcernedCardsFilter): void {
     this.concernedFilter = filter;
   }
@@ -1290,364 +1144,224 @@ export class LockLearnLearnView extends LitElement {
     this.concernedFilter = undefined;
   }
 
-  private renderNoDeadEndActions() {
-    const availability = this.availability;
-    if (availability === undefined) return nothing;
-    return html`
-      <div class="actions">
-        ${(this.calibrationFollowup?.pending_count ?? 0) > 0
-          ? html`<button class="primary" @click=${() => void this.startCalibrationFollowup()} ?disabled=${this.loading}>
-              ${this.locale() === "fr" ? "Apprendre les cartes identifiées par la calibration" : "Learn the cards identified by calibration"}
-            </button>`
-          : availability.new_cards > 0
-            ? html`<button @click=${this.openCalibrationSetup} ?disabled=${this.loading}>
-                ${this.t("learn.quickCalibration")}
-              </button>`
-            : nothing}
-        ${this.readyAlternative === undefined
-          ? nothing
-          : html`<button @click=${() => void this.openReadyAlternative()} ?disabled=${this.loading}>
-              ${this.t("learn.readyAlternative")
-                .replace("{track}", this.readyAlternative.trackName)
-                .replace("{mode}", this.readyAlternative.mode === "learn"
-                  ? this.t("learn.title")
-                  : this.t("quiz.title"))}
-            </button>`}
-        ${this.renderReminderAction()}
-      </div>
-      ${availability.blockers.length > 0
-        ? html`<details>
-            <summary>${this.t("learn.conditionsTitle")}</summary>
-            <dl>
-              ${availability.blockers.map(
-                (blocker) => html`
-                  <dt>${this.blockerTitle(blocker.code)}</dt>
-                  <dd>
-                    ${this.blockerBody(blocker.code, blocker.count)}
-                    ${blocker.until_utc === null ? nothing : html` · ${this.dueLabel(blocker.until_utc)}`}
-                    <button
-                      @click=${() => this.openConcerned(this.blockerFilter(blocker.code))}
-                      ?disabled=${this.loading}
-                    >
-                      ${this.t("learn.viewCards")}
-                    </button>
-                  </dd>
-                `,
-              )}
-            </dl>
-          </details>`
-        : nothing}
-    `;
-  }
   private renderSession() {
-    if (this.session === undefined) return nothing;
-    if (this.session.question_count === 0) {
-      const nextRecall = scheduledLearningReminderAt(this.availability);
-      const nextAvailable = this.availability?.next_available_at_utc ?? null;
-      const nextReason = this.availability?.next_available_reason ?? null;
-      const canContinue = (this.availability?.forceable_early ?? 0) > 0;
-      const readyNow = this.availability?.available_now ?? 0;
-      if (readyNow > 0) {
-        return html`
-          <section class="learn-card">
-            <h2>${this.t("learn.readyTitle")}</h2>
-            <p>${this.locale() === "fr"
-              ? `Une nouvelle session de ${readyNow} cartes est disponible.`
-              : `A new session of ${readyNow} cards is available.`}</p>
-            ${nextRecall === null ? nothing : html`
-              <p><strong>${this.nextLearningRecallLabel()}:</strong> ${this.dueLabel(nextRecall)}</p>
-              <div class="actions">${this.renderReminderAction()}</div>
-            `}
-            <button class="primary" @click=${() => void this.start()} ?disabled=${this.loading}>
-              ${this.t("learn.start")}
-            </button>
-          </section>
-        `;
-      }
-      return html`
-        <section class="learn-card">
-          <h2>${this.t("learn.pauseTitle")}</h2>
-          <p>${this.t("learn.emptyExplain")}</p>
-          <dl>
-            <dt>${this.t("learn.startedCards")}</dt><dd>${this.availability?.introduced_cards ?? 0}</dd>
-            <dt>${this.locale() === "fr" ? "Cartes restant à découvrir dans ce parcours" : "Cards left to discover in this Track"}</dt>
-            <dd>${this.availability?.new_cards ?? 0}</dd>
-            <dt>${this.locale() === "fr" ? "Cartes commencées en attente de leur prochaine étape" : "Started cards waiting for their next step"}</dt>
-            <dd>${scheduledLearningWaitingCount(this.availability)}</dd>
-            <dt>${this.t("learn.newQuotaRemaining")}</dt><dd>${this.availability?.remaining_new_quota ?? 0}</dd>
-          </dl>
-          ${nextRecall !== null
-            ? html`<p><strong>${this.nextLearningRecallLabel()}:</strong> ${this.dueLabel(nextRecall)}</p>`
-            : nextAvailable === null
-              ? html`<p class="muted">${this.t("learn.noExactTime")}</p>`
-              : html`
-                  <p>
-                    <strong>${this.t(
-                      nextReason === "new_quota" ? "learn.quotaReset" : "learn.nextAvailable",
-                    )}:</strong>
-                    ${this.dueLabel(nextAvailable)}
-                  </p>
-                `}
-          ${this.renderReminderAction()}
-          ${canContinue ? html`
-            <p class="muted">
-              ${(this.availability?.forceable_new ?? 0) > 0
-                ? this.t("learn.overrideNewHelp")
-                : this.t("learn.continueEarlyHelp")}
-            </p>
-            <button class="primary" @click=${() => void this.start(true)} ?disabled=${this.loading}>
-              ${this.t("learn.continueNow")}
-            </button>
-          ` : nothing}
-        </section>
-      `;
-    }
-    if (this.session.current_question === null || this.session.status === "completed") {
-      const nextRecall = scheduledLearningReminderAt(this.availability);
-      const nextAvailable = this.availability?.next_available_at_utc ?? null;
-      const nextReason = this.availability?.next_available_reason ?? null;
-      const canContinue = (this.availability?.forceable_early ?? 0) > 0;
-      return html`
-        <section class="learn-card">
-          <h2>${this.t("learn.completed")}</h2>
-          <p>${this.t("learn.completedBody")}</p>
-          ${nextRecall !== null
-            ? html`<p><strong>${this.nextLearningRecallLabel()}:</strong> ${this.dueLabel(nextRecall)}</p>`
-            : nextAvailable === null ? nothing : html`
-              <p>
-                <strong>${this.t(
-                  nextReason === "new_quota" ? "learn.quotaReset" : "learn.nextAvailable",
-                )}:</strong>
-                ${this.dueLabel(nextAvailable)}
-              </p>
-            `}
-          <div class="actions">${this.renderReminderAction()}</div>
-          ${canContinue ? html`
-            <p class="muted">${this.t("learn.continueEarlyHelp")}</p>
-            <button class="primary" @click=${() => void this.start(true)} ?disabled=${this.loading}>
-              ${this.t("learn.continueNow")}
-            </button>
-          ` : nothing}
-          <button @click=${() => void this.start()} ?disabled=${this.loading}>
-            ${this.t("learn.newSession")}
-          </button>
-        </section>
-      `;
-    }
-    if (this.waitingUntil !== undefined) {
-      return this.renderWaiting(this.session.current_question);
-    }
-    return isIntroductionQuestion(this.session.current_question)
-      ? this.renderIntroduction(this.session.current_question)
-      : this.renderRetrieval(this.session.current_question);
-  }
-
-  private renderWaiting(question: SessionQuestion) {
-    const waitingUntil = this.waitingUntil;
-    if (waitingUntil === undefined) return nothing;
-    const due = new Date(waitingUntil);
-    const formatted = Number.isNaN(due.getTime())
-      ? ""
-      : new Intl.DateTimeFormat(this.locale(), { timeStyle: "medium" }).format(due);
+    // A session without questions says nothing more than the setup screen.
+    if (this.session === undefined || this.session.question_count === 0) return nothing;
+    const question = this.session.current_question;
+    if (question === null || this.session.status === "completed") return this.renderCompleted();
     return html`
-      <article class="learn-card" aria-live="polite">
-        ${this.renderProgress(question)}
-        <div class="stage">${this.t("learn.waiting")}</div>
-        <p>${this.t("learn.waitingBody")}</p>
-        <p>
-          ${this.t("learn.waitingUntil")}
-          <time datetime=${waitingUntil}>${formatted}</time>
-        </p>
-        <p class="muted">${this.t("learn.waitingExplain")}</p>
-        <button class="primary" @click=${this.continueCurrentEarly} ?disabled=${this.loading}>
-          ${this.t("learn.continueNow")}
-        </button>
-      </article>
+      ${renderCockpit({
+        position: question.position,
+        count: this.session.question_count,
+        progressLabel: this.t("learn.progress"),
+        leaveLabel: this.t("session.leave"),
+        onLeave: () => this.leave(),
+        disabled: this.loading,
+      })}
+      ${this.waitingUntil !== undefined
+        ? this.renderWaiting(this.waitingUntil)
+        : isIntroductionQuestion(question)
+          ? this.renderIntroduction(question)
+          : this.renderRetrieval(question)}
     `;
   }
 
-  private renderProgress(question: SessionQuestion) {
+  private renderCompleted() {
+    const ready = (this.availability?.available_now ?? 0) > 0;
+    return html`<ll-card>
+      <section class="setup">
+        <h2>${this.t("learn.completed")}</h2>
+        <p>${this.t("learn.completedBody")}</p>
+        ${this.renderNextStep()} ${ready ? nothing : this.renderContinueEarly(true)}
+        <div class="actions">
+          <ll-button
+            variant=${ready ? "primary" : "secondary"}
+            @click=${() => void this.start()}
+            ?disabled=${this.loading}
+            >${this.t("learn.newSession")}</ll-button
+          >
+          ${this.renderReminderAction()}
+        </div>
+      </section>
+    </ll-card>`;
+  }
+
+  private renderWaiting(waitingUntil: string) {
     return html`
-      <div class="progress">
-        <span>${this.t("learn.progress")}</span>
-        <span>${question.position + 1} / ${this.session?.question_count ?? 0}</span>
-      </div>
+      <ll-card aria-live="polite">
+        <div class="question">
+          <h2>${this.t("learn.waiting")}</h2>
+          <p>
+            ${this.t("learn.waitingUntil")}
+            <time datetime=${waitingUntil}><strong>${this.dueLabel(waitingUntil)}</strong></time>
+          </p>
+          <div class="actions">
+            <ll-button
+              variant="primary"
+              @click=${this.continueCurrentEarly}
+              ?disabled=${this.loading}
+              >${this.t("learn.continueNow")}</ll-button
+            >
+          </div>
+          <details>
+            <summary>${this.t("session.why")}</summary>
+            <div class="details-body muted">
+              <p>${this.t("learn.waitingBody")}</p>
+              <p>${this.t("learn.waitingExplain")}</p>
+            </div>
+          </details>
+        </div>
+      </ll-card>
     `;
   }
 
   private renderIntroduction(question: SessionQuestion) {
     const presentation = question.payload.presentation;
-    if (presentation === undefined) return html`<section class="learn-card"></section>`;
+    if (presentation === undefined) return nothing;
+    const last = question.position + 1 >= (this.session?.question_count ?? 0);
     return html`
-      <article class="learn-card">
-        ${this.renderProgress(question)}
-        <div class="stage">${this.t("learn.introduction")}</div>
-        <p>${this.t("learn.introductionHelp")}</p>
-        <div class="content">
-          ${presentation.introduction_blocks.map((block, index) =>
-            this.renderBlock(block, index === 0),
-          )}
-        </div>
-        ${this.renderHintState(presentation.hint_blocks, presentation.mnemonic_blocks)}
-        <div class="actions">
-          <button
-            class="primary"
-            @click=${() => void this.learningAction("introduce")}
-            ?disabled=${this.loading}
-          >
-            ${question.position + 1 < (this.session?.question_count ?? 0)
-              ? (this.locale() === "fr" ? "Passer à la carte suivante" : "Go to the next card")
-              : (this.locale() === "fr" ? "Continuer la session" : "Continue the session")}
-          </button>
-        </div>
-        ${this.renderSecondaryActions(question, true)}
-      </article>
+      <ll-card lit>
+        <article class="question">
+          <div class="chips"><ll-chip tone="active">${this.t("learn.introduction")}</ll-chip></div>
+          <div class="content">
+            ${presentation.introduction_blocks.map((block, index) =>
+              renderContentBlock(block, index === 0),
+            )}
+          </div>
+          <p class="muted">${this.t("learn.introductionHelp")}</p>
+          <div class="actions">
+            <ll-button
+              variant="primary"
+              @click=${() => void this.learningAction("introduce")}
+              ?disabled=${this.loading}
+              >${this.t(last ? "learn.continueSession" : "learn.nextCard")}</ll-button
+            >
+            <ll-button
+              @click=${() => void this.markKnownAlready(question)}
+              ?disabled=${this.loading}
+              >${this.t("learn.knownAlready")}</ll-button
+            >
+          </div>
+          ${this.renderCardOptions()}
+        </article>
+      </ll-card>
     `;
   }
 
   private renderRetrieval(question: SessionQuestion) {
     const presentation = question.payload.presentation;
-    if (presentation === undefined) return html`<section class="learn-card"></section>`;
+    if (presentation === undefined) return nothing;
     const hintBlocks = [...presentation.hint_blocks, ...presentation.mnemonic_blocks];
     return html`
-      <article class="learn-card">
-        ${this.renderProgress(question)}
-        <div class="stage">${this.t("learn.prompt")}</div>
-        <div class="content">
-          ${presentation.context.flatMap((facet) =>
-            facet.blocks.map((block) => this.renderBlock(block, false)),
-          )}
-          ${presentation.prompt.blocks.map((block) => this.renderBlock(block, true))}
-        </div>
-        ${this.hintUsed
-          ? html`
-              <div class="hint-state" role="status">
-                ${this.t("learn.hintUsed")}
-                ${hintBlocks.map((block) => this.renderBlock(block, false))}
-              </div>
-            `
-          : nothing}
-        ${this.revealed
-          ? html`
-              <div class="answer">
-                <div class="stage">${this.t("learn.answer")}</div>
-                ${presentation.answer.blocks.map((block) => this.renderBlock(block, true))}
-                ${this.pendingIdk
-                  ? html`<p>${this.t("learn.feedbackIdk")}</p>`
-                  : nothing}
-              </div>
-            `
-          : nothing}
-        ${!this.revealed
-          ? html`<p class="muted">${this.locale() === "fr" ? "Répondez mentalement, puis révélez la réponse pour vous évaluer." : "Answer mentally, then reveal the answer to evaluate yourself."}</p>`
-          : nothing}
-        <div class="actions">
-          ${!this.revealed
+      <ll-card lit>
+        <article class="question">
+          ${this.revealed
+            ? nothing
+            : html`<p class="muted">${this.t("learn.answerMentally")}</p>`}
+          <div class="content">
+            ${presentation.context.flatMap((facet) =>
+              facet.blocks.map((block) => renderContentBlock(block)),
+            )}
+            ${presentation.prompt.blocks.map((block) => renderContentBlock(block, true))}
+          </div>
+          ${this.hintUsed
             ? html`
-                <button class="primary" @click=${this.reveal} ?disabled=${this.loading}>
-                  ${this.t("learn.reveal")}
-                </button>
-                <button @click=${this.idk} ?disabled=${this.loading}>
-                  ${this.t("learn.idk")}
-                </button>
-                ${hintBlocks.length > 0
-                  ? html`<button @click=${this.showHint} ?disabled=${this.loading || this.hintUsed}>
-                      ${this.t("learn.hint")}
-                    </button>`
-                  : nothing}
+                <div class="notice" role="status">
+                  ${hintBlocks.map((block) => renderContentBlock(block))}
+                  <p class="muted">${this.t("learn.hintUsed")}</p>
+                </div>
               `
-            : this.pendingIdk
-              ? html`<button
-                  class="primary"
-                  @click=${() =>
-                    void this.learningAction("idk", this.pendingIdkLatency)}
-                  ?disabled=${this.loading}
-                >
-                  ${this.locale() === "fr" ? "Continuer la session" : "Continue the session"}
-                </button>`
-              : html`
-                  <button
-                    @click=${() => void this.learningAction("review")}
-                    ?disabled=${this.loading}
+            : nothing}
+          ${this.revealed
+            ? html`
+                <div class="content answer" role="status">
+                  <h3>${this.t("learn.answer")}</h3>
+                  ${presentation.answer.blocks.map((block) => renderContentBlock(block, true))}
+                  ${this.pendingIdk ? html`<p>${this.t("learn.feedbackIdk")}</p>` : nothing}
+                </div>
+              `
+            : nothing}
+          <div class="actions">
+            ${!this.revealed
+              ? html`
+                  <ll-button variant="primary" @click=${this.reveal} ?disabled=${this.loading}
+                    >${this.t("learn.reveal")}</ll-button
                   >
-                    ${this.t("learn.review")}
-                  </button>
-                  <button
-                    class="primary"
-                    @click=${() => void this.learningAction("known")}
-                    ?disabled=${this.loading}
+                  <ll-button @click=${this.idk} ?disabled=${this.loading}
+                    >${this.t("learn.idk")}</ll-button
                   >
-                    ${this.t("learn.known")}
-                  </button>
-                `}
-        </div>
-        ${this.renderSecondaryActions(question)}
-      </article>
+                  ${hintBlocks.length > 0 && !this.hintUsed
+                    ? html`<ll-button
+                        variant="quiet"
+                        @click=${this.showHint}
+                        ?disabled=${this.loading}
+                        >${this.t("learn.hint")}</ll-button
+                      >`
+                    : nothing}
+                `
+              : this.pendingIdk
+                ? html`<ll-button
+                    variant="primary"
+                    @click=${() => void this.learningAction("idk", this.pendingIdkLatency)}
+                    ?disabled=${this.loading}
+                    >${this.t("learn.continueSession")}</ll-button
+                  >`
+                : html`
+                    <ll-button
+                      variant="primary"
+                      @click=${() => void this.learningAction("known")}
+                      ?disabled=${this.loading}
+                      >${this.t("learn.known")}</ll-button
+                    >
+                    <ll-button
+                      @click=${() => void this.learningAction("review")}
+                      ?disabled=${this.loading}
+                      >${this.t("learn.review")}</ll-button
+                    >
+                  `}
+          </div>
+          ${this.renderCardOptions()}
+        </article>
+      </ll-card>
     `;
   }
 
-  private renderHintState(
-    hintBlocks: LearnContentBlock[],
-    mnemonicBlocks: LearnContentBlock[],
-  ) {
-    if (!this.hintUsed) return nothing;
-    const blocks = [...hintBlocks, ...mnemonicBlocks];
-    if (blocks.length === 0) return nothing;
+  /** Rare actions on the card: kept, but out of the way of the answer. */
+  private renderCardOptions() {
     return html`
-      <div class="hint-state" role="status">
-        ${this.t("learn.hintUsed")}
-        ${blocks.map((block) => this.renderBlock(block, false))}
-      </div>
-    `;
-  }
-
-  private renderSecondaryActions(question: SessionQuestion, allowKnownAlready = false) {
-    return html`
-      <div class="secondary-actions">
-        ${allowKnownAlready
-          ? html`<button
-              @click=${() => void this.markKnownAlready(question)}
-              ?disabled=${this.loading}
+      <details>
+        <summary>${this.t("learn.cardOptions")}</summary>
+        <div class="details-body">
+          <label class="field">
+            <span>${this.t("learn.mnemonic")}</span>
+            <textarea
+              .value=${this.mnemonic}
+              placeholder=${this.t("learn.mnemonicPlaceholder")}
+              @input=${(event: Event) => {
+                const target = event.currentTarget;
+                if (target instanceof HTMLTextAreaElement) this.mnemonic = target.value;
+              }}
+            ></textarea>
+          </label>
+          <div class="actions">
+            <ll-button
+              @click=${() => void this.saveMnemonic()}
+              ?disabled=${this.loading || this.mnemonic.trim() === ""}
+              >${this.t("learn.saveMnemonic")}</ll-button
             >
-              ${this.t("learn.knownAlready")}
-            </button>`
-          : nothing}
-        <button
-          @click=${() => void this.setUserState("suspended")}
-          ?disabled=${this.loading}
-        >
-          ${this.t("learn.suspend")}
-        </button>
-        <button @click=${() => void this.report()} ?disabled=${this.loading}>
-          ${this.t("learn.report")}
-        </button>
-      </div>
-      <div class="annotation">
-        <label>
-          <span>${this.t("learn.mnemonic")}</span>
-          <textarea
-            .value=${this.mnemonic}
-            placeholder=${this.t("learn.mnemonicPlaceholder")}
-            @input=${(event: Event) => {
-              const target = event.currentTarget;
-              if (target instanceof HTMLTextAreaElement) this.mnemonic = target.value;
-            }}
-          ></textarea>
-        </label>
-        <div class="field-row">
-          <button
-            @click=${() => void this.saveMnemonic()}
-            ?disabled=${this.loading || this.mnemonic.trim() === ""}
-          >
-            ${this.t("learn.saveMnemonic")}
-          </button>
+            <ll-button
+              variant="quiet"
+              @click=${() => void this.setUserState("suspended")}
+              ?disabled=${this.loading}
+              >${this.t("learn.suspend")}</ll-button
+            >
+            <ll-button variant="quiet" @click=${() => void this.report()} ?disabled=${this.loading}
+              >${this.t("learn.report")}</ll-button
+            >
+          </div>
         </div>
-      </div>
+      </details>
     `;
-  }
-
-  private renderBlock(block: Parameters<typeof renderContentBlock>[0], primary: boolean) {
-    return renderContentBlock(block, primary);
   }
 }
 

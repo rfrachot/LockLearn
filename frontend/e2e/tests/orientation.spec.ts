@@ -68,7 +68,10 @@ test("one answer can be changed, and leads to the level test", async ({ page }) 
   await view(page).getByRole("button", { name: "Apply" }).click();
   await view(page).getByRole("button", { name: "Take the level test" }).click();
   await expect(page.locator("locklearn-learn-view")).toBeVisible();
-  await expect(page.locator("locklearn-learn-view").getByRole("combobox")).toHaveCount(2);
+  const learn = page.locator("locklearn-learn-view");
+  await expect(learn.getByRole("heading", { name: "Quick calibration" })).toBeVisible();
+  await expect(learn.getByRole("combobox")).toBeVisible();
+  await expect(learn.getByRole("radio", { name: "20" })).toBeChecked();
 });
 
 test("the invitation can wait, and stays reachable from Manage", async ({ page }) => {

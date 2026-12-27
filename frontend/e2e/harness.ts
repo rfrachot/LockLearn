@@ -206,15 +206,20 @@ const quizQuestion = {
       prompt_text: "日本",
       context_hint: null,
       options: [
-        { answer_id: "a1", text: "Japan" },
-        { answer_id: "a2", text: "river" },
-        { answer_id: "a3", text: "teacher" },
-        { answer_id: "a4", text: "water" },
+        { answer_id: "a1", text: "Japan", language: "en" },
+        { answer_id: "a2", text: "river", language: "en" },
+        { answer_id: "a3", text: "teacher", language: "en" },
+        { answer_id: "a4", text: "water", language: "en" },
       ],
       idk_available: true,
       reportable: true,
       hint_blocks: [],
       content_type: "vocabulary",
+      prompt_language: "ja",
+      context_language: null,
+      answer_language: "en",
+      answer_script: "Latn",
+      answer_role: "meaning",
     },
   },
 };
@@ -373,6 +378,7 @@ const hass = {
               track_id: String(message.track_id),
               session_type: "quiz",
               available_now: 1,
+              focus_counts: { difficult: 0, to_work_on: 1, acquired: 0 },
               selected_cards: 5,
               introduced_cards: 2,
               new_cards: 3,
@@ -466,11 +472,45 @@ const hass = {
             correct_answer: "Japan",
             contrastive_feedback: null,
             selected_answer_id: (message.answer as Record<string, unknown>)?.selected_answer_id ?? null,
-            selected_answer: "Japan",
+            selected_answer:
+              quizQuestion.payload.quiz.options.find(
+                (option) =>
+                  option.answer_id ===
+                  (message.answer as Record<string, unknown>)?.selected_answer_id,
+              )?.text ?? null,
             reportable: true,
             hint_used: false,
           },
           session: { ...session("quiz"), version: 2, current_question: null },
+        };
+      case "locklearn/exam/history":
+        return { items: [], cursor: null };
+      case "locklearn/exam/start":
+        return { ...session("quiz"), id: "exam-session", type: "exam" };
+      case "locklearn/exam/answer":
+        return { ...session("quiz"), id: "exam-session", type: "exam", version: 2, current_question: null };
+      case "locklearn/exam/finish":
+        return {
+          session: { ...session("quiz"), id: "exam-session", type: "exam", status: "completed" },
+          result: {
+            correct: 0,
+            total: 1,
+            percentage: 0,
+            questions: [
+              {
+                question_id: "quiz-q1",
+                prompt: "日本",
+                context: null,
+                given: "river",
+                correct: "Japan",
+                result: "wrong",
+                prompt_language: "ja",
+                context_language: null,
+                given_language: "en",
+                correct_language: "en",
+              },
+            ],
+          },
         };
       case "locklearn/stats/get":
         return {

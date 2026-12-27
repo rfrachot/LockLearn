@@ -33,6 +33,12 @@ panel because the Home Assistant sidebar takes room; below that the navigation i
 at the bottom. A sticky element at the bottom of a view must add
 `var(--ll-bottom-inset, 0px)` to its offset.
 
+Learn, Quiz and Exam share `session-ui.ts` (styles, progress row, radio choices,
+explanations). A view sends `locklearn-session-active` when a question is on screen,
+so that the shell hides the phone menu, and `locklearn-session-left` when the user
+leaves. Render dataset text with `contentText(text, language)` so that it gets its
+`lang` and its font.
+
 Home (`home-view.ts`) shows one action chosen by `home-model.ts` from the session
 availability of each Track; its figures come from `locklearn/dashboard/get`. It is
 read again each time the learner comes back to it.

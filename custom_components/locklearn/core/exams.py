@@ -154,10 +154,7 @@ class ExamService:
                 {
                     "prompt_text": question.prompt_text,
                     "context_hint": question.context_hint,
-                    "options": [
-                        {"answer_id": option.answer_id, "text": option.display_text}
-                        for option in question.options
-                    ],
+                    "options": self._quiz_sessions._option_payloads(question),
                     "reportable": False,
                     "hint_blocks": [],
                 }
@@ -351,14 +348,9 @@ class ExamService:
                     key = expected[str(question_id)]
                     correct = chosen == key["answer_id"]
                     correct_count += int(correct)
-                    selected = next(
-                        (
-                            option["text"]
-                            for option in item["options"]
-                            if option["answer_id"] == chosen
-                        ),
-                        None,
-                    )
+                    options = {option["answer_id"]: option for option in item["options"]}
+                    given = options.get(chosen, {})
+                    expected_option = options.get(key["answer_id"], {})
                     progress_cols = ReviewEventsRepository._PROGRESS_COLUMNS
                     progress_row = connection.execute(
                         "SELECT "
@@ -455,8 +447,13 @@ class ExamService:
                             "question_id": question_id,
                             "prompt": item["prompt_text"],
                             "context": item.get("context_hint"),
-                            "given": selected,
+                            "given": given.get("text"),
                             "correct": key["answer_text"],
+                            # Absent from exams started before UX-R.4.
+                            "prompt_language": item.get("prompt_language"),
+                            "context_language": item.get("context_language"),
+                            "given_language": given.get("language"),
+                            "correct_language": expected_option.get("language"),
                             "result": "correct"
                             if correct
                             else ("idk" if chosen is None else "wrong"),

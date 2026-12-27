@@ -1,0 +1,548 @@
+import { css, html, nothing, type TemplateResult } from "lit";
+
+import "./design-system";
+import { contentRendererStyles, interactiveAccessibilityStyles } from "./content-renderer";
+import type { TranslationKey, UiLanguage } from "./i18n";
+import { ICONS } from "./icons";
+import type { AvailabilityBlocker, ConcernedCardsFilter } from "./protocol";
+
+/** Parts shared by the Learn, Quiz and Exam screens (UX-R.4). */
+
+export type Translate = (
+  key: TranslationKey,
+  values?: Record<string, string | number>,
+) => string;
+
+export function fillText(text: string, values: Record<string, string | number> = {}): string {
+  return Object.entries(values).reduce(
+    (result, [name, value]) => result.replace(`{${name}}`, () => String(value)),
+    text,
+  );
+}
+
+/** French puts a no-break space before a colon. */
+export function labelled(label: string, locale: UiLanguage): string {
+  return `${label}${locale === "fr" ? "\u00a0:" : ":"}`;
+}
+
+/** Text written in a known language: gets its font and its pronunciation. */
+export function contentText(text: string, language: string | null | undefined): TemplateResult {
+  return html`<span class="content-block" lang=${language || nothing}>${text}</span>`;
+}
+
+/** "Japanese", "hiragana"… or an empty string when the browser does not know. */
+export function displayName(
+  kind: "language" | "script",
+  code: string | null | undefined,
+  locale: UiLanguage,
+): string {
+  if (!code) return "";
+  try {
+    return new Intl.DisplayNames([locale], { type: kind, fallback: "none" }).of(code) ?? "";
+  } catch {
+    return "";
+  }
+}
+
+/** Minutes only when they help; the day as soon as it is not today. */
+export function dueText(
+  value: string | null | undefined,
+  locale: UiLanguage,
+  inAbout: string,
+  timeZone?: string,
+  now = Date.now(),
+): string {
+  if (!value) return "";
+  const due = new Date(value);
+  if (Number.isNaN(due.getTime())) return "";
+  const minutes = Math.max(1, Math.ceil((due.getTime() - now) / 60_000));
+  const day = new Intl.DateTimeFormat("en-CA", { dateStyle: "short", timeZone });
+  const sameDay = day.format(due) === day.format(new Date(now));
+  const time = new Intl.DateTimeFormat(locale, {
+    ...(sameDay ? {} : { weekday: "long", day: "numeric", month: "long" }),
+    hour: "2-digit",
+    minute: "2-digit",
+    timeZone,
+  }).format(due);
+  return due.getTime() > now && minutes <= 90 ? `${time} · ${inAbout} ${minutes} min` : time;
+}
+
+/** Leave button, filament and position: what stays on screen during a session. */
+export function renderCockpit(options: {
+  position: number;
+  count: number;
+  progressLabel: string;
+  leaveLabel: string;
+  onLeave?: () => void;
+  disabled?: boolean;
+}): TemplateResult {
+  return html`<div class="cockpit">
+    ${options.onLeave === undefined
+      ? nothing
+      : html`<button
+          class="leave"
+          aria-label=${options.leaveLabel}
+          @click=${options.onLeave}
+          ?disabled=${options.disabled ?? false}
+        >
+          ${ICONS.close}
+        </button>`}
+    <ll-progress
+      .value=${options.position}
+      .max=${options.count}
+      .label=${options.progressLabel}
+    ></ll-progress>
+    <span class="count">${options.position + 1} / ${options.count}</span>
+  </div>`;
+}
+
+export interface SessionChoice<Value extends string> {
+  value: Value;
+  label: string;
+  disabled?: boolean;
+}
+
+/** Native radio buttons: arrow keys and screen readers work without any code. */
+export function renderChoices<Value extends string>(options: {
+  name: string;
+  legend: string;
+  choices: ReadonlyArray<SessionChoice<Value>>;
+  value: Value;
+  onChange: (value: Value) => void;
+  disabled?: boolean;
+}): TemplateResult {
+  return html`<fieldset class="choice-group" ?disabled=${options.disabled ?? false}>
+    <legend>${options.legend}</legend>
+    <div class="choice-list">
+      ${options.choices.map(
+        (choice) => html`<label class="choice">
+          <input
+            type="radio"
+            name=${options.name}
+            value=${choice.value}
+            .checked=${choice.value === options.value}
+            ?disabled=${choice.disabled ?? false}
+            @change=${() => options.onChange(choice.value)}
+          />
+          <span>${choice.label}</span>
+        </label>`,
+      )}
+    </div>
+  </fieldset>`;
+}
+
+const BLOCKER_TEXTS: Partial<Record<string, readonly [TranslationKey, TranslationKey]>> = {
+  scheduled_step: ["blocker.step", "blocker.stepBody"],
+  known_already_verification: ["blocker.known", "blocker.knownBody"],
+  new_quota: ["blocker.quota", "blocker.quotaBody"],
+  sibling_gap: ["blocker.similar", "blocker.similarBody"],
+  confusable_gap: ["blocker.similar", "blocker.similarBody"],
+  buried: ["blocker.buried", "blocker.buriedBody"],
+  prerequisite: ["blocker.prerequisite", "blocker.prerequisiteBody"],
+  suspended: ["blocker.suspended", "blocker.suspendedBody"],
+};
+
+export function blockerFilter(code: string): ConcernedCardsFilter {
+  if (code === "known_already_verification") return "known_pending";
+  if (code === "suspended") return "suspended";
+  if (code === "buried") return "buried";
+  if (code === "prerequisite") return "prerequisite_support";
+  return "current_waiting_context";
+}
+
+/** Why some cards are not offered now, with a way to see each group of cards. */
+export function renderBlockers(options: {
+  t: Translate;
+  blockers: readonly AvailabilityBlocker[];
+  due: (value: string | null) => string;
+  onView: (filter: ConcernedCardsFilter) => void;
+  disabled?: boolean;
+}): TemplateResult | typeof nothing {
+  if (options.blockers.length === 0) return nothing;
+  return html`<h3>${options.t("learn.conditionsTitle")}</h3>
+    <ul class="blockers">
+      ${options.blockers.map((blocker) => {
+        const [title, body] = BLOCKER_TEXTS[blocker.code] ?? ["blocker.other", "blocker.otherBody"];
+        const due = options.due(blocker.until_utc);
+        return html`<li>
+          <div>
+            <strong>${options.t(title)}</strong>
+            <p class="muted">
+              ${options.t(body, { n: blocker.count })}${due === "" ? nothing : html` ${due}`}
+            </p>
+          </div>
+          <ll-button
+            variant="quiet"
+            @click=${() => options.onView(blockerFilter(blocker.code))}
+            ?disabled=${options.disabled ?? false}
+            >${options.t("learn.viewCards")}</ll-button
+          >
+        </li>`;
+      })}
+    </ul>`;
+}
+
+export const sessionStyles = css`
+  ${contentRendererStyles}
+  ${interactiveAccessibilityStyles}
+
+  :host {
+    display: block;
+    box-sizing: border-box;
+    min-width: 0;
+    max-width: 720px;
+    margin-inline: auto;
+    color: var(--ll-text);
+    font-family: var(--ll-font-ui);
+  }
+
+  .stack,
+  .setup,
+  .question,
+  .details-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--ll-space-4);
+  }
+
+  .stack {
+    gap: var(--ll-space-5);
+  }
+
+  h1,
+  h2,
+  h3,
+  p,
+  dl,
+  dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  h1 {
+    color: var(--ll-muted);
+    font: 700 var(--ll-text-lead) / 1.3 var(--ll-font-display);
+  }
+
+  h2 {
+    font: 700 var(--ll-text-title) / 1.25 var(--ll-font-display);
+  }
+
+  h3 {
+    font: 700 var(--ll-text-body) / 1.4 var(--ll-font-ui);
+  }
+
+  p {
+    line-height: 1.5;
+  }
+
+  .muted {
+    color: var(--ll-muted);
+    font-size: var(--ll-text-small);
+    line-height: 1.5;
+  }
+
+  .field {
+    display: grid;
+    gap: 6px;
+    min-width: 0;
+    color: var(--ll-muted);
+    font-size: var(--ll-text-small);
+  }
+
+  select,
+  textarea,
+  input:not([type="radio"], [type="checkbox"]) {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    min-height: 48px;
+    padding: 10px 12px;
+    border: 1px solid var(--ll-edge);
+    border-radius: var(--ll-radius-control);
+    color: var(--ll-text);
+    background: var(--ll-raised);
+    font: inherit;
+    font-size: var(--ll-text-body);
+  }
+
+  textarea {
+    min-height: 82px;
+    resize: vertical;
+  }
+
+  input[type="radio"],
+  input[type="checkbox"] {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    accent-color: var(--ll-lamp);
+  }
+
+  .choice-group {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .choice-group legend {
+    margin-bottom: 6px;
+    padding: 0;
+    color: var(--ll-muted);
+    font-size: var(--ll-text-small);
+  }
+
+  .choice-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ll-space-2);
+  }
+
+  .choice {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ll-space-2);
+    box-sizing: border-box;
+    min-height: 44px;
+    padding: 6px 14px;
+    border: 1px solid var(--ll-edge);
+    border-radius: var(--ll-radius-control);
+    background: var(--ll-raised);
+    cursor: pointer;
+  }
+
+  .choice:has(input:checked) {
+    border-color: var(--ll-lamp-text);
+  }
+
+  .choice:has(input:disabled) {
+    opacity: 0.55;
+    cursor: default;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--ll-space-3);
+  }
+
+  details {
+    border-top: 1px solid var(--ll-line);
+    padding-top: var(--ll-space-2);
+  }
+
+  summary {
+    display: flex;
+    align-items: center;
+    gap: var(--ll-space-2);
+    min-height: 44px;
+    border-radius: var(--ll-radius-control);
+    color: var(--ll-lamp-text);
+    font-weight: 700;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  summary::before {
+    content: "›";
+    transition: transform var(--ll-motion-fast);
+  }
+
+  details[open] > summary::before {
+    transform: rotate(90deg);
+  }
+
+  summary:focus-visible {
+    outline: var(--ll-focus-width) solid var(--ll-lamp-text);
+    outline-offset: 2px;
+  }
+
+  .details-body {
+    padding: var(--ll-space-2) 0;
+  }
+
+  dl {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--ll-space-2) var(--ll-space-4);
+  }
+
+  dt {
+    color: var(--ll-muted);
+  }
+
+  dd {
+    font-weight: 700;
+    text-align: end;
+  }
+
+  .blockers {
+    display: grid;
+    gap: var(--ll-space-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .blockers li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--ll-space-2);
+  }
+
+  .blockers li > div {
+    flex: 1 1 220px;
+    min-width: 0;
+  }
+
+  .notice,
+  .error {
+    display: grid;
+    gap: var(--ll-space-2);
+    justify-items: start;
+    padding: var(--ll-space-3) var(--ll-space-4);
+    border: 1px solid var(--ll-line);
+    border-radius: var(--ll-radius-control);
+    background: var(--ll-raised);
+    line-height: 1.5;
+  }
+
+  .error {
+    border-color: var(--ll-ko);
+    color: var(--ll-ko);
+  }
+
+  .cockpit {
+    display: flex;
+    align-items: center;
+    gap: var(--ll-space-3);
+  }
+
+  .cockpit ll-progress {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .count {
+    flex: none;
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+  }
+
+  .leave {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--ll-radius-control);
+    color: var(--ll-muted);
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .leave:hover {
+    color: var(--ll-text);
+    background: var(--ll-raised);
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ll-space-2);
+  }
+
+  /* Two classes: the minimum size of learned languages must not win here. */
+  .prompt,
+  .content-block.primary-content {
+    font-size: clamp(1.75rem, 7vw, 3.25rem);
+    line-height: 1.3;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+
+  .prompt {
+    display: grid;
+    min-height: 96px;
+    place-items: center;
+  }
+
+  .options {
+    display: grid;
+    gap: var(--ll-space-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .option {
+    display: flex;
+    align-items: center;
+    gap: var(--ll-space-2);
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 54px;
+    padding: 10px 16px;
+    border: 1px solid var(--ll-edge);
+    border-radius: var(--ll-radius-control);
+    color: var(--ll-text);
+    background: var(--ll-raised);
+    font: inherit;
+    text-align: start;
+    overflow-wrap: anywhere;
+  }
+
+  button.option {
+    cursor: pointer;
+  }
+
+  button.option:hover:not(:disabled) {
+    border-color: var(--ll-lamp-text);
+  }
+
+  button.option:disabled {
+    opacity: 0.55;
+    cursor: default;
+  }
+
+  .option small {
+    margin-inline-start: auto;
+    font-size: var(--ll-text-small);
+    font-weight: 700;
+  }
+
+  .option.good {
+    border-color: var(--ll-ok);
+    color: var(--ll-ok);
+    background: var(--ll-ok-bg);
+  }
+
+  .option.bad {
+    border-color: var(--ll-ko);
+    color: var(--ll-ko);
+    background: var(--ll-ko-bg);
+  }
+
+  .option.rest {
+    color: var(--ll-muted);
+    background: transparent;
+  }
+
+  @media (max-width: 600px) {
+    .actions {
+      align-items: stretch;
+      flex-direction: column;
+    }
+  }
+`;

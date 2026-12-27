@@ -1028,6 +1028,9 @@ export interface AvailabilityBlocker {
   forceable: boolean;
 }
 
+/** Targeted review: keeps some of the cards that are already due. */
+export type ReviewFocus = "difficult" | "to_work_on" | "acquired";
+
 export interface SessionAvailability {
   profile_id: string;
   track_id: string;
@@ -1051,6 +1054,8 @@ export interface SessionAvailability {
   next_available_at_utc: string | null;
   next_available_reason: "scheduled_step" | "known_already_verification" | "new_quota" | null;
   blockers: AvailabilityBlocker[];
+  /** Cards ready now for each targeted review. */
+  focus_counts?: Record<ReviewFocus, number>;
 }
 
 export async function getSessionAvailability(
@@ -1074,6 +1079,8 @@ export type QuizFormat = "mixed" | "mcq" | "free_text" | "cloze_mcq";
 export interface QuizOption {
   answer_id: string;
   text: string;
+  /** Absent from sessions started before UX-R.4, like the fields below. */
+  language?: string | null;
 }
 
 export interface QuizQuestionPayload {
@@ -1085,6 +1092,11 @@ export interface QuizQuestionPayload {
   reportable: boolean;
   hint_blocks: LearnContentBlock[];
   content_type: string;
+  prompt_language?: string | null;
+  context_language?: string | null;
+  answer_language?: string | null;
+  answer_script?: string | null;
+  answer_role?: string | null;
 }
 
 export interface QuizFeedback {
@@ -1113,6 +1125,7 @@ export async function startQuizSession(
   trackId: string,
   requestedCards?: number,
   quizFormat: QuizFormat = "mixed",
+  reviewFocus?: ReviewFocus,
 ): Promise<SessionState> {
   return hass.callWS<SessionState>({
     type: "locklearn/session/start_v04",
@@ -1123,6 +1136,7 @@ export async function startQuizSession(
     settings: {
       ...(requestedCards === undefined ? {} : { requested_cards: requestedCards }),
       quiz_format: quizFormat,
+      ...(reviewFocus === undefined ? {} : { review_focus: reviewFocus }),
       option_count: 4,
     },
   });
@@ -1504,6 +1518,10 @@ export interface ExamResult {
     given: string | null;
     correct: string;
     result: "correct" | "wrong" | "idk";
+    prompt_language?: string | null;
+    context_language?: string | null;
+    given_language?: string | null;
+    correct_language?: string | null;
   }>;
 }
 

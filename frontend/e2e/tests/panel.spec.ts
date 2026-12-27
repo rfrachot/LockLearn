@@ -26,8 +26,7 @@ test("core shell routes through Home, Learn, Quiz, Stats and Profiles", async ({
   await expect(page.getByText("Japanese Core", { exact: true })).toBeVisible();
 
   await openMain(page, "Learn");
-  await expect(page.getByRole("button", { name: "Start learning" })).toBeVisible();
-  await page.getByRole("button", { name: "Start learning" }).click();
+  await page.getByRole("button", { name: "Continue now" }).click();
   await expect(page.locator('[lang="ja"] ruby').first()).toBeVisible();
   await expect(page.locator('[lang="ja"] rt').first()).toContainText("に");
 
@@ -65,24 +64,26 @@ test("keyboard navigation exposes visible focus without polling", async ({ page 
 
 test("Learn and Quiz explain readiness before a session starts", async ({ page }) => {
   await openMain(page, "Learn");
-  await expect(page.getByText("Learning availability", { exact: true })).toBeVisible();
   await expect(
-    page.getByText("No card is due within the normal learning plan right now.", { exact: true }),
+    page.getByText("Nothing to learn right now", { exact: true }),
   ).toBeVisible();
+  // Short by default: the figures come on demand.
+  await expect(page.getByText("Cards already started", { exact: true })).toBeHidden();
+  await page.locator("summary").filter({ hasText: "Details and explanations" }).click();
   await expect(page.getByText("Cards already started", { exact: true })).toBeVisible();
   await expect(page.getByText("Cards left to discover in this Track", { exact: true })).toBeVisible();
   await expect(page.getByText("New cards still allowed today", { exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: "Continue now" })).toBeVisible();
 
   await openMain(page, "Review");
-  await expect(page.getByText("Quiz readiness", { exact: true })).toBeVisible();
-  await expect(page.getByText(/1 cards ready for quiz/)).toBeVisible();
+  await expect(page.getByRole("heading", { name: "1 card is ready to review" })).toBeVisible();
 });
 
 test("Exam exposes closed-book setup options before starting", async ({ page }) => {
   await openExam(page);
   await expect(page.getByRole("heading", { name: "Exam" })).toBeVisible();
   await expect(page.getByText("Answers are final. Corrections and score appear only at the end.")).toBeVisible();
+  await page.locator("summary").filter({ hasText: "More options" }).click();
   await expect(page.getByText("Content types", { exact: true })).toBeVisible();
   await expect(page.getByLabel("Direction")).toBeVisible();
   await expect(page.getByLabel("Pack (optional id)")).toBeVisible();
@@ -94,7 +95,7 @@ test("Exam exposes closed-book setup options before starting", async ({ page }) 
 
 test("Undo of an already-known introduction uses the canonical reversal", async ({ page }) => {
   await openMain(page, "Learn");
-  await page.getByRole("button", { name: "Start learning" }).click();
+  await page.getByRole("button", { name: "Continue now" }).click();
   await page.evaluate(() => {
     const hass = (window as unknown as {
       __LOCKLEARN_E2E_HASS__: {

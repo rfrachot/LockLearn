@@ -46,6 +46,7 @@ class QuizCandidate:
     strategies: frozenset[DistractorStrategy] = frozenset()
     level: str | None = None
     contrastive_feedback: str | None = None
+    language_tag: str | None = None
 
 
 @dataclass(frozen=True, slots=True)

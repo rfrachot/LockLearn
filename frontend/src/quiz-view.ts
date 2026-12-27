@@ -3,12 +3,9 @@ import { property, state } from "lit/decorators.js";
 
 import "./concerned-cards";
 
-import {
-  contentRendererStyles,
-  interactiveAccessibilityStyles,
-  renderContentBlock,
-} from "./content-renderer";
+import { renderContentBlock } from "./content-renderer";
 import { languageFallback, translate, type UiLanguage } from "./i18n";
+import { ICONS } from "./icons";
 import { findReadyAlternative, type ReadyAlternative } from "./next-action";
 import { preferredQuizFormat } from "./orientation-model";
 import { navigateToRoute } from "./router";
@@ -17,6 +14,8 @@ import {
   canReportFreeText,
   isChoiceQuiz,
   isResumableQuizSession,
+  optionOutcome,
+  quizInstruction,
   quizPayload,
 } from "./quiz-model";
 import {
@@ -42,11 +41,24 @@ import {
   type QuizFormat,
   type QuizQuestionPayload,
   type ReadyReminderStatus,
+  type ReviewFocus,
   type SessionAvailability,
   type SessionQuestion,
   type SessionState,
   type VisibleProfile,
 } from "./protocol";
+import {
+  contentText,
+  displayName,
+  dueText,
+  fillText,
+  labelled,
+  renderBlockers,
+  renderChoices,
+  renderCockpit,
+  sessionStyles,
+  type Translate,
+} from "./session-ui";
 
 function nowMs(): number {
   return globalThis.performance?.now() ?? Date.now();
@@ -60,6 +72,7 @@ export class LockLearnQuizView extends LitElement {
 
   @state() private trackId = "";
   @state() private format: QuizFormat = "mixed";
+  @state() private focusChoice: ReviewFocus | "all" = "all";
   @state() private session?: SessionState;
   @state() private loading = false;
   @state() private errorMessage = "";
@@ -81,6 +94,7 @@ export class LockLearnQuizView extends LitElement {
   @state() private readyAlternative?: ReadyAlternative;
   @state() private hasNotificationTarget = false;
 
+  private announced = false;
   private questionStartedAt = nowMs();
   private questionId: string | null = null;
   private formatSource = "";
@@ -90,247 +104,34 @@ export class LockLearnQuizView extends LitElement {
     if (document.visibilityState === "visible") void this.refreshAvailability();
   };
 
-  static styles = css`
-    ${contentRendererStyles}
-    ${interactiveAccessibilityStyles}
-
-    :host {
-      display: block;
-      min-width: 0;
-      max-width: 100%;
-    }
-
-    .quiz-shell,
-    .quiz-card,
-    .toolbar,
-    .actions,
-    .options,
-    .feedback,
-    label {
-      box-sizing: border-box;
-      min-width: 0;
-      max-width: 100%;
-    }
-
-    .quiz-shell {
-      display: grid;
-      gap: 16px;
-    }
-
-    .toolbar,
-    .actions {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .toolbar {
-      justify-content: space-between;
-      padding: 16px;
-      border: 1px solid var(--ll-line);
-      border-radius: 12px;
-      background: var(--ll-surface);
-    }
-
-    .toolbar-fields {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      min-width: 0;
-    }
-
-    label {
-      display: grid;
-      gap: 6px;
-      color: var(--ll-muted);
-      font-size: 0.82rem;
-    }
-
-    select,
-    input {
-      box-sizing: border-box;
-      min-width: 0;
-      max-width: 100%;
-      border: 1px solid var(--ll-edge);
-      border-radius: 8px;
-      color: var(--ll-text);
-      background: var(--ll-surface);
-      font: inherit;
-    }
-
-    select {
-      min-width: 180px;
-      padding: 9px;
-    }
-
-    input {
-      width: 100%;
-      padding: 11px;
-    }
-
-    button {
-      box-sizing: border-box;
-      max-width: 100%;
-      min-height: 42px;
-      padding: 9px 14px;
-      border: 1px solid var(--ll-edge);
-      border-radius: 9px;
-      color: var(--ll-text);
-      background: var(--ll-raised);
-      font: inherit;
-      cursor: pointer;
-    }
-
-    button.primary {
-      border-color: var(--ll-lamp);
-      color: var(--ll-on-lamp);
-      background: var(--ll-lamp);
-    }
-
-    button:disabled {
-      cursor: not-allowed;
-      opacity: 0.55;
-    }
-
-    .quiz-card {
-      display: grid;
-      gap: 18px;
-      padding: clamp(18px, 4vw, 32px);
-      border-radius: 14px;
-      background: var(--ll-surface);
-      box-shadow: none;
-    }
-
-    .progress {
-      display: flex;
-      justify-content: space-between;
-      gap: 12px;
-      color: var(--ll-muted);
-      font-size: 0.85rem;
-    }
-
-    .format-label {
-      color: var(--ll-muted);
-      font-size: 0.85rem;
-      font-weight: 650;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-    }
-
-    .prompt {
-      min-height: 110px;
-      display: grid;
-      place-items: center;
-      overflow-wrap: anywhere;
-      font-size: clamp(1.5rem, 6vw, 3rem);
-      line-height: 1.25;
-      text-align: center;
-    }
-
-    .context,
-    .hint,
-    .feedback,
-    .notice,
-    .error {
-      padding: 12px;
-      border-radius: 9px;
-      background: var(--ll-raised);
-      line-height: 1.5;
-    }
-
-    .error {
-      color: var(--ll-ko);
-    }
-
-    .options {
-      min-height: 190px;
-      align-content: start;
-      display: grid;
-      gap: 10px;
-    }
-
-    .option {
-      width: 100%;
-      text-align: left;
-      overflow-wrap: anywhere;
-    }
-
-    .feedback {
-      min-height: 190px;
-      align-content: start;
-    }
-
-    .availability-card {
-      display: grid;
-      gap: 16px;
-    }
-
-    .availability-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      padding-top: 4px;
-    }
-
-    .feedback-title {
-      margin: 0 0 6px;
-      font-weight: 700;
-    }
-
-    .feedback-detail {
-      margin: 6px 0 0;
-    }
-
-    .free-text-form {
-      min-height: 190px;
-      align-content: start;
-      display: grid;
-      gap: 10px;
-    }
-
-    dl {
-      display: grid;
-      grid-template-columns: minmax(170px, auto) 1fr;
-      gap: 6px 12px;
-      margin: 12px 0 0;
-    }
-
-    dt {
-      color: var(--ll-muted);
-    }
-
-    dd {
-      margin: 0;
-      font-weight: 650;
-    }
-
-    @media (max-width: 600px) {
-      .toolbar,
-      .toolbar-fields,
-      .actions {
-        align-items: stretch;
-        flex-direction: column;
-        width: 100%;
+  static styles = [
+    sessionStyles,
+    css`
+      .ask {
+        color: var(--ll-muted);
+        font-size: var(--ll-text-lead);
       }
 
-      select,
-      input,
-      button {
-        width: 100%;
-        min-width: 0;
-        max-width: 100%;
+      .verdict {
+        display: grid;
+        gap: var(--ll-space-3);
+        padding-top: var(--ll-space-4);
+        border-top: 1px solid var(--ll-line);
       }
 
-      .prompt { min-height: 80px; }
-      .options, .free-text-form, .feedback { min-height: 150px; }
-
-      .progress {
-        flex-direction: column;
-        gap: 4px;
+      .verdict h3 {
+        font: 700 var(--ll-text-title) / 1.25 var(--ll-font-display);
       }
-    }
-  `;
+
+      .verdict .ok {
+        color: var(--ll-ok);
+      }
+
+      .verdict .ko {
+        color: var(--ll-ko);
+      }
+    `,
+  ];
 
   connectedCallback(): void {
     super.connectedCallback();
@@ -360,7 +161,22 @@ export class LockLearnQuizView extends LitElement {
     this.format = preferred;
   }
 
+  /** The panel hides its menu while a session is on screen. */
+  private announce(): void {
+    const running = this.isRunning();
+    if (running === this.announced) return;
+    this.announced = running;
+    this.dispatchEvent(
+      new CustomEvent("locklearn-session-active", {
+        detail: { active: running },
+        bubbles: true,
+        composed: true,
+      }),
+    );
+  }
+
   protected updated(changed: Map<PropertyKey, unknown>): void {
+    this.announce();
     if (changed.has("profile") || changed.has("dashboard")) {
       const available = this.tracks();
       if (!available.some((track) => track.track_id === this.trackId)) {
@@ -381,9 +197,9 @@ export class LockLearnQuizView extends LitElement {
     ) {
       this.trackId = this.externalSession.track_id ?? this.trackId;
       this.applySession(this.externalSession);
-      this.notice = this.externalSession.type === "calibration"
-        ? this.t("quiz.calibrationStarted")
-        : this.t("quiz.reloaded");
+      if (this.externalSession.type === "calibration") {
+        this.notice = this.t("quiz.calibrationStarted");
+      }
       this.dispatchEvent(new CustomEvent("locklearn-session-handoff-consumed", {
         bubbles: true,
         composed: true,
@@ -400,9 +216,7 @@ export class LockLearnQuizView extends LitElement {
     return languageFallback(locale);
   }
 
-  private t(key: Parameters<typeof translate>[1]): string {
-    return translate(this.locale(), key);
-  }
+  private readonly t: Translate = (key, values) => fillText(translate(this.locale(), key), values);
 
   private tracks(): DashboardTrack[] {
     return this.dashboard?.tracks ?? [];
@@ -416,19 +230,11 @@ export class LockLearnQuizView extends LitElement {
     const target = event.currentTarget;
     if (!(target instanceof HTMLSelectElement)) return;
     this.trackId = target.value;
+    this.focusChoice = "all";
     this.session = undefined;
     this.errorMessage = "";
     this.resetQuestionUi();
     void this.refreshAvailability();
-  }
-
-  private setFormat(event: Event): void {
-    const target = event.currentTarget;
-    if (!(target instanceof HTMLSelectElement)) return;
-    this.format = target.value as QuizFormat;
-    this.session = undefined;
-    this.errorMessage = "";
-    this.resetQuestionUi();
   }
 
   private resetQuestionUi(): void {
@@ -465,6 +271,12 @@ export class LockLearnQuizView extends LitElement {
         this.trackId,
         "quiz",
       );
+      if (
+        this.focusChoice !== "all" &&
+        (this.availability.focus_counts?.[this.focusChoice] ?? 0) === 0
+      ) {
+        this.focusChoice = "all";
+      }
       this.readyAlternative = this.availability.available_now === 0
         ? await findReadyAlternative(this.hass, this.dashboard, this.trackId, "quiz")
         : undefined;
@@ -536,18 +348,7 @@ export class LockLearnQuizView extends LitElement {
   }
 
   private dueLabel(value: string | null): string {
-    if (value === null) return "";
-    const due = new Date(value);
-    if (Number.isNaN(due.getTime())) return "";
-    const minutes = Math.max(1, Math.ceil((due.getTime() - Date.now()) / 60_000));
-    const time = new Intl.DateTimeFormat(this.locale(), { timeStyle: "short" }).format(due);
-    return `${time} · ${this.t("quiz.inAbout")} ${minutes} min`;
-  }
-
-  private nextQuizAvailableLabel(): string {
-    return this.locale() === "fr"
-      ? "Prochaine carte disponible pour un quiz"
-      : "Next card available for a quiz";
+    return dueText(value, this.locale(), this.t("quiz.inAbout"), this.profile?.timezone);
   }
 
   private elapsedMs(): number {
@@ -669,9 +470,13 @@ export class LockLearnQuizView extends LitElement {
           this.trackId,
           undefined,
           this.format,
+          this.focusChoice === "all" ? undefined : this.focusChoice,
         ),
       );
       await this.refreshAvailability();
+      if (this.session?.question_count === 0 && (this.availability?.available_now ?? 0) > 0) {
+        this.notice = this.t("quiz.nothingFits");
+      }
     } catch (error) {
       this.errorMessage = error instanceof Error ? error.message : String(error);
     } finally {
@@ -950,138 +755,70 @@ export class LockLearnQuizView extends LitElement {
     this.hintUsed = true;
   }
 
-  private blockerFilter(code: string): ConcernedCardsFilter {
-    if (code === "known_already_verification") return "known_pending";
-    if (code === "suspended") return "suspended";
-    if (code === "buried") return "buried";
-    if (code === "prerequisite") return "prerequisite_support";
-    return "current_waiting_context";
-  }
-
-  private openConcerned(filter: ConcernedCardsFilter = "current_waiting_context"): void {
-    this.concernedFilter = filter;
-  }
-
-  private closeConcerned(): void {
-    this.concernedFilter = undefined;
-  }
-
   private renderReminderButton() {
     if (this.availability?.available_now !== 0 || this.availability.next_available_at_utc === null) return nothing;
     if (!this.hasNotificationTarget) {
-      return html`<button @click=${() => navigateToRoute("settings")}>${this.t("quiz.configureNotifications")}</button>`;
+      return html`<ll-button variant="quiet" @click=${() => navigateToRoute("settings")}
+        >${this.t("quiz.configureNotifications")}</ll-button
+      >`;
     }
     return this.reminder?.active
-      ? html`<button @click=${() => void this.cancelReminder()} ?disabled=${this.loading}>${this.t("quiz.cancelReminder")}</button>`
-      : html`<button @click=${() => void this.armReminder()} ?disabled=${this.loading}>${this.t("quiz.remindMe")}</button>`;
+      ? html`<ll-button
+          variant="quiet"
+          @click=${() => void this.cancelReminder()}
+          ?disabled=${this.loading}
+          >${this.t("quiz.cancelReminder")}</ll-button
+        >`
+      : html`<ll-button
+          variant="quiet"
+          @click=${() => void this.armReminder()}
+          ?disabled=${this.loading}
+          >${this.t("quiz.remindMe")}</ll-button
+        >`;
+  }
+
+  /** True while a question is on screen: the setup and the menu step aside. */
+  private isRunning(): boolean {
+    return (
+      this.session !== undefined &&
+      this.session.current_question !== null &&
+      this.session.status !== "completed"
+    );
+  }
+
+  private leave(): void {
+    this.session = undefined;
+    this.errorMessage = "";
+    this.resetQuestionUi();
+    this.dispatchEvent(new CustomEvent("locklearn-session-left", { bubbles: true, composed: true }));
   }
 
   protected render() {
     if (this.profile === undefined) return nothing;
     if (!canQuizProfile(this.profile)) {
-      return html`<section class="quiz-card"><p>${this.t("quiz.readOnly")}</p></section>`;
+      return html`<ll-card><p>${this.t("quiz.readOnly")}</p></ll-card>`;
     }
-    const tracks = this.tracks();
-    if (tracks.length === 0) {
-      return html`<section class="quiz-card"><p>${this.t("quiz.noTracks")}</p></section>`;
+    if (this.tracks().length === 0) {
+      return html`<ll-card><p>${this.t("quiz.noTracks")}</p></ll-card>`;
     }
-    const selected = this.selectedTrack();
-    const resumable = isResumableQuizSession(selected?.last_session);
-    const calibrationToResume = resumable && selected?.last_session?.session_type === "calibration";
-
     return html`
-      <section class="quiz-shell">
-        <div class="toolbar">
-          <div class="toolbar-fields">
-            <label>
-              <span>${this.t("quiz.track")}</span>
-              <select .value=${this.trackId} @change=${this.setTrack} ?disabled=${this.loading}>
-                ${tracks.map(
-                  (track) => html`
-                    <option value=${track.track_id} ?selected=${track.track_id === this.trackId}>
-                      ${track.name} · ${track.source_language} → ${track.target_language}
-                    </option>
-                  `,
-                )}
-              </select>
-            </label>
-            <label>
-              <span>${this.t("quiz.format")}</span>
-              <select .value=${this.format} @change=${this.setFormat} ?disabled=${this.loading}>
-                <option value="mixed">${this.t("quiz.formatMixed")}</option>
-                <option value="mcq">${this.t("quiz.formatMcq")}</option>
-                <option value="free_text">${this.t("quiz.formatFreeText")}</option>
-                <option value="cloze_mcq">${this.t("quiz.formatCloze")}</option>
-              </select>
-            </label>
-          </div>
-          <div class="actions">
-            ${this.session === undefined && resumable
-              ? html`<button class="primary" @click=${this.resume} ?disabled=${this.loading}>
-                  ${this.t(calibrationToResume ? "quiz.resumeCalibration" : "quiz.resume")}
-                </button>`
-              : this.session === undefined ? html`<button class="primary" @click=${() => void this.start()} ?disabled=${this.loading}>
-                  ${this.t("quiz.start")}
-                </button>` : nothing}
-          </div>
-          ${this.session === undefined ? html`<p class="muted">
-            ${resumable
-              ? this.t(calibrationToResume ? "quiz.resumeCalibrationHelp" : "quiz.resumeHelp")
-              : this.t("quiz.startHelp")}
-          </p>` : nothing}
-        </div>
-        ${this.session === undefined && this.availability !== undefined ? html`
-          <div class="notice availability-card" role="status">
-            <strong>${this.t("quiz.howItWorks")}</strong>
-            ${this.availability.available_now > 0
-              ? html`<div>${this.availability.available_now} ${this.t("quiz.cardsReady")}</div>`
-              : this.availability.introduced_cards === 0
-                ? html`<div>${this.t("quiz.learnFirst")}</div>`
-                : html`
-                    <div>${this.t("quiz.emptyExplain")}</div>
-                    <dl>
-                      <dt>${this.t("quiz.startedCards")}</dt><dd>${this.availability.introduced_cards}</dd>
-                      <dt>${this.t("quiz.readyCards")}</dt><dd>${this.availability.available_now}</dd>
-                    </dl>
-                    ${this.availability.next_available_at_utc === null
-                      ? html`<div class="muted">${this.t("quiz.noExactTime")}</div>`
-                      : html`
-                          <div>
-                            <strong>${this.nextQuizAvailableLabel()}:</strong>
-                            ${this.dueLabel(this.availability.next_available_at_utc)}
-                          </div>
-                        `}
-                  `}
-            <div class="muted">${this.t("quiz.whyDueOnly")}</div>
-            <div class="availability-actions">
-            ${this.availability.blockers.length > 0
-              ? html`<button
-                  @click=${() => this.openConcerned(
-                    this.blockerFilter(this.availability?.blockers[0]?.code ?? ""),
-                  )}
-                  ?disabled=${this.loading}
-                >${this.t("quiz.viewCards")}</button>`
-              : nothing}
-            ${this.readyAlternative === undefined
-              ? nothing
-              : html`<button @click=${() => void this.openReadyAlternative()} ?disabled=${this.loading}>
-                  ${this.t("quiz.readyAlternative")
-                    .replace("{track}", this.readyAlternative.trackName)
-                    .replace("{mode}", this.readyAlternative.mode === "learn"
-                      ? this.t("learn.title")
-                      : this.t("quiz.title"))}
-                </button>`}
-            ${this.renderReminderButton()}
-            </div>
-          </div>
-        ` : nothing}
+      <section class="stack">
+        ${this.session === undefined || this.session.question_count === 0
+          ? this.renderSetup()
+          : nothing}
         ${this.submissionSlow
           ? html`<div class="notice" role="status" aria-live="polite">
               <strong>${this.t("quiz.answerUnconfirmed")}</strong>
-              <button @click=${() => void this.verifySubmission()}>${this.t("quiz.verify")}</button>
-              ${this.retryRequest === undefined
-                ? nothing
-                : html`<button @click=${() => void this.retrySubmission()}>${this.t("quiz.retryAnswer")}</button>`}
+              <div class="actions">
+                <ll-button @click=${() => void this.verifySubmission()}
+                  >${this.t("quiz.verify")}</ll-button
+                >
+                ${this.retryRequest === undefined
+                  ? nothing
+                  : html`<ll-button @click=${() => void this.retrySubmission()}
+                      >${this.t("quiz.retryAnswer")}</ll-button
+                    >`}
+              </div>
             </div>`
           : nothing}
         ${this.errorMessage
@@ -1111,179 +848,327 @@ export class LockLearnQuizView extends LitElement {
     `;
   }
 
-  private renderSession() {
-    if (this.session === undefined) return nothing;
-    if (this.session.question_count === 0) {
-      const introduced = this.availability?.introduced_cards ?? 0;
-      const nextDue = this.availability?.next_available_at_utc ?? null;
-      const readyNow = this.availability?.available_now ?? 0;
-      if (readyNow > 0) {
-        return html`
-          <section class="quiz-card">
-            <h2>${this.t("quiz.howItWorks")}</h2>
-            <p>${this.t("quiz.readyFromEmpty").replace("{count}", String(readyNow))}</p>
-            <button class="primary" @click=${() => void this.start()} ?disabled=${this.loading}>
-              ${this.t("quiz.start")}
-            </button>
-          </section>
-        `;
-      }
-      return html`
-        <section class="quiz-card">
-          <h2>${this.t("quiz.notReadyTitle")}</h2>
-          <p>
-            ${introduced === 0
-              ? this.t("quiz.learnFirst")
-              : this.t("quiz.emptyExplain")}
-          </p>
-          <dl>
-            <dt>${this.t("quiz.startedCards")}</dt><dd>${introduced}</dd>
-            <dt>${this.t("quiz.readyCards")}</dt><dd>${readyNow}</dd>
-          </dl>
-          ${nextDue === null
-            ? html`<p class="muted">${this.t("quiz.noExactTime")}</p>`
-            : html`
-                <p><strong>${this.nextQuizAvailableLabel()}:</strong> ${this.dueLabel(nextDue)}</p>
-              `}
-          <p class="muted">${this.t("quiz.whyDueOnly")}</p>
-          ${(this.availability?.blockers.length ?? 0) > 0
-            ? html`<button
-                @click=${() => this.openConcerned(
-                  this.blockerFilter(this.availability?.blockers[0]?.code ?? ""),
-                )}
-                ?disabled=${this.loading}
-              >${this.t("quiz.viewCards")}</button>`
-            : nothing}
-          ${this.readyAlternative === undefined
+  private renderSetup() {
+    const availability = this.availability;
+    const last = this.selectedTrack()?.last_session;
+    const resumable = this.session === undefined && isResumableQuizSession(last);
+    const calibration = resumable && last?.session_type === "calibration";
+    const ready = availability?.available_now ?? 0;
+    const started = availability?.introduced_cards ?? 0;
+    const heading = resumable
+      ? this.t(calibration ? "quiz.resumeCalibrationTitle" : "quiz.resumeTitle")
+      : ready > 0
+        ? this.t(ready === 1 ? "home.reviewOne" : "home.review", { n: ready })
+        : availability === undefined
+          ? this.t("quiz.title")
+          : this.t("quiz.notReadyTitle");
+    return html`
+      <h1>${this.t("quiz.title")}</h1>
+      <ll-card lit>
+        <div class="setup">
+          <label class="field">
+            <span>${this.t("quiz.track")}</span>
+            <select .value=${this.trackId} @change=${this.setTrack} ?disabled=${this.loading}>
+              ${this.tracks().map(
+                (track) => html`
+                  <option value=${track.track_id} ?selected=${track.track_id === this.trackId}>
+                    ${track.name} · ${track.source_language} → ${track.target_language}
+                  </option>
+                `,
+              )}
+            </select>
+          </label>
+          <h2>${heading}</h2>
+          ${resumable || ready > 0 || availability === undefined
             ? nothing
-            : html`<button @click=${() => void this.openReadyAlternative()} ?disabled=${this.loading}>
-                ${this.t("quiz.readyAlternative")
-                  .replace("{track}", this.readyAlternative.trackName)
-                  .replace("{mode}", this.readyAlternative.mode === "learn"
-                    ? this.t("learn.title")
-                    : this.t("quiz.title"))}
-              </button>`}
-          ${this.renderReminderButton()}
-        </section>
-      `;
-    }
+            : started === 0
+              ? html`<p>${this.t("quiz.learnFirst")}</p>`
+              : availability.next_available_at_utc === null
+                ? nothing
+                : html`<p class="muted">
+                    ${labelled(this.t("quiz.nextCard"), this.locale())}
+                    <strong>${this.dueLabel(availability.next_available_at_utc)}</strong>
+                  </p>`}
+          ${resumable ? nothing : this.renderFocusChoice()}
+          ${resumable
+            ? nothing
+            : renderChoices<QuizFormat>({
+                name: "quiz-format",
+                legend: this.t("quiz.format"),
+                choices: [
+                  { value: "mixed", label: this.t("quiz.formatMixed") },
+                  { value: "mcq", label: this.t("quiz.formatMcq") },
+                  { value: "free_text", label: this.t("quiz.formatFreeText") },
+                  { value: "cloze_mcq", label: this.t("quiz.formatCloze") },
+                ],
+                value: this.format,
+                onChange: (value) => (this.format = value),
+                disabled: this.loading,
+              })}
+          ${!resumable && this.format === "free_text"
+            ? html`<p class="muted">${this.t("quiz.formatFreeTextHelp")}</p>`
+            : nothing}
+          <div class="actions">
+            ${resumable
+              ? html`<ll-button variant="primary" @click=${this.resume} ?disabled=${this.loading}
+                  >${this.t(calibration ? "quiz.resumeCalibration" : "quiz.resume")}</ll-button
+                >`
+              : html`<ll-button
+                  variant=${availability !== undefined && ready === 0 ? "secondary" : "primary"}
+                  @click=${() => void this.start()}
+                  ?disabled=${this.loading}
+                  >${this.t("quiz.start")}</ll-button
+                >`}
+            ${this.readyAlternative === undefined
+              ? nothing
+              : html`<ll-button
+                  @click=${() => void this.openReadyAlternative()}
+                  ?disabled=${this.loading}
+                  >${this.t("quiz.readyAlternative", {
+                    track: this.readyAlternative.trackName,
+                    mode: this.t(
+                      this.readyAlternative.mode === "learn" ? "learn.title" : "quiz.title",
+                    ),
+                  })}</ll-button
+                >`}
+            ${this.renderReminderButton()}
+          </div>
+          <details>
+            <summary>${this.t("learn.details")}</summary>
+            <div class="details-body">
+              <p class="muted">
+                ${this.t(
+                  resumable
+                    ? calibration
+                      ? "quiz.resumeCalibrationHelp"
+                      : "quiz.resumeHelp"
+                    : "quiz.startHelp",
+                )}
+              </p>
+              ${availability === undefined
+                ? nothing
+                : html`<dl>
+                      <dt>${this.t("quiz.startedCards")}</dt>
+                      <dd>${started}</dd>
+                      <dt>${this.t("quiz.readyCards")}</dt>
+                      <dd>${ready}</dd>
+                    </dl>
+                    ${ready === 0 && started > 0 && availability.next_available_at_utc === null
+                      ? html`<p class="muted">${this.t("quiz.noExactTime")}</p>`
+                      : nothing}
+                    ${renderBlockers({
+                      t: this.t,
+                      blockers: availability.blockers,
+                      due: (value) => this.dueLabel(value),
+                      onView: (filter) => this.openConcerned(filter),
+                      disabled: this.loading,
+                    })}`}
+            </div>
+          </details>
+        </div>
+      </ll-card>
+    `;
+  }
+
+  /** Targeted review: only filters that have something to show can be chosen. */
+  private renderFocusChoice() {
+    const counts = this.availability?.focus_counts;
+    if (counts === undefined || (this.availability?.available_now ?? 0) === 0) return nothing;
+    return renderChoices<ReviewFocus | "all">({
+      name: "quiz-focus",
+      legend: this.t("quiz.focus"),
+      choices: [
+        { value: "all", label: this.t("quiz.focusAll") },
+        ...(["difficult", "to_work_on", "acquired"] as const).map((focus) => ({
+          value: focus,
+          label: `${this.t(`quiz.focus.${focus}`)} (${counts[focus]})`,
+          disabled: counts[focus] === 0,
+        })),
+      ],
+      value: this.focusChoice,
+      onChange: (value) => (this.focusChoice = value),
+      disabled: this.loading,
+    });
+  }
+
+  private openConcerned(filter: ConcernedCardsFilter): void {
+    this.concernedFilter = filter;
+  }
+
+  private closeConcerned(): void {
+    this.concernedFilter = undefined;
+  }
+
+  private renderSession() {
+    // A session without questions says nothing more than the setup screen.
+    if (this.session === undefined || this.session.question_count === 0) return nothing;
     if (this.session.current_question === null || this.session.status === "completed") {
-      const calibration = this.session.type === "calibration";
-      const summary = this.session.calibration_summary;
-      return html`
-        <section class="quiz-card">
-          <h2>${calibration ? this.t("quiz.calibrationCompleted") : this.t("quiz.completed")}</h2>
-          <p>${calibration ? this.t("quiz.calibrationCompletedBody") : this.t("quiz.completedBody")}</p>
+      return this.renderCompleted(this.session);
+    }
+    const question = this.session.current_question;
+    const payload = quizPayload(question);
+    return html`
+      ${renderCockpit({
+        position: question.position,
+        count: this.session.question_count,
+        progressLabel: this.t("quiz.progress"),
+        leaveLabel: this.t("session.leave"),
+        onLeave: () => this.leave(),
+        disabled: this.loading,
+      })}
+      ${payload === undefined
+        ? html`<ll-card><p>${this.t("quiz.invalidQuestion")}</p></ll-card>`
+        : this.renderQuestion(payload)}
+    `;
+  }
+
+  private renderCompleted(session: SessionState) {
+    const calibration = session.type === "calibration";
+    const summary = session.calibration_summary;
+    return html`
+      <ll-card>
+        <section class="setup">
+          <h2>${this.t(calibration ? "quiz.calibrationCompleted" : "quiz.completed")}</h2>
+          <p>${this.t(calibration ? "quiz.calibrationCompletedBody" : "quiz.completedBody")}</p>
           ${calibration && summary !== undefined
             ? html`<dl>
-                <dt>${this.t("quiz.calibrationKnown")}</dt><dd>${summary.known}</dd>
-                <dt>${this.t("quiz.calibrationNeedsLearning")}</dt><dd>${summary.needs_learning}</dd>
+                <dt>${this.t("quiz.calibrationKnown")}</dt>
+                <dd>${summary.known}</dd>
+                <dt>${this.t("quiz.calibrationNeedsLearning")}</dt>
+                <dd>${summary.needs_learning}</dd>
               </dl>`
             : nothing}
           <div class="actions">
             ${calibration && (summary?.needs_learning ?? 0) > 0
-              ? html`<button class="primary" @click=${() => void this.startLearningAfterCalibration()} ?disabled=${this.loading}>
-                  ${this.t("quiz.learnRemaining")}
-                </button>`
+              ? html`<ll-button
+                  variant="primary"
+                  @click=${() => void this.startLearningAfterCalibration()}
+                  ?disabled=${this.loading}
+                  >${this.t("quiz.learnRemaining")}</ll-button
+                >`
               : nothing}
-            ${calibration && (this.availability?.available_now ?? 0) > 0
-              ? html`<button @click=${() => void this.start()} ?disabled=${this.loading}>
-                  ${this.t("quiz.start")}
-                </button>`
-              : !calibration
-                ? html`<button class="primary" @click=${() => void this.start()} ?disabled=${this.loading}>
-                    ${this.t("quiz.newSession")}
-                  </button>`
-                : nothing}
+            ${calibration
+              ? (this.availability?.available_now ?? 0) > 0
+                ? html`<ll-button @click=${() => void this.start()} ?disabled=${this.loading}
+                    >${this.t("quiz.start")}</ll-button
+                  >`
+                : nothing
+              : html`<ll-button variant="primary" @click=${() => void this.start()} ?disabled=${this.loading}
+                  >${this.t("quiz.newSession")}</ll-button
+                >`}
           </div>
         </section>
-      `;
-    }
-    const payload = quizPayload(this.session.current_question);
-    if (payload === undefined) {
-      return html`<section class="quiz-card"><p>${this.t("quiz.invalidQuestion")}</p></section>`;
-    }
-    return this.renderQuestion(this.session.current_question, payload);
-  }
-
-  private renderQuestion(question: SessionQuestion, payload: QuizQuestionPayload) {
-    return html`
-      <article class="quiz-card">
-        <div class="progress">
-          <span>${this.t("quiz.progress")}</span>
-          <span>${question.position + 1} / ${this.session?.question_count ?? 0}</span>
-        </div>
-        <div class="format-label">${this.formatLabel(payload.format)}</div>
-        ${payload.context_hint
-          ? html`<div class="context">
-              <strong>${this.t("quiz.context")}</strong>
-              <div>${payload.context_hint}</div>
-            </div>`
-          : nothing}
-        <div class="prompt">${payload.prompt_text}</div>
-        ${this.hintUsed
-          ? html`<div class="hint" role="status">
-              <strong>${this.t("quiz.hintUsed")}</strong>
-              ${payload.hint_blocks.map((block) => this.renderBlock(block))}
-            </div>`
-          : nothing}
-        ${this.feedback === undefined
-          ? this.renderInput(payload)
-          : this.renderFeedback(question, this.feedback)}
-        <div class="actions">
-          ${this.feedback === undefined && payload.hint_blocks.length > 0
-            ? html`<button @click=${this.showHint} ?disabled=${this.loading || this.hintUsed}>
-                ${this.t("quiz.hint")}
-              </button>`
-            : nothing}
-          <button @click=${() => void this.reportCurrentQuestion()} ?disabled=${this.loading}>
-            ${this.t("quiz.report")}
-          </button>
-        </div>
-      </article>
+      </ll-card>
     `;
   }
 
-  private renderInput(payload: QuizQuestionPayload) {
-    if (isChoiceQuiz(payload)) {
-      return html`
-        <div class="options" aria-label=${this.t("quiz.answers")}>
-          ${payload.options.map(
-            (option, index) => html`
-              <button
-                class="option"
-                @click=${() =>
-                  void this.submitDirect({
-                    selected_answer_id: option.answer_id,
-                  })}
-                ?disabled=${this.loading}
-              >
-                ${index + 1}. ${option.text}
-              </button>
-            `,
-          )}
-          <button
-            @click=${() => void this.submitDirect({ selected_answer_id: null })}
-            ?disabled=${this.loading}
-          >
-            ${this.t("quiz.idk")}
-          </button>
-        </div>
-      `;
-    }
+  private renderQuestion(payload: QuizQuestionPayload) {
+    const feedback = this.feedback;
+    const { key, script, language } = quizInstruction(payload);
+    const locale = this.locale();
+    return html`
+      <ll-card lit>
+        <article class="question">
+          <h2 class="ask">
+            ${this.t(key, {
+              script: displayName("script", script, locale),
+              language: displayName("language", language, locale),
+            })}
+          </h2>
+          ${payload.context_hint
+            ? html`<p class="muted">
+                ${labelled(this.t("quiz.context"), this.locale())}
+                ${contentText(payload.context_hint, payload.context_language)}
+              </p>`
+            : nothing}
+          <div class="prompt">${contentText(payload.prompt_text, payload.prompt_language)}</div>
+          ${this.hintUsed
+            ? html`<div class="notice" role="status">
+                ${payload.hint_blocks.map((block) => renderContentBlock(block))}
+                <p class="muted">${this.t("quiz.hintUsed")}</p>
+              </div>`
+            : nothing}
+          ${isChoiceQuiz(payload)
+            ? feedback === undefined
+              ? this.renderAnswerChoices(payload)
+              : this.renderAnsweredOptions(payload, feedback)
+            : feedback === undefined
+              ? this.renderTextInput(payload)
+              : nothing}
+          ${feedback === undefined ? nothing : this.renderFeedback(payload, feedback)}
+          <div class="actions">
+            ${feedback === undefined && payload.hint_blocks.length > 0 && !this.hintUsed
+              ? html`<ll-button variant="quiet" @click=${this.showHint} ?disabled=${this.loading}
+                  >${this.t("quiz.hint")}</ll-button
+                >`
+              : nothing}
+            <ll-button
+              variant="quiet"
+              @click=${() => void this.reportCurrentQuestion()}
+              ?disabled=${this.loading}
+              >${this.t("quiz.report")}</ll-button
+            >
+          </div>
+        </article>
+      </ll-card>
+    `;
+  }
+
+  private renderAnswerChoices(payload: QuizQuestionPayload) {
+    return html`
+      <div class="options" role="group" aria-label=${this.t("quiz.answers")}>
+        ${payload.options.map(
+          (option, index) => html`
+            <button
+              class="option"
+              @click=${() => void this.submitDirect({ selected_answer_id: option.answer_id })}
+              ?disabled=${this.loading}
+            >
+              <span>${index + 1}. ${contentText(option.text, option.language)}</span>
+            </button>
+          `,
+        )}
+        <ll-button
+          @click=${() => void this.submitDirect({ selected_answer_id: null })}
+          ?disabled=${this.loading}
+          >${this.t("quiz.idk")}</ll-button
+        >
+      </div>
+    `;
+  }
+
+  /** Colour, icon and words say the same thing, so colour is never alone. */
+  private renderAnsweredOptions(payload: QuizQuestionPayload, feedback: QuizFeedback) {
+    return html`<ul class="options" aria-label=${this.t("quiz.answers")}>
+      ${payload.options.map((option) => {
+        const outcome = optionOutcome(option, feedback);
+        return html`<li class="option ${outcome}">
+          ${outcome === "good" ? ICONS.check : outcome === "bad" ? ICONS.close : nothing}
+          <span>${contentText(option.text, option.language)}</span>
+          ${outcome === "rest"
+            ? nothing
+            : html`<small
+                >${this.t(outcome === "good" ? "quiz.correctAnswer" : "quiz.yourChoice")}</small
+              >`}
+        </li>`;
+      })}
+    </ul>`;
+  }
+
+  private renderTextInput(payload: QuizQuestionPayload) {
     return html`
       <form
-        class="free-text-form"
+        class="setup"
         @submit=${(event: SubmitEvent) => {
           event.preventDefault();
-          if (this.freeText.trim() !== "") {
-            void this.evaluateFreeText({ submitted_text: this.freeText });
-          }
+          this.checkText();
         }}
       >
-        <label>
+        <label class="field">
           <span>${this.t("quiz.yourAnswer")}</span>
           <input
+            class="content-block"
+            lang=${payload.answer_language || nothing}
             autocomplete="off"
             autocapitalize="none"
             autocorrect="off"
@@ -1297,77 +1182,74 @@ export class LockLearnQuizView extends LitElement {
           />
         </label>
         <div class="actions">
-          <button
-            class="primary"
-            type="submit"
+          <ll-button
+            variant="primary"
+            @click=${this.checkText}
             ?disabled=${this.loading || this.freeText.trim() === ""}
+            >${this.t("quiz.check")}</ll-button
           >
-            ${this.t("quiz.check")}
-          </button>
-          <button
-            type="button"
+          <ll-button
             @click=${() => void this.submitDirect({ action: "idk" })}
             ?disabled=${this.loading}
+            >${this.t("quiz.idk")}</ll-button
           >
-            ${this.t("quiz.idk")}
-          </button>
         </div>
       </form>
     `;
   }
 
-  private renderFeedback(question: SessionQuestion, feedback: QuizFeedback) {
+  /** Enter in the field submits the form; the button calls the same check. */
+  private checkText(): void {
+    if (this.loading || this.freeText.trim() === "") return;
+    void this.evaluateFreeText({ submitted_text: this.freeText });
+  }
+
+  private renderFeedback(payload: QuizQuestionPayload, feedback: QuizFeedback) {
+    const typed = isChoiceQuiz(payload)
+      ? undefined
+      : (feedback.selected_answer ?? feedback.submitted_text);
+    const tone = feedback.result === "correct" ? "ok" : feedback.result === "wrong" ? "ko" : "";
     return html`
-      <div class="feedback" role="status" aria-live="polite">
-        <p class="feedback-title">${this.feedbackLabel(feedback.result)}</p>
-        ${feedback.selected_answer
-          ? html`<p class="feedback-detail">
-              ${this.t("quiz.yourChoice")}: ${feedback.selected_answer}
+      <div class="verdict" role="status" aria-live="polite">
+        <h3 class=${tone}>${this.feedbackLabel(feedback.result)}</h3>
+        ${typed
+          ? html`<p>
+              ${labelled(this.t("quiz.yourAnswer"), this.locale())} ${contentText(typed, payload.answer_language)}
             </p>`
           : nothing}
-        ${feedback.reveal_correct_answer && feedback.correct_answer
-          ? html`<p class="feedback-detail">
-              ${this.t("quiz.correctAnswer")}: ${feedback.correct_answer}
+        ${!isChoiceQuiz(payload) && feedback.reveal_correct_answer && feedback.correct_answer
+          ? html`<p>
+              ${labelled(this.t("quiz.correctAnswer"), this.locale())}
+              <strong>${contentText(feedback.correct_answer, payload.answer_language)}</strong>
             </p>`
           : nothing}
-        ${feedback.contrastive_feedback
-          ? html`<p class="feedback-detail">${this.t("quiz.contrastive")}</p>`
-          : nothing}
+        ${feedback.contrastive_feedback ? html`<p>${this.t("quiz.contrastive")}</p>` : nothing}
         <div class="actions">
           ${this.pendingSession !== undefined
-            ? html`<button
-                class="primary"
+            ? html`<ll-button
+                variant="primary"
                 @click=${() => void this.advanceCommitted()}
                 ?disabled=${this.loading}
-              >
-                ${this.t("quiz.continue")}
-              </button>`
-            : html`<button
-                class="primary"
+                >${this.t("quiz.continue")}</ll-button
+              >`
+            : html`<ll-button
+                variant="primary"
                 @click=${() => void this.submitProvisional()}
                 ?disabled=${this.loading}
-              >
-                ${feedback.result === "wrong"
-                  ? this.t("quiz.showCorrection")
-                  : this.t("quiz.continue")}
-              </button>`}
+                >${this.t(
+                  feedback.result === "wrong" ? "quiz.showCorrection" : "quiz.continue",
+                )}</ll-button
+              >`}
           ${canReportFreeText(feedback)
-            ? html`<button
+            ? html`<ll-button
                 @click=${() => void this.acceptReportedFreeText()}
                 ?disabled=${this.loading}
-              >
-                ${this.t("quiz.shouldAccept")}
-              </button>`
+                >${this.t("quiz.shouldAccept")}</ll-button
+              >`
             : nothing}
         </div>
       </div>
     `;
-  }
-
-  private formatLabel(format: QuizQuestionPayload["format"]): string {
-    if (format === "mcq") return this.t("quiz.formatMcq");
-    if (format === "cloze_mcq") return this.t("quiz.formatCloze");
-    return this.t("quiz.formatFreeText");
   }
 
   private feedbackLabel(result: QuizFeedback["result"]): string {
@@ -1375,10 +1257,6 @@ export class LockLearnQuizView extends LitElement {
     if (result === "wrong") return this.t("quiz.wrong");
     if (result === "idk") return this.t("quiz.idkFeedback");
     return this.t("quiz.unrecognized");
-  }
-
-  private renderBlock(block: Parameters<typeof renderContentBlock>[0]) {
-    return renderContentBlock(block);
   }
 }
 

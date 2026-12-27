@@ -16,6 +16,13 @@ FATIGUE_WINDOW_SIZE = 10
 DEFAULT_FATIGUE_ACCURACY_THRESHOLD = 0.6
 _NEW_SESSION_TYPES = frozenset({"learn", "learning", "bounded"})
 _CALIBRATION_SESSION_TYPES = frozenset({"calibration"})
+# Targeted review: each filter keeps some progress states of the cards that are
+# already eligible. It never makes a card due and never changes its schedule.
+REVIEW_FOCUS_STATES: dict[str, frozenset[str]] = {
+    "difficult": frozenset({"leech"}),
+    "to_work_on": frozenset({"learning", "relearning"}),
+    "acquired": frozenset({"review"}),
+}
 
 
 class SessionSelectionError(ValueError):
@@ -156,6 +163,7 @@ class SessionSelectionService:
         raw_allow_early = settings.get("allow_early_learning", False)
         if not isinstance(raw_allow_early, bool):
             raise SessionSelectionError("allow_early_learning must be boolean")
+        self._focus_states(settings)
 
     async def async_prepare(
         self,
@@ -186,6 +194,7 @@ class SessionSelectionService:
             raise SessionSelectionError("calibration requested_cards must be within [20, 40]")
         allowed_types = self._allowed_content_types(effective_settings)
         leeches_only = bool(settings.get("leeches_only", False))
+        focus_states = self._focus_states(settings)
         allow_early_learning = bool(settings.get("allow_early_learning", False))
         weights = await self._tracks.async_get_content_weights(track_id)
         now = self._clock.now()
@@ -197,6 +206,7 @@ class SessionSelectionService:
             now=now,
             allowed_types=allowed_types,
             leeches_only=leeches_only,
+            focus_states=focus_states,
             session_type=session_type,
         )
         candidates = [
@@ -315,6 +325,7 @@ class SessionSelectionService:
             raise SessionSelectionError("calibration requested_cards must be within [20, 40]")
         allowed_types = self._allowed_content_types(effective_settings)
         leeches_only = bool(effective_settings.get("leeches_only", False))
+        focus_states = self._focus_states(effective_settings)
         allow_early_learning = bool(effective_settings.get("allow_early_learning", False))
         weights = await self._tracks.async_get_content_weights(track_id)
         now = self._clock.now()
@@ -327,6 +338,7 @@ class SessionSelectionService:
             _Candidate.from_row(row)
             for row in raw_rows
             if (not leeches_only or str(row["state"]) == "leech")
+            and (focus_states is None or str(row["state"]) in focus_states)
             and (allowed_types is None or str(row["content_type"]) in allowed_types)
             and self._weight(str(row["content_type"]), weights) > 0
         ]
@@ -501,6 +513,7 @@ class SessionSelectionService:
             now=now,
             allowed_types=allowed_types,
             leeches_only=leeches_only,
+            focus_states=focus_states,
             session_type=session_type,
         )
         candidates = [
@@ -591,6 +604,10 @@ class SessionSelectionService:
             "track_id": track_id,
             "session_type": session_type,
             "available_now": len(normal_selected),
+            "focus_counts": {
+                focus: sum(candidate.state in states for candidate in candidates)
+                for focus, states in REVIEW_FOCUS_STATES.items()
+            },
             "selected_cards": selected_cards,
             "introduced_cards": introduced,
             "new_cards": new_cards,
@@ -663,6 +680,7 @@ class SessionSelectionService:
         now: datetime,
         allowed_types: frozenset[str] | None = None,
         leeches_only: bool = False,
+        focus_states: frozenset[str] | None = None,
         session_type: str = "learn",
     ) -> list[_Candidate]:
         """Build the shared per-card eligibility pool for start and availability."""
@@ -691,6 +709,8 @@ class SessionSelectionService:
             ):
                 continue
             if leeches_only and candidate.state != "leech":
+                continue
+            if focus_states is not None and candidate.state not in focus_states:
                 continue
             if allowed_types is not None and candidate.content_type not in allowed_types:
                 continue
@@ -980,6 +1000,17 @@ class SessionSelectionService:
         if isinstance(raw, bool) or not isinstance(raw, int) or raw < 1:
             raise SessionSelectionError("requested_cards must be a positive integer")
         return raw
+
+    @staticmethod
+    def _focus_states(settings: dict[str, Any]) -> frozenset[str] | None:
+        raw = settings.get("review_focus")
+        if raw is None:
+            return None
+        if not isinstance(raw, str) or raw not in REVIEW_FOCUS_STATES:
+            raise SessionSelectionError(
+                "review_focus must be one of: " + ", ".join(sorted(REVIEW_FOCUS_STATES))
+            )
+        return REVIEW_FOCUS_STATES[raw]
 
     @staticmethod
     def _allowed_content_types(settings: dict[str, Any]) -> frozenset[str] | None:
