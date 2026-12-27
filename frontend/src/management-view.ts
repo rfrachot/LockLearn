@@ -1,9 +1,10 @@
-import { LitElement, css, html, nothing } from "lit";
+import { LitElement, html, nothing } from "lit";
 import { property, state } from "lit/decorators.js";
 import { keyed } from "lit/directives/keyed.js";
 
-import { interactiveAccessibilityStyles } from "./content-renderer";
-import { languageFallback, translate, type UiLanguage } from "./i18n";
+import "./design-system";
+import { languageFallback, translate, type TranslationKey, type UiLanguage } from "./i18n";
+import { manageStyles } from "./manage-ui";
 import {
   createNotificationTarget,
   createProfile,
@@ -39,6 +40,19 @@ import {
   type TrackRecord,
   type VisibleProfile,
 } from "./protocol";
+import { fillText, labelled } from "./session-ui";
+import {
+  CONTENT_TYPES,
+  WEIGHT_LEVELS,
+  changedWeights,
+  isMainTrack,
+  priorityFor,
+  shownTypes,
+  storedWeight,
+  weightLevel,
+  type ContentType,
+  type WeightLevel,
+} from "./tuning-model";
 
 export type ManagementRoute = "profiles" | "tracks" | "packs" | "settings";
 type SaveFeedback = "saved" | "error";
@@ -140,152 +154,28 @@ export class LockLearnManagementView extends LitElement {
   @state() private formResetVersions: Record<string, number> = {};
   @state() private submittingScope?: string;
   @state() private saveFeedback: Record<string, SaveFeedback | undefined> = {};
+  private loadGeneration = 0;
 
-  static styles = css`
-    ${interactiveAccessibilityStyles}
-    :host, .stack, .grid, .card, .form-grid, .actions, label, input, select, button {
-      box-sizing: border-box;
-      min-width: 0;
-      max-width: 100%;
-    }
-    :host { display: block; }
-    .stack { display: grid; gap: 16px; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(280px,1fr)); gap: 14px; }
-    .card {
-      padding: 18px; border: 1px solid var(--ll-line); border-radius: 12px;
-      background: var(--ll-surface);
-    }
-    .card h2, .card h3 { margin-top: 0; }
-    .form-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(190px,1fr)); gap: 12px; }
-    label { display: grid; gap: 5px; color: var(--ll-muted); font-size: .82rem; }
-    input, select {
-      width: 100%; padding: 9px; border: 1px solid var(--ll-edge); border-radius: 8px;
-      color: var(--ll-text); background: var(--ll-surface);
-      font: inherit;
-    }
-    button {
-      min-height: 40px; padding: 8px 12px; border: 1px solid var(--ll-edge);
-      border-radius: 8px; color: var(--ll-text); background: var(--ll-raised);
-      font: inherit; cursor: pointer;
-    }
-    button.primary { border-color: var(--ll-lamp); color: var(--ll-on-lamp); background: var(--ll-lamp); }
-    button:disabled { cursor: not-allowed; opacity: .55; }
-    .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-    .scope-state {
-      margin-top: 10px;
-      color: var(--ll-muted);
-      font-size: .86rem;
-    }
-    .scope-state.is-error { color: var(--ll-ko); }
-    .scope-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 12px;
-    }
-    .scope-error-summary {
-      margin-top: 10px;
-      color: var(--ll-ko);
-    }
-    .track-form { display: grid; gap: 14px; }
-    .section-panel {
-      margin-top: 14px;
-      border: 1px solid var(--ll-line);
-      border-radius: 10px;
-      overflow: clip;
-      background: var(--ll-raised);
-    }
-    .section-panel > summary {
-      display: flex;
-      align-items: center;
-      gap: 9px;
-      padding: 12px 14px;
-      cursor: pointer;
-      list-style: none;
-      font-weight: 650;
-      color: var(--ll-text);
-      background: var(--ll-surface);
-    }
-    .section-panel > summary::-webkit-details-marker { display: none; }
-    .section-panel > summary::before {
-      content: "›";
-      display: inline-block;
-      font-size: 1.2rem;
-      line-height: 1;
-      transition: transform 120ms ease;
-    }
-    .section-panel[open] > summary::before { transform: rotate(90deg); }
-    .section-body { padding: 14px; }
-    .section-body > :first-child { margin-top: 0; }
-    .section-body > :last-child { margin-bottom: 0; }
-    .target-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit,minmax(300px,1fr));
-      gap: 14px;
-      margin-top: 14px;
-    }
-    .target-card {
-      display: grid;
-      align-content: start;
-      gap: 12px;
-      padding: 16px;
-      border: 1px solid var(--ll-line);
-      border-radius: 10px;
-      background: var(--ll-surface);
-    }
-    .target-header { display: grid; gap: 3px; }
-    .target-header h3 { margin: 0; }
-    .target-card .section-panel { margin-top: 0; }
-    .check-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      color: var(--ll-text);
-      font-size: .9rem;
-    }
-    .check-row input { width: auto; }
-    .track-summary {
-      display: grid;
-      gap: 4px;
-      margin-bottom: 14px;
-    }
-    .danger-zone {
-      margin-top: 18px;
-      padding: 14px;
-      border: 1px solid var(--ll-ko);
-      border-radius: 9px;
-      background: var(--ll-raised);
-    }
-    .danger-zone button {
-      border-color: var(--ll-ko);
-    }
-    .muted, .meta { color: var(--ll-muted); }
-    .meta { font-size: .82rem; overflow-wrap: anywhere; }
-    .notice, .error, .warning { padding: 12px; border-radius: 9px; background: var(--ll-raised); line-height: 1.45; }
-    .error, .warning { color: var(--ll-ko); }
-    dl { display: grid; grid-template-columns: minmax(150px,auto) 1fr; gap: 6px 12px; margin: 0; }
-    dt { color: var(--ll-muted); }
-    dd { margin: 0; overflow-wrap: anywhere; }
-    ul { padding-left: 20px; }
-    @media (max-width: 600px) {
-      .grid, .form-grid, dl { grid-template-columns: 1fr; }
-      .actions { flex-direction: column; align-items: stretch; }
-      button { width: 100%; }
-      .scope-actions.is-dirty {
-        position: sticky;
-        bottom: var(--ll-bottom-inset, 0px);
-        z-index: 10;
-        margin-inline: -18px;
-        margin-bottom: -18px;
-        padding: 10px max(18px, env(safe-area-inset-right))
-          max(10px, env(safe-area-inset-bottom))
-          max(18px, env(safe-area-inset-left));
-        background: var(--ll-surface);
-        border-top: 1px solid var(--ll-line);
-        box-shadow: 0 -4px 14px rgb(0 0 0 / 10%);
-      }
-    }
-  `;
+  static styles = manageStyles;
+
+  protected willUpdate(changed: Map<PropertyKey, unknown>): void {
+    if (!changed.has("profile") && !changed.has("route")) return;
+    const previous = changed.get("profile") as VisibleProfile | undefined;
+    const otherProfile =
+      changed.has("profile") && previous?.profile_id !== this.profile?.profile_id;
+    if (!otherProfile && !changed.has("route")) return;
+    this.notice = "";
+    this.errorMessage = "";
+    this.packDiff = undefined;
+    if (!otherProfile) return;
+    this.tracks = [];
+    this.notificationTargets = [];
+    this.notificationCandidates = [];
+    this.members = [];
+    this.shareTargets = [];
+    this.forecasts = {};
+    this.forecastPlans = {};
+  }
 
   protected updated(changed: Map<PropertyKey, unknown>): void {
     if (changed.has("profile") || changed.has("route")) void this.load();
@@ -297,8 +187,24 @@ export class LockLearnManagementView extends LitElement {
     );
   }
 
-  private t(key: Parameters<typeof translate>[1]): string {
-    return translate(this.locale(), key);
+  private t(key: TranslationKey, values: Record<string, string | number> = {}): string {
+    return fillText(translate(this.locale(), key), values);
+  }
+
+  private roleName(role: string | undefined): string {
+    if (role === "owner") return this.t("manage.roleOwner");
+    return this.t(role === "editor" ? "manage.roleEditor" : "manage.roleViewer");
+  }
+
+  private presetName(preset: string | undefined): string {
+    if (preset === "child") return this.t("manage.presetChild");
+    if (preset === "intensive") return this.t("manage.presetIntensive");
+    return this.t(preset === "custom" ? "manage.presetCustom" : "manage.presetStandard");
+  }
+
+  private statusName(status: string | undefined): string {
+    if (status === "active") return this.t("manage.active");
+    return this.t(status === "paused" ? "manage.paused" : "manage.archived");
   }
 
   private isOwner(): boolean {
@@ -310,46 +216,39 @@ export class LockLearnManagementView extends LitElement {
   }
 
   private async load(): Promise<void> {
-    if (this.hass === undefined) return;
-    if (this.profile === undefined) {
-      this.tracks = [];
-      this.packs = [];
-      this.notificationTargets = [];
-      this.notificationCandidates = [];
-      this.members = [];
-      this.shareTargets = [];
-      return;
-    }
+    const generation = ++this.loadGeneration;
+    if (this.hass === undefined || this.profile === undefined) return;
+    const hass = this.hass;
+    const profileId = this.profile.profile_id;
+    const settings = this.isOwner() && this.route === "settings";
+    const people = this.isOwner() && this.route === "profiles";
     this.loading = true;
     this.errorMessage = "";
     try {
-      [this.tracks, this.packs] = await Promise.all([
-        listTracks(this.hass, this.profile.profile_id),
-        listPacks(this.hass),
+      const [tracks, packs, targets, candidates, members, shareTargets] = await Promise.all([
+        listTracks(hass, profileId),
+        listPacks(hass),
+        this.canEditTrack() ? listNotificationTargets(hass, profileId) : [],
+        settings ? discoverNotificationTargets(hass, profileId) : [],
+        people ? listProfileMembers(hass, profileId) : [],
+        people ? listShareTargets(hass, profileId) : [],
       ]);
-      this.notificationTargets = this.canEditTrack()
-        ? await listNotificationTargets(this.hass, this.profile.profile_id)
-        : [];
-      this.notificationCandidates = this.isOwner() && this.route === "settings"
-        ? await discoverNotificationTargets(this.hass, this.profile.profile_id)
-        : [];
-      if (!this.packs.some((item) => item.pack_version_id === this.createTrackPackId)) {
-        this.createTrackPackId = this.packs[0]?.pack_version_id ?? "";
+      // A slower answer for another Profile must not replace this one.
+      if (generation !== this.loadGeneration) return;
+      this.tracks = tracks;
+      this.packs = packs;
+      this.notificationTargets = targets;
+      this.notificationCandidates = candidates;
+      this.members = members;
+      this.shareTargets = shareTargets;
+      if (!packs.some((item) => item.pack_version_id === this.createTrackPackId)) {
+        this.createTrackPackId = packs[0]?.pack_version_id ?? "";
         this.createTrackSource = "";
       }
-      if (this.isOwner() && this.route === "profiles") {
-        [this.members, this.shareTargets] = await Promise.all([
-          listProfileMembers(this.hass, this.profile.profile_id),
-          listShareTargets(this.hass, this.profile.profile_id),
-        ]);
-      } else {
-        this.members = [];
-        this.shareTargets = [];
-      }
     } catch (error) {
-      this.errorMessage = errorMessage(error);
+      if (generation === this.loadGeneration) this.errorMessage = errorMessage(error);
     } finally {
-      this.loading = false;
+      if (generation === this.loadGeneration) this.loading = false;
     }
   }
 
@@ -394,16 +293,11 @@ export class LockLearnManagementView extends LitElement {
   }
 
   private scopeFeedbackText(key: string): string {
-    const fr = this.locale() === "fr";
-    if (this.submittingScope === key) return fr ? "Enregistrement…" : "Saving…";
-    if (this.saveFeedback[key] === "error") {
-      return fr ? "Échec de l’enregistrement" : "Save failed";
-    }
-    if (this.isScopeDirty(key)) {
-      return fr ? "Modifications non enregistrées" : "Unsaved changes";
-    }
-    if (this.saveFeedback[key] === "saved") return fr ? "Enregistré ✓" : "Saved ✓";
-    return this.t("form.pristine");
+    if (this.submittingScope === key) return this.t("form.saving");
+    if (this.saveFeedback[key] === "error") return this.t("form.failed");
+    if (this.isScopeDirty(key)) return this.t("form.dirty");
+    if (this.saveFeedback[key] === "saved") return this.t("form.saved");
+    return "";
   }
 
   private emitDirtyState(): void {
@@ -477,12 +371,12 @@ export class LockLearnManagementView extends LitElement {
       const value = asInt(data.get(field), Number(scheduler[name] ?? defaults[name]), 0);
       return scheduler[name] === undefined && value === defaults[name] ? {} : { [name]: value };
     };
-    const contentWeights = {
-      vocabulary: asFloat(data.get("weightVocabulary"), Number(weights.vocabulary ?? 1), 0, 100),
-      kanji: asFloat(data.get("weightKanji"), Number(weights.kanji ?? 1), 0, 100),
-      grammar: asFloat(data.get("weightGrammar"), Number(weights.grammar ?? 1), 0, 100),
-      expression: asFloat(data.get("weightExpression"), Number(weights.expression ?? 1), 0, 100),
-    };
+    const chosen: Partial<Record<ContentType, number>> = {};
+    for (const type of CONTENT_TYPES) {
+      const value = data.get(`weight-${type}`);
+      if (value !== null) chosen[type] = asFloat(value, storedWeight(weights, type), 0, 100);
+    }
+    const contentWeights = changedWeights(weights, chosen);
     const key = this.scopeKey(track.track_id, "details");
     await this.mutateScope(
       key,
@@ -491,8 +385,8 @@ export class LockLearnManagementView extends LitElement {
         source_language: String(data.get("source") ?? track.source_language ?? "").trim(),
         target_language: String(data.get("target") ?? track.target_language ?? "").trim(),
         status: String(data.get("status") ?? track.status),
-        priority: asInt(data.get("priority"), track.priority, 1),
-        content_weights: contentWeights,
+        priority: priorityFor(data.get("main") === "on", track.priority),
+        ...(contentWeights === undefined ? {} : { content_weights: contentWeights }),
         scheduler_settings: {
           ...count("learning_count", "learningCount"),
           ...count("quiz_count", "quizCount"),
@@ -672,12 +566,10 @@ export class LockLearnManagementView extends LitElement {
       <div class="grid">
         <article class="card">
           <h2>${this.profile?.name}</h2>
-          <dl>
-            <dt>${this.t("manage.role")}</dt><dd>${this.profile?.role}</dd>
-            <dt>${this.t("manage.preset")}</dt><dd>${this.profile?.preset}</dd>
-            <dt>${this.t("manage.timezone")}</dt><dd>${this.profile?.timezone}</dd>
-            <dt>${this.t("manage.status")}</dt><dd>${this.profile?.status}</dd>
-          </dl>
+          <p class="muted">
+            ${this.roleName(this.profile?.role)} · ${this.presetName(this.profile?.preset)} ·
+            ${this.statusName(this.profile?.status)}
+          </p>
           ${this.isOwner() ? this.renderProfileForm() : html`<p class="muted">${this.t("manage.readOnly")}</p>`}
         </article>
         ${this.isOwner() ? this.renderSharing() : nothing}
@@ -704,17 +596,25 @@ export class LockLearnManagementView extends LitElement {
         <label>${this.t("manage.name")}<input name="name" .value=${this.profile?.name ?? ""} required /></label>
         <label>${this.t("manage.timezone")}<input name="timezone" .value=${this.profile?.timezone ?? "UTC"} required /></label>
         <label>${this.t("manage.status")}
-          <select name="status" .value=${this.profile?.status ?? "active"}>
-            <option value="active">${this.t("manage.active")}</option>
-            <option value="archived">${this.t("manage.archived")}</option>
+          <select name="status">
+            <option value="active" ?selected=${this.profile?.status !== "archived"}>${this.t("manage.active")}</option>
+            <option value="archived" ?selected=${this.profile?.status === "archived"}>${this.t("manage.archived")}</option>
           </select>
         </label>
         <div class="actions">
           <button class="primary" type="submit">${this.t("manage.save")}</button>
-          <button type="button" @click=${() => this.archiveProfile()}>${this.t("manage.archiveProfile")}</button>
-          <button type="button" @click=${() => this.deleteProfilePermanently()}>${this.t("manage.deletePermanently")}</button>
         </div>
       </form>
+      <details>
+        <summary>${this.t("manage.dangerZone")}</summary>
+        <div class="section-body">
+          <p class="muted">${this.t("manage.deleteProfileHelp")}</p>
+          <div class="actions">
+            <button type="button" @click=${() => this.archiveProfile()}>${this.t("manage.archiveProfile")}</button>
+            <button class="danger" type="button" @click=${() => this.deleteProfilePermanently()}>${this.t("manage.deletePermanently")}</button>
+          </div>
+        </div>
+      </details>
     `;
   }
 
@@ -727,11 +627,10 @@ export class LockLearnManagementView extends LitElement {
         <h2>${this.t("manage.sharing")}</h2>
         <p class="muted">${this.t("manage.sharingHelp")}</p>
         ${this.members.length === 0 ? html`<p>${this.t("manage.none")}</p>` : html`
-          <ul>${this.members.map((member) => html`<li>
-            ${member.name}
+          <ul class="rows">${this.members.map((member) => html`<li class="member">
+            <span>${member.name}</span>
             <select
-              aria-label=${this.t("manage.role")}
-              .value=${member.role}
+              aria-label=${`${this.t("manage.role")} · ${member.name}`}
               ?disabled=${member.role === "owner" && ownerCount === 1}
               @change=${(event: Event) => {
                 const target = event.currentTarget;
@@ -740,9 +639,7 @@ export class LockLearnManagementView extends LitElement {
                 }
               }}
             >
-              <option value="viewer">viewer</option>
-              <option value="editor">editor</option>
-              <option value="owner">owner</option>
+              ${this.roleOptions(member.role)}
             </select>
             ${member.role === "owner" && ownerCount === 1 ? nothing : html`
               <button @click=${() => this.removeMember(member.ha_user_id)}>${this.t("manage.remove")}</button>`}
@@ -760,12 +657,18 @@ export class LockLearnManagementView extends LitElement {
               ${targets.map((target) => html`<option value=${target.ha_user_id}>${target.name}</option>`)}
             </select></label>
             <label>${this.t("manage.role")}<select name="role">
-              <option value="viewer">viewer</option><option value="editor">editor</option><option value="owner">owner</option>
+              ${this.roleOptions("viewer")}
             </select></label>
             <div class="actions"><button type="submit">${this.t("manage.share")}</button></div>
           </form>`}
       </article>
     `;
+  }
+
+  private roleOptions(current: ProfileRole) {
+    return (["viewer", "editor", "owner"] as const).map(
+      (role) => html`<option value=${role} ?selected=${role === current}>${this.roleName(role)}</option>`,
+    );
   }
 
   private async addMember(userId: string, role: ProfileRole): Promise<void> {
@@ -815,10 +718,7 @@ export class LockLearnManagementView extends LitElement {
   }
 
   private renderCreateProfile() {
-    return html`
-      <article class="card">
-        <h2>${this.t("manage.createProfile")}</h2>
-        <form class="form-grid" @submit=${(event: SubmitEvent) => {
+    const form = html`<form class="form-grid" @submit=${(event: SubmitEvent) => {
           event.preventDefault();
           const data = new FormData(event.currentTarget as HTMLFormElement);
           if (this.hass === undefined) return;
@@ -834,21 +734,29 @@ export class LockLearnManagementView extends LitElement {
         }}>
           <label>${this.t("manage.name")}<input name="name" required /></label>
           <label>${this.t("manage.preset")}<select name="preset">
-            <option value="child">child</option><option value="standard">standard</option>
-            <option value="intensive">intensive</option><option value="custom">custom</option>
+            ${["standard", "child", "intensive", "custom"].map(
+              (preset) => html`<option value=${preset}>${this.presetName(preset)}</option>`,
+            )}
           </select></label>
           <label>${this.t("manage.timezone")}<input name="timezone" .value=${this.profile?.timezone ?? Intl.DateTimeFormat().resolvedOptions().timeZone ?? "UTC"} required /></label>
           <div class="actions"><button class="primary" type="submit">${this.t("manage.create")}</button></div>
-        </form>
-      </article>
-    `;
+        </form>`;
+    // The first Profile is the only thing to do: its form is open.
+    return html`<article class="card">
+      ${this.profile === undefined
+        ? html`<h2>${this.t("manage.createProfile")}</h2>${form}`
+        : html`<details>
+            <summary>${this.t("manage.createProfile")}</summary>
+            <div class="section-body">${form}</div>
+          </details>`}
+    </article>`;
   }
 
   private renderTracks() {
     return html`
       ${this.tracks.length === 0 ? html`<div class="card"><p>${this.t("manage.noTracks")}</p></div>` : html`
         <div class="grid">${this.tracks.map((track) => this.renderTrack(track))}</div>`}
-      ${this.canEditTrack() ? this.renderCreateTrack() : html`<div class="card"><p>${this.t("manage.readOnly")}</p></div>`}
+      ${this.canEditTrack() ? this.renderCreateTrack() : html`<p class="notice">${this.t("manage.readOnly")}</p>`}
     `;
   }
 
@@ -883,14 +791,10 @@ export class LockLearnManagementView extends LitElement {
       <article class="card">
         <div class="track-summary">
           <h2>${track.name}</h2>
-          <p class="meta">${sourceLabel} → ${targetLabel} · ${
-  track.status === "active"
-    ? this.t("manage.active")
-    : track.status === "paused"
-      ? this.t("manage.paused")
-      : this.t("manage.archived")
-}</p>
-          <p class="meta">${this.t("manage.packVersion")}: ${track.pack_version_id ?? "—"}</p>
+          <p class="muted">
+            ${sourceLabel} → ${targetLabel} · ${this.statusName(track.status)}
+            ${isMainTrack(track.priority) ? html` · ${this.t("manage.mainTrack")}` : nothing}
+          </p>
         </div>
         ${this.canEditTrack() ? html`
           ${keyed(`${detailsScope}:${this.formResetVersions[detailsScope] ?? 0}`, html`<form
@@ -905,10 +809,10 @@ export class LockLearnManagementView extends LitElement {
             <div class="form-grid">
               <label>${this.t("manage.name")}<input name="name" .value=${track.name} /></label>
               <label>${this.t("manage.status")}
-                <select name="status" .value=${track.status}>
-                  <option value="active">${this.t("manage.active")}</option>
-                  <option value="paused">${this.t("manage.paused")}</option>
-                  <option value="archived">${this.t("manage.archived")}</option>
+                <select name="status">
+                  ${["active", "paused", "archived"].map(
+                    (status) => html`<option value=${status} ?selected=${status === track.status}>${this.statusName(status)}</option>`,
+                  )}
                 </select>
               </label>
               <label>${this.t("manage.sourceLanguage")}
@@ -933,13 +837,18 @@ export class LockLearnManagementView extends LitElement {
             <details class="section-panel">
               <summary>${this.t("manage.advancedTrackSettings")}</summary>
               <div class="section-body">
-                <p class="muted">${this.t("manage.advancedTrackSettingsHelp")}</p>
+                <label class="check-row">
+                  <input name="main" type="checkbox" .checked=${isMainTrack(track.priority)} />
+                  <span>${this.t("manage.mainTrack")}</span>
+                </label>
+                <p class="muted">${this.t("manage.mainTrackHelp")}</p>
+                <h3>${this.t("manage.contentAmount")}</h3>
                 <div class="form-grid">
-                  <label>${this.t("manage.priority")}<input name="priority" type="number" min="1" .value=${String(track.priority)} /></label>
-                  <label>${this.t("manage.weightVocabulary")}<input name="weightVocabulary" type="number" min="0" step=".1" .value=${String(weights.vocabulary ?? 1)} /></label>
-                  <label>${this.t("manage.weightKanji")}<input name="weightKanji" type="number" min="0" step=".1" .value=${String(weights.kanji ?? 1)} /></label>
-                  <label>${this.t("manage.weightGrammar")}<input name="weightGrammar" type="number" min="0" step=".1" .value=${String(weights.grammar ?? 1)} /></label>
-                  <label>${this.t("manage.weightExpression")}<input name="weightExpression" type="number" min="0" step=".1" .value=${String(weights.expression ?? 1)} /></label>
+                  ${shownTypes(weights).map((type) => this.renderWeight(weights, type))}
+                </div>
+                <h3>${this.t("manage.reminders")}</h3>
+                <p class="muted">${this.t("manage.remindersHelp")}</p>
+                <div class="form-grid">
                   <label>${this.t("manage.learningNotifications")}<input name="learningCount" type="number" min="0" .value=${String(scheduler.learning_count ?? this.defaultReminderCounts().learning_count)} /></label>
                   <label>${this.t("manage.quizNotifications")}<input name="quizCount" type="number" min="0" .value=${String(scheduler.quiz_count ?? this.defaultReminderCounts().quiz_count)} /></label>
                   <label>${this.t("manage.notificationTargets")}
@@ -957,9 +866,7 @@ export class LockLearnManagementView extends LitElement {
               </div>
             </details>
 
-            <p class="scope-state ${this.saveFeedback[detailsScope] === "error" ? "is-error" : ""}" role="status">
-              ${this.scopeFeedbackText(detailsScope)}
-            </p>
+            <p class="scope-state ${this.saveFeedback[detailsScope] === "error" ? "is-error" : ""}" role="status">${this.scopeFeedbackText(detailsScope)}</p>
             <div class="scope-actions ${this.isScopeDirty(detailsScope) ? "is-dirty" : ""}">
               <button
                 class="primary"
@@ -983,16 +890,47 @@ export class LockLearnManagementView extends LitElement {
             <div class="section-body">${this.renderPlan(track)}</div>
           </details>
 
-          <div class="danger-zone">
-            <strong>${this.t("manage.dangerZone")}</strong>
-            <p class="muted">${this.t("manage.deleteTrackHelp")}</p>
-            <button type="button" @click=${() => this.removeTrack(track.track_id, track.name)}>
-              ${this.t("manage.deleteTrack")}
-            </button>
-          </div>
+          <details class="section-panel">
+            <summary>${this.t("manage.deleteSection")}</summary>
+            <div class="section-body">
+              <p class="muted">${this.t("manage.deleteTrackHelp")}</p>
+              <button class="danger" type="button" @click=${() => this.removeTrack(track.track_id, track.name)}>
+                ${this.t("manage.deleteTrack")}
+              </button>
+              <p class="meta">${labelled(this.t("manage.packVersion"), this.locale())} ${track.pack_version_id ?? "—"}</p>
+            </div>
+          </details>
         ` : nothing}
       </article>
     `;
+  }
+
+  private renderWeight(weights: Record<string, number>, type: ContentType) {
+    const value = storedWeight(weights, type);
+    const current = weightLevel(value);
+    const labels: Record<WeightLevel, TranslationKey> = {
+      never: "manage.weightNever",
+      less: "manage.weightLess",
+      normal: "manage.weightNormal",
+      more: "manage.weightMore",
+    };
+    return html`<label
+      >${this.t(`manage.type.${type}`)}
+      <select name=${`weight-${type}`}>
+        ${(Object.keys(WEIGHT_LEVELS) as WeightLevel[]).map(
+          (level) => html`<option value=${WEIGHT_LEVELS[level]} ?selected=${level === current}>
+            ${this.t(labels[level])}
+          </option>`,
+        )}
+        ${current === null
+          ? html`<option value=${value} selected>
+              ${this.t("manage.weightCustom", {
+                n: new Intl.NumberFormat(this.locale()).format(value),
+              })}
+            </option>`
+          : nothing}
+      </select>
+    </label>`;
   }
 
   private renderCreateTrack() {
@@ -1016,7 +954,7 @@ export class LockLearnManagementView extends LitElement {
               pack_version_id: String(data.get("pack") ?? ""),
               source_language: String(data.get("source") ?? "").trim(),
               target_language: String(data.get("target") ?? "").trim(),
-              priority: asInt(data.get("priority"), 1, 1),
+              priority: priorityFor(false, 1),
             }), this.t("manage.created"));
           }}>
             <label>${this.t("manage.name")}<input name="name" required /></label>
@@ -1064,7 +1002,6 @@ export class LockLearnManagementView extends LitElement {
                 </select>
               </label>
             `}
-            <label>${this.t("manage.priority")}<input name="priority" type="number" min="1" value="1" /></label>
             <div class="actions">
               <button class="primary" type="submit" ?disabled=${sources.length === 0 || targets.length === 0}>
                 ${this.t("manage.create")}
@@ -1171,9 +1108,7 @@ export class LockLearnManagementView extends LitElement {
           </details>
           <p class="muted">${this.t("manage.planPreviewHelp")}</p>
           <div class="actions"><button type="submit">${this.t("manage.preview")}</button></div>
-          <p class="scope-state ${this.saveFeedback[planScope] === "error" ? "is-error" : ""}" role="status">
-            ${this.scopeFeedbackText(planScope)}
-          </p>
+          <p class="scope-state ${this.saveFeedback[planScope] === "error" ? "is-error" : ""}" role="status">${this.scopeFeedbackText(planScope)}</p>
           <div class="scope-actions ${this.isScopeDirty(planScope) ? "is-dirty" : ""}">
             <button
               class="primary"
@@ -1270,12 +1205,20 @@ export class LockLearnManagementView extends LitElement {
     );
   }
 
+  private number(value: number): string {
+    return new Intl.NumberFormat(this.locale()).format(value);
+  }
+
   private renderPacks() {
     return html`
       <div class="grid">${this.packs.map((pack) => html`
         <article class="card">
-          <h2>${pack.name}</h2><p>${pack.version}</p>
-          <p class="meta">${pack.total_items} items · ${pack.total_cards} cards</p>
+          <h2>${pack.name}</h2>
+          <p class="muted">${this.t("manage.packSize", {
+            version: pack.version,
+            items: this.number(pack.total_items),
+            cards: this.number(pack.total_cards),
+          })}</p>
         </article>`)}</div>
       ${this.canEditTrack() ? this.renderPackUpdates() : nothing}
     `;
@@ -1287,20 +1230,24 @@ export class LockLearnManagementView extends LitElement {
       if (current === undefined) return [];
       return this.packs
         .filter((pack) => pack.pack_id === current.pack_id && pack.pack_version_id !== current.pack_version_id)
-        .map((pack) => ({ track, pack }));
+        .map((pack) => ({ track, current, pack }));
     });
     return html`
       <article class="card">
         <h2>${this.t("manage.packUpdates")}</h2>
         ${candidates.length === 0 ? html`<p>${this.t("manage.noPackUpdates")}</p>` : html`
-          <ul>${candidates.map(({ track, pack }) => html`<li>
-            ${track.name}: ${track.pack_version_id} → ${pack.pack_version_id}
+          <ul class="rows">${candidates.map(({ track, current, pack }) => html`<li>
+            <p>${labelled(track.name, this.locale())} ${pack.name}, ${current.version} → ${pack.version}</p>
             <button @click=${() => this.previewUpdate(track, pack)}>${this.t("manage.preview")}</button>
           </li>`)}</ul>`}
         ${this.packDiff === undefined ? nothing : html`
           <div class="notice">
             <strong>${this.t("manage.packDiff")}</strong>
-            <p>+ ${this.packDiff.added_learning_item_ids.length} · − ${this.packDiff.removed_learning_item_ids.length} · ~ ${this.packDiff.changed_learning_item_ids.length}</p>
+            <p>${this.t("manage.packDiffCounts", {
+              added: this.packDiff.added_learning_item_ids.length,
+              removed: this.packDiff.removed_learning_item_ids.length,
+              changed: this.packDiff.changed_learning_item_ids.length,
+            })}</p>
             <button class="primary" @click=${() => this.applyPackUpdate()}>${this.t("manage.integrate")}</button>
           </div>`}
       </article>
@@ -1345,8 +1292,8 @@ export class LockLearnManagementView extends LitElement {
         <h2>${this.t("manage.notificationTargetSettings")}</h2>
         <p class="muted">${this.t("manage.notificationTargetSettingsHelp")}</p>
 
-        <div class="section-panel">
-          <div class="section-body">
+        <div>
+          <div>
             ${available.length === 0 ? html`
               <p class="muted">${this.t("manage.noAvailableNotificationDevices")}</p>
             ` : html`
@@ -1396,7 +1343,7 @@ export class LockLearnManagementView extends LitElement {
                 }}>
                 <div class="target-header">
                   <h3>${target.friendly_name}</h3>
-                  <span class="meta">${target.platform} · ${target.enabled ? this.t("manage.active") : this.t("manage.paused")}</span>
+                  <span class="meta">${target.platform} · ${target.enabled ? this.t("manage.deviceOn") : this.t("manage.deviceOff")}</span>
                 </div>
 
                 <div class="form-grid">
@@ -1418,10 +1365,14 @@ export class LockLearnManagementView extends LitElement {
                   <div class="section-body">
                     <div class="form-grid">
                       <label>${this.t("manage.lockscreenVisibility")}
-                        <select name="lockscreenVisibility" .value=${target.lockscreen_visibility}>
-                          <option value="public">public</option>
-                          <option value="private">private</option>
-                          <option value="secret">secret</option>
+                        <select name="lockscreenVisibility">
+                          ${([
+                            ["public", "manage.lockscreenPublic"],
+                            ["private", "manage.lockscreenPrivate"],
+                            ["secret", "manage.lockscreenSecret"],
+                          ] as const).map(
+                            ([value, label]) => html`<option value=${value} ?selected=${value === target.lockscreen_visibility}>${this.t(label)}</option>`,
+                          )}
                         </select>
                       </label>
                       <label>${this.t("manage.minimumGapSeconds")}
@@ -1434,15 +1385,10 @@ export class LockLearnManagementView extends LitElement {
                         <input name="targetBudget" type="number" min="0" .value=${target.daily_push_budget === null ? "" : String(target.daily_push_budget)} />
                       </label>
                     </div>
-                    <p class="meta">
-                      ${this.t("manage.capabilitiesConservative")} · ${target.device_registry_id}
-                    </p>
                   </div>
                 </details>
 
-                <p class="scope-state ${this.saveFeedback[targetScope] === "error" ? "is-error" : ""}" role="status">
-                  ${this.scopeFeedbackText(targetScope)}
-                </p>
+                <p class="scope-state ${this.saveFeedback[targetScope] === "error" ? "is-error" : ""}" role="status">${this.scopeFeedbackText(targetScope)}</p>
                 <div class="scope-actions ${this.isScopeDirty(targetScope) ? "is-dirty" : ""}">
                   <button
                     class="primary"
@@ -1485,8 +1431,15 @@ export class LockLearnManagementView extends LitElement {
     `;
   }
 
+  /** The shell opens it, so that unsaved changes stay protected. */
+  private openLearning(): void {
+    this.dispatchEvent(
+      new CustomEvent("locklearn-open-learning", { bubbles: true, composed: true }),
+    );
+  }
+
   private renderSettings() {
-    if (!this.isOwner()) return html`<div class="card"><p>${this.t("manage.readOnly")}</p></div>`;
+    if (!this.isOwner()) return html`<p class="notice">${this.t("manage.readOnly")}</p>`;
     const settings = this.profile?.settings ?? {};
     const quiet = objectSetting(settings, "quiet_hours");
     const scheduler = objectSetting(settings, "scheduler");
@@ -1499,8 +1452,15 @@ export class LockLearnManagementView extends LitElement {
     const settingsScope = this.profileSettingsScope();
     return html`
       <article class="card">
+        <h2>${this.t("nav.learning")}</h2>
+        <p class="muted">${this.t("manage.learningHelp")}</p>
+        <div class="actions">
+          <button type="button" @click=${() => this.openLearning()}>${this.t("manage.openLearning")}</button>
+        </div>
+      </article>
+      <article class="card">
         <h2>${this.t("manage.profileSettings")}</h2>
-        <p class="muted">${this.t("manage.presetInitialOnly")}: ${this.profile?.preset}</p>
+        <p class="muted">${this.t("manage.settingsHelp")}</p>
         ${keyed(`${settingsScope}:${this.formResetVersions[settingsScope] ?? 0}`, html`<form
           class="form-grid"
           data-save-scope=${settingsScope}
@@ -1513,13 +1473,13 @@ export class LockLearnManagementView extends LitElement {
           <label>${this.t("manage.sessionLength")}<input name="session" type="number" min="1" .value=${String(settings.session_length_cards ?? 20)} /></label>
           <label>${this.t("manage.newPerDay")}<input name="new" type="number" min="0" .value=${String(settings.max_new_per_day_cards ?? 8)} /></label>
           <label>${this.t("manage.pushBudget")}<input name="push" type="number" min="0" .value=${String(settings.daily_push_budget ?? 6)} /></label>
+          <div class="form-grid hours">
           <label>${this.t("manage.quietStart")}<input name="quietStart" type="time" .value=${String(quiet.start ?? "22:00")} /></label>
           <label>${this.t("manage.quietEnd")}<input name="quietEnd" type="time" .value=${String(quiet.end ?? "08:00")} /></label>
           <label>${this.t("manage.activeStart")}<input name="activeStart" type="time" .value=${String(firstWindow.start ?? "08:00")} /></label>
           <label>${this.t("manage.activeEnd")}<input name="activeEnd" type="time" .value=${String(firstWindow.end ?? "20:00")} /></label>
-          <p class="scope-state ${this.saveFeedback[settingsScope] === "error" ? "is-error" : ""}" role="status">
-            ${this.scopeFeedbackText(settingsScope)}
-          </p>
+          </div>
+          <p class="scope-state ${this.saveFeedback[settingsScope] === "error" ? "is-error" : ""}" role="status">${this.scopeFeedbackText(settingsScope)}</p>
           <div class="scope-actions ${this.isScopeDirty(settingsScope) ? "is-dirty" : ""}">
             <button
               class="primary"

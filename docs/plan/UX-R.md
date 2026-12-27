@@ -177,14 +177,26 @@ up: read `AGENTS.md`, `PROJECT.md`, this file and the files it names.
 ## UX-R.6 — Management screens
 
 ### Deliverables
-- [ ] "Fine tuning": the technical settings are folded and reworded (content
-      weights as less, normal, more; priority as the main Track), next to
-      "My learning" (ADR-0062).
-- [ ] Profiles, Tracks, Packs, Sources & Licences and Settings on the design
-      system, with unchanged dirty-form protection and confirmations.
+- [x] "Fine tuning": the technical settings are folded and reworded (content
+      weights as none, less, normal, more; priority as the main Track). Settings
+      open with a link to "My learning" (ADR-0062). A number typed by hand earlier is
+      kept and shown as "Custom".
+- [x] Profiles, Tracks, Packs, Sources & Licences and Settings on the design
+      system, with unchanged dirty-form protection and confirmations. Save and
+      discard only appear once something changed.
+- [x] Three defects fixed on the way: saving a Track, even only its name, gave a zero
+      weight to sentences, conjugation and culture; Home put the Track with the
+      highest priority last, against SPEC_V1 section 27 and ADR-0038; Sources
+      reloaded at every Home Assistant state change.
 
 ### Exit criteria
-- [ ] No horizontal overflow at 390 px; backend ACL remains authoritative.
+- [x] No horizontal overflow at 390 px, sections unfolded
+      (`frontend/e2e/tests/management.spec.ts`); backend ACL remains authoritative.
+
+### Known limit
+- Tracks saved with an earlier version may already have a zero weight for some types.
+  It cannot be told apart from a choice, so nothing is changed automatically: "Fine
+  tuning" shows these types as "None" and the user can bring them back.
 
 ## UX-R.7 — Stroke data
 

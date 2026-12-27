@@ -73,6 +73,47 @@ const pack = {
   ],
 };
 
+const dataset = {
+  dataset_id: "locklearn:dataset:e2e",
+  name: "Japanese starter",
+  state: "installed",
+  installed_version: "1.0.0",
+  available_version: "1.0.0",
+  update_available: false,
+  source_age_days: 12,
+  stale_sources: [],
+  cache_bytes: 2_400_000,
+  error: null,
+  changelog: null,
+  release_url: null,
+  built_at_utc: now,
+  sources: [
+    {
+      source_id: "source-e2e",
+      name: "Example dictionary",
+      provider: "Example project",
+      homepage: "https://example.org/",
+      attribution_template: "Example dictionary, by the Example project",
+      upstream_version: "2026-08",
+      upstream_date: "2026-08-01",
+      provenance_records: 240,
+      modified_records: 3,
+      attribution_records: 12,
+    },
+  ],
+  licenses: [
+    {
+      license_id: "CC-BY-SA-4.0",
+      name: "Creative Commons Attribution-ShareAlike 4.0",
+      license_scope: "content",
+      attribution_required: true,
+      commercial_use_allowed: true,
+      share_alike: true,
+      source_url: "https://creativecommons.org/licenses/by-sa/4.0/",
+    },
+  ],
+};
+
 const notificationTargets = [
   {
     target_id: "target-phone",
@@ -563,11 +604,16 @@ const hass = {
       case "locklearn/targets/list":
         return { items: notificationTargets, cursor: null };
       case "locklearn/targets/discover":
-      case "locklearn/datasets/list":
         return { items: [], cursor: null };
+      case "locklearn/datasets/list":
+        return { items: [dataset], cursor: null };
       case "locklearn/profiles/members":
+        return [
+          { ha_user_id: "user-1", name: "Camille", role: "owner" },
+          { ha_user_id: "user-2", name: "Sacha", role: "viewer" },
+        ];
       case "locklearn/profiles/share_targets":
-        return [];
+        return [{ ha_user_id: "user-3", name: "Alix" }];
       default:
         return {};
     }
