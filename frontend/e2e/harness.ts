@@ -267,7 +267,25 @@ const quizQuestion = {
   },
 };
 
-const practiceDeck: Record<string, unknown>[] = [];
+const practiceDeck = (
+  [
+    ["シ", "shi", "Kana"], ["ツ", "tsu", "Kana"], ["あ", "a", "Hira"], ["い", "i", "Hira"],
+    ["う", "u", "Hira"], ["え", "e", "Hira"], ["か", "ka", "Hira"], ["き", "ki", "Hira"],
+    ["日本", "にほん", "Jpan"], ["学校", "がっこう", "Jpan"],
+  ] as const
+).map(([sign, clue, script]) => ({
+  card_key: `card-${sign}`,
+  learning_item_id: `item-${sign}`,
+  content_type: "vocabulary",
+  prompt: { text: sign, language: "ja", script },
+  answer: {
+    text: clue,
+    language: script === "Jpan" ? "ja" : "ja-Latn",
+    script: script === "Jpan" ? "Hira" : "Latn",
+  },
+  seen: true,
+  confusable_group_ids: [],
+}));
 
 const strokeModel = (character: string) => {
   const model = (strokeFixture.models as Record<string, { version: number; strokes: number[][][] }>)[

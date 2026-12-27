@@ -1,0 +1,538 @@
+import { LitElement, css, html, nothing } from "lit";
+import { property, query, state } from "lit/decorators.js";
+import { keyed } from "lit/directives/keyed.js";
+
+import {
+  LIGHTS,
+  nextItem,
+  pickDistinct,
+  secondsFor,
+  twinPairs,
+  typedMatches,
+  type GameItem,
+  type GameName,
+  type Pace,
+} from "./games-model";
+import { languageFallback, translate, type UiLanguage } from "./i18n";
+import { ICONS } from "./icons";
+import { scriptOf, shuffled } from "./practice-model";
+import type { HomeAssistantLike } from "./protocol";
+import { contentText, fillText, sessionStyles, type Translate } from "./session-ui";
+
+export interface GameOverDetail {
+  score: number;
+  /** Items missed at least once, most missed first. */
+  missed: GameItem[];
+  /** Points of the two players of a duel. */
+  duel?: readonly [number, number];
+}
+
+const MAT_SIZE = 12;
+const CHILD_MAT_SIZE = 6;
+const RIGHT_PAUSE_MS = 450;
+const WRONG_PAUSE_MS = 2200;
+
+/** One run of one game. It ends by itself when the lights are out, or on request. */
+export class LockLearnGameBoard extends LitElement {
+  @property({ attribute: false }) hass?: HomeAssistantLike;
+  @property({ attribute: false }) items: readonly GameItem[] = [];
+  @property() game: GameName = "karuta";
+  @property() pace: Pace = "calm";
+  @property({ type: Boolean }) child = false;
+  /** Karuta for two people around one screen. */
+  @property({ type: Boolean }) duel = false;
+
+  @state() private score = 0;
+  @state() private lights = LIGHTS;
+  @state() private asked?: GameItem;
+  /** Signs on screen: the Karuta mat, or the two twins. */
+  @state() private choices: (GameItem | null)[] = [];
+  /** What was just answered; undefined while a question is open. */
+  @state() private outcome?: { right: boolean; chosen?: string; player?: 0 | 1 };
+  @state() private typed = "";
+  @state() private question = 0;
+  @state() private points: readonly [number, number] = [0, 0];
+
+  @query("input") private field!: HTMLInputElement | null;
+
+  private misses = new Map<string, number>();
+  private timer?: ReturnType<typeof setTimeout>;
+
+  static styles = [
+    sessionStyles,
+    css`
+      :host {
+        max-width: none;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+      .top,
+      .lights {
+        display: flex;
+        align-items: center;
+        gap: var(--ll-space-3);
+      }
+      .top {
+        min-height: 48px;
+        justify-content: space-between;
+      }
+      .score {
+        font: 700 var(--ll-text-title) / 1 var(--ll-font-display);
+      }
+      .lights i {
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        background: var(--ll-tick);
+        box-shadow: 0 0 10px var(--ll-tick);
+        transition: all var(--ll-motion-enter);
+      }
+      .lights i.out {
+        background: var(--ll-tick-off);
+        box-shadow: none;
+        transform: scale(0.7);
+      }
+      .time {
+        height: 6px;
+        overflow: hidden;
+        border-radius: 3px;
+        background: var(--ll-tick-off);
+      }
+      .time i {
+        display: block;
+        height: 100%;
+        background: var(--ll-tick);
+        transform-origin: left;
+        /* The time left is information: it stays under reduced motion. */
+        animation: spend var(--seconds) linear forwards;
+      }
+      .time.stopped i {
+        animation-play-state: paused;
+      }
+      @keyframes spend {
+        to {
+          transform: scaleX(0);
+        }
+      }
+      .call {
+        display: grid;
+        place-items: center;
+        gap: var(--ll-space-2);
+        min-height: 76px;
+        text-align: center;
+      }
+      .call strong {
+        font: 700 var(--ll-text-hero) / 1.2 var(--ll-font-display);
+        animation: reveal var(--ll-motion-enter) var(--ll-ease) backwards;
+      }
+      .mat {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(92px, 28%), 1fr));
+        gap: var(--ll-space-2);
+      }
+      .twins {
+        grid-template-columns: 1fr 1fr;
+        gap: var(--ll-space-4);
+      }
+      .sign {
+        display: grid;
+        place-items: center;
+        min-height: 92px;
+        padding: var(--ll-space-2);
+        border: 1px solid var(--ll-edge);
+        border-radius: var(--ll-radius-control);
+        color: var(--ll-glyph, var(--ll-text));
+        background: var(--ll-raised);
+        font: 400 2.25rem/1.15 var(--ll-font-ui);
+        cursor: pointer;
+        touch-action: manipulation;
+        animation: deal var(--ll-motion-enter) var(--ll-ease) backwards;
+        animation-delay: calc(var(--i, 0) * var(--ll-motion-fast) / 6);
+      }
+      .sign.long {
+        font-size: 1.5rem;
+      }
+      .twins .sign {
+        min-height: min(44vw, 240px);
+        font-size: min(22vw, 7rem);
+      }
+      .twins .sign.long {
+        font-size: min(11vw, 3.5rem);
+      }
+      .sign:hover:enabled {
+        border-color: var(--ll-lamp-text);
+      }
+      .sign:focus-visible {
+        outline: 3px solid var(--ll-lamp-text);
+        outline-offset: 2px;
+      }
+      .sign:disabled {
+        cursor: default;
+      }
+      .sign.good {
+        border-color: var(--ll-ok);
+        animation: taken var(--ll-motion-reward) var(--ll-ease) forwards;
+      }
+      .twins .sign.good,
+      .sign.show {
+        border-color: var(--ll-ok);
+        animation: glow var(--ll-motion-reward) var(--ll-ease);
+      }
+      .sign.bad {
+        border-color: var(--ll-ko);
+        animation: shake calc(var(--ll-motion-reward) * 0.6) ease-in-out;
+      }
+      .gone {
+        min-height: 92px;
+        border: 1px dashed var(--ll-line);
+        border-radius: var(--ll-radius-control);
+      }
+      .falling {
+        display: grid;
+        place-items: center;
+        min-height: 180px;
+        font-size: min(24vw, 6.5rem);
+      }
+      .falling.long {
+        font-size: min(14vw, 4rem);
+      }
+      .falling.good {
+        color: var(--ll-ok);
+        animation: taken var(--ll-motion-reward) var(--ll-ease) forwards;
+      }
+      input.typed {
+        text-align: center;
+        font-size: var(--ll-text-title);
+      }
+      .lesson {
+        min-height: 3.2em;
+        text-align: center;
+      }
+      .lesson b {
+        color: var(--ll-ok);
+      }
+      .flipped {
+        transform: rotate(180deg);
+      }
+      .duel .sign,
+      .duel .gone {
+        min-height: 64px;
+        font-size: 1.6rem;
+      }
+      @keyframes deal {
+        from {
+          opacity: 0;
+          transform: translateY(18px) scale(0.9);
+        }
+      }
+      @keyframes taken {
+        40% {
+          opacity: 1;
+          transform: scale(1.12);
+        }
+        to {
+          opacity: 0;
+          transform: translateY(-40px) scale(0.6);
+        }
+      }
+    `,
+  ];
+
+  protected willUpdate(): void {
+    if (this.asked === undefined && this.items.length > 0) this.ask();
+  }
+
+  disconnectedCallback(): void {
+    super.disconnectedCallback();
+    clearTimeout(this.timer);
+  }
+
+  /** Ends the run and gives its result; also what the "Stop" button does. */
+  end(): void {
+    clearTimeout(this.timer);
+    const missed = this.items
+      .filter((item) => this.misses.has(item.id))
+      .sort((one, other) => (this.misses.get(other.id) ?? 0) - (this.misses.get(one.id) ?? 0));
+    this.dispatchEvent(
+      new CustomEvent<GameOverDetail>("locklearn-game-over", {
+        detail: { score: this.score, missed, ...(this.duel ? { duel: this.points } : {}) },
+        bubbles: true,
+        composed: true,
+      }),
+    );
+  }
+
+  private locale(): UiLanguage {
+    return languageFallback(this.hass?.locale?.language ?? this.hass?.language ?? "en");
+  }
+
+  private readonly t: Translate = (key, values) =>
+    fillText(translate(this.locale(), key), values);
+
+  private get timed(): boolean {
+    return this.pace === "timed" && !this.duel;
+  }
+
+  private ask(): void {
+    this.outcome = undefined;
+    this.typed = "";
+    this.question += 1;
+    const previous = this.asked?.id;
+    if (this.game === "twins") {
+      const pairs = twinPairs(this.items);
+      const fresh = pairs.filter((pair) => !pair.some((item) => item.id === previous));
+      const usable = fresh.length > 0 ? fresh : pairs;
+      const target = nextItem([...new Set(usable.flat())], this.misses, undefined);
+      const pair = shuffled(usable.filter((entry) => entry.includes(target)))[0];
+      this.asked = target;
+      this.choices = shuffled(pair);
+    } else if (this.game === "karuta") {
+      if (this.choices.every((item) => item === null)) {
+        this.choices = pickDistinct(this.items, this.child || this.duel ? CHILD_MAT_SIZE : MAT_SIZE);
+      }
+      const left = this.choices.filter((item) => item !== null);
+      this.asked = nextItem(left, this.misses, undefined);
+    } else {
+      this.asked = nextItem(this.items, this.misses, previous);
+      void this.updateComplete.then(() => this.field?.focus());
+    }
+    this.startTimer();
+  }
+
+  private startTimer(): void {
+    clearTimeout(this.timer);
+    if (!this.timed) return;
+    const seconds = secondsFor(this.game, this.score, this.child);
+    this.timer = setTimeout(() => {
+      // Nobody answers on a hidden page: the question waits.
+      if (document.hidden) {
+        this.question += 1;
+        this.startTimer();
+      } else {
+        this.settle(false);
+      }
+    }, seconds * 1000);
+  }
+
+  private choose(item: GameItem, player?: 0 | 1): void {
+    if (this.outcome !== undefined || this.asked === undefined) return;
+    this.settle(item.id === this.asked.id, item.id, player);
+  }
+
+  private settle(right: boolean, chosen?: string, player?: 0 | 1): void {
+    const asked = this.asked;
+    if (asked === undefined || this.outcome !== undefined) return;
+    clearTimeout(this.timer);
+    this.outcome = { right, chosen, player };
+    if (right) {
+      this.score += 1;
+    } else {
+      for (const id of new Set([asked.id, chosen ?? asked.id])) {
+        this.misses.set(id, (this.misses.get(id) ?? 0) + 1);
+      }
+      if (this.timed) this.lights -= 1;
+    }
+    if (player !== undefined) {
+      // A wrong hand gives the point to the other player, as on a real mat.
+      const winner = right ? player : player === 0 ? 1 : 0;
+      this.points = winner === 0 ? [this.points[0] + 1, this.points[1]] : [this.points[0], this.points[1] + 1];
+    }
+    this.timer = setTimeout(
+      () => {
+        if (this.game === "karuta" && (right || this.duel || this.timed)) {
+          this.choices = this.choices.map((item) => (item?.id === asked.id ? null : item));
+        }
+        const over = this.timed && this.lights === 0;
+        const matDone = this.duel && this.choices.every((item) => item === null);
+        if (over || matDone) this.end();
+        else this.ask();
+      },
+      right ? RIGHT_PAUSE_MS : WRONG_PAUSE_MS,
+    );
+  }
+
+  protected render() {
+    const asked = this.asked;
+    if (asked === undefined) return nothing;
+    const outcome = this.outcome;
+    return html`<div class="stack ${this.duel ? "duel" : ""}">
+      ${this.duel
+        ? html`<div class="flipped">${this.renderSide(asked, 1)}</div>
+            ${this.renderCall(asked)} ${this.renderSide(asked, 0)}
+            <div class="actions">
+              <ll-button variant="quiet" @click=${() => this.end()}>${this.t("play.stop")}</ll-button>
+            </div>`
+        : html`<div class="top">
+              <span class="score" role="status" aria-label=${this.t("play.score", { n: this.score })}
+                >${this.score}</span
+              >
+              ${this.timed ? this.renderLights() : nothing}
+              <ll-button variant="quiet" @click=${() => this.end()}>${this.t("play.stop")}</ll-button>
+            </div>
+            ${this.timed
+              ? keyed(
+                  this.question,
+                  html`<div class="time ${outcome === undefined ? "" : "stopped"}" aria-hidden="true">
+                    <i style="--seconds: ${secondsFor(this.game, this.score, this.child)}s"></i>
+                  </div>`,
+                )
+              : nothing}
+            ${this.game === "typing" ? this.renderTyping(asked) : this.renderChoice(asked)}
+            <p class="lesson" aria-live="polite">${this.renderLesson(asked)}</p>`}
+    </div>`;
+  }
+
+  private renderLights() {
+    return html`<span
+      class="lights"
+      role="img"
+      aria-label=${this.t("play.lights", { n: this.lights })}
+    >
+      ${Array.from(
+        { length: LIGHTS },
+        (_unused, index) => html`<i class=${index < this.lights ? "" : "out"}></i>`,
+      )}
+    </span>`;
+  }
+
+  /** The reading that is called, with the script when it tells two signs apart. */
+  private renderCall(asked: GameItem) {
+    const script = scriptOf(asked.sign.text);
+    return html`<div class="call" aria-live="polite">
+      ${keyed(this.question, html`<strong>${contentText(asked.clue.text, asked.clue.language)}</strong>`)}
+      ${script === null || script === "Hani"
+        ? nothing
+        : html`<ll-chip>${this.t(`draw.script.${script}`)}</ll-chip>`}
+    </div>`;
+  }
+
+  private renderChoice(asked: GameItem) {
+    return html`${this.renderCall(asked)}
+      <div
+        class="mat ${this.game === "twins" ? "twins" : ""}"
+        role="group"
+        aria-label=${this.t(`play.${this.game}.ask`)}
+      >
+        ${this.renderSigns(asked)}
+      </div>`;
+  }
+
+  private renderSide(asked: GameItem, player: 0 | 1) {
+    return html`<div class="setup">
+      <div
+        class="mat"
+        role="group"
+        aria-label=${this.t("play.player", { n: player + 1, points: this.points[player] })}
+      >
+        ${this.renderSigns(asked, player)}
+      </div>
+      <div class="top"><span>${this.t("play.player", { n: player + 1, points: this.points[player] })}</span></div>
+    </div>`;
+  }
+
+  private renderSigns(asked: GameItem, player?: 0 | 1) {
+    const outcome = this.outcome;
+    return this.choices.map((item, index) => {
+      if (item === null) return html`<span class="gone" aria-hidden="true"></span>`;
+      const mine = player === undefined || outcome?.player === player;
+      const tone =
+        outcome === undefined
+          ? ""
+          : item.id === asked.id
+            ? outcome.right
+              ? "good"
+              : "show"
+            : item.id === outcome.chosen && mine
+              ? "bad"
+              : "";
+      return keyed(
+        `${item.id}-${this.game === "twins" ? this.question : ""}`,
+        html`<button
+          class="sign ${tone} ${[...item.sign.text].length > 2 ? "long" : ""}"
+          style="--i: ${index}"
+          ?disabled=${outcome !== undefined}
+          @click=${() => this.choose(item, player)}
+        >
+          ${contentText(item.sign.text, item.sign.language)}
+        </button>`,
+      );
+    });
+  }
+
+  private renderTyping(asked: GameItem) {
+    const outcome = this.outcome;
+    return html`${keyed(
+        this.question,
+        html`<div
+          class="falling enter ${outcome?.right ? "good" : ""} ${[...asked.sign.text].length > 2
+            ? "long"
+            : ""}"
+        >
+          ${contentText(asked.sign.text, asked.sign.language)}
+        </div>`,
+      )}
+      <form
+        class="setup"
+        @submit=${(event: Event) => {
+          event.preventDefault();
+          if (this.typed.trim() !== "") this.settle(typedMatches(this.typed, asked));
+        }}
+      >
+        <label class="field">
+          <span>${this.t("play.typing.ask")}</span>
+          <input
+            class="typed"
+            type="text"
+            autocomplete="off"
+            autocapitalize="off"
+            autocorrect="off"
+            spellcheck="false"
+            enterkeyhint="done"
+            .value=${this.typed}
+            ?readonly=${outcome !== undefined}
+            @input=${(event: InputEvent) => {
+              if (this.outcome !== undefined) return;
+              this.typed = (event.target as HTMLInputElement).value;
+              // A complete right answer needs no Enter; an input method may still be open.
+              if (!event.isComposing && typedMatches(this.typed, asked)) this.settle(true);
+            }}
+          />
+        </label>
+        ${this.timed
+          ? nothing
+          : html`<div class="actions">
+              <ll-button ?disabled=${outcome !== undefined} @click=${() => this.settle(false)}
+                >${this.t("play.typing.show")}</ll-button
+              >
+            </div>`}
+      </form>`;
+  }
+
+  /** A mistake is explained by the contrast, not only counted. */
+  private renderLesson(asked: GameItem) {
+    const outcome = this.outcome;
+    if (outcome === undefined || outcome.right) {
+      return outcome?.right ? html`<b aria-label=${this.t("play.right")}>${ICONS.check}</b>` : nothing;
+    }
+    const other = this.choices.find(
+      (item) => item !== null && item.id === outcome.chosen && item.id !== asked.id,
+    );
+    const line = (item: GameItem) =>
+      html`${contentText(item.sign.text, item.sign.language)} =
+      ${contentText(item.clue.text, item.clue.language)}`;
+    return html`<b>${line(asked)}</b>${other ? html`<br />${line(other)}` : nothing}`;
+  }
+}
+
+if (
+  globalThis.customElements !== undefined &&
+  customElements.get("locklearn-game-board") === undefined
+) {
+  customElements.define("locklearn-game-board", LockLearnGameBoard);
+}
+
+declare global {
+  interface HTMLElementTagNameMap {
+    "locklearn-game-board": LockLearnGameBoard;
+  }
+}

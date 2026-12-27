@@ -307,18 +307,32 @@ UX-R.7/8, not built yet.
 ## UX-R.11 — Mini-games
 
 ### Deliverables
-- [ ] Practice games on already-introduced cards, playable without a session
+- [x] Practice games on already-introduced cards, playable without a session
       limit, each with a timed and an untimed mode. Proposals and order:
-      `docs/ux/redesign/05-mini-jeux.md` (first: Karuta, Jumeaux, Shiritori).
-- [ ] End-of-run recap that offers a real targeted review of the missed cards.
-- [ ] Karuta for two players on one device, with no network exchange.
+      `docs/ux/redesign/05-mini-jeux.md`. First games: Karuta, Jumeaux (Twins) and
+      Frappe (Fast fingers); Calligraphe is the writing practice of UX-R.8.
+- [ ] Shiritori, once Packs hold enough words (UX-R.13), then the other proposals.
+- [x] End-of-run recap with the missed cards and a way to Review.
+- [ ] Review of exactly the missed cards: the quiz needs a filter by card.
+- [x] Karuta for two players on one device, with no network exchange.
 - [ ] Advisory long-session notice with a per-Profile threshold; the user can
       always continue.
 - [ ] For child Profiles, an optional hard time limit set by the Profile owner
       and enforced by the backend.
 
 ### Exit criteria
-- [ ] Games record practice events only and never change SRS state.
+- [x] Games never change SRS state (they only call the read-only
+      `locklearn/practice/deck`).
+- [ ] Practice events are recorded, for the notice and the time limit above.
+
+### Decisions (2026-12-27)
+- Frappe replaces Shiritori in the first set: the starter Pack has too few words
+  for a chain to last.
+- The calm pace is the default for a child Profile. A duel has no clock.
+- In a duel a wrong card gives the point to the other player, as on a real mat.
+- The best score counts for the quick pace only. It is kept in the browser, per
+  Profile, Track and game: it is not learning data and is not synchronised.
+- A game asks for a minimum number of cards already met and says so otherwise.
 
 ## UX-R.12 — Offline answering (standalone app only)
 
