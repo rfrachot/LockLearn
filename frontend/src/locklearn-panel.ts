@@ -1057,7 +1057,10 @@ export class LockLearnPanel extends LitElement {
         ? nothing
         : html`<optgroup label=${label}>
             ${profiles.map(
-              (profile) => html`<option value=${profile.profile_id}>${profile.name}</option>`,
+              (profile) => html`<option
+                value=${profile.profile_id}
+                ?selected=${profile.profile_id === this.selectedProfileId}
+              >${profile.name}</option>`,
             )}
           </optgroup>`;
     return html`<select

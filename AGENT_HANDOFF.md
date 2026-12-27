@@ -12,8 +12,12 @@ Earlier mission logs are in the Git history of this file (up to `2a105509`).
   requests #24 to #34). CI is green 8/8 on `main` (`1dfb044e`).
 - Only `main` exists on GitHub. Six old local branches predate the history
   rewrite and must stay local.
-- UX-R.1 (design system) is in pull request #36, merged once its CI is green. It
-  has not been tried on a real Home Assistant.
+- UX-R.1 (design system) is merged (#36). UX-R.2 (app shell) is on
+  `feat/ux-r2-app-shell`, merged once its CI is green. Neither has been tried on a
+  real Home Assistant; check there that the menu button opens the sidebar.
+- UX-R.2 also fixes a data bug: saving a Track could change its source language to
+  the first one of its Pack. Releases up to beta.4 are affected; check the languages
+  of Tracks edited with them.
 - The maintainer authorized on 2026-12-27, for every UX-R package: push, open the
   pull request, and merge it when CI is entirely green.
 - The private HA test instance has run the beta.4 code since 2026-10-11, through
@@ -119,8 +123,8 @@ The next session starts without the earlier conversations: this file,
 `AGENTS.md`, `PROJECT.md` and `docs/plan/UX-R.md` are the starting point. The
 maintainer's scope decisions are recorded in `docs/ux/redesign/README.md`.
 
-1. If #36 is merged, start UX-R.2 (app shell, built on `ll-nav`), then the
-   following packages in order, one merged change each. UX-R.13 (content) may run in parallel.
+1. Once UX-R.2 is merged, start UX-R.2b (learning orientation, ADR-0062: backend and
+   frontend), then the following packages in order, one merged change each. UX-R.13 (content) may run in parallel.
 
 Waiting on the maintainer: the dataset signing key, now two secrets created
 with `datasets/tools/generate_signing_key.py` (`DATA_UPDATES.md`, "Signing

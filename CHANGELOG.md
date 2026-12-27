@@ -36,6 +36,9 @@ All notable changes will be documented here.
   daily limit for child Profiles. Nothing is implemented yet.
 
 ### Fixed
+- Show the real value in lists filled at run time (Profile, Track, languages, Pack,
+  exam size). They showed the first entry instead, and saving a Track could then
+  silently change its source language.
 - Start the drawing engine playground with one command, `npm run playground`,
   which runs the evaluator and the page together. The evaluator no longer needs
   Home Assistant to be installed, and the page says so when it is missing

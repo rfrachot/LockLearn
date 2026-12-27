@@ -1102,7 +1102,7 @@ export class LockLearnLearnView extends LitElement {
             <select .value=${this.trackId} @change=${this.setTrack} ?disabled=${this.loading}>
               ${tracks.map(
                 (track) => html`
-                  <option value=${track.track_id}>
+                  <option value=${track.track_id} ?selected=${track.track_id === this.trackId}>
                     ${track.name} · ${track.source_language} → ${track.target_language}
                   </option>
                 `,

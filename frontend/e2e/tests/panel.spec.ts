@@ -296,3 +296,39 @@ test("keyboard alone reaches a management screen", async ({ page }) => {
   await page.keyboard.press("Enter");
   await expect(page.getByRole("heading", { name: "Packs" }).first()).toBeVisible();
 });
+
+// Lit sets a select's value before its options exist: without a selected option
+// the browser silently shows, and submits, the first one.
+test("saving a Track keeps its languages", async ({ page }) => {
+  await openManagement(page, "Tracks");
+  const details = page.locator('form[data-save-scope="track-ja:details"]');
+  // The first option for the source is French.
+  await page.evaluate(() => {
+    const hass = (window as unknown as {
+      __LOCKLEARN_E2E_HASS__: { callWS: (message: Record<string, unknown>) => Promise<unknown> };
+    }).__LOCKLEARN_E2E_HASS__;
+    const original = hass.callWS.bind(hass);
+    hass.callWS = async (message) => {
+      if (message.type === "locklearn/tracks/update") {
+        Object.assign(window, { __LOCKLEARN_E2E_UPDATE__: message });
+      }
+      return original(message);
+    };
+  });
+  await expect(details.locator('select[name="source"]')).toHaveValue("ja");
+  await details.locator('input[name="name"]').fill("Renamed");
+  await details.getByRole("button", { name: "Save changes" }).click();
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () => (window as unknown as { __LOCKLEARN_E2E_UPDATE__?: unknown }).__LOCKLEARN_E2E_UPDATE__,
+      ),
+    )
+    .toMatchObject({ name: "Renamed", source_language: "ja", target_language: "en" });
+});
+
+test("the exam setup shows the values it will use", async ({ page }) => {
+  await openExam(page);
+  await expect(page.getByLabel("Number of questions")).toHaveValue("20");
+  await expect(page.getByLabel("Options per MCQ")).toHaveValue("4");
+});

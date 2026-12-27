@@ -908,7 +908,7 @@ export class LockLearnManagementView extends LitElement {
               <label>${this.t("manage.sourceLanguage")}
                 <select name="source" .value=${track.source_language ?? ""} required>
                   ${this.sourceLanguages(track.pack_version_id ?? "").map((language) => html`
-                    <option value=${language}>${languageDisplayName(language, this.locale())}</option>
+                    <option value=${language} ?selected=${language === track.source_language}>${languageDisplayName(language, this.locale())}</option>
                   `)}
                 </select>
               </label>
@@ -918,7 +918,7 @@ export class LockLearnManagementView extends LitElement {
                     track.pack_version_id ?? "",
                     track.source_language ?? "",
                   ).map((language) => html`
-                    <option value=${language}>${languageDisplayName(language, this.locale())}</option>
+                    <option value=${language} ?selected=${language === track.target_language}>${languageDisplayName(language, this.locale())}</option>
                   `)}
                 </select>
               </label>
@@ -1026,7 +1026,7 @@ export class LockLearnManagementView extends LitElement {
                 }}
               >
                 ${this.packs.map((pack) => html`
-                  <option value=${pack.pack_version_id}>${pack.name} · ${pack.version}</option>
+                  <option value=${pack.pack_version_id} ?selected=${pack.pack_version_id === selectedPackId}>${pack.name} · ${pack.version}</option>
                 `)}
               </select>
             </label>
@@ -1046,7 +1046,7 @@ export class LockLearnManagementView extends LitElement {
                   }}
                 >
                   ${sources.map((language) => html`
-                    <option value=${language}>${languageDisplayName(language, this.locale())}</option>
+                    <option value=${language} ?selected=${language === selectedSource}>${languageDisplayName(language, this.locale())}</option>
                   `)}
                 </select>
               </label>

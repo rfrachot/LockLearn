@@ -292,7 +292,10 @@ export class LockLearnStatsView extends LitElement {
               <select .value=${this.selectedTrackId} @change=${this.selectTrack}>
                 <option value="">${this.t("stats.allTracks")}</option>
                 ${this.tracks.map(
-                  (track) => html`<option value=${track.track_id}>${track.name}</option>`,
+                  (track) => html`<option
+                    value=${track.track_id}
+                    ?selected=${track.track_id === this.selectedTrackId}
+                  >${track.name}</option>`,
                 )}
               </select>
             </label>

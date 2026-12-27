@@ -3024,7 +3024,7 @@ const st = class st extends q {
             <select .value=${this.trackId} @change=${this.setTrack} ?disabled=${this.loading}>
               ${e.map(
       (a) => r`
-                  <option value=${a.track_id}>
+                  <option value=${a.track_id} ?selected=${a.track_id === this.trackId}>
                     ${a.name} · ${a.source_language} → ${a.target_language}
                   </option>
                 `
@@ -4273,7 +4273,7 @@ const at = class at extends q {
               <select .value=${this.trackId} @change=${this.setTrack} ?disabled=${this.loading}>
                 ${e.map(
       (n) => r`
-                    <option value=${n.track_id}>
+                    <option value=${n.track_id} ?selected=${n.track_id === this.trackId}>
                       ${n.name} · ${n.source_language} → ${n.target_language}
                     </option>
                   `
@@ -5040,14 +5040,14 @@ const rt = class rt extends q {
           <select .value=${this.trackId} @change=${(o) => {
       this.trackId = o.target.value;
     }}>
-            ${e.map((o) => r`<option value=${o.track_id}>${o.name}</option>`)}
+            ${e.map((o) => r`<option value=${o.track_id} ?selected=${o.track_id === this.trackId}>${o.name}</option>`)}
           </select>
         </label>
         <label>${this.fr ? "Nombre de questions" : "Number of questions"}
           <select .value=${String(this.count)} @change=${(o) => {
       this.count = Number(o.target.value);
     }}>
-            ${[10, 20, 30, 40].map((o) => r`<option value=${o}>${o}</option>`)}
+            ${[10, 20, 30, 40].map((o) => r`<option value=${o} ?selected=${o === this.count}>${o}</option>`)}
           </select>
         </label>
         <fieldset>
@@ -5093,7 +5093,7 @@ const rt = class rt extends q {
           <select .value=${String(this.optionCount)} @change=${(o) => {
       this.optionCount = Number(o.target.value);
     }}>
-            ${[2, 3, 4, 5, 6].map((o) => r`<option value=${o}>${o}</option>`)}
+            ${[2, 3, 4, 5, 6].map((o) => r`<option value=${o} ?selected=${o === this.optionCount}>${o}</option>`)}
           </select>
         </label>
         ${this.profile.role === "viewer" ? l : r`
@@ -5720,7 +5720,7 @@ const nt = class nt extends q {
               <label>${this.t("manage.sourceLanguage")}
                 <select name="source" .value=${e.source_language ?? ""} required>
                   ${this.sourceLanguages(e.pack_version_id ?? "").map((c) => r`
-                    <option value=${c}>${Z(c, this.locale())}</option>
+                    <option value=${c} ?selected=${c === e.source_language}>${Z(c, this.locale())}</option>
                   `)}
                 </select>
               </label>
@@ -5730,7 +5730,7 @@ const nt = class nt extends q {
       e.pack_version_id ?? "",
       e.source_language ?? ""
     ).map((c) => r`
-                    <option value=${c}>${Z(c, this.locale())}</option>
+                    <option value=${c} ?selected=${c === e.target_language}>${Z(c, this.locale())}</option>
                   `)}
                 </select>
               </label>
@@ -5827,7 +5827,7 @@ const nt = class nt extends q {
     }}
               >
                 ${this.packs.map((n) => r`
-                  <option value=${n.pack_version_id}>${n.name} · ${n.version}</option>
+                  <option value=${n.pack_version_id} ?selected=${n.pack_version_id === e}>${n.name} · ${n.version}</option>
                 `)}
               </select>
             </label>
@@ -5845,7 +5845,7 @@ const nt = class nt extends q {
     }}
                 >
                   ${t.map((n) => r`
-                    <option value=${n}>${Z(n, this.locale())}</option>
+                    <option value=${n} ?selected=${n === i}>${Z(n, this.locale())}</option>
                   `)}
                 </select>
               </label>
@@ -6946,7 +6946,10 @@ const lt = class lt extends q {
               <select .value=${this.selectedTrackId} @change=${this.selectTrack}>
                 <option value="">${this.t("stats.allTracks")}</option>
                 ${this.tracks.map(
-      (e) => r`<option value=${e.track_id}>${e.name}</option>`
+      (e) => r`<option
+                    value=${e.track_id}
+                    ?selected=${e.track_id === this.selectedTrackId}
+                  >${e.name}</option>`
     )}
               </select>
             </label>
@@ -8327,7 +8330,10 @@ const ze = class ze extends q {
     if (this.profiles.length === 0) return l;
     const e = ga(this.profiles), t = (i, a) => i.length === 0 ? l : r`<optgroup label=${a}>
             ${i.map(
-      (n) => r`<option value=${n.profile_id}>${n.name}</option>`
+      (n) => r`<option
+                value=${n.profile_id}
+                ?selected=${n.profile_id === this.selectedProfileId}
+              >${n.name}</option>`
     )}
           </optgroup>`;
     return r`<select
