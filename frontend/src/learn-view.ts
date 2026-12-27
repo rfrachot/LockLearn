@@ -304,7 +304,7 @@ export class LockLearnLearnView extends LitElement {
     .known-snackbar {
       position: sticky;
       z-index: 1100;
-      bottom: max(16px, env(safe-area-inset-bottom));
+      bottom: calc(var(--ll-bottom-inset, 0px) + max(16px, env(safe-area-inset-bottom)));
       width: min(560px, 100%);
       margin: 0 auto max(16px, env(safe-area-inset-bottom));
       display: flex;
@@ -1102,7 +1102,7 @@ export class LockLearnLearnView extends LitElement {
             <select .value=${this.trackId} @change=${this.setTrack} ?disabled=${this.loading}>
               ${tracks.map(
                 (track) => html`
-                  <option value=${track.track_id}>
+                  <option value=${track.track_id} ?selected=${track.track_id === this.trackId}>
                     ${track.name} · ${track.source_language} → ${track.target_language}
                   </option>
                 `,

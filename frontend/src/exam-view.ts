@@ -192,12 +192,12 @@ export class LockLearnExamView extends LitElement {
       ${!this.session ? html`
         <label>${this.fr ? "Parcours" : "Track"}
           <select .value=${this.trackId} @change=${(e: Event) => { this.trackId = (e.target as HTMLSelectElement).value; }}>
-            ${tracks.map(t => html`<option value=${t.track_id}>${t.name}</option>`)}
+            ${tracks.map(t => html`<option value=${t.track_id} ?selected=${t.track_id === this.trackId}>${t.name}</option>`)}
           </select>
         </label>
         <label>${this.fr ? "Nombre de questions" : "Number of questions"}
           <select .value=${String(this.count)} @change=${(e: Event) => { this.count = Number((e.target as HTMLSelectElement).value); }}>
-            ${[10, 20, 30, 40].map(n => html`<option value=${n}>${n}</option>`)}
+            ${[10, 20, 30, 40].map(n => html`<option value=${n} ?selected=${n === this.count}>${n}</option>`)}
           </select>
         </label>
         <fieldset>
@@ -243,7 +243,7 @@ export class LockLearnExamView extends LitElement {
           <select .value=${String(this.optionCount)} @change=${(e: Event) => {
             this.optionCount = Number((e.target as HTMLSelectElement).value);
           }}>
-            ${[2, 3, 4, 5, 6].map(n => html`<option value=${n}>${n}</option>`)}
+            ${[2, 3, 4, 5, 6].map(n => html`<option value=${n} ?selected=${n === this.optionCount}>${n}</option>`)}
           </select>
         </label>
         ${this.profile.role === "viewer" ? nothing : html`

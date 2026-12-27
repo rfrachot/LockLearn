@@ -83,9 +83,11 @@ test("the panel follows the device scheme and keeps a forced one", async ({ page
   await page.emulateMedia({ colorScheme: "light" });
   await expect.poll(background).toBe(light);
 
+  await page.getByRole("button", { name: "Manage", exact: true }).click();
   await page.getByLabel("Appearance").selectOption("dark");
   await expect.poll(background).toBe(dark);
   await page.reload();
-  await expect(page.getByLabel("Appearance")).toHaveValue("dark");
   await expect.poll(background).toBe(dark);
+  await page.getByRole("button", { name: "Manage", exact: true }).click();
+  await expect(page.getByLabel("Appearance")).toHaveValue("dark");
 });

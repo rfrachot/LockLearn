@@ -9,6 +9,10 @@ All notable changes will be documented here.
   an Appearance choice in the header (same as device, light or dark), bundled
   open-licence fonts for titles and Japanese content, and shared components for the
   coming screens. The panel no longer follows the Home Assistant theme.
+- Rebuild the panel navigation: five destinations (Home, Learn, Review, Play,
+  Progress), at the bottom on phones and at the top on wide screens. Profiles,
+  Tracks, Packs, Sources and Settings move behind "Manage", and existing URLs keep
+  working. A button opens the Home Assistant menu when its sidebar is hidden.
 - Add the drawing engine foundation (ADR-0058, spec amendment 0.2): a
   deterministic backend stroke evaluator with a closed defect list and an A to D
   grade, the build-time conversion of KanjiVG paths into stroke models, a
@@ -32,6 +36,9 @@ All notable changes will be documented here.
   daily limit for child Profiles. Nothing is implemented yet.
 
 ### Fixed
+- Show the real value in lists filled at run time (Profile, Track, languages, Pack,
+  exam size). They showed the first entry instead, and saving a Track could then
+  silently change its source language.
 - Start the drawing engine playground with one command, `npm run playground`,
   which runs the evaluator and the page together. The evaluator no longer needs
   Home Assistant to be installed, and the page says so when it is missing

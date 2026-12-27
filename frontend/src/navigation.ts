@@ -1,38 +1,69 @@
-import type { ProfileRole, VisibleProfile } from "./protocol";
+import type { TranslationKey } from "./i18n";
+import type { ICONS } from "./icons";
+import type { VisibleProfile } from "./protocol";
 import type { RouteName } from "./router";
 
 export interface NavigationItem {
   route: RouteName;
-  labelKey: string;
+  labelKey: TranslationKey;
 }
 
-const READ_ROUTES: NavigationItem[] = [
-  { route: "home", labelKey: "nav.home" },
-  { route: "learn", labelKey: "nav.learn" },
+export interface PrimaryItem extends NavigationItem {
+  icon: keyof typeof ICONS;
+}
+
+/** The five destinations of the main navigation (UX-R.2): never more. */
+const PRIMARY: readonly PrimaryItem[] = [
+  { route: "home", labelKey: "nav.home", icon: "home" },
+  { route: "learn", labelKey: "nav.learn", icon: "learn" },
+  { route: "quiz", labelKey: "nav.review", icon: "review" },
+  { route: "play", labelKey: "nav.play", icon: "play" },
+  { route: "stats", labelKey: "nav.progress", icon: "progress" },
+];
+
+/** Two ways to review, both under the "Review" destination. */
+export const REVIEW_MODES: readonly NavigationItem[] = [
   { route: "quiz", labelKey: "nav.quiz" },
   { route: "exam", labelKey: "nav.exam" },
-  { route: "stats", labelKey: "nav.stats" },
+];
+
+const MANAGEMENT: readonly NavigationItem[] = [
   { route: "profiles", labelKey: "nav.profiles" },
   { route: "tracks", labelKey: "nav.tracks" },
   { route: "packs", labelKey: "nav.packs" },
   { route: "sources", labelKey: "nav.sources" },
 ];
 
-const OWNER_ONLY: NavigationItem[] = [
+const OWNER_ONLY: readonly NavigationItem[] = [
   { route: "settings", labelKey: "nav.settings" },
 ];
 
-export function visibleNavigation(
-  profiles: VisibleProfile[],
-): NavigationItem[] {
+export function primaryNavigation(profiles: readonly VisibleProfile[]): readonly PrimaryItem[] {
+  return profiles.length === 0 ? [] : PRIMARY;
+}
+
+export function managementNavigation(
+  profiles: readonly VisibleProfile[],
+): readonly NavigationItem[] {
   if (profiles.length === 0) return [];
-  const roles = new Set<ProfileRole>(profiles.map((profile) => profile.role));
-  return roles.has("owner") ? [...READ_ROUTES, ...OWNER_ONLY] : READ_ROUTES;
+  return profiles.some((profile) => profile.role === "owner")
+    ? [...MANAGEMENT, ...OWNER_ONLY]
+    : MANAGEMENT;
+}
+
+/** The highlighted destination, or null on a management route. */
+export function primaryRouteOf(route: RouteName): RouteName | null {
+  if (REVIEW_MODES.some((mode) => mode.route === route)) return "quiz";
+  return PRIMARY.some((item) => item.route === route) ? route : null;
 }
 
 export function isRouteVisible(
   route: RouteName,
-  profiles: VisibleProfile[],
+  profiles: readonly VisibleProfile[],
 ): boolean {
-  return visibleNavigation(profiles).some((item) => item.route === route);
+  if (profiles.length === 0) return false;
+  return (
+    primaryRouteOf(route) !== null ||
+    managementNavigation(profiles).some((item) => item.route === route)
+  );
 }

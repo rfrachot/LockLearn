@@ -3,6 +3,7 @@ export const ROUTES = [
   "learn",
   "quiz",
   "exam",
+  "play",
   "stats",
   "profiles",
   "tracks",
