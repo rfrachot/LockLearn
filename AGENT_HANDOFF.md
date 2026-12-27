@@ -12,9 +12,13 @@ Earlier mission logs are in the Git history of this file (up to `2a105509`).
   requests #24 to #34). CI is green 8/8 on `main` (`1dfb044e`).
 - Only `main` exists on GitHub. Six old local branches predate the history
   rewrite and must stay local.
-- UX-R.1 (design system) is merged (#36). UX-R.2 (app shell) is on
-  `feat/ux-r2-app-shell`, merged once its CI is green. Neither has been tried on a
-  real Home Assistant; check there that the menu button opens the sidebar.
+- UX-R.1 (design system, #36) and UX-R.2 (app shell, #37) are merged. UX-R.2b
+  (learning orientation) is on `feat/ux-r2b-learning-orientation`, merged once its
+  CI is green. None has been tried on a real Home Assistant; check there that the
+  menu button opens the sidebar and that reminders arrive after the questionnaire.
+- The maintainer accepted on 2026-12-27 the longer questionnaire (six to eight
+  questions) as a first version. Values marked † in ADR-0062 were chosen during
+  implementation and may still be adjusted.
 - UX-R.2 also fixes a data bug: saving a Track could change its source language to
   the first one of its Pack. Releases up to beta.4 are affected; check the languages
   of Tracks edited with them.
@@ -69,6 +73,7 @@ Earlier mission logs are in the Git history of this file (up to `2a105509`).
   `%LOCALAPPDATA%\Programs\node-v24.20.0` (not on `PATH`), and `gh`, but no
   `.venv` or Docker. WSL cannot start until virtualization is enabled in the
   firmware. Home Assistant tests need Linux: they run in CI meanwhile.
+- Check new screens in French too: labels are longer than in English.
 
 ## Pending
 
@@ -97,7 +102,7 @@ Earlier mission logs are in the Git history of this file (up to `2a105509`).
   2026-12-26. The detailed values are proposals with defaults, each confirmed
   by a named package: font list and caps (UX-R.1), browser token storage review
   (UX-R.9), offline limits and the default of "offline answers count"
-  (UX-R.12), question list and preset table (UX-R.2b).
+  (UX-R.12). The question list and preset table were settled in UX-R.2b.
 - Drawing engine state: evaluator, KanjiVG converter, drawing surface, free
   recognition and a development playground are written and tested. Nothing is
   reachable from the panel yet. Remaining work and first measurements:
@@ -123,8 +128,8 @@ The next session starts without the earlier conversations: this file,
 `AGENTS.md`, `PROJECT.md` and `docs/plan/UX-R.md` are the starting point. The
 maintainer's scope decisions are recorded in `docs/ux/redesign/README.md`.
 
-1. Once UX-R.2 is merged, start UX-R.2b (learning orientation, ADR-0062: backend and
-   frontend), then the following packages in order, one merged change each. UX-R.13 (content) may run in parallel.
+1. Once UX-R.2b is merged, start UX-R.3 (home), then the following packages in
+   order, one merged change each. UX-R.13 (content) may run in parallel.
 
 Waiting on the maintainer: the dataset signing key, now two secrets created
 with `datasets/tools/generate_signing_key.py` (`DATA_UPDATES.md`, "Signing

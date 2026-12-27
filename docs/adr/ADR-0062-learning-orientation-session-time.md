@@ -4,9 +4,13 @@
 
 Principle accepted by the maintainer on 2026-12-26 (indirect questions, fixed
 table, everything editable, child-worded questionnaire, advisory notice, owner
-hard limit for a child). Written on 2026-12-27 with AI assistance. The question
-list and the table below are **proposed version 1** and are the maintainer's to
-adjust before UX-R.2b implements them.
+hard limit for a child). Written on 2026-12-27 with AI assistance.
+
+Version 2 of this ADR, 2026-12-27: the maintainer asked for more questions, so
+that the questionnaire replaces settings that were hard to understand, and
+accepted the list below as a first version. It replaces the first draft, which
+had three questions. The numbers marked † were chosen during implementation
+(UX-R.2b) and stay the maintainer's to adjust.
 
 Normative source: `SPEC_V1.md` §0.3. Study: `docs/ux/redesign/02-fonctionnalites.md`.
 
@@ -24,21 +28,30 @@ fatigue must not be turned into artificial failures.
 
 ### Questionnaire
 
-Three questions, asked at first use of a Profile. Wording lives in the
-translation catalog; identifiers are stable.
+Six to eight questions for an adult, four for a child. Each can be skipped.
+Wording lives in the translation catalog; identifiers are stable.
 
 | Id | Question (adult wording, indicative) | Answers |
 |---|---|---|
 | `goal` | What would you like to be able to do in three months? | `read`, `write`, `exam`, `explore` |
+| `exam_date` | When is your exam? (only after `exam`) | a date |
 | `time` | How much time do you have on a normal day? | `short` (about 5 min), `medium` (about 15 min), `long` (30 min or more) |
 | `play` | Do you enjoy learning through games? | `yes`, `sometimes`, `no` |
+| `level` | Where are you now? | `beginner`, `basics`, `comfortable` |
+| `answer_mode` | How do you prefer to answer? | `choose`, `type`, `mix` |
+| `reminder_time` | When would you like a reminder? | `morning`, `day`, `evening`, `never` |
+| `reminder_amount` | How often? (not after `never`) | `light`, `regular`, `sustained` |
 
-A child Profile gets the same identifiers with child wording, and `goal`
-without `exam`. The questions are about the child's own wishes, whoever types.
+A child Profile gets `goal` (without `exam`), `time`, `play` and `level` with
+child wording. Reminders stay an adult's decision. The questions are about the
+child's own wishes, whoever types.
+
+Not asked: a "learning style", which has no solid evidence behind it, and any
+memory-algorithm setting.
 
 ### Orientation
 
-The orientation is the `goal` answer:
+The orientation is the `goal` answer; it is empty when `goal` is skipped:
 
 | `goal` | Orientation |
 |---|---|
@@ -51,21 +64,50 @@ The orientation is the `goal` answer:
 
 | Setting | `reading_first` | `reading_and_writing` | `exam_preparation` | `discovery` |
 |---|---|---|---|---|
-| Recognition and reading cards | on | on | on | on |
 | Writing cards (unguided drawing that counts, ADR-0058) | off | on | off | off |
 | Guided drawing | available | featured | available | featured |
 
+Recognition and reading cards are always on: this is not a setting.
+
 | Setting | `short` | `medium` | `long` |
 |---|---|---|---|
-| Pace preset (§18) | 3 new cards a day, short session | `standard` | `standard`; `intensive` when the orientation is `exam_preparation` |
+| New cards a day / cards per session | 3 / 10 † | `standard` preset | `standard`; `intensive` when the goal is `exam` |
+| The same for a child | 2 / 5 † | `child` preset | `child` preset |
 | Long-session notice threshold | 20 min | 30 min | 45 min |
 
 | Setting | `yes` | `sometimes` | `no` |
 |---|---|---|---|
 | Mini-games on the home screen | featured | listed | not shown on home, still reachable from Play |
 
-For a child Profile, whatever the answers: the pace never exceeds the `child`
-preset and the notice threshold is 15 minutes.
+| `answer_mode` | `choose` | `type` | `mix` |
+|---|---|---|---|
+| Quiz format offered first | multiple choice | typed answer | mixed |
+
+| `reminder_time` | `morning` | `day` | `evening` | `never` |
+|---|---|---|---|---|
+| Active hours † | 07:00–12:00 | 09:00–18:00 | 17:00–22:00 | unchanged |
+| Quiet hours † | 21:00–07:00 | 21:00–08:00 | 22:00–08:00 | unchanged |
+
+| `reminder_amount` | `light` | `regular` (also when skipped) | `sustained` |
+|---|---|---|---|
+| Reminders a day † | 1 | 3 | 5 |
+
+Reminders stop at five because the scheduler sends at most one an hour and the
+shortest active hours last five. `never` sets the daily budget to zero.
+
+`level` changes no setting: `basics` and `comfortable` offer the existing level
+test. For a child Profile, whatever the answers, the pace never exceeds the
+`child` preset and the notice threshold is 15 minutes.
+
+### Effects outside the Profile
+
+- **Reminders.** A daily budget alone sends nothing: a Track also needs a count.
+  A Track without its own count now follows a default count of its Profile,
+  which only the questionnaire sets. A Track with its own count keeps it, zero
+  included. Existing Profiles have no default count, so nothing changes for them.
+- **Exam date.** It is stored on the Profile. A Track without its own target date
+  follows it in the load forecast, and "My learning" shows the new cards needed
+  each day. It never raises a quota by itself.
 
 ### Rules
 
@@ -76,12 +118,17 @@ preset and the notice threshold is 15 minutes.
 - The app shows the orientation, each setting it chose and the answer that led
   to it, before applying. Applying is an explicit action.
 - Every setting stays editable afterwards. A setting the user edited is no
-  longer overwritten when the questionnaire is retaken, unless the user asks.
+  longer overwritten when the questionnaire is retaken, unless the user asks
+  for that setting. "Edited" means that the value is neither the one last
+  applied by the questionnaire nor, the first time, the one of the preset.
+- A skipped question leaves its settings as they are.
+- A setting that no screen reads yet is stored and labelled as not used yet:
+  writing cards, guided drawing, games on the home screen and the notice.
 - Retaking the questionnaire never changes existing progress, review history
   or card state. Turning writing cards off suspends their scheduling; it does
   not delete their progress.
-- Stored per Profile: the answers, the orientation, the table version and the
-  date. Nothing else is inferred or tracked.
+- Stored per Profile: the answers, the orientation, the table version, the
+  date and the values last applied. Nothing else is inferred or tracked.
 - A later table version is never applied silently to an existing Profile; it
   is offered as a suggestion.
 - Existing Profiles keep their settings and see an invitation, not a forced
@@ -129,10 +176,15 @@ preset and the notice threshold is 15 minutes.
 
 ## Consequences
 
-- A small pure module and its table tests in the backend core; a schema
-  addition for the stored answers and for the child limit.
+- A small pure module and its table tests in the backend core. The answers live
+  in the JSON settings of the Profile under a reserved key that normal Profile
+  editing refuses, so there is no database migration.
 - The table is documentation and code at once: a change is a new version, a
   changelog entry and a test update.
 - Mini-games need practice events even though they never change SRS.
-- The questionnaire must stay short; a fourth question needs a new version of
-  this ADR.
+- The questionnaire must stay short: eight questions at most, and a new question
+  needs a new version of this ADR.
+- "Target retention" has no effect on any calculation. It leaves the Track form;
+  its stored value is kept.
+- The remaining technical settings are folded and reworded with the management
+  screens (UX-R.6).

@@ -24,6 +24,7 @@ from .core.integrity import IntegrityService
 from .core.learning_sessions import LearningSessionService
 from .core.notification_selection import NotificationSelectionService
 from .core.operations import OperationRegistry
+from .core.orientation import OrientationService
 from .core.planning import LearningPlanService
 from .core.presentation import CardPresentationService
 from .core.profiles import ProfileService
@@ -74,6 +75,7 @@ class LockLearnRuntime:
     acl: ProfileACLService
     tracks: TrackService
     planning: LearningPlanService
+    orientation: OrientationService
     progress_state: ProgressUserStateService
     grading: FreeTextGrader
     integrity: IntegrityService
@@ -331,6 +333,10 @@ class LockLearnRuntime:
                 planning=LearningPlanService(
                     storage.repositories.tracks,
                     storage.repositories.profiles,
+                ),
+                orientation=OrientationService(
+                    storage.repositories.profiles,
+                    storage.repositories.tracks,
                 ),
                 progress_state=ProgressUserStateService(
                     storage.repositories.tracks,

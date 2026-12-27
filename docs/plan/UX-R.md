@@ -94,17 +94,21 @@ up: read `AGENTS.md`, `PROJECT.md`, this file and the files it names.
 ## UX-R.2b — Learning orientation
 
 ### Deliverables
-- [ ] First-use questionnaire with indirect questions; deterministic mapping to
+- [x] First-use questionnaire with indirect questions; deterministic mapping to
       an orientation and to preset settings, stored per Profile through
       WebSocket commands with backend ACL.
-- [ ] A screen showing what was deduced and why; every setting stays editable
+- [x] A screen showing what was deduced and why; every setting stays editable
       and the questionnaire can be retaken.
-- [ ] Child Profiles get a child-worded questionnaire about the child's own
+- [x] Child Profiles get a child-worded questionnaire about the child's own
       goals and tastes, even when an adult enters the answers.
-- [ ] Existing Profiles keep their current behaviour until they opt in.
+- [x] Existing Profiles keep their current behaviour until they opt in.
+- [x] "My learning" shows each answer with its effect in plain words, and each
+      answer can be changed alone. The exam date shows the pace it needs.
+- [x] Reminders reach Tracks that have no count of their own; the "target
+      retention" field, which had no effect, leaves the Track form.
 
 ### Exit criteria
-- [ ] Same answers always give the same settings; no pedagogical invariant is
+- [x] Same answers always give the same settings; no pedagogical invariant is
       configurable through an orientation.
 
 ## UX-R.3 — Home
@@ -142,6 +146,9 @@ up: read `AGENTS.md`, `PROJECT.md`, this file and the files it names.
 ## UX-R.6 — Management screens
 
 ### Deliverables
+- [ ] "Fine tuning": the technical settings are folded and reworded (content
+      weights as less, normal, more; priority as the main Track), next to
+      "My learning" (ADR-0062).
 - [ ] Profiles, Tracks, Packs, Sources & Licences and Settings on the design
       system, with unchanged dirty-form protection and confirmations.
 

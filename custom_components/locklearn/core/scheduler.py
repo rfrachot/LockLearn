@@ -525,6 +525,7 @@ class SchedulerService:
             drafts=drafts,
             existing_slots=current_version,
             profile_daily_budget=daily_push_budget,
+            profile_settings=profile.get("settings"),
         )
         payload = self._preview_payload(
             config=config,
@@ -610,6 +611,7 @@ class SchedulerService:
             drafts=drafts,
             existing_slots=current_version,
             profile_daily_budget=daily_push_budget,
+            profile_settings=profile.get("settings"),
         )
         await self._async_update_capacity_repair(
             profile_id=profile_id,
@@ -1039,8 +1041,14 @@ class SchedulerService:
         drafts: tuple[SchedulerSlotDraft, ...],
         existing_slots: tuple[dict[str, Any], ...],
         profile_daily_budget: int,
+        profile_settings: Any,
     ) -> tuple[tuple[SchedulerSlotDraft, ...], dict[str, Any]]:
         """Allocate future Profile slots across Tracks and stable targets."""
+        profile_scheduler = (
+            profile_settings.get("scheduler") if isinstance(profile_settings, Mapping) else None
+        )
+        if not isinstance(profile_scheduler, Mapping):
+            profile_scheduler = {}
         tracks = tuple(
             track
             for track in await self._tracks.async_list_for_profile(profile_id)
@@ -1063,13 +1071,18 @@ class SchedulerService:
                 settings.get("scheduler") if isinstance(settings, Mapping) else None
             )
             if not isinstance(scheduler_settings, Mapping):
-                continue
+                scheduler_settings = {}
+            # A Track without its own count follows the Profile (ADR-0062).
             learning_count = self._nonnegative_count(
-                scheduler_settings.get("learning_count", 0),
+                scheduler_settings.get(
+                    "learning_count", profile_scheduler.get("default_learning_count", 0)
+                ),
                 "learning_count",
             )
             quiz_count = self._nonnegative_count(
-                scheduler_settings.get("quiz_count", 0),
+                scheduler_settings.get(
+                    "quiz_count", profile_scheduler.get("default_quiz_count", 0)
+                ),
                 "quiz_count",
             )
             if learning_count + quiz_count == 0:

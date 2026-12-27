@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 from collections.abc import Awaitable, Callable, Iterable, Mapping
 from copy import deepcopy
+from datetime import date
 from enum import StrEnum
 from typing import Any
 from uuid import uuid4
@@ -75,6 +76,37 @@ def _validate_hhmm(value: Any, field: str) -> None:
         raise ProfileValidationError(f"{field} must be HH:MM")
 
 
+_LEARNING_PREFERENCE_CHOICES = {
+    "guided_drawing": ("available", "featured"),
+    "games_on_home": ("featured", "listed", "hidden"),
+    "quiz_format": ("mixed", "mcq", "free_text"),
+}
+
+
+def _validate_learning_preferences(preferences: Any) -> None:
+    """Validate the preferences that a learning orientation may prefill."""
+    if preferences is None:
+        return
+    if not isinstance(preferences, Mapping):
+        raise ProfileValidationError("learning_preferences must be an object")
+    for key, choices in _LEARNING_PREFERENCE_CHOICES.items():
+        if key in preferences and preferences[key] not in choices:
+            raise ProfileValidationError(f"learning_preferences.{key} is not supported")
+    if not isinstance(preferences.get("writing_cards", False), bool):
+        raise ProfileValidationError("learning_preferences.writing_cards must be a boolean")
+    notice = preferences.get("session_notice_minutes", 1)
+    if isinstance(notice, bool) or not isinstance(notice, int) or notice < 1:
+        raise ProfileValidationError(
+            "learning_preferences.session_notice_minutes must be an integer >= 1"
+        )
+    exam_date = preferences.get("exam_date")
+    if exam_date is not None:
+        try:
+            date.fromisoformat(exam_date)
+        except (TypeError, ValueError) as err:
+            raise ProfileValidationError("learning_preferences.exam_date must be a date") from err
+
+
 def _validate_profile_settings(settings: Mapping[str, Any]) -> None:
     """Validate user-editable V1 Profile settings at the backend boundary."""
     for key, minimum in (
@@ -97,11 +129,17 @@ def _validate_profile_settings(settings: Mapping[str, Any]) -> None:
         for key in ("start", "end"):
             _validate_hhmm(quiet.get(key), f"quiet_hours.{key}")
 
+    _validate_learning_preferences(settings.get("learning_preferences"))
+
     scheduler = settings.get("scheduler")
     if scheduler is None:
         return
     if not isinstance(scheduler, Mapping):
         raise ProfileValidationError("scheduler must be an object")
+    for key in ("default_learning_count", "default_quiz_count"):
+        value = scheduler.get(key, 0)
+        if isinstance(value, bool) or not isinstance(value, int) or value < 0:
+            raise ProfileValidationError(f"scheduler.{key} must be an integer >= 0")
     active_windows = scheduler.get("active_windows")
     if active_windows is None:
         return

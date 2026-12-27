@@ -13,6 +13,12 @@ All notable changes will be documented here.
   Progress), at the bottom on phones and at the top on wide screens. Profiles,
   Tracks, Packs, Sources and Settings move behind "Manage", and existing URLs keep
   working. A button opens the Home Assistant menu when its sidebar is hidden.
+- Add "My learning" (ADR-0062): a short questionnaire about wishes and habits, in
+  child wording for a child Profile, that suggests settings. Every change is shown
+  with its reason before it is applied, a setting changed by hand is kept, and
+  progress is never touched. Existing Profiles only see an invitation.
+- A Track without its own reminder count can follow its Profile, and a Track
+  without its own target date follows the exam date of its Profile.
 - Add the drawing engine foundation (ADR-0058, spec amendment 0.2): a
   deterministic backend stroke evaluator with a closed defect list and an A to D
   grade, the build-time conversion of KanjiVG paths into stroke models, a
@@ -21,6 +27,8 @@ All notable changes will be documented here.
   published as a signed dataset.
 
 ### Changed
+- Remove "Target retention" from the Track form: it had no effect. Stored values are
+  kept.
 - **Breaking:** raise the minimum Home Assistant version from 2025.2 to 2026.6.
   The dataset signature is now hybrid, Ed25519 plus ML-DSA-65 (FIPS 204), and
   both must verify; Home Assistant 2026.6 is the first release whose

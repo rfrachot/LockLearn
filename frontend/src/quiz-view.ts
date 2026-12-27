@@ -10,6 +10,7 @@ import {
 } from "./content-renderer";
 import { languageFallback, translate, type UiLanguage } from "./i18n";
 import { findReadyAlternative, type ReadyAlternative } from "./next-action";
+import { preferredQuizFormat } from "./orientation-model";
 import { navigateToRoute } from "./router";
 import {
   canQuizProfile,
@@ -82,6 +83,7 @@ export class LockLearnQuizView extends LitElement {
 
   private questionStartedAt = nowMs();
   private questionId: string | null = null;
+  private formatSource = "";
   private nextDueTimer?: ReturnType<typeof globalThis.setTimeout>;
   private submissionTimer?: ReturnType<typeof globalThis.setTimeout>;
   private readonly refreshOnReturn = () => {
@@ -346,6 +348,16 @@ export class LockLearnQuizView extends LitElement {
     globalThis.removeEventListener("pageshow", this.refreshOnReturn);
     document.removeEventListener("visibilitychange", this.refreshOnReturn);
     super.disconnectedCallback();
+  }
+
+  protected willUpdate(changed: Map<PropertyKey, unknown>): void {
+    if (!changed.has("profile")) return;
+    // Refreshing the same Profile must not undo a choice made on this screen.
+    const preferred = preferredQuizFormat(this.profile);
+    const source = `${this.profile?.profile_id ?? ""}:${preferred}`;
+    if (source === this.formatSource) return;
+    this.formatSource = source;
+    this.format = preferred;
   }
 
   protected updated(changed: Map<PropertyKey, unknown>): void {

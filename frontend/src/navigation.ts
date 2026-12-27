@@ -28,6 +28,7 @@ export const REVIEW_MODES: readonly NavigationItem[] = [
 ];
 
 const MANAGEMENT: readonly NavigationItem[] = [
+  { route: "learning", labelKey: "nav.learning" },
   { route: "profiles", labelKey: "nav.profiles" },
   { route: "tracks", labelKey: "nav.tracks" },
   { route: "packs", labelKey: "nav.packs" },

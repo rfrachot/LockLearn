@@ -21,6 +21,62 @@ export interface VisibleProfile {
   settings?: Record<string, unknown>;
 }
 
+/** Learning questionnaire (ADR-0062). Identifiers are stable; wording is in i18n. */
+export type OrientationAnswers = Record<string, string>;
+
+export interface OrientationQuestion {
+  id: string;
+  kind: "choice" | "date";
+  options: string[];
+  only_if: { question: string; answers: string[] } | null;
+}
+
+export interface OrientationSetting {
+  key: string;
+  value: unknown;
+  current: unknown;
+  /** The question whose answer led to this setting. */
+  because: string;
+  /** `kept`: changed by hand, so it stays unless the user asks. */
+  status: "apply" | "unchanged" | "kept";
+  used_now: boolean;
+}
+
+export interface OrientationExam {
+  date: string;
+  days_remaining: number;
+  tracks: {
+    track_id: string;
+    name: string;
+    remaining_cards: number;
+    required_new_per_day: number;
+    allowed_new_per_day: number;
+    feasible: boolean;
+  }[];
+}
+
+export interface OrientationState {
+  child: boolean;
+  table_version: number;
+  questions: OrientationQuestion[];
+  stored: {
+    answers: OrientationAnswers;
+    orientation: string | null;
+    table_version: number;
+    answered_at_utc: string;
+    update_available: boolean;
+  } | null;
+  settings: OrientationSetting[];
+  exam: OrientationExam | null;
+}
+
+export interface OrientationPreview {
+  answers: OrientationAnswers;
+  orientation: string | null;
+  settings: OrientationSetting[];
+  suggest_level_test: boolean;
+}
+
 export interface Page<T> {
   items: T[];
   cursor: string | null;
@@ -458,6 +514,42 @@ export async function updateProfile(
     type: "locklearn/profiles/update",
     profile_id: profileId,
     ...patch,
+  });
+}
+
+export async function getOrientation(
+  hass: HomeAssistantLike,
+  profileId: string,
+): Promise<OrientationState> {
+  return hass.callWS<OrientationState>({
+    type: "locklearn/orientation/get",
+    profile_id: profileId,
+  });
+}
+
+export async function previewOrientation(
+  hass: HomeAssistantLike,
+  profileId: string,
+  answers: OrientationAnswers,
+): Promise<OrientationPreview> {
+  return hass.callWS<OrientationPreview>({
+    type: "locklearn/orientation/preview",
+    profile_id: profileId,
+    answers,
+  });
+}
+
+export async function applyOrientation(
+  hass: HomeAssistantLike,
+  profileId: string,
+  answers: OrientationAnswers,
+  replace: string[],
+): Promise<OrientationState> {
+  return hass.callWS<OrientationState>({
+    type: "locklearn/orientation/apply",
+    profile_id: profileId,
+    answers,
+    replace,
   });
 }
 

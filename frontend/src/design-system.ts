@@ -392,6 +392,7 @@ export class LlNav extends LitElement {
         gap: var(--ll-space-2);
         padding: 0 var(--ll-space-4);
         font-size: var(--ll-text-body);
+        white-space: nowrap;
       }
     `,
   ];

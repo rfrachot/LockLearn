@@ -9,6 +9,8 @@ import "./exam-view";
 import "./management-view";
 import "./dataset-view";
 import "./stats-view";
+import "./orientation-view";
+import { canInviteToOrientation, wordingKey } from "./orientation-model";
 import type { LockLearnManagementView, ManagementRoute } from "./management-view";
 import {
   REVIEW_MODES,
@@ -108,6 +110,7 @@ export class LockLearnPanel extends LitElement {
   @property({ type: Boolean }) narrow = false;
   @state() private wide = false;
   @state() private manageOpen = false;
+  @state() private levelTest = false;
   @state() private schemePreference = readSchemePreference();
   @state() private online = globalThis.navigator?.onLine ?? true;
 
@@ -360,6 +363,14 @@ export class LockLearnPanel extends LitElement {
       margin-bottom: 18px;
     }
 
+    .invite {
+      margin-bottom: 18px;
+    }
+
+    .invite h2 {
+      margin: 0;
+    }
+
     .home-header h1 {
       margin: 0;
     }
@@ -494,6 +505,7 @@ export class LockLearnPanel extends LitElement {
       this.requestUpdate();
       return;
     }
+    this.levelTest = false;
     this.activeRoute = next;
   };
 
@@ -597,6 +609,7 @@ export class LockLearnPanel extends LitElement {
   }
 
   private applyNavigation(pending: PendingNavigation): void {
+    this.levelTest = false;
     if (pending.kind === "route") {
       this.activeRoute = pending.route;
       navigateToRoute(pending.route);
@@ -605,6 +618,57 @@ export class LockLearnPanel extends LitElement {
     this.selectedProfileId = pending.profileId;
     this.handoffSession = undefined;
     void this.loadDashboard();
+  }
+
+  private readonly openLevelTest = (): void => {
+    this.selectRoute("learn");
+    this.levelTest = true;
+  };
+
+  private inviteKey(profileId: string): string {
+    return `locklearn:orientation-invite:${profileId}`;
+  }
+
+  private dismissInvite(profileId: string): void {
+    try {
+      globalThis.localStorage?.setItem(this.inviteKey(profileId), "later");
+    } catch {
+      // Private browsing: the invitation simply comes back next time.
+    }
+    this.requestUpdate();
+  }
+
+  private isInviteDismissed(profileId: string): boolean {
+    try {
+      return globalThis.localStorage?.getItem(this.inviteKey(profileId)) === "later";
+    } catch {
+      return false;
+    }
+  }
+
+  /** An invitation, never a forced questionnaire (ADR-0062). */
+  private renderOrientationInvite() {
+    const profile = this.profiles.find((item) => item.profile_id === this.selectedProfileId);
+    if (
+      profile === undefined ||
+      !canInviteToOrientation(profile) ||
+      this.isInviteDismissed(profile.profile_id)
+    ) {
+      return nothing;
+    }
+    const child = profile.preset === "child";
+    return html`<ll-card lit class="invite">
+      <h2>${this.t(wordingKey("orientation.inviteTitle", child))}</h2>
+      <p>${this.t(wordingKey("orientation.intro", child))}</p>
+      <div class="play-actions">
+        <ll-button variant="primary" @click=${() => this.selectRoute("learning")}>
+          ${this.t("orientation.start")}
+        </ll-button>
+        <ll-button variant="quiet" @click=${() => this.dismissInvite(profile.profile_id)}>
+          ${this.t("orientation.notNow")}
+        </ll-button>
+      </div>
+    </ll-card>`;
   }
 
   private handleManagementDirty(event: CustomEvent<{ dirty: boolean }>): void {
@@ -844,6 +908,7 @@ export class LockLearnPanel extends LitElement {
                     )}
                     .dashboard=${this.dashboard}
                     .externalSession=${this.handoffSession}
+                    .levelTest=${this.levelTest}
                     @locklearn-session-handoff-consumed=${this.clearSessionHandoff}
                     @locklearn-open-session=${this.openTargetedSession}
                   ></locklearn-learn-view>`
@@ -874,6 +939,15 @@ export class LockLearnPanel extends LitElement {
                         )}
                         @locklearn-open-session=${this.openTargetedSession}
                       ></locklearn-stats-view>`
+                    : this.activeRoute === "learning"
+                    ? html`<locklearn-orientation-view
+                        .hass=${this.hass}
+                        .profile=${this.profiles.find(
+                          (profile) => profile.profile_id === this.selectedProfileId,
+                        )}
+                        @locklearn-refresh=${() => void this.refreshManagement()}
+                        @locklearn-open-level-test=${this.openLevelTest}
+                      ></locklearn-orientation-view>`
                     : this.activeRoute === "sources"
                     ? html`<locklearn-dataset-view
                         .hass=${this.hass}
@@ -952,6 +1026,7 @@ export class LockLearnPanel extends LitElement {
         <div class="home-header">
           <h1>${this.dashboard.profile.name}</h1>
         </div>
+        ${this.renderOrientationInvite()}
         ${this.dashboard.tracks.length === 0
           ? html`<section class="page"><p>${this.t("dashboard.noTracks")}</p></section>`
           : html`<div class="track-grid">
