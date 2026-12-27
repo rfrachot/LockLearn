@@ -1,0 +1,11 @@
+/* Before the app starts: no white flash in dark mode. Colours of theme.ts. */
+body {
+  margin: 0;
+  background: #dfe9eb;
+}
+
+@media (prefers-color-scheme: dark) {
+  body {
+    background: #08141b;
+  }
+}

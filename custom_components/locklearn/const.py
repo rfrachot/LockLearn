@@ -13,6 +13,7 @@ DATA_STATIC_REGISTERED = "static_registered"
 PANEL_URL_PATH = "locklearn"
 PANEL_COMPONENT_NAME = "locklearn-panel"
 STATIC_URL_PATH = "/locklearn_static"
+APP_URL_PATH = "/locklearn_app"
 
 CONF_CREATE_PERSONAL_PROFILE = "create_personal_profile"
 CONF_UI_LANGUAGE = "ui_language"

@@ -89,6 +89,8 @@ export class LockLearnPanel extends LitElement {
   static readonly locklearnFrontendProtocol = FRONTEND_PROTOCOL_VERSION;
 
   @property({ attribute: false }) hass?: HomeAssistantLike;
+  /** Set by the standalone app when a new version waits for the user's agreement. */
+  @property({ attribute: false }) activateUpdate?: () => void;
 
   @state() private status: ShellStatus = "loading";
   // Home Assistant assigns its own `route` object to custom panels. Keep the
@@ -376,6 +378,21 @@ export class LockLearnPanel extends LitElement {
       text-align: center;
       background: var(--ll-ko-bg);
       color: var(--ll-text);
+    }
+    .update-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: var(--ll-space-3);
+      padding: var(--ll-space-2) var(--ll-space-4);
+      border-bottom: 1px solid var(--ll-line);
+      background: var(--ll-raised);
+    }
+    .sign-out {
+      margin-top: var(--ll-space-4);
+      padding: var(--ll-space-4) var(--ll-space-4) 0;
+      border-top: 1px solid var(--ll-line);
     }
     .guard-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
     .guard-actions button { min-height: 44px; padding: 9px 12px; }
@@ -851,6 +868,12 @@ export class LockLearnPanel extends LitElement {
         ${this.online
           ? nothing
           : html`<div class="connection-banner" role="status">${this.t("state.offline")}</div>`}
+        ${this.activateUpdate === undefined || this.sessionActive || this.managementDirty
+          ? nothing
+          : html`<div class="update-banner" role="status">
+              <span>${this.t("app.updateReady")}</span>
+              <ll-button @click=${this.activateUpdate}>${this.t("app.updateNow")}</ll-button>
+            </div>`}
         <main
           @locklearn-session-active=${this.setSessionActive}
           @locklearn-session-left=${() => void this.loadDashboard()}
@@ -1083,6 +1106,13 @@ export class LockLearnPanel extends LitElement {
           )}
         </select>
       </label>
+      ${this.hass?.signOut === undefined
+        ? nothing
+        : html`<div class="sign-out">
+            <ll-button variant="quiet" @click=${() => void this.hass?.signOut?.()}>
+              ${this.t("app.signOut")}
+            </ll-button>
+          </div>`}
     </ll-sheet>`;
   }
 

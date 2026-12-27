@@ -88,8 +88,14 @@ export interface Page<T> {
   cursor: string | null;
 }
 
+/**
+ * The only link between the screens and Home Assistant (ADR-0060): the `hass`
+ * object in the panel, `StandaloneConnection` in the standalone app.
+ */
 export interface HomeAssistantLike {
   callWS<T>(message: Record<string, unknown>): Promise<T>;
+  /** Standalone app only: in the panel, the session belongs to Home Assistant. */
+  signOut?(): Promise<void>;
   dockedSidebar?: string;
   kioskMode?: boolean;
   language?: string;

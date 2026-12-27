@@ -135,7 +135,7 @@ npm run test:e2e
 ```
 
 After `npm run build`, the committed
-`custom_components/locklearn/frontend/locklearn-panel.js` must match the source build;
+`custom_components/locklearn/frontend/` scripts must match the source build;
 CI rejects drift.
 
 The GitHub Actions candidate must also pass:

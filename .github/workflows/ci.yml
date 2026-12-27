@@ -242,7 +242,7 @@ jobs:
           name: locklearn-built-panel
           path: custom_components/locklearn/frontend/locklearn-panel.js
           if-no-files-found: error
-      - run: git diff --exit-code -- ../custom_components/locklearn/frontend/locklearn-panel.js
+      - run: git diff --exit-code -- ../custom_components/locklearn/frontend
 
   frontend-e2e:
     runs-on: [self-hosted, locklearn-dev]

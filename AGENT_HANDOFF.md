@@ -16,19 +16,26 @@ Earlier mission logs are in the Git history of this file (up to `2a105509`).
   orientation, #38) and UX-R.3 (home, #39) are merged. UX-R.4 (Learn, Quiz and
   Exam, #40) is merged. UX-R.5 (Progress, #41) is merged. UX-R.6
   (management, #42) is merged. The maintainer tried them on a real Home Assistant on
-  2026-12-27; the corrections are merged (#44, decisions in
+  2026-12-27; the corrections (#44) are merged (decisions in
   `docs/plan/UX-R.md`, "Field feedback"). Still to
   check there: the menu button opens the sidebar, reminders arrive after the
   questionnaire.
-- UX-R.7/8 (writing practice, ADR-0064) is pull request #45. UX-R.11 (games) is on
-  `feat/ux-r11-games`, stacked on it. What remains of both is listed in
+- UX-R.7/8 (writing practice, ADR-0064, #45) and UX-R.11 (first games, #46) are
+  merged. What remains of both is listed in
   `docs/plan/UX-R.md`: writing cards that count, practice events, review of the
   missed cards, long-session notice and child time limit. Drawing still needs a
   trial with a finger and a stylus.
-- UX-R.9 (standalone app) is the draft pull request #43. Do not merge it on green CI
-  alone: ADR-0060 asks for device trials. The maintainer accepted token storage
-  ("stay connected", off by default) and trials 1, 2 and 7 on 2026-12-27; trials 3,
-  4, 5, 6 and 8 remain. Merge `main` into it after the drawing and the games.
+- UX-R.9 (standalone app) is on `feat/ux-r9-standalone` (draft #43). **Do not merge it on green CI
+  alone**: ADR-0060 asks first for the device checks (table at the end of
+  `docs/ux/redesign/03-integration.md`), run by the maintainer; 3, 4, 5, 6 and 8 are
+  open. Token storage ("Stay signed in", off by default) was accepted on 2026-12-27.
+  The test instance runs `185534e` (drawing and games included).
+- A development signing key, `locklearn-dev-2026-12`, was generated on 2026-12-27 at
+  the maintainer's request, on their Windows PC, outside the repository. It is valid
+  until 2027-06-27, serves local dataset builds only, and is not registered anywhere.
+  The rule below on development keys applies to it.
+- `custom_components/locklearn/brand/icon.png` is damaged: its lower third does not
+  decode. The app icons (`frontend/icon-*.png`) are a redrawn copy of the same design.
 - The maintainer accepted on 2026-12-27 the longer questionnaire (six to eight
   questions) as a first version. Values marked † in ADR-0062 were chosen during
   implementation and may still be adjusted.
@@ -144,9 +151,11 @@ The next session starts without the earlier conversations: this file,
 `AGENTS.md`, `PROJECT.md` and `docs/plan/UX-R.md` are the starting point. The
 maintainer's scope decisions are recorded in `docs/ux/redesign/README.md`.
 
-1. Once UX-R.6 is merged: UX-R.7 (stroke data) needs the dataset signing key, and
-   UX-R.8 needs UX-R.7. Without the key, continue with UX-R.9 (standalone app), then
-   the packages that do not need it, one merged change each. UX-R.13 (content) may run in parallel.
+1. Record the results of the UX-R.9 device checks, then merge it or stop, as the
+   maintainer decides.
+2. UX-R.7 (stroke data) can be developed with the development key; its published
+   dataset still needs the production key. UX-R.8 needs UX-R.7. Then the other
+   packages, one merged change each. UX-R.13 (content) may run in parallel.
 
 Waiting on the maintainer: the dataset signing key, now two secrets created
 with `datasets/tools/generate_signing_key.py` (`DATA_UPDATES.md`, "Signing

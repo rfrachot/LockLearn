@@ -26,6 +26,7 @@ from .notification_dispatcher import NotificationSchedulerDispatcher
 from .panel import async_register_panel, async_register_static_path, async_unregister_panel
 from .profile_transfer_http import register_profile_transfer_views
 from .runtime import LockLearnRuntime
+from .standalone import async_register_standalone_app
 from .storage import StateIntegrityError, StateMigrationError, StoragePaths
 from .storage.lifecycle import StorageLifecycleManager, UninstallDataPolicy
 
@@ -61,6 +62,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     domain_data = hass.data.setdefault(DOMAIN, {})
     if not domain_data.get(DATA_STATIC_REGISTERED):
         await async_register_static_path(hass)
+        await async_register_standalone_app(hass)
         async_register_commands(hass)
         async_register_beta5_polish_commands(hass)
         register_profile_transfer_views(hass)

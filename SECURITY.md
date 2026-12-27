@@ -62,6 +62,7 @@ not claim cryptographic isolation from an administrator who controls the host.
 | private export leakage | authenticated owner-bound ephemeral HTTP routes outside static roots |
 | tampered public assets | signed manifest + hash/size revalidation |
 | private data in diagnostics/entities | redacted aggregate contracts |
+| theft of the standalone app session | access token in memory, refresh token stored only on request, strict page policy (`docs/security/standalone-token-storage.md`) |
 | unauthenticated automation mutation | unattended allowlist + Profile opt-in + audit |
 
 ## Profile ACL authority
@@ -181,7 +182,9 @@ Private Profile exports/imports:
 - are purged by TTL/unload and Profile deletion rules.
 
 A public static path is acceptable only for immutable public integration
-artifacts/content that contains no user-private state.
+artifacts/content that contains no user-private state. The same holds for the
+standalone app page under `/locklearn_app/`, public by design: it reveals that
+LockLearn is installed and its version, nothing else.
 
 ## Diagnostics and entities
 
