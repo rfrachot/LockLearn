@@ -94,6 +94,7 @@ async def test_all_acl_scoped_websocket_endpoints_have_negative_access_coverage(
     non_admin = await hass_ws_client(hass, hass_read_only_access_token)
 
     outsider_reads = (
+        {"type": "locklearn/orientation/get", "profile_id": profile_id},
         {"type": "locklearn/tracks/list", "profile_id": profile_id},
         {"type": "locklearn/stats/get", "profile_id": profile_id},
         {"type": "locklearn/dashboard/get", "profile_id": profile_id},
@@ -136,6 +137,8 @@ async def test_all_acl_scoped_websocket_endpoints_have_negative_access_coverage(
         },
         {"type": "locklearn/profiles/members", "profile_id": profile_id},
         {"type": "locklearn/profiles/share_targets", "profile_id": profile_id},
+        {"type": "locklearn/orientation/preview", "profile_id": profile_id, "answers": {}},
+        {"type": "locklearn/orientation/apply", "profile_id": profile_id, "answers": {}},
         {"type": "locklearn/targets/list", "profile_id": profile_id},
         {"type": "locklearn/targets/discover", "profile_id": profile_id},
         {

@@ -471,6 +471,12 @@ export class LockLearnManagementView extends LitElement {
     const scheduler = objectSetting(track.settings, "scheduler");
     const weights = track.content_weights ?? {};
     const selectedTargets = data.getAll("notificationTarget").map(String);
+    const defaults = this.defaultReminderCounts();
+    // A count left as it was keeps following the Profile instead of being frozen.
+    const count = (name: "learning_count" | "quiz_count", field: string) => {
+      const value = asInt(data.get(field), Number(scheduler[name] ?? defaults[name]), 0);
+      return scheduler[name] === undefined && value === defaults[name] ? {} : { [name]: value };
+    };
     const contentWeights = {
       vocabulary: asFloat(data.get("weightVocabulary"), Number(weights.vocabulary ?? 1), 0, 100),
       kanji: asFloat(data.get("weightKanji"), Number(weights.kanji ?? 1), 0, 100),
@@ -488,8 +494,8 @@ export class LockLearnManagementView extends LitElement {
         priority: asInt(data.get("priority"), track.priority, 1),
         content_weights: contentWeights,
         scheduler_settings: {
-          learning_count: asInt(data.get("learningCount"), Number(scheduler.learning_count ?? 0), 0),
-          quiz_count: asInt(data.get("quizCount"), Number(scheduler.quiz_count ?? 0), 0),
+          ...count("learning_count", "learningCount"),
+          ...count("quiz_count", "quizCount"),
           ...(selectedTargets.length === 0 ? {} : { target_ids: selectedTargets }),
         },
       }),
@@ -934,8 +940,8 @@ export class LockLearnManagementView extends LitElement {
                   <label>${this.t("manage.weightKanji")}<input name="weightKanji" type="number" min="0" step=".1" .value=${String(weights.kanji ?? 1)} /></label>
                   <label>${this.t("manage.weightGrammar")}<input name="weightGrammar" type="number" min="0" step=".1" .value=${String(weights.grammar ?? 1)} /></label>
                   <label>${this.t("manage.weightExpression")}<input name="weightExpression" type="number" min="0" step=".1" .value=${String(weights.expression ?? 1)} /></label>
-                  <label>${this.t("manage.learningNotifications")}<input name="learningCount" type="number" min="0" .value=${String(scheduler.learning_count ?? 0)} /></label>
-                  <label>${this.t("manage.quizNotifications")}<input name="quizCount" type="number" min="0" .value=${String(scheduler.quiz_count ?? 0)} /></label>
+                  <label>${this.t("manage.learningNotifications")}<input name="learningCount" type="number" min="0" .value=${String(scheduler.learning_count ?? this.defaultReminderCounts().learning_count)} /></label>
+                  <label>${this.t("manage.quizNotifications")}<input name="quizCount" type="number" min="0" .value=${String(scheduler.quiz_count ?? this.defaultReminderCounts().quiz_count)} /></label>
                   <label>${this.t("manage.notificationTargets")}
                     <select name="notificationTarget" multiple size=${Math.min(4, Math.max(2, this.notificationTargets.length))}>
                       ${this.notificationTargets.map((target) => html`
@@ -1075,6 +1081,15 @@ export class LockLearnManagementView extends LitElement {
     await this.mutate(() => deleteTrack(this.hass!, trackId), this.t("manage.trackDeleted"));
   }
 
+  /** Reminder counts of a Track that has none of its own (ADR-0062). */
+  private defaultReminderCounts(): { learning_count: number; quiz_count: number } {
+    const scheduler = objectSetting(this.profile?.settings, "scheduler");
+    return {
+      learning_count: Number(scheduler.default_learning_count ?? 0),
+      quiz_count: Number(scheduler.default_quiz_count ?? 0),
+    };
+  }
+
   private planFrom(form: HTMLFormElement): LearningPlanInput {
     const data = new FormData(form);
     return {
@@ -1150,12 +1165,9 @@ export class LockLearnManagementView extends LitElement {
                 <input name="coverage" type="number" min=".01" max="1" step=".01" .value=${String(raw.target_coverage ?? 1)} />
                 <span class="meta">${this.t("manage.coverageHelp")}</span>
               </label>
-              <label>
-                ${this.t("manage.retention")}
-                <input name="retention" type="number" min=".01" max="1" step=".01" .value=${String(raw.target_retention ?? .9)} />
-                <span class="meta">${this.t("manage.retentionHelp")}</span>
-              </label>
             </div>
+            <!-- Kept as stored, not shown: nothing uses it yet (ADR-0062). -->
+            <input name="retention" type="hidden" .value=${String(raw.target_retention ?? .9)} />
           </details>
           <p class="muted">${this.t("manage.planPreviewHelp")}</p>
           <div class="actions"><button type="submit">${this.t("manage.preview")}</button></div>

@@ -241,6 +241,61 @@ function session(type: "learn" | "quiz") {
   };
 }
 
+// `?orientation` gives the Profile settings, so that the questionnaire is offered.
+const withOrientation = new URLSearchParams(location.search).has("orientation");
+let orientationStored: Record<string, unknown> | null = null;
+const orientationQuestions = [
+  { id: "goal", kind: "choice", options: ["read", "write", "exam", "explore"], only_if: null },
+  { id: "exam_date", kind: "date", options: [], only_if: { question: "goal", answers: ["exam"] } },
+  { id: "time", kind: "choice", options: ["short", "medium", "long"], only_if: null },
+  { id: "level", kind: "choice", options: ["beginner", "basics", "comfortable"], only_if: null },
+];
+const orientationSettings = (answers: Record<string, string>, applied: boolean) => [
+  ...(answers.goal === undefined
+    ? []
+    : [
+        {
+          key: "learning_preferences.writing_cards",
+          value: answers.goal === "write",
+          current: applied ? answers.goal === "write" : null,
+          because: "goal",
+          status: applied ? "unchanged" : "apply",
+          used_now: false,
+        },
+      ]),
+  ...(answers.time === undefined
+    ? []
+    : [
+        {
+          key: "max_new_per_day_cards",
+          value: 3,
+          current: applied ? 3 : 8,
+          because: "time",
+          status: applied ? "unchanged" : "apply",
+          used_now: true,
+        },
+        {
+          key: "session_length_cards",
+          value: 10,
+          current: 12,
+          because: "time",
+          status: "kept",
+          used_now: true,
+        },
+      ]),
+];
+const orientationState = () => ({
+  child: false,
+  table_version: 1,
+  questions: orientationQuestions,
+  stored: orientationStored,
+  settings:
+    orientationStored === null
+      ? []
+      : orientationSettings(orientationStored.answers as Record<string, string>, true),
+  exam: null,
+});
+
 const hass = {
   locale: { language: "en-GB" },
   language: "en",
@@ -256,7 +311,40 @@ const hass = {
           personal_profile: { profile_id: profile.profile_id },
         };
       case "locklearn/profiles/list":
-        return { items: [profile, otherProfile], cursor: null };
+        return {
+          items: [
+            withOrientation
+              ? {
+                  ...profile,
+                  settings:
+                    orientationStored === null
+                      ? {}
+                      : { _locklearn_orientation: orientationStored },
+                }
+              : profile,
+            otherProfile,
+          ],
+          cursor: null,
+        };
+      case "locklearn/orientation/get":
+        return orientationState();
+      case "locklearn/orientation/preview":
+        return {
+          answers: message.answers,
+          orientation: "reading_and_writing",
+          settings: orientationSettings(message.answers as Record<string, string>, false),
+          suggest_level_test: false,
+        };
+      case "locklearn/orientation/apply":
+        Object.assign(window, { __LOCKLEARN_E2E_ORIENTATION__: message });
+        orientationStored = {
+          answers: message.answers,
+          orientation: "reading_and_writing",
+          table_version: 1,
+          answered_at_utc: now,
+          update_available: false,
+        };
+        return orientationState();
       case "locklearn/dashboard/get":
         return {
           profile: {

@@ -10,6 +10,7 @@ from zoneinfo import ZoneInfo
 
 from ..storage.repositories import ProfilesRepository, TracksRepository
 from .clock import Clock, SystemClock
+from .orientation import profile_exam_date
 
 _BASE_REVIEW_OFFSETS_DAYS = (1, 3, 7, 14, 30, 60)
 
@@ -200,11 +201,17 @@ class LearningPlanService:
         remaining_target_cards = max(0, target_cards - introduced_cards)
 
         local_today = now.astimezone(ZoneInfo(str(profile["timezone"]))).date()
-        if plan.target_date is None:
+        target_date = plan.target_date
+        if target_date is None:
+            # A Track without its own date follows the Profile's exam (ADR-0062).
+            exam_date = profile_exam_date(profile["settings"])
+            if exam_date is not None and exam_date > local_today:
+                target_date = exam_date
+        if target_date is None:
             required_new_per_day = min(plan.max_new_per_day_cards, remaining_target_cards)
             target_date_feasible = True
         else:
-            days_remaining = max(1, (plan.target_date - local_today).days)
+            days_remaining = max(1, (target_date - local_today).days)
             required_new_per_day = ceil(remaining_target_cards / days_remaining)
             target_date_feasible = required_new_per_day <= plan.max_new_per_day_cards
 

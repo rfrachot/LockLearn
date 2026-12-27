@@ -30,6 +30,7 @@ from ..core.grading import FreeTextGradingResult
 from ..core.integrity import IntegrityServiceError
 from ..core.learning_sessions import LearningSessionError
 from ..core.operations import OperationContext
+from ..core.orientation import OrientationValidationError
 from ..core.planning import LearningPlan, LearningPlanValidationError
 from ..core.presentation import PresentationError
 from ..core.profiles import ProfileValidationError
@@ -3504,6 +3505,90 @@ async def ws_ready_reminder_cancel(
     connection.send_result(msg["id"], result)
 
 
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "locklearn/orientation/get",
+        vol.Required("profile_id"): str,
+    }
+)
+@websocket_api.async_response
+async def ws_orientation_get(
+    hass: HomeAssistant, connection: ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """Return the learning questionnaire, its answers and their present effect."""
+    runtime = _require_runtime(hass, connection, msg["id"])
+    if runtime is None:
+        return
+    if not await _require_profile_permission(
+        runtime, connection, msg["id"], msg["profile_id"], ProfilePermission.READ
+    ):
+        return
+    try:
+        result = await runtime.orientation.async_get(msg["profile_id"])
+    except OrientationValidationError as err:
+        connection.send_error(msg["id"], ERR_INVALID_REQUEST, str(err))
+        return
+    connection.send_result(msg["id"], result)
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "locklearn/orientation/preview",
+        vol.Required("profile_id"): str,
+        vol.Required("answers"): dict,
+    }
+)
+@websocket_api.async_response
+async def ws_orientation_preview(
+    hass: HomeAssistant, connection: ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """Explain what answers would change, without changing anything."""
+    runtime = _require_runtime(hass, connection, msg["id"])
+    if runtime is None:
+        return
+    if not await _require_profile_permission(
+        runtime, connection, msg["id"], msg["profile_id"], ProfilePermission.EDIT_PROFILE
+    ):
+        return
+    try:
+        result = await runtime.orientation.async_preview(msg["profile_id"], msg["answers"])
+    except OrientationValidationError as err:
+        connection.send_error(msg["id"], ERR_INVALID_REQUEST, str(err))
+        return
+    connection.send_result(msg["id"], result)
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "locklearn/orientation/apply",
+        vol.Required("profile_id"): str,
+        vol.Required("answers"): dict,
+        vol.Optional("replace", default=list): [str],
+    }
+)
+@websocket_api.async_response
+async def ws_orientation_apply(
+    hass: HomeAssistant, connection: ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """Apply the answers after an explicit confirmation."""
+    runtime = _require_runtime(hass, connection, msg["id"])
+    if runtime is None:
+        return
+    if not await _require_profile_permission(
+        runtime, connection, msg["id"], msg["profile_id"], ProfilePermission.EDIT_PROFILE
+    ):
+        return
+    try:
+        result = await runtime.orientation.async_apply(
+            msg["profile_id"], msg["answers"], replace=msg["replace"]
+        )
+    except OrientationValidationError as err:
+        connection.send_error(msg["id"], ERR_INVALID_REQUEST, str(err))
+        return
+    await runtime.scheduler_ha.async_refresh()
+    connection.send_result(msg["id"], result)
+
+
 COMMANDS = (
     ws_bootstrap,
     ws_profiles_list,
@@ -3516,6 +3601,9 @@ COMMANDS = (
     ws_profiles_share,
     ws_profiles_members,
     ws_profiles_share_targets,
+    ws_orientation_get,
+    ws_orientation_preview,
+    ws_orientation_apply,
     ws_tracks_list,
     ws_targets_discover,
     ws_targets_create,

@@ -5,6 +5,7 @@ export const ROUTES = [
   "exam",
   "play",
   "stats",
+  "learning",
   "profiles",
   "tracks",
   "packs",

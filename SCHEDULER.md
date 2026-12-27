@@ -21,7 +21,9 @@ Profile/Track/target budgets further constrain materialization and delivery.
 
 Profile push capacity is shared across active Tracks. Track demand distinguishes
 learning and quiz demand and is allocated deterministically using priority-aware
-smooth weighted round-robin.
+smooth weighted round-robin. A Track without its own counts follows the Profile's
+`scheduler.default_learning_count` and `default_quiz_count` (ADR-0062, zero when
+absent).
 
 Physical target limits are enforced in addition to Profile/Track demand:
 per-target and shared-device gap/hour/day constraints cannot be bypassed by adding

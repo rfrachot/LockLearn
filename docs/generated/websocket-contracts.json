@@ -510,6 +510,53 @@
       "subscription": true
     },
     {
+      "access": "profile-acl",
+      "command": "locklearn/orientation/apply",
+      "errors": [
+        "ERR_INVALID_REQUEST"
+      ],
+      "handler": "ws_orientation_apply",
+      "optional_request_fields": [],
+      "protocol_version": 3,
+      "required_request_fields": [
+        "profile_id",
+        "answers"
+      ],
+      "response": "Home Assistant WebSocket result envelope; payload is handler-defined",
+      "subscription": false
+    },
+    {
+      "access": "profile-acl",
+      "command": "locklearn/orientation/get",
+      "errors": [
+        "ERR_INVALID_REQUEST"
+      ],
+      "handler": "ws_orientation_get",
+      "optional_request_fields": [],
+      "protocol_version": 3,
+      "required_request_fields": [
+        "profile_id"
+      ],
+      "response": "Home Assistant WebSocket result envelope; payload is handler-defined",
+      "subscription": false
+    },
+    {
+      "access": "profile-acl",
+      "command": "locklearn/orientation/preview",
+      "errors": [
+        "ERR_INVALID_REQUEST"
+      ],
+      "handler": "ws_orientation_preview",
+      "optional_request_fields": [],
+      "protocol_version": 3,
+      "required_request_fields": [
+        "profile_id",
+        "answers"
+      ],
+      "response": "Home Assistant WebSocket result envelope; payload is handler-defined",
+      "subscription": false
+    },
+    {
       "access": "authenticated",
       "command": "locklearn/packs/list",
       "errors": [

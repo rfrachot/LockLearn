@@ -40,6 +40,9 @@ describes the additional LockLearn authorization boundary enforced by the backen
 | `locklearn/notifications/unrecorded_responses` | `ws_notification_unrecorded_responses` | profile-acl | `profile_id` | — | `ERR_INVALID_REQUEST` |
 | `locklearn/operations/cancel` | `ws_operation_cancel` | operation-owner-or-admin | `operation_id` | — | `ERR_FORBIDDEN`, `ERR_NOT_FOUND` |
 | `locklearn/operations/subscribe` | `ws_operation_subscribe` | operation-owner-or-admin | `operation_id` | — | `ERR_FORBIDDEN`, `ERR_NOT_FOUND` |
+| `locklearn/orientation/apply` | `ws_orientation_apply` | profile-acl | `profile_id`, `answers` | — | `ERR_INVALID_REQUEST` |
+| `locklearn/orientation/get` | `ws_orientation_get` | profile-acl | `profile_id` | — | `ERR_INVALID_REQUEST` |
+| `locklearn/orientation/preview` | `ws_orientation_preview` | profile-acl | `profile_id`, `answers` | — | `ERR_INVALID_REQUEST` |
 | `locklearn/packs/list` | `ws_packs_list` | authenticated | — | `cursor` | `ERR_INVALID_REQUEST` |
 | `locklearn/profiles/create` | `ws_profiles_create` | authenticated | `name` | `timezone` | `ERR_INVALID_REQUEST` |
 | `locklearn/profiles/delete` | `ws_profiles_delete` | profile-acl | `profile_id` | `confirmation` | `ERR_INVALID_REQUEST`, `ERR_NOT_FOUND` |

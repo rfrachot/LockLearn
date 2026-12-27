@@ -222,3 +222,25 @@ async def test_plan_preview_is_non_mutating_and_matches_set_forecast(tmp_path: P
         assert after_set["settings"]["learning_plan"]["max_new_per_day_cards"] == 2
     finally:
         await storage.async_close()
+
+
+async def test_forecast_follows_the_profile_exam_without_a_track_date(tmp_path: Path) -> None:
+    storage, _tracks, planning = await _services(tmp_path)
+    plan = LearningPlan(
+        max_new_per_day_cards=2,
+        max_reviews_per_day_cards=20,
+        max_notification_new_teasers=1,
+    )
+    try:
+        without_exam = await planning.async_set_plan(track_id="track-plan", plan=plan)
+        assert without_exam.required_new_per_day == 2
+
+        await ProfileService(storage.repositories.profiles).async_update_profile(
+            profile_id="profile-plan",
+            settings_patch={"learning_preferences": {"exam_date": "2026-09-23"}},
+        )
+        with_exam = await planning.async_forecast(track_id="track-plan")
+        assert with_exam.required_new_per_day == 3
+        assert with_exam.target_date_feasible is False
+    finally:
+        await storage.async_close()

@@ -332,3 +332,37 @@ test("the exam setup shows the values it will use", async ({ page }) => {
   await expect(page.getByLabel("Number of questions")).toHaveValue("20");
   await expect(page.getByLabel("Options per MCQ")).toHaveValue("4");
 });
+
+// French labels are longer than English ones: they must stay on one line and fit.
+for (const width of [960, 1100, 1400]) {
+  test(`the French top navigation fits at ${width} px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.evaluate(() => {
+      const panel = document.querySelector("locklearn-panel")! as HTMLElement & { hass: object };
+      panel.hass = { ...panel.hass, locale: { language: "fr" } };
+    });
+    const buttons = page
+      .getByRole("navigation", { name: "Navigation principale" })
+      .getByRole("button");
+    await expect(buttons).toHaveCount(5);
+    await expect
+      .poll(() =>
+        buttons.evaluateAll((items) =>
+          items.map((item) => {
+            const range = document.createRange();
+            range.selectNodeContents(item);
+            const text = [...item.childNodes].filter((node) => node.textContent?.trim());
+            range.selectNodeContents(text.at(-1)!);
+            return range.getClientRects().length;
+          }),
+        ),
+      )
+      .toEqual([1, 1, 1, 1, 1]);
+    const overflow = await page.evaluate(() => {
+      const header = document.querySelector("locklearn-panel")!.shadowRoot!.querySelector("header")!;
+      return header.scrollWidth - header.clientWidth;
+    });
+    expect(overflow).toBeLessThanOrEqual(0);
+    await expect(page.getByRole("button", { name: "Gérer" })).toBeInViewport({ ratio: 1 });
+  });
+}

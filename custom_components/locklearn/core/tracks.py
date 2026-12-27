@@ -61,7 +61,10 @@ class TrackService:
             raise TrackValidationError(f"unsupported track scheduler settings: {sorted(unknown)!r}")
         normalized: dict[str, Any] = {}
         for field in ("learning_count", "quiz_count"):
-            value = settings.get(field, 0)
+            if field not in settings:
+                # The Track follows the Profile's default count (ADR-0062).
+                continue
+            value = settings[field]
             if isinstance(value, bool) or not isinstance(value, int) or value < 0:
                 raise TrackValidationError(f"{field} must be an integer >= 0")
             normalized[field] = value

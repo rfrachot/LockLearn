@@ -18,6 +18,7 @@ Routes:
 /locklearn/exam
 /locklearn/play
 /locklearn/stats
+/locklearn/learning
 /locklearn/profiles
 /locklearn/tracks
 /locklearn/packs
@@ -31,6 +32,12 @@ Appearance choice. The layout is wide from 960 px of panel width, measured on th
 panel because the Home Assistant sidebar takes room; below that the navigation is
 at the bottom. A sticky element at the bottom of a view must add
 `var(--ll-bottom-inset, 0px)` to its offset.
+
+"My learning" (`orientation-view.ts`, route `learning`) shows the questions that the
+backend sends and explains the settings it returns. The mapping is in the backend
+only (`core/orientation.py`, ADR-0062); the frontend owns the wording. A new
+question or answer needs its keys in `i18n.ts`, with a `.child` variant when a child
+reads it.
 
 ## State management
 

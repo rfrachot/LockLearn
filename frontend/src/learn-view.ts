@@ -86,6 +86,9 @@ export class LockLearnLearnView extends LitElement {
   @state() private knownNoticeVisible = false;
   @state() private concernedFilter?: ConcernedCardsFilter;
   @state() private readyAlternative?: ReadyAlternative;
+  /** Open the level test choice right away, as asked from "My learning". */
+  @property({ type: Boolean }) levelTest = false;
+
   @state() private calibrationSetup = false;
   @state() private calibrationSize = 20;
   @state() private hasNotificationTarget = false;
@@ -371,6 +374,10 @@ export class LockLearnLearnView extends LitElement {
     globalThis.removeEventListener("pageshow", this.refreshOnReturn);
     document.removeEventListener("visibilitychange", this.refreshOnReturn);
     super.disconnectedCallback();
+  }
+
+  protected willUpdate(changed: Map<PropertyKey, unknown>): void {
+    if (changed.has("levelTest") && this.levelTest) this.calibrationSetup = true;
   }
 
   protected updated(changed: Map<PropertyKey, unknown>): void {
