@@ -1,5 +1,6 @@
 import { LitElement, css, html, nothing } from "lit";
 import { property, state } from "lit/decorators.js";
+import { keyed } from "lit/directives/keyed.js";
 
 import "./concerned-cards";
 
@@ -21,6 +22,7 @@ import {
   armReadyReminder,
   cancelReadyReminder,
   completeSession,
+  endSession,
   createCardAnnotation,
   getReadyReminderStatus,
   getCalibrationFollowupStatus,
@@ -51,7 +53,10 @@ import {
   labelled,
   renderBlockers,
   renderChoices,
+  renderCelebration,
   renderCockpit,
+  sessionProgress,
+  trackLabel,
   sessionStyles,
   type Translate,
 } from "./session-ui";
@@ -110,6 +115,8 @@ export class LockLearnLearnView extends LitElement {
   private readonly refreshOnReturn = () => {
     if (document.visibilityState === "visible") void this.refreshAvailability();
   };
+
+  private endedSessionId?: string;
 
   static styles = [
     sessionStyles,
@@ -181,6 +188,12 @@ export class LockLearnLearnView extends LitElement {
         composed: true,
       }),
     );
+    // Finished here: the figures and "unfinished session" of the panel are out of date.
+    if (!running && this.session !== undefined) {
+      this.dispatchEvent(
+        new CustomEvent("locklearn-session-left", { bubbles: true, composed: true }),
+      );
+    }
   }
 
   protected updated(changed: Map<PropertyKey, unknown>): void {
@@ -635,6 +648,27 @@ export class LockLearnLearnView extends LitElement {
     }
   }
 
+  /** Ends the unfinished session for good; the answers already given are kept. */
+  private async stop(): Promise<void> {
+    const last = this.selectedTrack()?.last_session;
+    if (this.hass === undefined || !isResumableLearnSession(last)) return;
+    this.loading = true;
+    this.errorMessage = "";
+    try {
+      await endSession(this.hass, last.session_id);
+      this.endedSessionId = last.session_id;
+      this.notice = this.t("session.stopped");
+      this.dispatchEvent(
+        new CustomEvent("locklearn-session-left", { bubbles: true, composed: true }),
+      );
+      await this.refreshAvailability();
+    } catch (error) {
+      this.errorMessage = error instanceof Error ? error.message : String(error);
+    } finally {
+      this.loading = false;
+    }
+  }
+
   private async recover(error: unknown): Promise<void> {
     if (this.hass !== undefined && this.session !== undefined) {
       try {
@@ -972,7 +1006,7 @@ export class LockLearnLearnView extends LitElement {
           ${this.tracks().map(
             (track) => html`
               <option value=${track.track_id} ?selected=${track.track_id === this.trackId}>
-                ${track.name} · ${track.source_language} → ${track.target_language}
+                ${trackLabel(track, this.locale())}
               </option>
             `,
           )}
@@ -1012,8 +1046,11 @@ export class LockLearnLearnView extends LitElement {
 
   private renderSetup() {
     const availability = this.availability;
+    const last = this.selectedTrack()?.last_session;
     const resumable =
-      this.session === undefined && isResumableLearnSession(this.selectedTrack()?.last_session);
+      this.session === undefined &&
+      isResumableLearnSession(last) &&
+      last.session_id !== this.endedSessionId;
     const ready = availability?.available_now ?? 0;
     const early = !resumable && ready === 0 && (availability?.forceable_early ?? 0) > 0;
     const heading = resumable
@@ -1035,8 +1072,11 @@ export class LockLearnLearnView extends LitElement {
             ${resumable
               ? html`<ll-button variant="primary" @click=${this.resume} ?disabled=${this.loading}
                   >${this.t("learn.resume")}</ll-button
+                >
+                <ll-button @click=${() => void this.stop()} ?disabled=${this.loading}
+                  >${this.t("learn.stop")}</ll-button
                 >`
-              : early
+              : availability !== undefined && ready === 0
                 ? nothing
                 : html`<ll-button
                   variant="primary"
@@ -1044,8 +1084,9 @@ export class LockLearnLearnView extends LitElement {
                   ?disabled=${this.loading}
                   >${this.t("learn.start")}</ll-button
                 >`}
-            ${this.renderSetupAlternatives()}
+            ${resumable ? nothing : this.renderSetupAlternatives(ready === 0 && !early)}
           </div>
+          ${resumable ? html`<p class="muted">${this.t("session.stopHelp")}</p>` : nothing}
           <details>
             <summary>${this.t("learn.details")}</summary>
             <div class="details-body">
@@ -1079,10 +1120,23 @@ export class LockLearnLearnView extends LitElement {
     `;
   }
 
-  private renderSetupAlternatives() {
+  private renderSetupAlternatives(nothingReady: boolean) {
     const availability = this.availability;
     if (availability === undefined) return nothing;
+    const alternative = this.readyAlternative === undefined
+      ? nothing
+      : html`<ll-button
+          variant=${nothingReady ? "primary" : "secondary"}
+          @click=${() => void this.openReadyAlternative()}
+          ?disabled=${this.loading}
+          >${this.t(
+            this.readyAlternative.mode === "learn" ? "session.learnOther" : "session.quizOther",
+            { track: this.readyAlternative.trackName },
+          )}</ll-button
+        >`;
+    // With nothing ready here, what can be done elsewhere comes first.
     return html`
+      ${nothingReady ? alternative : nothing}
       ${(this.calibrationFollowup?.pending_count ?? 0) > 0
         ? html`<ll-button
             @click=${() => void this.startCalibrationFollowup()}
@@ -1097,16 +1151,7 @@ export class LockLearnLearnView extends LitElement {
               >${this.t("learn.quickCalibration")}</ll-button
             >`
           : nothing}
-      ${this.readyAlternative === undefined
-        ? nothing
-        : html`<ll-button
-            @click=${() => void this.openReadyAlternative()}
-            ?disabled=${this.loading}
-            >${this.t("learn.readyAlternative", {
-              track: this.readyAlternative.trackName,
-              mode: this.t(this.readyAlternative.mode === "learn" ? "learn.title" : "quiz.title"),
-            })}</ll-button
-          >`}
+      ${nothingReady ? nothing : alternative}
       ${this.renderReminderAction()}
     `;
   }
@@ -1151,35 +1196,42 @@ export class LockLearnLearnView extends LitElement {
     if (question === null || this.session.status === "completed") return this.renderCompleted();
     return html`
       ${renderCockpit({
-        position: question.position,
-        count: this.session.question_count,
+        progress: sessionProgress(this.session),
         progressLabel: this.t("learn.progress"),
         leaveLabel: this.t("session.leave"),
         onLeave: () => this.leave(),
         disabled: this.loading,
       })}
-      ${this.waitingUntil !== undefined
-        ? this.renderWaiting(this.waitingUntil)
-        : isIntroductionQuestion(question)
-          ? this.renderIntroduction(question)
-          : this.renderRetrieval(question)}
+      ${keyed(
+        question.question_id,
+        this.waitingUntil !== undefined
+          ? this.renderWaiting(this.waitingUntil)
+          : isIntroductionQuestion(question)
+            ? this.renderIntroduction(question)
+            : this.renderRetrieval(question),
+      )}
     `;
   }
 
   private renderCompleted() {
     const ready = (this.availability?.available_now ?? 0) > 0;
-    return html`<ll-card>
+    return html`<ll-card class="enter">
       <section class="setup">
+        ${renderCelebration()}
         <h2>${this.t("learn.completed")}</h2>
         <p>${this.t("learn.completedBody")}</p>
         ${this.renderNextStep()} ${ready ? nothing : this.renderContinueEarly(true)}
         <div class="actions">
-          <ll-button
-            variant=${ready ? "primary" : "secondary"}
-            @click=${() => void this.start()}
-            ?disabled=${this.loading}
-            >${this.t("learn.newSession")}</ll-button
-          >
+          ${ready
+            ? html`<ll-button
+                variant="primary"
+                @click=${() => void this.start()}
+                ?disabled=${this.loading}
+                >${this.t("learn.newSession")}</ll-button
+              >`
+            : html`<ll-button @click=${() => navigateToRoute("home")}
+                >${this.t("session.home")}</ll-button
+              >`}
           ${this.renderReminderAction()}
         </div>
       </section>
@@ -1220,7 +1272,7 @@ export class LockLearnLearnView extends LitElement {
     if (presentation === undefined) return nothing;
     const last = question.position + 1 >= (this.session?.question_count ?? 0);
     return html`
-      <ll-card lit>
+      <ll-card lit class="enter">
         <article class="question">
           <div class="chips"><ll-chip tone="active">${this.t("learn.introduction")}</ll-chip></div>
           <div class="content">
@@ -1253,7 +1305,7 @@ export class LockLearnLearnView extends LitElement {
     if (presentation === undefined) return nothing;
     const hintBlocks = [...presentation.hint_blocks, ...presentation.mnemonic_blocks];
     return html`
-      <ll-card lit>
+      <ll-card lit class="enter">
         <article class="question">
           ${this.revealed
             ? nothing

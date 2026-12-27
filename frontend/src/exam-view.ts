@@ -1,5 +1,6 @@
 import { LitElement, css, html, nothing } from "lit";
 import { property, state } from "lit/decorators.js";
+import { keyed } from "lit/directives/keyed.js";
 
 import type {
   DashboardResponse,
@@ -25,6 +26,7 @@ import {
   fillText,
   labelled,
   renderCockpit,
+  sessionProgress,
   sessionStyles,
   type Translate,
 } from "./session-ui";
@@ -436,14 +438,15 @@ export class LockLearnExamView extends LitElement {
     const locked = this.busy || this.readOnly();
     return html`
       ${renderCockpit({
-        position: question.position,
-        count: session.question_count,
+        progress: sessionProgress(session),
         progressLabel: this.t("exam.progress"),
         leaveLabel: this.t("session.leave"),
         onLeave: () => this.back(),
         disabled: this.busy,
       })}
-      <ll-card lit>
+      ${keyed(
+        question.question_id,
+        html`<ll-card lit class="enter">
         <article class="question">
           <h2 class="ask">${this.t(quizInstruction(quiz).key)}</h2>
           ${quiz.context_hint
@@ -473,7 +476,8 @@ export class LockLearnExamView extends LitElement {
             >
           </div>
         </article>
-      </ll-card>
+      </ll-card>`,
+      )}
     `;
   }
 

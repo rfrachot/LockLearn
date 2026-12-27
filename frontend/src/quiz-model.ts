@@ -13,7 +13,9 @@ export function isResumableQuizSession(
 ): last is DashboardSession {
   return last !== null && last !== undefined &&
     ["quiz", "calibration"].includes(last.session_type) &&
-    ["active", "paused"].includes(last.status);
+    ["active", "paused"].includes(last.status) &&
+    // Prepared without any card: there is nothing to go back to.
+    last.question_count > 0;
 }
 
 export function canQuizProfile(profile: VisibleProfile | undefined): boolean {
