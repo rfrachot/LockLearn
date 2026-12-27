@@ -348,6 +348,7 @@ First trial of the drawing and the games by the maintainer, on a phone:
 - more celebration, with `--ll-motion-party`, 0 under reduced motion like the others;
 - screens open at their top (`scroll.ts`); the browser's own scroll restoration is off
   only while LockLearn is shown;
+- pictures for words and kanji (ADR-0065): emoji for now, images from Packs later;
 - missed cards: "Go over these cards" is practice and takes them all. "Review for
   real" only takes those due now: an early review would spoil their schedule;
 - without a language from Home Assistant, every component follows the browser

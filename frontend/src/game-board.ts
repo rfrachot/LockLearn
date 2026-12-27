@@ -145,6 +145,9 @@ export class LockLearnGameBoard extends LitElement {
         font: 700 var(--ll-text-hero) / 1.2 var(--ll-font-display);
         animation: reveal var(--ll-motion-enter) var(--ll-ease) backwards;
       }
+      .call .image {
+        font-size: 5rem;
+      }
       .mat {
         display: grid;
         grid-template-columns: repeat(auto-fill, minmax(min(92px, 28%), 1fr));
@@ -324,6 +327,11 @@ export class LockLearnGameBoard extends LitElement {
   private readonly t: Translate = (key, values) =>
     fillText(translate(this.locale(), key), values);
 
+  /** Karuta, called by a reading or by a picture. */
+  private get onMat(): boolean {
+    return this.game === "karuta" || this.game === "pictures";
+  }
+
   private get timed(): boolean {
     return this.pace === "timed" && !this.duel;
   }
@@ -355,7 +363,7 @@ export class LockLearnGameBoard extends LitElement {
       const pair = shuffled(usable.filter((entry) => entry.includes(target)))[0];
       this.asked = target;
       this.choices = shuffled(pair);
-    } else if (this.game === "karuta") {
+    } else if (this.onMat) {
       if (this.left().length === 0) {
         this.deal += 1;
         this.taken = new Set();
@@ -406,7 +414,7 @@ export class LockLearnGameBoard extends LitElement {
     this.outcome = { right, chosen, player };
     this.streak = right ? this.streak + 1 : 0;
     // A right card flies at once; a missed one stays to be looked at.
-    if (right && this.game === "karuta") this.taken = new Set([...this.taken, asked.id]);
+    if (right && this.onMat) this.taken = new Set([...this.taken, asked.id]);
     if (right) {
       this.score += 1;
     } else {
@@ -422,7 +430,7 @@ export class LockLearnGameBoard extends LitElement {
     }
     this.timer = setTimeout(
       () => {
-        if (this.game === "karuta" && (right || this.duel || this.pace !== "calm")) {
+        if (this.onMat && (right || this.duel || this.pace !== "calm")) {
           this.taken = new Set([...this.taken, asked.id]);
         }
         const over =
@@ -494,8 +502,8 @@ export class LockLearnGameBoard extends LitElement {
   private renderCall(asked: GameItem) {
     const script = scriptOf(asked.sign.text);
     return html`<div class="call" aria-live="polite">
-      ${keyed(this.question, html`<strong>${contentText(asked.clue.text, asked.clue.language)}</strong>`)}
-      ${script === null || script === "Hani"
+      ${keyed(this.question, html`<strong class=${this.game === "pictures" ? "image" : ""}>${contentText(asked.clue.text, asked.clue.language)}</strong>`)}
+      ${this.game === "pictures" || script === null || script === "Hani"
         ? nothing
         : html`<ll-chip>${this.t(`draw.script.${script}`)}</ll-chip>`}
     </div>`;

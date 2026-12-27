@@ -35,6 +35,13 @@ export function contentText(text: string, language: string | null | undefined): 
   return html`<span class="content-block" lang=${language || nothing}>${text}</span>`;
 }
 
+/** A picture says nothing that the texts next to it do not: screen readers skip it. */
+export function renderPicture(picture: string | undefined): TemplateResult | typeof nothing {
+  return picture === undefined
+    ? nothing
+    : html`<div class="picture" aria-hidden="true">${picture}</div>`;
+}
+
 /** "Japanese", "hiragana"… or an empty string when the browser does not know. */
 export function displayName(
   kind: "language" | "script",
@@ -652,6 +659,21 @@ export const sessionStyles = css`
     background: var(--ll-tick);
     transform: rotate(var(--turn)) translateY(-44px);
     animation: ray var(--ll-motion-reward) var(--ll-ease) backwards;
+  }
+
+  .picture {
+    justify-self: center;
+    width: fit-content;
+    margin-inline: auto;
+    font: 400 5rem/1.2 "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+    text-align: center;
+    white-space: nowrap;
+    animation: pop var(--ll-motion-reward) var(--ll-ease) backwards;
+  }
+
+  .picture.small {
+    font-size: 1.75rem;
+    margin: 0;
   }
 
   /* A second ring leaves the first one: the light spreads. */

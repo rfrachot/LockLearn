@@ -4,12 +4,14 @@ import { keyed } from "lit/directives/keyed.js";
 
 import type { GameItem } from "./games-model";
 import { interfaceLanguage, translate } from "./i18n";
+import { pictureOf } from "./illustrations";
 import { shuffled } from "./practice-model";
 import type { HomeAssistantLike } from "./protocol";
 import {
   contentText,
   fillText,
   renderCelebration,
+  renderPicture,
   sessionStyles,
   type Translate,
 } from "./session-ui";
@@ -104,6 +106,7 @@ export class LockLearnReplayCards extends LitElement {
             <strong class=${[...item.sign.text].length > 2 ? "long" : ""}
               >${contentText(item.sign.text, item.sign.language)}</strong
             >
+            ${this.shown ? renderPicture(pictureOf(item.sign, item.clue)) : nothing}
             <p>
               ${this.shown
                 ? html`<span>${contentText(item.clue.text, item.clue.language)}</span>`

@@ -11,6 +11,7 @@ import {
   formatTime,
   gameItems,
   pickDistinct,
+  pictureItems,
   twinPairs,
   type GameItem,
   type GameName,
@@ -161,8 +162,13 @@ export class LockLearnPlayView extends LitElement {
     }
   }
 
-  private playable(game: GameName): boolean {
+  private itemsFor(game: GameName): readonly GameItem[] {
     const items = this.items ?? [];
+    return game === "pictures" ? pictureItems(items) : items;
+  }
+
+  private playable(game: GameName): boolean {
+    const items = this.itemsFor(game);
     return game === "twins"
       ? twinPairs(items).length > 0
       : pickDistinct(items, MINIMUM_ITEMS[game]).length === MINIMUM_ITEMS[game];
@@ -192,6 +198,10 @@ export class LockLearnPlayView extends LitElement {
     const run = this.run;
     if (run === undefined) return;
     const { score, time } = event.detail;
+    // The recap teaches the reading, not the picture that was asked.
+    const missed = event.detail.missed.map(
+      ({ id }) => this.items?.find((item) => item.id === id),
+    ).filter((item) => item !== undefined);
     // A sprint stopped before its goal has no time to compare.
     const value = run.duel || this.pace === "calm" ? undefined : this.pace === "sprint" ? time : score;
     const before = this.best(run.game, this.pace);
@@ -209,10 +219,11 @@ export class LockLearnPlayView extends LitElement {
     const best = record ? value : before;
     this.result = {
       ...event.detail,
+      missed,
       record,
       best: run.duel || this.pace === "calm" || best === 0 ? undefined : this.bestText(this.pace, best),
     };
-    void this.countDue(event.detail.missed);
+    void this.countDue(missed);
   }
 
   private missedCards(items: readonly GameItem[]): string[] {
@@ -298,7 +309,7 @@ export class LockLearnPlayView extends LitElement {
         this.run.number,
         html`<locklearn-game-board
           .hass=${this.hass}
-          .items=${this.items ?? []}
+          .items=${this.itemsFor(this.run.game)}
           .game=${this.run.game}
           .pace=${this.pace}
           .child=${this.isChild()}
@@ -405,12 +416,12 @@ export class LockLearnPlayView extends LitElement {
 
   /** A taste of the game, made of the player's own cards. */
   private renderFace(game: GameName) {
-    const items = this.items ?? [];
+    const items = this.itemsFor(game);
     const shown =
       game === "twins" ? (twinPairs(items)[0] ?? []) : items.slice(0, game === "karuta" ? 3 : 1);
     return html`<div class="face" aria-hidden="true">
       ${shown.map((item) => contentText(item.sign.text, item.sign.language))}
-      ${game === "typing" ? html`<span>${shown[0]?.clue.text}</span>` : nothing}
+      ${game === "typing" || game === "pictures" ? html`<span>${shown[0]?.clue.text}</span>` : nothing}
     </div>`;
   }
 

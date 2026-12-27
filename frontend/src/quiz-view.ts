@@ -7,6 +7,7 @@ import "./concerned-cards";
 import { renderContentBlock } from "./content-renderer";
 import { languageFallback, translate, type UiLanguage } from "./i18n";
 import { ICONS } from "./icons";
+import { pictureOf } from "./illustrations";
 import { findReadyAlternative, type ReadyAlternative } from "./next-action";
 import { preferredQuizFormat } from "./orientation-model";
 import { navigateToRoute } from "./router";
@@ -59,6 +60,7 @@ import {
   renderChoices,
   renderCelebration,
   renderConfetti,
+  renderPicture,
   renderSparks,
   renderCockpit,
   sessionProgress,
@@ -1303,6 +1305,16 @@ export class LockLearnQuizView extends LitElement {
             ? html`<span class="streak">${this.t("play.streak", { n: this.streak })}</span>`
             : nothing}
         </h3>
+        ${renderPicture(
+          pictureOf(
+            { text: payload.prompt_text, language: payload.prompt_language },
+            { text: feedback.correct_answer, language: payload.answer_language },
+            {
+              text: feedback.result === "correct" ? feedback.selected_answer : null,
+              language: payload.answer_language,
+            },
+          ),
+        )}
         ${typed
           ? html`<p>
               ${labelled(this.t("quiz.yourAnswer"), this.locale())} ${contentText(typed, payload.answer_language)}

@@ -13,6 +13,8 @@ const SIGNS: Record<string, string> = {
   ki: "き",
   にほん: "日本",
   がっこう: "学校",
+  やま: "山",
+  つき: "月",
 };
 
 /** The sign that answers the reading on screen. */
@@ -70,7 +72,12 @@ test("Twins ends after three mistakes and keeps the record", async ({ page }) =>
 test("Fast fingers accepts romaji and shows an unknown reading", async ({ page }) => {
   await play(page).getByText("Calm, no clock").click();
   await play(page).getByRole("button", { name: "Play Fast fingers" }).click();
-  const romaji: Record<string, string> = { 日本: "nihon", 学校: "gakkou" };
+  const romaji: Record<string, string> = {
+    日本: "nihon",
+    学校: "gakkou",
+    山: "yama",
+    月: "tsuki",
+  };
   const sign = (await board(page).locator(".falling").innerText()).trim();
   const clue = Object.keys(SIGNS).find((key) => SIGNS[key] === sign)!;
   await board(page).getByLabel("How is it read?").pressSequentially(romaji[sign] ?? clue);
@@ -78,6 +85,24 @@ test("Fast fingers accepts romaji and shows an unknown reading", async ({ page }
   await board(page).getByRole("button", { name: "Show me" }).click();
   await expect(board(page).locator(".lesson")).toContainText("=");
   await expect(board(page).getByRole("status")).toHaveText("1");
+});
+
+test("Pictures asks for a word with an image, and recaps its reading", async ({ page }) => {
+  const words: Record<string, string> = { "⛰️": "山", "🌙": "月", "🏫": "学校", "🗾": "日本" };
+  const readings: Record<string, string> = { 山: "やま", 月: "つき", 学校: "がっこう", 日本: "にほん" };
+  await play(page).getByText("Calm, no clock").click();
+  await play(page).getByRole("button", { name: "Play Pictures" }).click();
+  const word = async () => words[(await board(page).locator(".call strong").innerText()).trim()];
+  const cards = board(page).locator(".sign:not(.away)");
+  await expect(cards).toHaveCount(4);
+  await cards.getByText(await word(), { exact: true }).click();
+  await expect(cards).toHaveCount(3);
+  await nextQuestion(page);
+  const missed = await word();
+  await cards.filter({ hasNotText: missed }).first().click();
+  await board(page).getByRole("button", { name: "Stop" }).click();
+  const line = play(page).getByRole("listitem").filter({ hasText: missed });
+  await expect(line).toContainText(readings[missed]);
 });
 
 test("a sprint ends at twenty right answers and keeps the best time", async ({ page }) => {

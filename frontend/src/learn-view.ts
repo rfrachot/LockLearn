@@ -50,6 +50,7 @@ import {
   type VisibleProfile,
   type LearnCardPresentation,
 } from "./protocol";
+import { pictureOf } from "./illustrations";
 import {
   dueText,
   fillText,
@@ -58,6 +59,7 @@ import {
   renderChoices,
   renderCelebration,
   renderCockpit,
+  renderPicture,
   sessionProgress,
   trackLabel,
   sessionStyles,
@@ -1272,6 +1274,16 @@ export class LockLearnLearnView extends LitElement {
     `;
   }
 
+  /** Only shown with the answer, or while the card is introduced: it would tell it. */
+  private cardPicture(presentation: LearnCardPresentation): string | undefined {
+    return pictureOf(
+      ...[...presentation.prompt.blocks, ...presentation.answer.blocks].map((block) => ({
+        text: typeof block.payload.text === "string" ? block.payload.text : null,
+        language: block.language_tag,
+      })),
+    );
+  }
+
   private renderIntroduction(question: SessionQuestion) {
     const presentation = question.payload.presentation;
     if (presentation === undefined) return nothing;
@@ -1280,6 +1292,7 @@ export class LockLearnLearnView extends LitElement {
       <ll-card lit class="enter">
         <article class="question">
           <div class="chips"><ll-chip tone="active">${this.t("learn.introduction")}</ll-chip></div>
+          ${renderPicture(this.cardPicture(presentation))}
           <div class="content">
             ${presentation.introduction_blocks.map((block, index) =>
               renderContentBlock(block, index === 0),
@@ -1370,6 +1383,7 @@ export class LockLearnLearnView extends LitElement {
             : nothing}
           ${this.revealed
             ? html`
+                ${renderPicture(this.cardPicture(presentation))}
                 <div class="content answer" role="status">
                   <h3>${this.t("learn.answer")}</h3>
                   ${presentation.answer.blocks.map((block) => renderContentBlock(block, true))}
