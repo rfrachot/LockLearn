@@ -11,19 +11,23 @@ from __future__ import annotations
 
 import math
 from collections.abc import Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from enum import StrEnum
 from typing import Any
 
 Point = tuple[float, float]
 Polyline = tuple[Point, ...]
 
-EVALUATOR_VERSION = 1
+EVALUATOR_VERSION = 2
 STROKE_MODEL_VERSION = 1
 MAX_STROKES = 64
 MAX_POINTS_PER_STROKE = 2048
 
 _SAMPLES = 24
+# The shape is judged on finer samples, each allowed to slide a little along the
+# stroke: a small lead or lag at every corner is not a wrong shape.
+_SHAPE_SAMPLES = 48
+_SHAPE_SLIDE = 4
 _SMOOTHING_SAMPLES = 64
 _SMOOTHING_REACH = 2
 _COORDINATE_LIMIT = 4.0
@@ -312,9 +316,11 @@ def evaluate_stroke(
     if not 0 <= expected_index < len(model.strokes):
         raise DrawingError("expected_index is outside the model")
     (drawn,) = validate_drawing([stroke])
-    sampled = _resample(_smooth(drawn), _SAMPLES)
-    samples = [_resample(candidate, _SAMPLES) for candidate in model.strokes]
-    expected = _compare(sampled, samples[expected_index])
+    sampled = _sampled(drawn)
+    samples = [_sampled(candidate) for candidate in model.strokes]
+    expected = _with_fine_shape(
+        _compare(sampled, samples[expected_index]), drawn, model.strokes[expected_index]
+    )
     defects = _pair_defects(
         expected, profile, drawn_index=expected_index, model_index=expected_index
     )
@@ -363,8 +369,8 @@ def evaluate_character(
     drawn. Otherwise its overall position and size are first fitted to the model.
     """
     drawing = validate_drawing(strokes)
-    model_samples = [_resample(stroke, _SAMPLES) for stroke in model.strokes]
-    drawn_samples = [_resample(_smooth(stroke), _SAMPLES) for stroke in drawing]
+    model_samples = [_sampled(stroke) for stroke in model.strokes]
+    drawn_samples = [_sampled(stroke) for stroke in drawing]
 
     alignment = IDENTITY
     if not guided and drawing:
@@ -380,7 +386,11 @@ def evaluate_character(
     deviations: list[float | None] = [None] * len(model.strokes)
     defects: list[Defect] = []
     for drawn_index, model_index in sorted(pairs.items()):
-        comparison = _compare(aligned[drawn_index], model_samples[model_index])
+        comparison = _with_fine_shape(
+            _compare(aligned[drawn_index], model_samples[model_index]),
+            alignment.apply(drawing[drawn_index]),
+            model.strokes[model_index],
+        )
         assignments[drawn_index] = model_index
         deviations[model_index] = comparison.distance
         defects.extend(
@@ -453,6 +463,8 @@ class _Comparison:
     drawn_length: float
     model_length: float
     shape_distance: float
+    # Same measure with a little slide along the stroke, once two strokes are paired.
+    fine_shape_distance: float | None = None
 
 
 def _coordinate(value: object) -> float:
@@ -521,6 +533,15 @@ def _smooth(points: Sequence[Point]) -> list[Point]:
     return smoothed
 
 
+def _sampled(points: Sequence[Point]) -> list[Point]:
+    """Prepare a stroke for comparison.
+
+    Drawings and models go through the same steps: smoothing rounds the corners, so
+    smoothing only one side would count every sharp corner as an error.
+    """
+    return _resample(_smooth(points), _SAMPLES)
+
+
 def _centroid(points: Sequence[Point]) -> Point:
     count = len(points)
     return (sum(x for x, _ in points) / count, sum(y for _, y in points) / count)
@@ -528,6 +549,26 @@ def _centroid(points: Sequence[Point]) -> Point:
 
 def _mean_distance(first: Sequence[Point], second: Sequence[Point]) -> float:
     return sum(math.dist(a, b) for a, b in zip(first, second, strict=True)) / len(first)
+
+
+def _sliding_distance(first: Sequence[Point], second: Sequence[Point]) -> float:
+    """Return the mean distance along the best ordered pairing of two strokes."""
+    count = len(first)
+    unreachable = (math.inf, 0)
+    previous = [unreachable] * count
+    for row in range(count):
+        current = [unreachable] * count
+        for column in range(max(0, row - _SHAPE_SLIDE), min(count, row + _SHAPE_SLIDE + 1)):
+            best = previous[column]
+            if column > 0:
+                best = min(best, previous[column - 1], current[column - 1])
+            if row == 0 and column == 0:
+                best = (0.0, 0)
+            total, steps = best
+            current[column] = (total + math.dist(first[row], second[column]), steps + 1)
+        previous = current
+    total, steps = previous[-1]
+    return total / steps
 
 
 def _compare(drawn: Sequence[Point], model: Sequence[Point]) -> _Comparison:
@@ -544,9 +585,7 @@ def _compare(drawn: Sequence[Point], model: Sequence[Point]) -> _Comparison:
 
     forward_shape = backward_shape = 0.0
     if directed:
-        scale = min(2.0, max(0.5, model_length / drawn_length))
-        centred = [((x - drawn_centre[0]) * scale, (y - drawn_centre[1]) * scale) for x, y in drawn]
-        target = [(x - model_centre[0], y - model_centre[1]) for x, y in model]
+        centred, target = _superposed(drawn, model)
         forward_shape = _mean_distance(centred, target)
         backward_shape = _mean_distance(centred[::-1], target)
     elif model_length >= _TINY_STROKE:
@@ -562,6 +601,34 @@ def _compare(drawn: Sequence[Point], model: Sequence[Point]) -> _Comparison:
         model_length=model_length,
         shape_distance=backward_shape if reversed_direction else forward_shape,
     )
+
+
+def _superposed(drawn: Sequence[Point], model: Sequence[Point]) -> tuple[list[Point], list[Point]]:
+    """Centre two strokes and bring the drawn one to the length of the model."""
+    scale = min(2.0, max(0.5, _length(model) / _length(drawn)))
+    x, y = _centroid(drawn)
+    model_x, model_y = _centroid(model)
+    return (
+        [((px - x) * scale, (py - y) * scale) for px, py in drawn],
+        [(px - model_x, py - model_y) for px, py in model],
+    )
+
+
+def _with_fine_shape(
+    comparison: _Comparison, drawn: Sequence[Point], model: Sequence[Point]
+) -> _Comparison:
+    """Add the shape distance that tells a careful stroke from a loose one.
+
+    A marked shape defect is still judged point by point: sliding would make another
+    character look closer than it is.
+    """
+    if comparison.model_length < _TINY_STROKE or comparison.drawn_length < _TINY_STROKE / 2:
+        return comparison
+    oriented = drawn[::-1] if comparison.reversed_direction else drawn
+    centred, target = _superposed(
+        _resample(_smooth(oriented), _SHAPE_SAMPLES), _resample(_smooth(model), _SHAPE_SAMPLES)
+    )
+    return replace(comparison, fine_shape_distance=_sliding_distance(centred, target))
 
 
 def _severity(value: float, fine: float, coarse: float) -> Severity | None:
@@ -613,10 +680,11 @@ def _pair_defects(
         add(DefectKind.WRONG_LENGTH, severity, "too_long" if longer else "too_short")
     elif comparison.drawn_length > comparison.model_length + _TINY_EXTRA_LENGTH:
         add(DefectKind.WRONG_LENGTH, Severity.MAJOR, "too_long")
-    add(
-        DefectKind.WRONG_SHAPE,
-        _severity(comparison.shape_distance, profile.shape_fine, profile.shape_coarse),
-    )
+    shape = _severity(comparison.shape_distance, profile.shape_fine, profile.shape_coarse)
+    fine_shape = comparison.fine_shape_distance
+    if shape is Severity.MINOR and fine_shape is not None and fine_shape <= profile.shape_fine:
+        shape = None
+    add(DefectKind.WRONG_SHAPE, shape)
     return defects
 
 
@@ -784,7 +852,7 @@ def _find_merged(
                 break
             if sum(index not in matched_models for index in run) < size - 1:
                 continue
-            joined = _resample([point for index in run for point in model[index]], _SAMPLES)
+            joined = _sampled([point for index in run for point in model[index]])
             for drawn_index, stroke in enumerate(drawn):
                 current = pairs.get(drawn_index)
                 if current is not None and current not in run:

@@ -25,6 +25,29 @@ test.beforeEach(async ({ page }) => {
   await expect(draw(page).getByRole("heading", { name: "Already met" })).toBeVisible();
 });
 
+test("a screen without a Home Assistant language follows the browser everywhere", async ({
+  browser,
+}) => {
+  const context = await browser.newContext({ locale: "fr-FR" });
+  const page = await context.newPage();
+  await page.goto("/e2e/");
+  await page.evaluate(() => {
+    const panel = document.querySelector("locklearn-panel") as unknown as {
+      hass: Record<string, unknown>;
+    };
+    panel.hass = { ...panel.hass, language: undefined, locale: undefined };
+  });
+  await page
+    .getByRole("navigation", { name: "Navigation principale" })
+    .getByRole("button", { name: "Réviser" })
+    .click();
+  await page.getByRole("button", { name: "Écriture", exact: true }).click();
+  await draw(page).getByRole("button", { name: "Dessiner 本" }).click();
+  await expect(draw(page).getByText("0 trait", { exact: false })).toBeVisible();
+  await expect(draw(page).getByRole("button", { name: "Montrer l’ordre" })).toBeVisible();
+  await context.close();
+});
+
 test("guided drawing checks each stroke, then gives a grade", async ({ page }) => {
   await draw(page).getByRole("button", { name: "Draw 本" }).click();
   await expect(draw(page).getByText("日本")).toBeVisible();

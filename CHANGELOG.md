@@ -7,9 +7,9 @@ All notable changes will be documented here.
 ### Added
 - Add games under Play, made of the cards already met: Karuta (alone, or two players
   on one screen), Twins for signs that look alike, and Fast fingers to type a
-  reading. Each has a quick pace with three lights and a calm one without a clock,
-  and every mistake is explained. Games never change reviews; the best score stays on
-  the device. Home shows them according to the answer given in "My learning".
+  reading. Each has a quick pace with three lights, a sprint to twenty right answers
+  with a best time, and a calm pace without a clock, and every mistake is explained.
+  Games never change reviews; the records stay on the device. Home shows them according to the answer given in "My learning".
 - Add writing practice for kana and kanji, under Review and under each new card in
   Learn: follow the model stroke by stroke, or draw from memory, and get a grade from
   A to D with what to improve. It is practice only: reviews never change, and no

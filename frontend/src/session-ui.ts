@@ -550,8 +550,11 @@ export const sessionStyles = css`
     cursor: pointer;
   }
 
-  button.option:hover:not(:disabled) {
-    border-color: var(--ll-lamp-text);
+  /* Touch screens keep the last button touched "hovered", even on the next question. */
+  @media (hover: hover) {
+    button.option:hover:not(:disabled) {
+      border-color: var(--ll-lamp-text);
+    }
   }
 
   button.option:disabled {

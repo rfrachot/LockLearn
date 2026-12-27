@@ -3,7 +3,7 @@ import { property, state } from "lit/decorators.js";
 import { keyed } from "lit/directives/keyed.js";
 
 import "./design-system";
-import { languageFallback, translate, type TranslationKey, type UiLanguage } from "./i18n";
+import { interfaceLanguage, translate, type TranslationKey, type UiLanguage } from "./i18n";
 import { manageStyles } from "./manage-ui";
 import {
   createNotificationTarget,
@@ -182,9 +182,7 @@ export class LockLearnManagementView extends LitElement {
   }
 
   private locale(): UiLanguage {
-    return languageFallback(
-      this.hass?.locale?.language ?? this.hass?.language ?? globalThis.navigator?.language ?? "en",
-    );
+    return interfaceLanguage(this.hass);
   }
 
   private t(key: TranslationKey, values: Record<string, string | number> = {}): string {

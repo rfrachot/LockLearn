@@ -3,7 +3,7 @@ import { property, state } from "lit/decorators.js";
 
 import { interactiveAccessibilityStyles } from "./content-renderer";
 import "./design-system";
-import { languageFallback, translate, type TranslationKey, type UiLanguage } from "./i18n";
+import { interfaceLanguage, translate, type TranslationKey, type UiLanguage } from "./i18n";
 import {
   describeSetting,
   formatDate,
@@ -202,9 +202,7 @@ export class LockLearnOrientationView extends LitElement {
   ];
 
   private locale(): UiLanguage {
-    return languageFallback(
-      this.hass?.locale?.language ?? this.hass?.language ?? globalThis.navigator?.language ?? "en",
-    );
+    return interfaceLanguage(this.hass);
   }
 
   private readonly t = (key: TranslationKey): string => translate(this.locale(), key);

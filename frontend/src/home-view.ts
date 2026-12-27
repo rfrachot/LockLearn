@@ -4,7 +4,7 @@ import { property, state } from "lit/decorators.js";
 import { interactiveAccessibilityStyles } from "./content-renderer";
 import "./design-system";
 import { alsoNew, homeAction, type HomeAction, type TrackReadiness } from "./home-model";
-import { languageFallback, translate, type TranslationKey, type UiLanguage } from "./i18n";
+import { interfaceLanguage, translate, type TranslationKey, type UiLanguage } from "./i18n";
 import { preferredQuizFormat, wordingKey } from "./orientation-model";
 import {
   endSession,
@@ -146,9 +146,7 @@ export class LockLearnHomeView extends LitElement {
   }
 
   private locale(): UiLanguage {
-    return languageFallback(
-      this.hass?.locale?.language ?? this.hass?.language ?? globalThis.navigator?.language ?? "en",
-    );
+    return interfaceLanguage(this.hass);
   }
 
   private isChild(): boolean {
