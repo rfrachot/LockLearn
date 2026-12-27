@@ -3,6 +3,8 @@ import { property, state } from "lit/decorators.js";
 import { keyed } from "lit/directives/keyed.js";
 
 import "./concerned-cards";
+import "./draw-practice";
+import { scriptOf } from "./practice-model";
 
 import { renderContentBlock } from "./content-renderer";
 import { languageFallback, translate, type UiLanguage } from "./i18n";
@@ -46,6 +48,7 @@ import {
   type SessionQuestion,
   type SessionState,
   type VisibleProfile,
+  type LearnCardPresentation,
 } from "./protocol";
 import {
   dueText,
@@ -117,6 +120,8 @@ export class LockLearnLearnView extends LitElement {
   };
 
   private endedSessionId?: string;
+  /** The sign being written under an introduction, empty when closed. */
+  @state() private writing = "";
 
   static styles = [
     sessionStyles,
@@ -1281,6 +1286,7 @@ export class LockLearnLearnView extends LitElement {
             )}
           </div>
           <p class="muted">${this.t("learn.introductionHelp")}</p>
+          ${this.renderWriting(presentation)}
           <div class="actions">
             <ll-button
               variant="primary"
@@ -1298,6 +1304,44 @@ export class LockLearnLearnView extends LitElement {
         </article>
       </ll-card>
     `;
+  }
+
+  /** Writing a new sign helps to remember its shape. It never changes the card. */
+  private renderWriting(presentation: LearnCardPresentation) {
+    const texts = [presentation.prompt, presentation.answer].flatMap((facet) =>
+      facet.blocks.map((block) => block.payload.text),
+    );
+    const characters = [
+      ...new Set(
+        texts.flatMap((text) => (typeof text === "string" ? [...text] : [])),
+      ),
+    ].filter((character) => scriptOf(character) !== null);
+    if (characters.length === 0) return nothing;
+    const chosen = characters.includes(this.writing) ? this.writing : characters[0];
+    return html`<details
+      @toggle=${(event: Event) =>
+        (this.writing = (event.target as HTMLDetailsElement).open ? chosen : "")}
+    >
+      <summary>${this.t("draw.learnToWrite")}</summary>
+      ${this.writing === ""
+        ? nothing
+        : html`<div class="details-body">
+            ${characters.length === 1
+              ? nothing
+              : renderChoices<string>({
+                  name: "writing",
+                  legend: this.t("draw.which"),
+                  choices: characters.map((value) => ({ value, label: value })),
+                  value: chosen,
+                  onChange: (value) => (this.writing = value),
+                })}
+            <locklearn-draw-practice
+              .hass=${this.hass}
+              .profileId=${this.profile?.profile_id ?? ""}
+              .character=${chosen}
+            ></locklearn-draw-practice>
+          </div>`}
+    </details>`;
   }
 
   private renderRetrieval(question: SessionQuestion) {

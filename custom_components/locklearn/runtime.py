@@ -26,6 +26,7 @@ from .core.notification_selection import NotificationSelectionService
 from .core.operations import OperationRegistry
 from .core.orientation import OrientationService
 from .core.planning import LearningPlanService
+from .core.practice import CallBudget, PracticeDeckService
 from .core.presentation import CardPresentationService
 from .core.profiles import ProfileService
 from .core.progress_state import ProgressUserStateService
@@ -40,6 +41,7 @@ from .core.session_selection import SessionSelectionService
 from .core.sessions import SessionService
 from .core.signals import SignalPolicy
 from .core.stats import StatsService
+from .core.strokes import StrokeLibrary
 from .core.tracks import TrackService
 from .datasets.manager import (
     DatasetManager,
@@ -102,6 +104,9 @@ class LockLearnRuntime:
     scheduler_ha: SchedulerHomeAssistantBridge
     datasets: DatasetManager
     profile_transfers: ProfileTransferService
+    practice: PracticeDeckService
+    strokes: StrokeLibrary
+    drawing_budget: CallBudget
 
     @classmethod
     async def async_create(cls, hass: HomeAssistant) -> LockLearnRuntime:
@@ -154,12 +159,14 @@ class LockLearnRuntime:
                 dataset_policy,
                 freshness_targets,
                 bundled_datasets,
+                strokes,
             ) = await asyncio.gather(
                 hass.async_add_executor_job(load_runtime_dataset_definitions),
                 hass.async_add_executor_job(load_runtime_trust_store),
                 hass.async_add_executor_job(OfficialRegistryPolicy.from_runtime),
                 hass.async_add_executor_job(load_runtime_source_freshness),
                 hass.async_add_executor_job(load_runtime_bundled_datasets),
+                hass.async_add_executor_job(StrokeLibrary.load_or_empty),
             )
             datasets = DatasetManager(
                 storage=storage,
@@ -392,6 +399,9 @@ class LockLearnRuntime:
                 scheduler_ha=scheduler_ha,
                 datasets=datasets,
                 profile_transfers=ProfileTransferService(storage, transfer_store),
+                practice=PracticeDeckService(storage),
+                strokes=strokes,
+                drawing_budget=CallBudget(),
             )
             await runtime.scheduler_ha.async_start()
             await runtime.notification_actions.async_recover_outbox()

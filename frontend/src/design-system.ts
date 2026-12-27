@@ -82,9 +82,16 @@ export class LlButton extends LitElement {
 
   @property() variant: "primary" | "secondary" | "quiet" = "secondary";
   @property({ type: Boolean, reflect: true }) disabled = false;
+  /** Accessible name, when the visible text alone does not tell two buttons apart. */
+  @property() label = "";
 
   protected render(): TemplateResult {
-    return html`<button type="button" class=${this.variant} ?disabled=${this.disabled}>
+    return html`<button
+      type="button"
+      class=${this.variant}
+      aria-label=${this.label || nothing}
+      ?disabled=${this.disabled}
+    >
       <slot></slot>
     </button>`;
   }
