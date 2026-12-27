@@ -19,6 +19,7 @@ const item = (sign: string, clue: string, groups: string[] = []): GameItem => ({
   sign: text(sign),
   clue: text(clue, /^[a-z]+$/.test(clue) ? "ja-Latn" : "ja"),
   groups,
+  cards: [`card-${sign}`],
 });
 const card = (id: string, prompt: string, answer: string): PracticeCard => ({
   card_key: `${id}-${prompt}`,

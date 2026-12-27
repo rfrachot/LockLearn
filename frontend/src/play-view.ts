@@ -3,6 +3,7 @@ import { property, state } from "lit/decorators.js";
 import { keyed } from "lit/directives/keyed.js";
 
 import "./game-board";
+import "./replay-cards";
 import type { GameOverDetail } from "./game-board";
 import {
   GAMES,
@@ -17,17 +18,21 @@ import {
 } from "./games-model";
 import { interfaceLanguage, translate, type UiLanguage } from "./i18n";
 import {
+  getSessionAvailability,
   practiceDeck,
+  startQuizSession,
   type DashboardResponse,
   type HomeAssistantLike,
   type VisibleProfile,
 } from "./protocol";
 import { navigateToRoute } from "./router";
+import { scrollToTop } from "./scroll";
 import {
   contentText,
   fillText,
   renderCelebration,
   renderChoices,
+  renderConfetti,
   sessionStyles,
   trackLabel,
   type Translate,
@@ -51,6 +56,11 @@ export class LockLearnPlayView extends LitElement {
   @state() private pace: Pace = "timed";
   @state() private run?: Run;
   @state() private result?: GameOverDetail & { best?: string; record: boolean };
+  /** Missed items being seen again. */
+  @state() private replay?: readonly GameItem[];
+  /** How many cards of the missed items the schedule wants today. */
+  @state() private due = 0;
+  @state() private busy = false;
   @state() private errorMessage = "";
 
   private generation = 0;
@@ -87,6 +97,11 @@ export class LockLearnPlayView extends LitElement {
       .center {
         text-align: center;
       }
+      .record {
+        color: var(--ll-lamp-text);
+        animation: pop var(--ll-motion-reward) var(--ll-ease) backwards;
+        animation-delay: calc(var(--ll-motion-reward) * 0.3);
+      }
     `,
   ];
 
@@ -102,8 +117,12 @@ export class LockLearnPlayView extends LitElement {
     }
   }
 
-  protected updated(): void {
-    const running = this.run !== undefined && this.result === undefined;
+  protected updated(changed: Map<PropertyKey, unknown>): void {
+    if (this.hasUpdated && ["run", "result", "replay"].some((name) => changed.has(name))) {
+      scrollToTop(this);
+    }
+    const running =
+      this.replay !== undefined || (this.run !== undefined && this.result === undefined);
     if (running === this.announced) return;
     this.announced = running;
     this.dispatchEvent(
@@ -124,6 +143,7 @@ export class LockLearnPlayView extends LitElement {
     this.items = undefined;
     this.run = undefined;
     this.result = undefined;
+    this.replay = undefined;
     this.errorMessage = "";
     void this.load();
   }
@@ -192,6 +212,58 @@ export class LockLearnPlayView extends LitElement {
       record,
       best: run.duel || this.pace === "calm" || best === 0 ? undefined : this.bestText(this.pace, best),
     };
+    void this.countDue(event.detail.missed);
+  }
+
+  private missedCards(items: readonly GameItem[]): string[] {
+    return items.flatMap((item) => item.cards).slice(0, 100);
+  }
+
+  /** Reviewing early would spoil the schedule: only cards due now are offered. */
+  private async countDue(missed: readonly GameItem[]): Promise<void> {
+    this.due = 0;
+    if (this.hass === undefined || this.profile === undefined || missed.length === 0) return;
+    const result = this.result;
+    try {
+      const { available_now: due } = await getSessionAvailability(
+        this.hass,
+        this.profile.profile_id,
+        this.trackId,
+        "quiz",
+        { card_keys: this.missedCards(missed) },
+      );
+      if (result === this.result) this.due = due;
+    } catch {
+      // Without an answer, the practice of the missed cards stays offered.
+    }
+  }
+
+  private async review(missed: readonly GameItem[]): Promise<void> {
+    if (this.hass === undefined || this.profile === undefined || this.busy) return;
+    this.busy = true;
+    this.errorMessage = "";
+    try {
+      const session = await startQuizSession(
+        this.hass,
+        this.profile.profile_id,
+        this.trackId,
+        undefined,
+        "mixed",
+        undefined,
+        this.missedCards(missed),
+      );
+      this.dispatchEvent(
+        new CustomEvent("locklearn-open-session", {
+          detail: { session },
+          bubbles: true,
+          composed: true,
+        }),
+      );
+    } catch (error) {
+      this.errorMessage = error instanceof Error ? error.message : String(error);
+    } finally {
+      this.busy = false;
+    }
   }
 
   private bestText(pace: Pace, value: number): string {
@@ -208,6 +280,16 @@ export class LockLearnPlayView extends LitElement {
     fillText(translate(this.locale(), key), values);
 
   protected render() {
+    if (this.replay !== undefined) {
+      return html`<section class="stack">
+        <h1>${this.t("play.missed")}</h1>
+        <locklearn-replay-cards
+          .hass=${this.hass}
+          .items=${this.replay}
+          @locklearn-replay-done=${() => (this.replay = undefined)}
+        ></locklearn-replay-cards>
+      </section>`;
+    }
     if (this.run === undefined) return this.renderHub();
     if (this.result !== undefined) return this.renderResult(this.run, this.result);
     return html`<section>
@@ -353,11 +435,13 @@ export class LockLearnPlayView extends LitElement {
         : result.duel[0] > result.duel[1]
           ? 1
           : 2;
+    const victory = result.record || (result.duel !== undefined && winner !== 0);
     return html`<section class="stack">
+      ${victory ? renderConfetti() : nothing}
       <ll-card class="enter" lit>
         <div class="setup">
           ${result.score === 0 ? nothing : renderCelebration()}
-          <h2 class="center">
+          <h2 class="center ${victory ? "record" : ""}">
             ${result.duel !== undefined
               ? this.t(winner === 0 ? "play.draw" : "play.winner", { n: winner })
               : this.t(result.record ? "play.record" : "play.over")}
@@ -394,8 +478,21 @@ export class LockLearnPlayView extends LitElement {
                 )}
               </ul>
               <div class="actions">
-                <ll-button @click=${() => navigateToRoute("quiz")}>${this.t("play.review")}</ll-button>
+                <ll-button @click=${() => (this.replay = result.missed)}
+                  >${this.t("play.replay")}</ll-button
+                >
+                ${this.due === 0
+                  ? nothing
+                  : html`<ll-button
+                      ?disabled=${this.busy}
+                      @click=${() => void this.review(result.missed)}
+                      >${this.t("play.review", { n: this.due })}</ll-button
+                    >`}
               </div>
+              <p class="muted">${this.t(this.due === 0 ? "play.replayHelp" : "play.reviewHelp")}</p>
+              ${this.errorMessage
+                ? html`<p class="error" role="alert">${this.errorMessage}</p>`
+                : nothing}
             </div>
           </ll-card>`}
     </section>`;

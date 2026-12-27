@@ -18,6 +18,7 @@ import {
   contentText,
   fillText,
   renderCelebration,
+  renderConfetti,
   renderChoices,
   renderCockpit,
   sessionStyles,
@@ -308,7 +309,9 @@ export class LockLearnDrawView extends LitElement {
     const again = this.run.filter((entry) =>
       ["C", "D"].includes(this.grades.get(entry.character) ?? "D"),
     );
+    const perfect = drawn.length > 1 && drawn.every((entry) => this.grades.get(entry.character) === "A");
     return html`<section class="stack">
+      ${perfect ? renderConfetti() : nothing}
       <ll-card class="enter">
         <div class="setup">
           ${drawn.length === 0 ? nothing : renderCelebration()}

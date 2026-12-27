@@ -35,12 +35,13 @@ test.beforeEach(async ({ page }) => {
 test("Karuta takes the called card and ends when asked", async ({ page }) => {
   await play(page).getByText("Calm, no clock").click();
   await play(page).getByRole("button", { name: "Play Karuta" }).click();
-  const cards = board(page).locator(".sign");
+  const cards = board(page).locator(".sign:not(.away)");
   const dealt = await cards.count();
   await cards.getByText(await asked(page), { exact: true }).click();
   await expect(board(page).getByRole("status")).toHaveText("1");
   await expect(cards).toHaveCount(dealt - 1);
 
+  await nextQuestion(page);
   const right = await asked(page);
   await cards.filter({ hasNotText: right }).first().click();
   await expect(board(page).locator(".lesson")).toContainText(right);
@@ -53,7 +54,7 @@ test("Karuta takes the called card and ends when asked", async ({ page }) => {
 
 test("Twins ends after three mistakes and keeps the record", async ({ page }) => {
   await play(page).getByRole("button", { name: "Play Twins" }).click();
-  const cards = board(page).locator(".sign");
+  const cards = board(page).locator(".sign:not(.away)");
   await cards.getByText(await asked(page), { exact: true }).click();
   await expect(board(page).getByRole("status")).toHaveText("1");
   for (let lights = 2; lights >= 0; lights -= 1) {
@@ -86,7 +87,7 @@ test("a sprint ends at twenty right answers and keeps the best time", async ({ p
   await expect(board(page).locator(".clock")).toHaveText(/\d\.\d\u00a0s/);
   for (let score = 1; score <= 20; score += 1) {
     await nextQuestion(page);
-    await board(page).locator(".sign").getByText(await asked(page), { exact: true }).click();
+    await board(page).locator(".sign:not(.away)").getByText(await asked(page), { exact: true }).click();
     if (score < 20) await expect(board(page).getByRole("status")).toHaveText(`${score} / 20`);
   }
   await expect(play(page).getByRole("heading", { name: "New record!" })).toBeVisible();
@@ -109,7 +110,7 @@ test.describe("on a touch screen", () => {
   test("no card stays marked after a mistake", async ({ page }) => {
     await play(page).getByText("Calm, no clock").click();
     await play(page).getByRole("button", { name: "Play Karuta" }).click();
-    const cards = board(page).locator(".sign");
+    const cards = board(page).locator(".sign:not(.away)");
     await cards.filter({ hasNotText: await asked(page) }).first().tap();
     await expect(board(page).locator(".sign.bad")).toHaveCount(1);
     await nextQuestion(page);
@@ -122,7 +123,7 @@ test.describe("on a touch screen", () => {
 test("a Karuta duel gives the point of a wrong card to the other player", async ({ page }) => {
   await play(page).getByRole("button", { name: "Two players" }).click();
   const first = board(page).getByRole("group", { name: /Player 1/ });
-  await first.locator(".sign").filter({ hasNotText: await asked(page) }).first().click();
+  await first.locator(".sign:not(.away)").filter({ hasNotText: await asked(page) }).first().click();
   await expect(board(page).getByRole("group", { name: "Player 2: 1" })).toBeVisible();
   await board(page).getByRole("button", { name: "Stop" }).click();
   await expect(play(page).getByRole("heading", { name: "Player 2 wins!" })).toBeVisible();
@@ -142,9 +143,70 @@ test("a game never writes to the reviews", async ({ page }) => {
     };
   });
   await play(page).getByRole("button", { name: "Play Karuta" }).click();
-  await board(page).locator(".sign").getByText(await asked(page), { exact: true }).click();
+  await board(page).locator(".sign:not(.away)").getByText(await asked(page), { exact: true }).click();
   await board(page).getByRole("button", { name: "Stop" }).click();
   await expect(play(page).getByRole("heading", { name: "New record!" })).toBeVisible();
   const sent = await page.evaluate(() => (window as unknown as { sent: string[] }).sent);
   expect(sent.filter((type) => /quiz|learn|exam|review/.test(type))).toEqual([]);
+});
+
+test("missed cards can be seen again, and reviewed when they are due", async ({ page }) => {
+  await play(page).getByText("Calm, no clock").click();
+  await play(page).getByRole("button", { name: "Play Twins" }).click();
+  await board(page).locator(".sign").filter({ hasNotText: await asked(page) }).first().click();
+  await board(page).getByRole("button", { name: "Stop" }).click();
+  await expect(play(page).getByRole("button", { name: /Review for real/ })).toBeVisible();
+  await play(page).getByRole("button", { name: "Go over these cards" }).click();
+
+  const replay = page.locator("locklearn-replay-cards");
+  await expect(replay.getByText("Cards left: 2")).toBeVisible();
+  await replay.getByRole("button", { name: "Show the answer" }).click();
+  await replay.getByRole("button", { name: "Again later" }).click();
+  await expect(replay.getByText("Cards left: 2")).toBeVisible();
+  for (let left = 2; left > 0; left -= 1) {
+    await expect(replay.getByText(`Cards left: ${left}`)).toBeVisible();
+    await replay.getByRole("button", { name: "Show the answer" }).click();
+    await replay.getByRole("button", { name: "I knew it" }).click();
+  }
+  await expect(replay.getByRole("heading", { name: "All found!" })).toBeVisible();
+  await replay.getByRole("button", { name: "Back" }).click();
+
+  const sent = page.evaluate(
+    () =>
+      new Promise<Record<string, unknown>>((resolve) => {
+        const hass = (window as unknown as {
+          __LOCKLEARN_E2E_HASS__: { callWS: (message: Record<string, unknown>) => Promise<unknown> };
+        }).__LOCKLEARN_E2E_HASS__;
+        const original = hass.callWS.bind(hass);
+        hass.callWS = (message) => {
+          if (message.type === "locklearn/session/start_v04") resolve(message);
+          return original(message);
+        };
+      }),
+  );
+  await play(page).getByRole("button", { name: /Review for real/ }).click();
+  const settings = (await sent).settings as { card_keys: string[] };
+  expect([...settings.card_keys].sort()).toEqual(["card-シ", "card-ツ"]);
+  await expect(page.locator("locklearn-quiz-view")).toBeVisible();
+});
+
+test("another screen and the end of a game start from the top", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 500 });
+  const top = () => page.evaluate(() => Math.round(document.scrollingElement!.scrollTop));
+  const down = () => page.evaluate(() => scrollTo(0, 10_000));
+  await down();
+  expect(await top()).toBeGreaterThan(100);
+  await play(page).getByRole("button", { name: "Play Fast fingers" }).click();
+  await expect.poll(top).toBe(0);
+  await down();
+  await board(page).getByRole("button", { name: "Stop" }).click();
+  await play(page).getByRole("button", { name: "Other games" }).click();
+  await down();
+  const main = page.getByRole("navigation", { name: "Main navigation" });
+  await main.getByRole("button", { name: "Progress" }).click();
+  await expect.poll(top).toBe(0);
+  await down();
+  await page.goBack();
+  await expect(play(page)).toBeVisible();
+  await expect.poll(top).toBe(0);
 });

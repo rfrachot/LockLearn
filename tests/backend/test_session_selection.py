@@ -1183,6 +1183,46 @@ async def test_review_focus_only_narrows_cards_that_are_already_due(
     assert everything["focus_counts"] == {"difficult": 1, "to_work_on": 2, "acquired": 1}
 
 
+@pytest.mark.asyncio
+async def test_chosen_cards_only_narrow_cards_that_are_already_due() -> None:
+    due = "2026-09-23T10:00:00+00:00"
+    later = "2026-09-30T10:00:00+00:00"
+    cards = (
+        _candidate(1, state="review", content_type="vocabulary", due=due),
+        _candidate(2, state="review", content_type="vocabulary", due=due),
+        _candidate(3, state="review", content_type="vocabulary", due=later),
+        _candidate(4, state="new", content_type="vocabulary"),
+    )
+    service = _service(cards)
+    everything = await service.async_prepare(
+        profile_id="profile-1", track_id="track-1", session_type="quiz", settings={}
+    )
+    assert len(everything) == 2
+    chosen = [everything[0].card_key, str(cards[2]["card_key"]), str(cards[3]["card_key"]), "gone"]
+
+    selected = await service.async_prepare(
+        profile_id="profile-1",
+        track_id="track-1",
+        session_type="quiz",
+        settings={"card_keys": chosen},
+    )
+    availability = await service.async_availability(
+        profile_id="profile-1",
+        track_id="track-1",
+        session_type="quiz",
+        settings={"card_keys": chosen},
+    )
+
+    assert [item.card_key for item in selected] == [everything[0].card_key]
+    assert availability["available_now"] == 1
+
+
+@pytest.mark.parametrize("value", ["card-1", [], [1], [""], ["card"] * 101, {"card": 1}])
+def test_chosen_cards_must_be_a_short_list_of_keys(value: object) -> None:
+    with pytest.raises(SessionSelectionError, match="card_keys"):
+        _service(()).validate_session_settings({"card_keys": value})
+
+
 @pytest.mark.parametrize("value", ["leech", "", 1, True, ["difficult"]])
 def test_review_focus_must_be_a_known_filter(value: object) -> None:
     with pytest.raises(SessionSelectionError, match="review_focus"):

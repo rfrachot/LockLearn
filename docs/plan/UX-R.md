@@ -316,7 +316,7 @@ UX-R.7/8, not built yet.
       Frappe (Fast fingers); Calligraphe is the writing practice of UX-R.8.
 - [ ] Shiritori, once Packs hold enough words (UX-R.13), then the other proposals.
 - [x] End-of-run recap with the missed cards and a way to Review.
-- [ ] Review of exactly the missed cards: the quiz needs a filter by card.
+- [x] Review of exactly the missed cards (`settings.card_keys`, ADR-0030).
 - [x] Karuta for two players on one device, with no network exchange.
 - [ ] Advisory long-session notice with a per-Profile threshold; the user can
       always continue.
@@ -343,6 +343,13 @@ First trial of the drawing and the games by the maintainer, on a phone:
 - touch screens kept the last card touched highlighted: hover styles of answer
   buttons now need a real pointer;
 - in a duel the reading is shown in both directions;
+- a taken Karuta card left a dashed square: it now flies away and leaves an empty
+  place. The other cards do not move, since remembering places is part of Karuta;
+- more celebration, with `--ll-motion-party`, 0 under reduced motion like the others;
+- screens open at their top (`scroll.ts`); the browser's own scroll restoration is off
+  only while LockLearn is shown;
+- missed cards: "Go over these cards" is practice and takes them all. "Review for
+  real" only takes those due now: an early review would spoil their schedule;
 - without a language from Home Assistant, every component follows the browser
   (`interfaceLanguage`): some drawing texts were in English.
 

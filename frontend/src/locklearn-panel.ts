@@ -8,6 +8,7 @@ import "./quiz-view";
 import "./draw-view";
 import "./exam-view";
 import "./play-view";
+import { scrollToTop } from "./scroll";
 import "./management-view";
 import "./dataset-view";
 import "./stats-view";
@@ -431,9 +432,15 @@ export class LockLearnPanel extends LitElement {
     }
   `;
 
+  private scrollRestoration?: ScrollRestoration;
+
   connectedCallback(): void {
     super.connectedCallback();
     installFonts();
+    // The browser would put back the old position after "back". Only while LockLearn is
+    // shown: the other pages of Home Assistant keep their own behaviour.
+    this.scrollRestoration = globalThis.history?.scrollRestoration;
+    if (this.scrollRestoration !== undefined) globalThis.history.scrollRestoration = "manual";
     this.wide = this.getBoundingClientRect().width >= WIDE_LAYOUT_PX;
     this.sizeObserver?.observe(this);
     applySchemePreference(this, this.schemePreference);
@@ -444,6 +451,9 @@ export class LockLearnPanel extends LitElement {
   }
 
   disconnectedCallback(): void {
+    if (this.scrollRestoration !== undefined) {
+      globalThis.history.scrollRestoration = this.scrollRestoration;
+    }
     globalThis.removeEventListener?.("popstate", this.handlePopState);
     globalThis.removeEventListener?.("beforeunload", this.handleBeforeUnload);
     globalThis.removeEventListener?.("online", this.handleConnectivity);
@@ -458,6 +468,13 @@ export class LockLearnPanel extends LitElement {
   }
 
   protected updated(changed: Map<PropertyKey, unknown>): void {
+    // Another screen, or the start and the end of a session, is read from its top.
+    if (
+      (changed.has("activeRoute") && changed.get("activeRoute") !== undefined) ||
+      (changed.has("sessionActive") && changed.get("sessionActive") !== undefined)
+    ) {
+      scrollToTop(this);
+    }
     if (
       shouldStartInitialLoad(
         this.initialLoadStarted,
@@ -967,6 +984,7 @@ export class LockLearnPanel extends LitElement {
                           (profile) => profile.profile_id === this.selectedProfileId,
                         )}
                         .dashboard=${this.dashboard}
+                        @locklearn-open-session=${this.openTargetedSession}
                       ></locklearn-play-view>`}
         </main>
         ${this.wide || this.sessionActive ? nothing : navigation}
