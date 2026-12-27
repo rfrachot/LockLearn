@@ -77,7 +77,7 @@ async def test_drawing_practice_judges_without_changing_any_card(
     assert states.get("new", 0) == sum(states.values())
 
     sources = (await call(type="locklearn/datasets/list"))["result"]["bundled_sources"]
-    assert [source["license_id"] for source in sources] == ["CC-BY-SA-3.0"]
+    assert [source["license_id"] for source in sources] == ["CC-BY-SA-3.0", "CC-BY-SA-4.0"]
 
     codes = {(await call(**drawing, strokes=[])).get("error", {}).get("code") for _ in range(60)}
     assert "locklearn/too_many_calls" in codes

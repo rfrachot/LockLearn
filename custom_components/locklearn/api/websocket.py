@@ -19,6 +19,7 @@ from ..const import (
     FRONTEND_PROTOCOL_VERSION,
     INTEGRATION_VERSION,
     PANEL_URL_PATH,
+    PICTOGRAM_SOURCE,
 )
 from ..core.acl import LastOwnerError, ProfilePermission, ProfileRole
 from ..core.content import GradingOutcome, GradingPolicyKind
@@ -1628,8 +1629,9 @@ async def ws_datasets_list(
     except ValueError as err:
         connection.send_error(msg["id"], ERR_INVALID_REQUEST, str(err))
         return
-    # Data shipped with the integration, outside the signed content (ADR-0064).
-    result["bundled_sources"] = [runtime.strokes.source] if runtime.strokes.source else []
+    # Data shipped with the integration, outside the signed content (ADR-0064, ADR-0066).
+    strokes = [runtime.strokes.source] if runtime.strokes.source else []
+    result["bundled_sources"] = [*strokes, PICTOGRAM_SOURCE]
     connection.send_result(msg["id"], result)
 
 

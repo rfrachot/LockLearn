@@ -890,7 +890,8 @@ export interface BundledSourceRecord {
   license_url: string;
   attribution: string;
   modified: boolean;
-  character_count: number;
+  character_count?: number;
+  picture_count?: number;
 }
 
 export async function listBundledSources(

@@ -15,6 +15,19 @@ PANEL_COMPONENT_NAME = "locklearn-panel"
 STATIC_URL_PATH = "/locklearn_static"
 APP_URL_PATH = "/locklearn_app"
 
+# Pictures in frontend/pictograms/, shown in "Sources & Licences" (ADR-0066).
+PICTOGRAM_SOURCE = {
+    "source_id": "mulberry:symbols",
+    "name": "Mulberry Symbols",
+    "url": "https://mulberrysymbols.org/",
+    "release": "3.6.1",
+    "license_id": "CC-BY-SA-4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "attribution": "Mulberry Symbols, © Steve Lee — CC BY-SA 4.0",
+    "modified": True,
+    "picture_count": 319,
+}
+
 CONF_CREATE_PERSONAL_PROFILE = "create_personal_profile"
 CONF_UI_LANGUAGE = "ui_language"
 CONF_UNINSTALL_DATA_POLICY = "uninstall_data_policy"

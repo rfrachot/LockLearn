@@ -30,6 +30,8 @@ import { navigateToRoute } from "./router";
 import { scrollToTop } from "./scroll";
 import {
   contentText,
+  pictureContent,
+  preloadPicture,
   fillText,
   renderCelebration,
   renderChoices,
@@ -83,7 +85,7 @@ export class LockLearnPlayView extends LitElement {
       }
       .face {
         display: flex;
-        align-items: baseline;
+        align-items: center;
         gap: var(--ll-space-3);
         font-size: 2rem;
         line-height: 1.2;
@@ -177,6 +179,8 @@ export class LockLearnPlayView extends LitElement {
   private start(game: GameName, duel = false): void {
     this.result = undefined;
     this.run = { game, duel, number: (this.run?.number ?? 0) + 1 };
+    // The clock runs: no question should wait for its drawing.
+    if (game === "pictures") for (const { clue } of this.itemsFor(game)) preloadPicture(clue.text);
   }
 
   /** A record is a small pleasure of this device: it is not learning data. */
@@ -421,7 +425,10 @@ export class LockLearnPlayView extends LitElement {
       game === "twins" ? (twinPairs(items)[0] ?? []) : items.slice(0, game === "karuta" ? 3 : 1);
     return html`<div class="face" aria-hidden="true">
       ${shown.map((item) => contentText(item.sign.text, item.sign.language))}
-      ${game === "typing" || game === "pictures" ? html`<span>${shown[0]?.clue.text}</span>` : nothing}
+      ${shown.length > 0 && game === "typing" ? html`<span>${shown[0].clue.text}</span>` : nothing}
+      ${shown.length > 0 && game === "pictures"
+        ? html`<span>${pictureContent(shown[0].clue.text)}</span>`
+        : nothing}
     </div>`;
   }
 

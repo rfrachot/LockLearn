@@ -272,7 +272,7 @@ const practiceDeck = (
     ["シ", "shi", "Kana"], ["ツ", "tsu", "Kana"], ["あ", "a", "Hira"], ["い", "i", "Hira"],
     ["う", "u", "Hira"], ["え", "e", "Hira"], ["か", "ka", "Hira"], ["き", "ki", "Hira"],
     ["日本", "にほん", "Jpan"], ["学校", "がっこう", "Jpan"],
-    ["山", "やま", "Jpan"], ["月", "つき", "Jpan"],
+    ["山", "やま", "Jpan"], ["月", "つき", "Jpan"], ["食べる", "たべる", "Jpan"],
   ] as const
 ).map(([sign, clue, script]) => ({
   card_key: `card-${sign}`,

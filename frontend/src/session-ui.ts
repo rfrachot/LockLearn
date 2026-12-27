@@ -4,6 +4,7 @@ import "./design-system";
 import { contentRendererStyles, interactiveAccessibilityStyles } from "./content-renderer";
 import type { TranslationKey, UiLanguage } from "./i18n";
 import { ICONS } from "./icons";
+import { pictogramUrl } from "./illustrations";
 import type {
   AvailabilityBlocker,
   ConcernedCardsFilter,
@@ -35,11 +36,25 @@ export function contentText(text: string, language: string | null | undefined): 
   return html`<span class="content-block" lang=${language || nothing}>${text}</span>`;
 }
 
+/** An emoji or a pictogram (ADR-0066), at the size of the text around it. */
+export function pictureContent(picture: string): TemplateResult {
+  const url = pictogramUrl(picture);
+  return url === undefined
+    ? html`${picture}`
+    : html`<img class="pictogram" src=${url} alt="" width="128" height="128" />`;
+}
+
+/** Asks the browser to keep a pictogram ready. */
+export function preloadPicture(picture: string): void {
+  const url = pictogramUrl(picture);
+  if (url !== undefined) new Image().src = url;
+}
+
 /** A picture says nothing that the texts next to it do not: screen readers skip it. */
 export function renderPicture(picture: string | undefined): TemplateResult | typeof nothing {
   return picture === undefined
     ? nothing
-    : html`<div class="picture" aria-hidden="true">${picture}</div>`;
+    : html`<div class="picture" aria-hidden="true">${pictureContent(picture)}</div>`;
 }
 
 /** "Japanese", "hiragana"… or an empty string when the browser does not know. */
@@ -669,6 +684,18 @@ export const sessionStyles = css`
     text-align: center;
     white-space: nowrap;
     animation: pop var(--ll-motion-reward) var(--ll-ease) backwards;
+  }
+
+  /* Black outlines: they need a light ground in the dark theme too. */
+  .pictogram {
+    display: block;
+    box-sizing: border-box;
+    width: 1.6em;
+    height: 1.6em;
+    padding: 0.08em;
+    border-radius: 0.16em;
+    background: #fff;
+    object-fit: contain;
   }
 
   .picture.small {

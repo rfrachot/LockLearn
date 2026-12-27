@@ -25,6 +25,13 @@ const fonts = await Promise.all(
 if (fonts.length === 0) throw new Error("No bundled font found");
 for (const { name, bytes } of fonts) check(`Font slice ${name}`, bytes, 120);
 
+const pictogramsUrl = new URL("pictograms/", frontendUrl);
+const pictograms = await Promise.all(
+  (await readdir(pictogramsUrl)).map(async (name) => (await stat(new URL(name, pictogramsUrl))).size),
+);
+check("Largest pictogram", Math.max(...pictograms), 24);
+check("All pictograms", pictograms.reduce((sum, bytes) => sum + bytes, 0), 3 * KIB);
+
 const total = (list) => list.reduce((sum, { bytes }) => sum + bytes, 0);
 // Worst first screen: titles, both kana slices and one kanji slice.
 const kanji = fonts.filter(({ name }) => name.includes("-kanji-"));

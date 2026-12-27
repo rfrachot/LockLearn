@@ -119,6 +119,19 @@ editorial content. SVG is sanitized before signing/packaging.
 **Refresh:** 30-day check; official freshness target 90 days; recipes pin an
 exact release asset.
 
+## Mulberry Symbols
+
+**Provider:** Steve Lee and contributors, <https://mulberrysymbols.org/>.
+
+**Usage:** pictograms of words, shipped with the frontend (ADR-0066). It is not an
+input of the signed Packs, so it has no adapter.
+
+**Attribution:** “Mulberry Symbols, © Steve Lee — CC BY-SA 4.0”.
+
+**Imported:** the symbols listed in `frontend/src/pictograms.json`, as WebP images.
+
+**Refresh:** manual; `frontend/scripts/build-pictograms.mjs` pins the exact archive.
+
 ## LockLearn original
 
 **Provider:** LockLearn contributors.
