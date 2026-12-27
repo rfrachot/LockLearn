@@ -1,7 +1,30 @@
+import { readFile } from "node:fs/promises";
+import { basename } from "node:path";
 import { fileURLToPath, URL } from "node:url";
-import { defineConfig } from "vite";
+import { defineConfig, type Plugin } from "vite";
+
+// The bundle finds its fonts next to itself. In development the module lives in
+// `src/`, so the dev server answers `/src/fonts/` from the shipped files.
+const devFonts: Plugin = {
+  name: "locklearn-dev-fonts",
+  configureServer(server) {
+    server.middlewares.use("/src/fonts/", (request, response, next) => {
+      const name = basename((request.url ?? "").split("?")[0]);
+      if (!name.endsWith(".woff2")) return next();
+      const file = new URL(`../custom_components/locklearn/frontend/fonts/${name}`, import.meta.url);
+      readFile(file).then(
+        (body) => {
+          response.setHeader("Content-Type", "font/woff2");
+          response.end(body);
+        },
+        () => next(),
+      );
+    });
+  },
+};
 
 export default defineConfig({
+  plugins: [devFonts],
   server: {
     // Development only: the drawing playground calls the local evaluator.
     // `npm run playground` starts both.

@@ -28,7 +28,7 @@ export class LockLearnConcernedCards extends LitElement {
       .backdrop {
         position: absolute;
         inset: 0;
-        background: color-mix(in srgb, var(--primary-text-color) 28%, transparent);
+        background: var(--ll-scrim);
       }
 
       .sheet {
@@ -39,13 +39,13 @@ export class LockLearnConcernedCards extends LitElement {
         bottom: 0;
         max-height: min(78vh, 720px);
         overflow: auto;
-        background: var(--card-background-color);
-        color: var(--primary-text-color);
+        background: var(--ll-surface);
+        color: var(--ll-text);
         border-radius: 18px 18px 0 0;
         padding: 20px max(18px, env(safe-area-inset-right))
           max(20px, env(safe-area-inset-bottom))
           max(18px, env(safe-area-inset-left));
-        box-shadow: var(--ha-card-box-shadow, 0 -8px 28px rgb(0 0 0 / 18%));
+        box-shadow: var(--ll-shadow);
       }
 
       header {
@@ -65,17 +65,17 @@ export class LockLearnConcernedCards extends LitElement {
         min-height: 44px;
         min-width: 44px;
         border-radius: 10px;
-        border: 1px solid var(--divider-color);
-        background: var(--card-background-color);
-        color: var(--primary-text-color);
+        border: 1px solid var(--ll-edge);
+        background: var(--ll-surface);
+        color: var(--ll-text);
         padding: 0.55rem 0.8rem;
         cursor: pointer;
       }
 
       button.primary {
-        background: var(--primary-color);
-        color: var(--text-primary-color, white);
-        border-color: var(--primary-color);
+        background: var(--ll-lamp);
+        color: var(--ll-on-lamp);
+        border-color: var(--ll-lamp);
       }
 
       ul {
@@ -87,7 +87,7 @@ export class LockLearnConcernedCards extends LitElement {
       }
 
       li {
-        border: 1px solid var(--divider-color);
+        border: 1px solid var(--ll-line);
         border-radius: 14px;
         padding: 14px;
         display: grid;
@@ -95,7 +95,7 @@ export class LockLearnConcernedCards extends LitElement {
       }
 
       .meta {
-        color: var(--secondary-text-color);
+        color: var(--ll-muted);
         font-size: 0.9rem;
       }
 
@@ -106,7 +106,7 @@ export class LockLearnConcernedCards extends LitElement {
       }
 
       .error {
-        color: var(--error-color);
+        color: var(--ll-ko);
       }
     `,
   ];

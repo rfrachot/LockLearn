@@ -152,31 +152,31 @@ export class LockLearnManagementView extends LitElement {
     .stack { display: grid; gap: 16px; }
     .grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(280px,1fr)); gap: 14px; }
     .card {
-      padding: 18px; border: 1px solid var(--divider-color); border-radius: 12px;
-      background: var(--card-background-color,var(--primary-background-color));
+      padding: 18px; border: 1px solid var(--ll-line); border-radius: 12px;
+      background: var(--ll-surface);
     }
     .card h2, .card h3 { margin-top: 0; }
     .form-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(190px,1fr)); gap: 12px; }
-    label { display: grid; gap: 5px; color: var(--secondary-text-color); font-size: .82rem; }
+    label { display: grid; gap: 5px; color: var(--ll-muted); font-size: .82rem; }
     input, select {
-      width: 100%; padding: 9px; border: 1px solid var(--divider-color); border-radius: 8px;
-      color: var(--primary-text-color); background: var(--card-background-color,var(--primary-background-color));
+      width: 100%; padding: 9px; border: 1px solid var(--ll-edge); border-radius: 8px;
+      color: var(--ll-text); background: var(--ll-surface);
       font: inherit;
     }
     button {
-      min-height: 40px; padding: 8px 12px; border: 1px solid var(--divider-color);
-      border-radius: 8px; color: var(--primary-text-color); background: var(--secondary-background-color);
+      min-height: 40px; padding: 8px 12px; border: 1px solid var(--ll-edge);
+      border-radius: 8px; color: var(--ll-text); background: var(--ll-raised);
       font: inherit; cursor: pointer;
     }
-    button.primary { border-color: var(--primary-color); color: var(--text-primary-color,white); background: var(--primary-color); }
+    button.primary { border-color: var(--ll-lamp); color: var(--ll-on-lamp); background: var(--ll-lamp); }
     button:disabled { cursor: not-allowed; opacity: .55; }
     .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
     .scope-state {
       margin-top: 10px;
-      color: var(--secondary-text-color);
+      color: var(--ll-muted);
       font-size: .86rem;
     }
-    .scope-state.is-error { color: var(--error-color,var(--primary-text-color)); }
+    .scope-state.is-error { color: var(--ll-ko); }
     .scope-actions {
       display: flex;
       flex-wrap: wrap;
@@ -185,15 +185,15 @@ export class LockLearnManagementView extends LitElement {
     }
     .scope-error-summary {
       margin-top: 10px;
-      color: var(--error-color,var(--primary-text-color));
+      color: var(--ll-ko);
     }
     .track-form { display: grid; gap: 14px; }
     .section-panel {
       margin-top: 14px;
-      border: 1px solid var(--divider-color);
+      border: 1px solid var(--ll-line);
       border-radius: 10px;
       overflow: clip;
-      background: var(--secondary-background-color);
+      background: var(--ll-raised);
     }
     .section-panel > summary {
       display: flex;
@@ -203,8 +203,8 @@ export class LockLearnManagementView extends LitElement {
       cursor: pointer;
       list-style: none;
       font-weight: 650;
-      color: var(--primary-text-color);
-      background: var(--card-background-color,var(--primary-background-color));
+      color: var(--ll-text);
+      background: var(--ll-surface);
     }
     .section-panel > summary::-webkit-details-marker { display: none; }
     .section-panel > summary::before {
@@ -229,9 +229,9 @@ export class LockLearnManagementView extends LitElement {
       align-content: start;
       gap: 12px;
       padding: 16px;
-      border: 1px solid var(--divider-color);
+      border: 1px solid var(--ll-line);
       border-radius: 10px;
-      background: var(--card-background-color,var(--primary-background-color));
+      background: var(--ll-surface);
     }
     .target-header { display: grid; gap: 3px; }
     .target-header h3 { margin: 0; }
@@ -240,7 +240,7 @@ export class LockLearnManagementView extends LitElement {
       display: flex;
       align-items: center;
       gap: 8px;
-      color: var(--primary-text-color);
+      color: var(--ll-text);
       font-size: .9rem;
     }
     .check-row input { width: auto; }
@@ -252,19 +252,19 @@ export class LockLearnManagementView extends LitElement {
     .danger-zone {
       margin-top: 18px;
       padding: 14px;
-      border: 1px solid var(--error-color,var(--divider-color));
+      border: 1px solid var(--ll-ko);
       border-radius: 9px;
-      background: var(--secondary-background-color);
+      background: var(--ll-raised);
     }
     .danger-zone button {
-      border-color: var(--error-color,var(--divider-color));
+      border-color: var(--ll-ko);
     }
-    .muted, .meta { color: var(--secondary-text-color); }
+    .muted, .meta { color: var(--ll-muted); }
     .meta { font-size: .82rem; overflow-wrap: anywhere; }
-    .notice, .error, .warning { padding: 12px; border-radius: 9px; background: var(--secondary-background-color); line-height: 1.45; }
-    .error, .warning { color: var(--error-color,var(--primary-text-color)); }
+    .notice, .error, .warning { padding: 12px; border-radius: 9px; background: var(--ll-raised); line-height: 1.45; }
+    .error, .warning { color: var(--ll-ko); }
     dl { display: grid; grid-template-columns: minmax(150px,auto) 1fr; gap: 6px 12px; margin: 0; }
-    dt { color: var(--secondary-text-color); }
+    dt { color: var(--ll-muted); }
     dd { margin: 0; overflow-wrap: anywhere; }
     ul { padding-left: 20px; }
     @media (max-width: 600px) {
@@ -280,8 +280,8 @@ export class LockLearnManagementView extends LitElement {
         padding: 10px max(18px, env(safe-area-inset-right))
           max(10px, env(safe-area-inset-bottom))
           max(18px, env(safe-area-inset-left));
-        background: var(--card-background-color,var(--primary-background-color));
-        border-top: 1px solid var(--divider-color);
+        background: var(--ll-surface);
+        border-top: 1px solid var(--ll-line);
         box-shadow: 0 -4px 14px rgb(0 0 0 / 10%);
       }
     }

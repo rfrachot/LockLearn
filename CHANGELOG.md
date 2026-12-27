@@ -5,6 +5,10 @@ All notable changes will be documented here.
 ## [Unreleased]
 
 ### Added
+- Add the LockLearn design system (ADR-0059): "Veilleuse" colours in light and dark,
+  an Appearance choice in the header (same as device, light or dark), bundled
+  open-licence fonts for titles and Japanese content, and shared components for the
+  coming screens. The panel no longer follows the Home Assistant theme.
 - Add the drawing engine foundation (ADR-0058, spec amendment 0.2): a
   deterministic backend stroke evaluator with a closed defect list and an A to D
   grade, the build-time conversion of KanjiVG paths into stroke models, a

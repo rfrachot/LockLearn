@@ -194,3 +194,11 @@ test("management cards do not overflow a mobile viewport", async ({ page }) => {
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
   expect(overflow).toBeLessThanOrEqual(1);
 });
+
+test("the header never widens the page", async ({ page }) => {
+  for (const width of [390, 760, 1100]) {
+    await page.setViewportSize({ width, height: 844 });
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+    expect(overflow, `${width}px`).toBeLessThanOrEqual(0);
+  }
+});

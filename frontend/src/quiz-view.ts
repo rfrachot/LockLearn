@@ -126,9 +126,9 @@ export class LockLearnQuizView extends LitElement {
     .toolbar {
       justify-content: space-between;
       padding: 16px;
-      border: 1px solid var(--divider-color);
+      border: 1px solid var(--ll-line);
       border-radius: 12px;
-      background: var(--card-background-color, var(--primary-background-color));
+      background: var(--ll-surface);
     }
 
     .toolbar-fields {
@@ -141,7 +141,7 @@ export class LockLearnQuizView extends LitElement {
     label {
       display: grid;
       gap: 6px;
-      color: var(--secondary-text-color);
+      color: var(--ll-muted);
       font-size: 0.82rem;
     }
 
@@ -150,10 +150,10 @@ export class LockLearnQuizView extends LitElement {
       box-sizing: border-box;
       min-width: 0;
       max-width: 100%;
-      border: 1px solid var(--divider-color);
+      border: 1px solid var(--ll-edge);
       border-radius: 8px;
-      color: var(--primary-text-color);
-      background: var(--card-background-color, var(--primary-background-color));
+      color: var(--ll-text);
+      background: var(--ll-surface);
       font: inherit;
     }
 
@@ -172,18 +172,18 @@ export class LockLearnQuizView extends LitElement {
       max-width: 100%;
       min-height: 42px;
       padding: 9px 14px;
-      border: 1px solid var(--divider-color);
+      border: 1px solid var(--ll-edge);
       border-radius: 9px;
-      color: var(--primary-text-color);
-      background: var(--secondary-background-color);
+      color: var(--ll-text);
+      background: var(--ll-raised);
       font: inherit;
       cursor: pointer;
     }
 
     button.primary {
-      border-color: var(--primary-color);
-      color: var(--text-primary-color, white);
-      background: var(--primary-color);
+      border-color: var(--ll-lamp);
+      color: var(--ll-on-lamp);
+      background: var(--ll-lamp);
     }
 
     button:disabled {
@@ -196,20 +196,20 @@ export class LockLearnQuizView extends LitElement {
       gap: 18px;
       padding: clamp(18px, 4vw, 32px);
       border-radius: 14px;
-      background: var(--card-background-color, var(--primary-background-color));
-      box-shadow: var(--ha-card-box-shadow, none);
+      background: var(--ll-surface);
+      box-shadow: none;
     }
 
     .progress {
       display: flex;
       justify-content: space-between;
       gap: 12px;
-      color: var(--secondary-text-color);
+      color: var(--ll-muted);
       font-size: 0.85rem;
     }
 
     .format-label {
-      color: var(--secondary-text-color);
+      color: var(--ll-muted);
       font-size: 0.85rem;
       font-weight: 650;
       text-transform: uppercase;
@@ -233,12 +233,12 @@ export class LockLearnQuizView extends LitElement {
     .error {
       padding: 12px;
       border-radius: 9px;
-      background: var(--secondary-background-color);
+      background: var(--ll-raised);
       line-height: 1.5;
     }
 
     .error {
-      color: var(--error-color, var(--primary-text-color));
+      color: var(--ll-ko);
     }
 
     .options {
@@ -295,7 +295,7 @@ export class LockLearnQuizView extends LitElement {
     }
 
     dt {
-      color: var(--secondary-text-color);
+      color: var(--ll-muted);
     }
 
     dd {

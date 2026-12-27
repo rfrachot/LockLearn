@@ -61,19 +61,21 @@ up: read `AGENTS.md`, `PROJECT.md`, this file and the files it names.
 **Files:** `frontend/src/`, `frontend/e2e/`, `LICENSING.md`.
 
 ### Deliverables
-- [ ] Design tokens (colour, type, spacing, radius, motion) as CSS custom
+- [x] Design tokens (colour, type, spacing, radius, motion) as CSS custom
       properties, independent of Home Assistant theme variables.
-- [ ] Structure and look taken from mock-up C "Veilleuse", light and dark.
+- [x] Look taken from mock-up C "Veilleuse", light and dark; the screen
+      structure follows in UX-R.2 to UX-R.6.
       Colours, fonts and shapes stay in tokens so that themes A and B can be
       added later; they are not built or tested now.
-- [ ] Bundled open-licence fonts with recorded licences; Japanese text strategy
+- [x] Bundled open-licence fonts with recorded licences; Japanese text strategy
       (subset or system fallback) that respects the agreed bundle budget.
-- [ ] Shared Lit components: button, card, chip, progress, sheet, navigation.
-- [ ] Screenshot-based visual regression in Playwright for light and dark.
+- [x] Shared Lit components: button, card, chip, progress, sheet, navigation.
+- [x] Screenshot-based visual regression in Playwright for light and dark, with
+      Windows and Linux references (`TESTING.md`).
 
 ### Exit criteria
-- [ ] WCAG AA contrast in light and dark; visible focus; `prefers-reduced-motion`.
-- [ ] No runtime CDN request; `npm run check:bundle` passes with the new budget.
+- [x] WCAG AA contrast in light and dark; visible focus; `prefers-reduced-motion`.
+- [x] No runtime CDN request; `npm run check:bundle` passes with the new budget.
 
 ## UX-R.2 — App shell and navigation
 
@@ -118,6 +120,8 @@ up: read `AGENTS.md`, `PROJECT.md`, this file and the files it names.
 ### Deliverables
 - [ ] Session screens rebuilt on the design system; readiness explanations kept
       but progressive (short by default, detail on demand).
+- [ ] Quiz and exam prompts and options carry the `lang` of their content; today
+      they are plain text and miss the learned-language font.
 - [ ] Typed-reading questions surfaced; simple targeted-review filters.
 
 ### Exit criteria

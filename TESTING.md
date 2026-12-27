@@ -91,3 +91,15 @@ sequential migration to the current state schema.
 
 `python scripts/generate_docs_contracts.py --check` must pass so database/API
 reference docs cannot silently drift from runtime source.
+
+## Visual references
+
+`frontend/e2e/tests/design-system.spec.ts` compares the component gallery with
+reference screenshots, light and dark. References are stored per operating system
+(`-win32`, `-linux`) next to the test. CI runs on Linux.
+
+- After an intended change: `npx playwright test design-system --update-snapshots`,
+  then look at the images before committing them.
+- Linux references without a Linux machine: the failed CI job uploads
+  `locklearn-e2e-results`. Check `gallery-*-actual.png`, rename them to
+  `gallery-*-linux.png` and commit them.

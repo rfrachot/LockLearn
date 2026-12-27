@@ -12,7 +12,10 @@ Earlier mission logs are in the Git history of this file (up to `2a105509`).
   requests #24 to #34). CI is green 8/8 on `main` (`1dfb044e`).
 - Only `main` exists on GitHub. Six old local branches predate the history
   rewrite and must stay local.
-- No pull request is open and no feature mission is in progress.
+- UX-R.1 (design system) is in pull request #36, merged once its CI is green. It
+  has not been tried on a real Home Assistant.
+- The maintainer authorized on 2026-12-27, for every UX-R package: push, open the
+  pull request, and merge it when CI is entirely green.
 - The private HA test instance has run the beta.4 code since 2026-10-11, through
   a manual copy. Its state database is on schema v6. Details and rollback
   constraints: `docs/qualification/1.0.0-beta.4-preflight.md`.
@@ -56,6 +59,12 @@ Earlier mission logs are in the Git history of this file (up to `2a105509`).
 - The private HA test instance must run Home Assistant 2026.6 or newer before
   code from `main` is copied to it (ADR-0063); its version was not rechecked
   after the floor was raised.
+
+- Since 2026-12-27 the maintainer also works from a personal Windows PC. It has
+  Python 3.14 and a portable Node 24.20.0 in
+  `%LOCALAPPDATA%\Programs\node-v24.20.0` (not on `PATH`), and `gh`, but no
+  `.venv` or Docker. WSL cannot start until virtualization is enabled in the
+  firmware. Home Assistant tests need Linux: they run in CI meanwhile.
 
 ## Pending
 
@@ -110,8 +119,8 @@ The next session starts without the earlier conversations: this file,
 `AGENTS.md`, `PROJECT.md` and `docs/plan/UX-R.md` are the starting point. The
 maintainer's scope decisions are recorded in `docs/ux/redesign/README.md`.
 
-1. Start UX-R.1 (design system foundation), then the following packages in
-   order, one merged change each. UX-R.13 (content) may run in parallel.
+1. If #36 is merged, start UX-R.2 (app shell, built on `ll-nav`), then the
+   following packages in order, one merged change each. UX-R.13 (content) may run in parallel.
 
 Waiting on the maintainer: the dataset signing key, now two secrets created
 with `datasets/tools/generate_signing_key.py` (`DATA_UPDATES.md`, "Signing

@@ -52,8 +52,24 @@ is required.
 
 ## Responsive design and themes
 
-Views use Home Assistant CSS custom properties and responsive layouts. CJK content
-uses a broad local system/CJK font stack rather than bundled remote fonts.
+LockLearn has its own design system (ADR-0059). Home Assistant theme variables are
+not read; a unit test enforces it.
+
+- `theme.ts`: every `--ll-*` token, light and dark. The panel host declares them
+  and they inherit into every shadow root. Contrast is unit-tested from the same
+  values. Use `edge` for control borders (3:1) and `line` for separators.
+- `color-scheme.ts`: follows the device by default; the header lets the user force
+  light or dark. The choice stays in this browser's storage.
+- `fonts.ts`: titles use Figtree. Learned-language content uses a registry keyed by
+  `lang`, with system fonts for characters outside the bundled slices. Slices load
+  only when needed.
+- `design-system.ts`: `ll-button`, `ll-card`, `ll-chip`, `ll-progress`, `ll-sheet`,
+  `ll-nav`. They join the panel bundle when the first screen imports them. In a
+  form, keep a native submit button.
+- Gallery of all components: `npm run dev`, then `/e2e/design.html`.
+
+Rebuild the font slices with `scripts/build_fonts.py` when published content teaches
+new characters; `fonts.test.ts` fails if one is missing.
 
 ## Accessibility
 
