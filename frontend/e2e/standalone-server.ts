@@ -8,6 +8,7 @@ const TYPES: Record<string, string> = {
   css: "text/css",
   png: "image/png",
   woff2: "font/woff2",
+  webp: "image/webp",
 };
 
 /**
@@ -41,7 +42,7 @@ async function handle(
 
   if (url.pathname.startsWith("/locklearn_static/")) {
     const name = url.pathname.slice("/locklearn_static/".length);
-    if (!/^(fonts\/)?[\w.-]+$/.test(name)) return send(404, "text/plain", "");
+    if (!/^((fonts|pictograms)\/)?[\w.-]+$/.test(name)) return send(404, "text/plain", "");
     const type = TYPES[name.split(".").pop() ?? ""] ?? "application/octet-stream";
     return send(200, type, await readFile(new URL(name, FRONTEND)));
   }

@@ -26,6 +26,9 @@ Earlier mission logs are in the Git history of this file (up to `2a105509`).
 - UX-R.9 (standalone app, #43) is merged: the maintainer reported every device trial
   as good on 2026-12-27. The test instance runs `bb1999d` (#47,
   corrections from the first trial of drawing and games).
+- Merged after that instance was installed: replay of missed cards and celebrations
+  (#48), emoji pictures and the Pictures game (ADR-0065, #49). The bundled pictograms
+  (ADR-0066) follow them. Next for pictures: the user's own images on their cards.
 - A development signing key, `locklearn-dev-2026-12`, was generated on 2026-12-27 at
   the maintainer's request, on their Windows PC, outside the repository. It is valid
   until 2027-06-27, serves local dataset builds only, and is not registered anywhere.

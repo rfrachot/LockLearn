@@ -5,28 +5,36 @@ import { defineConfig, type Plugin } from "vite";
 
 import { standaloneServer } from "./e2e/standalone-server";
 
-// The bundle finds its fonts next to itself. In development the module lives in
-// `src/`, so the dev server answers `/src/fonts/` from the shipped files.
-const devFonts: Plugin = {
-  name: "locklearn-dev-fonts",
+// The bundle finds its fonts and pictograms next to itself. In development the module
+// lives in `src/`, so the dev server answers these addresses from the shipped files.
+const devAssets: Plugin = {
+  name: "locklearn-dev-assets",
   configureServer(server) {
-    server.middlewares.use("/src/fonts/", (request, response, next) => {
-      const name = basename((request.url ?? "").split("?")[0]);
-      if (!name.endsWith(".woff2")) return next();
-      const file = new URL(`../custom_components/locklearn/frontend/fonts/${name}`, import.meta.url);
-      readFile(file).then(
-        (body) => {
-          response.setHeader("Content-Type", "font/woff2");
-          response.end(body);
-        },
-        () => next(),
-      );
-    });
+    for (const [folder, extension, type] of [
+      ["fonts", ".woff2", "font/woff2"],
+      ["pictograms", ".webp", "image/webp"],
+    ]) {
+      server.middlewares.use(`/src/${folder}/`, (request, response, next) => {
+        const name = basename((request.url ?? "").split("?")[0]);
+        if (!name.endsWith(extension)) return next();
+        const file = new URL(
+          `../custom_components/locklearn/frontend/${folder}/${name}`,
+          import.meta.url,
+        );
+        readFile(file).then(
+          (body) => {
+            response.setHeader("Content-Type", type);
+            response.end(body);
+          },
+          () => next(),
+        );
+      });
+    }
   },
 };
 
 export default defineConfig({
-  plugins: [devFonts, standaloneServer],
+  plugins: [devAssets, standaloneServer],
   server: {
     // Development only: the drawing playground calls the local evaluator.
     // `npm run playground` starts both.

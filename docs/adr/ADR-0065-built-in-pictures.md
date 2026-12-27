@@ -4,7 +4,8 @@
 
 Accepted on 2026-12-27 at the maintainer's request ("add pictures to the kanji"),
 written with AI assistance. The choice of emoji for the first version is an
-implementation decision and may be revised by the maintainer.
+implementation decision and may be revised by the maintainer. Extended by ADR-0066 the
+same day: words that emoji cannot show have a bundled pictogram.
 
 ## Context
 

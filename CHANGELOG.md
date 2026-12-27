@@ -11,9 +11,10 @@ All notable changes will be documented here.
   with a best time, and a calm pace without a clock, and every mistake is explained.
   Games never change reviews; the records stay on the device. The cards missed in a
   game can be gone over at once, and reviewed for real when they are due.
-- Add pictures to about 260 Japanese words: when a card is introduced, with the answer
+- Add pictures to about 580 Japanese words: emoji for objects, and pictograms from
+  Mulberry Symbols (CC BY-SA 4.0) for verbs, adjectives, positions and more. They show when a card is introduced, with the answer
   in Learn and Quiz, and in the writing practice. The new Pictures game asks for a word
-  with its picture (ADR-0065).
+  with its picture (ADR-0065, ADR-0066).
 - Add celebrations: a card taken in Karuta flies away, right answers in a row are
   counted in games and quizzes, and records, faultless quizzes and duel victories
   bring confetti. Nothing moves when the device asks for reduced motion.

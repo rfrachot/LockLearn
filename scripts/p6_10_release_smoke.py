@@ -49,6 +49,7 @@ REQUIRED_RUNTIME_FILES = (
     "frontend/icon-512.png",
     "frontend/fonts/Figtree-OFL.txt",
     "frontend/fonts/KleeOne-OFL.txt",
+    "frontend/pictograms/README.md",
     "translations/en.json",
     "translations/fr.json",
     "datasets/resources/bundled_datasets.json",

@@ -20,7 +20,7 @@ import { interfaceLanguage, translate, type UiLanguage } from "./i18n";
 import { ICONS } from "./icons";
 import { scriptOf, shuffled } from "./practice-model";
 import type { HomeAssistantLike } from "./protocol";
-import { contentText, fillText, renderSparks, sessionStyles, type Translate } from "./session-ui";
+import { contentText, fillText, pictureContent, renderSparks, sessionStyles, type Translate } from "./session-ui";
 
 export interface GameOverDetail {
   score: number;
@@ -502,7 +502,7 @@ export class LockLearnGameBoard extends LitElement {
   private renderCall(asked: GameItem) {
     const script = scriptOf(asked.sign.text);
     return html`<div class="call" aria-live="polite">
-      ${keyed(this.question, html`<strong class=${this.game === "pictures" ? "image" : ""}>${contentText(asked.clue.text, asked.clue.language)}</strong>`)}
+      ${keyed(this.question, html`<strong class=${this.game === "pictures" ? "image" : ""}>${this.game === "pictures" ? pictureContent(asked.clue.text) : contentText(asked.clue.text, asked.clue.language)}</strong>`)}
       ${this.game === "pictures" || script === null || script === "Hani"
         ? nothing
         : html`<ll-chip>${this.t(`draw.script.${script}`)}</ll-chip>`}

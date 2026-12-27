@@ -228,12 +228,18 @@ export class LockLearnDatasetView extends LitElement {
   private renderBundled(source: BundledSourceRecord) {
     const homepage = safeExternalUrl(source.url);
     const license = safeExternalUrl(source.license_url);
+    const pictures = source.picture_count !== undefined;
     return html`<article class="card">
-      <h2>${this.t("datasets.strokes")}</h2>
+      <h2>${this.t(pictures ? "datasets.pictures" : "datasets.strokes")}</h2>
       <p>${source.attribution}</p>
       <p class="muted">
-        ${this.t("datasets.strokesBody")
-          .replace("{n}", new Intl.NumberFormat(this.locale()).format(source.character_count))
+        ${this.t(pictures ? "datasets.picturesBody" : "datasets.strokesBody")
+          .replace(
+            "{n}",
+            new Intl.NumberFormat(this.locale()).format(
+              source.picture_count ?? source.character_count ?? 0,
+            ),
+          )
           .replace("{release}", source.release)}
       </p>
       <p>

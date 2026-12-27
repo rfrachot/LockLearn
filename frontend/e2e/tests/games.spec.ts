@@ -15,6 +15,7 @@ const SIGNS: Record<string, string> = {
   がっこう: "学校",
   やま: "山",
   つき: "月",
+  たべる: "食べる",
 };
 
 /** The sign that answers the reading on screen. */
@@ -75,6 +76,7 @@ test("Fast fingers accepts romaji and shows an unknown reading", async ({ page }
   const romaji: Record<string, string> = {
     日本: "nihon",
     学校: "gakkou",
+    食べる: "taberu",
     山: "yama",
     月: "tsuki",
   };
@@ -89,14 +91,22 @@ test("Fast fingers accepts romaji and shows an unknown reading", async ({ page }
 
 test("Pictures asks for a word with an image, and recaps its reading", async ({ page }) => {
   const words: Record<string, string> = { "⛰️": "山", "🌙": "月", "🏫": "学校", "🗾": "日本" };
-  const readings: Record<string, string> = { 山: "やま", 月: "つき", 学校: "がっこう", 日本: "にほん" };
+  const readings: Record<string, string> = { 山: "やま", 月: "つき", 学校: "がっこう", 日本: "にほん", 食べる: "たべる" };
   await play(page).getByText("Calm, no clock").click();
   await play(page).getByRole("button", { name: "Play Pictures" }).click();
-  const word = async () => words[(await board(page).locator(".call strong").innerText()).trim()];
+  const pictogram = board(page).locator(".call strong img");
+  const word = async () => {
+    if ((await pictogram.count()) === 0) {
+      return words[(await board(page).locator(".call strong").innerText()).trim()];
+    }
+    await expect(pictogram).toHaveAttribute("src", /\/pictograms\/eat-to\.webp\?v=/);
+    await expect.poll(() => pictogram.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBe(256);
+    return "食べる";
+  };
   const cards = board(page).locator(".sign:not(.away)");
-  await expect(cards).toHaveCount(4);
+  await expect(cards).toHaveCount(5);
   await cards.getByText(await word(), { exact: true }).click();
-  await expect(cards).toHaveCount(3);
+  await expect(cards).toHaveCount(4);
   await nextQuestion(page);
   const missed = await word();
   await cards.filter({ hasNotText: missed }).first().click();
