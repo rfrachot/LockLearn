@@ -20,8 +20,8 @@ Earlier mission logs are in the Git history of this file (up to `2a105509`).
   `docs/plan/UX-R.md`, "Field feedback"). Still to
   check there: the menu button opens the sidebar, reminders arrive after the
   questionnaire.
-- UX-R.7/8 (writing practice, ADR-0064) is pull request #45. UX-R.11 (games) is on
-  `feat/ux-r11-games`, stacked on it. What remains of both is listed in
+- UX-R.7/8 (writing practice, ADR-0064, #45) and UX-R.11 (first games, #46) are
+  merged. What remains of both is listed in
   `docs/plan/UX-R.md`: writing cards that count, practice events, review of the
   missed cards, long-session notice and child time limit. Drawing still needs a
   trial with a finger and a stylus.
