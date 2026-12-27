@@ -24,4 +24,4 @@ def test_every_listed_symbol_ships_as_an_image_and_nothing_else() -> None:
 def test_the_licence_travels_with_the_images() -> None:
     notice = (FOLDER / "README.md").read_text(encoding="utf-8")
     assert "Steve Lee" in notice
-    assert PICTOGRAM_SOURCE["license_url"] in notice
+    assert str(PICTOGRAM_SOURCE["license_url"]) in notice
