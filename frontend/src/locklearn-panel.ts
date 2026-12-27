@@ -320,6 +320,18 @@ export class LockLearnPanel extends LitElement {
       box-sizing: border-box;
     }
 
+    /* A new screen is a new element: it fades in by itself. */
+    main > * {
+      animation: screen var(--ll-motion-enter) var(--ll-ease) backwards;
+    }
+
+    @keyframes screen {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+    }
+
     .state-card,
     .page {
       padding: 24px;

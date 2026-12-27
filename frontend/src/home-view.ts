@@ -7,6 +7,7 @@ import { alsoNew, homeAction, type HomeAction, type TrackReadiness } from "./hom
 import { languageFallback, translate, type TranslationKey, type UiLanguage } from "./i18n";
 import { preferredQuizFormat, wordingKey } from "./orientation-model";
 import {
+  endSession,
   getSession,
   getSessionAvailability,
   startLearnSession,
@@ -65,6 +66,15 @@ export class LockLearnHomeView extends LitElement {
       }
       h3 {
         font: 700 var(--ll-text-body) / 1.4 var(--ll-font-ui);
+      }
+      /* The profile menu already shows the name; a page still needs its title. */
+      .for-screen-readers {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
       }
       .now {
         display: grid;
@@ -232,11 +242,28 @@ export class LockLearnHomeView extends LitElement {
     );
   }
 
+  /** Ends an unfinished session, so that Home can offer something else. */
+  private async stop(sessionId: string): Promise<void> {
+    if (this.busy || this.hass === undefined) return;
+    this.busy = true;
+    this.errorMessage = "";
+    try {
+      await endSession(this.hass, sessionId);
+      this.dispatchEvent(
+        new CustomEvent("locklearn-session-left", { bubbles: true, composed: true }),
+      );
+    } catch (error) {
+      this.errorMessage = error instanceof Error ? error.message : String(error);
+    } finally {
+      this.busy = false;
+    }
+  }
+
   protected render() {
     const dashboard = this.dashboard;
     if (dashboard === undefined) return nothing;
     return html`<section class="stack ${this.isChild() ? "child" : ""}">
-      <h1>${dashboard.profile.name}</h1>
+      <h1 class="for-screen-readers">${dashboard.profile.name}</h1>
       ${dashboard.tracks.length === 0 ? this.renderNoTrack() : this.renderNow(dashboard)}
       ${this.errorMessage
         ? html`<p class="error" role="alert">${this.errorMessage}</p>`
@@ -294,16 +321,21 @@ export class LockLearnHomeView extends LitElement {
           <h2>${this.t(title, action.kind === "resume" ? {} : { n: action.count })}</h2>
           <p class="muted">
             ${action.kind === "resume"
-              ? this.t("home.resumeBody", {
-                  track: action.track.name,
-                  answered: action.answered,
-                  total: action.total,
-                })
+              ? `${this.t(action.mode === "quiz" ? "quiz.title" : "learn.title")} · ${action.track.name}`
               : action.track.name}
           </p>
           <ll-button variant="primary" ?disabled=${this.busy} @click=${() => this.run(action)}>
             ${this.t(`home.${action.kind}Action`)}
           </ll-button>
+          ${action.kind === "resume"
+            ? html`<ll-button
+                variant="quiet"
+                ?disabled=${this.busy}
+                @click=${() => void this.stop(action.sessionId)}
+              >
+                ${this.t("home.stop")}
+              </ll-button>`
+            : nothing}
         </div>
       </ll-card>
       ${extra === null

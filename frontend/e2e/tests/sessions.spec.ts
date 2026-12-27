@@ -47,6 +47,26 @@ const TYPED_READING = `
   });
 `;
 
+/** An unfinished quiz on the first Track, until it is ended. */
+const UNFINISHED = `
+  if (message.type === "locklearn/session/complete") window.__ENDED__ = true;
+  if (message.type === "locklearn/dashboard/get" && !window.__ENDED__) {
+    result.tracks[0].last_session = {
+      session_id: "quiz-old", session_type: "quiz", status: "active",
+      question_count: 5, answered_count: 2,
+      started_at_utc: "2026-09-01T08:00:00+00:00",
+      last_activity_at_utc: "2026-09-01T08:00:00+00:00", completed_at_utc: null,
+    };
+  }
+`;
+
+/** Loads the dashboard again with the edited answers. */
+async function reloadHome(page: Page): Promise<void> {
+  await page
+    .locator("locklearn-home-view")
+    .dispatchEvent("locklearn-session-left", { bubbles: true, composed: true });
+}
+
 test.beforeEach(async ({ page }) => {
   await page.goto("/e2e/");
   await expect(page.getByRole("heading", { name: "E2E Profile" })).toBeVisible();
@@ -86,6 +106,54 @@ test("a targeted review sends its filter, and empty filters cannot be chosen", a
   expect(await sent(page, "locklearn/session/start")).toMatchObject([
     { settings: { review_focus: "to_work_on", quiz_format: "mixed" } },
   ]);
+});
+
+test("an unfinished quiz can be ended, and another Track does not offer it", async ({ page }) => {
+  await intercept(page, UNFINISHED);
+  await reloadHome(page);
+  await expect(page.getByRole("button", { name: "End this session" })).toBeVisible();
+  await main(page).getByRole("button", { name: "Review" }).click();
+  await expect(quiz(page).getByRole("button", { name: "Resume quiz" })).toBeVisible();
+  await expect(quiz(page).getByRole("button", { name: "Start quiz" })).toHaveCount(0);
+
+  await quiz(page).getByRole("combobox").selectOption({ index: 1 });
+  await expect(quiz(page).getByRole("button", { name: "Resume quiz" })).toHaveCount(0);
+  await expect(quiz(page).getByRole("button", { name: "Start quiz" })).toBeVisible();
+
+  await quiz(page).getByRole("combobox").selectOption({ index: 0 });
+  await quiz(page).getByRole("button", { name: "End this quiz" }).click();
+  await expect(quiz(page).getByRole("button", { name: "Resume quiz" })).toHaveCount(0);
+  await expect(quiz(page).getByRole("button", { name: "Start quiz" })).toBeVisible();
+  expect(await sent(page, "locklearn/session/complete")).toHaveLength(1);
+});
+
+test("Home can end an unfinished session", async ({ page }) => {
+  await intercept(page, UNFINISHED);
+  await reloadHome(page);
+  await page.getByRole("button", { name: "End this session" }).click();
+  await expect(page.getByRole("button", { name: "End this session" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Start the review" })).toBeVisible();
+});
+
+test("without a card to review there is no button that does nothing", async ({ page }) => {
+  await intercept(
+    page,
+    `if (message.type === "locklearn/session/availability") result.available_now = 0;`,
+  );
+  await main(page).getByRole("button", { name: "Review" }).click();
+  await expect(quiz(page).getByText("No quiz due right now")).toBeVisible();
+  await expect(quiz(page).getByRole("button", { name: "Start quiz" })).toHaveCount(0);
+  await expect(quiz(page).getByRole("radio")).toHaveCount(0);
+});
+
+test("the last answer fills the progress bar", async ({ page }) => {
+  await main(page).getByRole("button", { name: "Review" }).click();
+  await quiz(page).getByRole("button", { name: "Start quiz" }).click();
+  const bar = quiz(page).getByRole("progressbar", { name: "Quiz progress" });
+  await expect(bar).toHaveAttribute("aria-valuenow", "0");
+  await quiz(page).getByRole("button", { name: /Japan/ }).click();
+  await expect(quiz(page).getByRole("heading", { name: "Correct" })).toBeVisible();
+  expect(await bar.getAttribute("aria-valuenow")).toBe(await bar.getAttribute("aria-valuemax"));
 });
 
 test("a typed reading names its script and Enter checks it", async ({ page }) => {

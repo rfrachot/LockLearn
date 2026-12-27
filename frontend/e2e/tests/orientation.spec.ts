@@ -21,7 +21,7 @@ test("the questionnaire explains its settings before applying them", async ({ pa
   await expect(page.getByRole("heading", { name: "What this changes" })).toBeVisible();
   await expect(view(page).getByText("3 new cards a day")).toBeVisible();
   await expect(view(page).getByText("(before: 8 new cards a day)")).toBeVisible();
-  await expect(view(page).getByText("Not used yet: this feature is coming")).toBeVisible();
+  await expect(view(page).getByRole("heading", { name: "Coming later" })).toBeVisible();
   await view(page).getByLabel("Replace with: sessions of 10 cards").check();
   expect(
     await page.evaluate(() => "__LOCKLEARN_E2E_ORIENTATION__" in window),

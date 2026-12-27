@@ -254,6 +254,26 @@ Study and recommendation: `docs/ux/redesign/06-moteur-de-dessin.md`.
 - [ ] Works on a phone, a tablet and a desktop; never promotes an SRS box when
       the model was visible.
 
+## Field feedback on UX-R.2 to UX-R.6 (2026-12-27)
+
+First trial on a real Home Assistant by the maintainer. Decisions:
+
+- a session prepared without any card is never offered again and does not hide the
+  last real one (`async_latest_session_summary` ignores `question_count = 0`);
+- an unfinished session can be ended. It uses the existing
+  `locklearn/session/complete`, so the answers given are kept; exams keep their own
+  "finish and see score";
+- progress counts cards (`sessionProgress`): Learn adds questions for a card asked
+  again, which moved the total. Cards begun but not finished are half lit;
+- no start button without a ready card: the ready alternative becomes the main one;
+- from 700 px, `ll-sheet` is a centred window; phones keep the bottom sheet;
+- animations only use the motion tokens of `theme.ts`, which are 0 under
+  `prefers-reduced-motion`;
+- the Profile name on Home stays as a page title for screen readers only.
+
+The maintainer expected games and drawing in this trial: they are UX-R.11 and
+UX-R.7/8, not built yet.
+
 ## UX-R.9 — Standalone app entry point (spike, then build)
 
 ### Deliverables

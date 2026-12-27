@@ -125,6 +125,8 @@ export const themeStyles = css`
     --ll-radius-lit: 28px;
     --ll-radius-pill: 99px;
     --ll-motion-fast: 180ms;
+    --ll-motion-enter: 280ms;
+    --ll-motion-reward: 700ms;
     --ll-press-scale: 0.98;
     --ll-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
     --ll-focus-width: 3px;
@@ -143,6 +145,8 @@ export const themeStyles = css`
   @media (prefers-reduced-motion: reduce) {
     :host {
       --ll-motion-fast: 0ms;
+      --ll-motion-enter: 0ms;
+      --ll-motion-reward: 0ms;
       --ll-press-scale: 1;
     }
   }

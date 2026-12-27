@@ -15,8 +15,14 @@ Earlier mission logs are in the Git history of this file (up to `2a105509`).
 - UX-R.1 (design system, #36), UX-R.2 (app shell, #37) and UX-R.2b (learning
   orientation, #38) and UX-R.3 (home, #39) are merged. UX-R.4 (Learn, Quiz and
   Exam, #40) is merged. UX-R.5 (Progress, #41) is merged. UX-R.6
-  (management) is on `feat/ux-r6-management`, merged once its CI is green. None has been tried on a real Home Assistant; check there that the
-  menu button opens the sidebar and that reminders arrive after the questionnaire.
+  (management, #42) is merged. The maintainer tried them on a real Home Assistant on
+  2026-12-27; the corrections are on `fix/ux-field-feedback` (decisions in
+  `docs/plan/UX-R.md`, "Field feedback"), merged once its CI is green. Still to
+  check there: the menu button opens the sidebar, reminders arrive after the
+  questionnaire.
+- UX-R.9 (standalone app) is the draft pull request #43. Do not merge it on green CI
+  alone: ADR-0060 asks for device trials and the maintainer's decision on token
+  storage. Merge `main` into it after the corrections.
 - The maintainer accepted on 2026-12-27 the longer questionnaire (six to eight
   questions) as a first version. Values marked † in ADR-0062 were chosen during
   implementation and may still be adjusted.

@@ -1061,7 +1061,11 @@ class SQLiteStorage:
         profile_id: str,
         track_id: str,
     ) -> dict[str, Any] | None:
-        """Return the most recently active session summary for one Track."""
+        """Return the most recently active session summary for one Track.
+
+        A session prepared without any card has nothing to resume: it must not hide
+        the last real one.
+        """
 
         def read(connection: sqlite3.Connection) -> dict[str, Any] | None:
             row = connection.execute(
@@ -1075,7 +1079,7 @@ class SQLiteStorage:
                                 AND item.status = 'answered'
                           ) AS answered_count
                    FROM sessions AS s
-                   WHERE s.profile_id = ? AND s.track_id = ?
+                   WHERE s.profile_id = ? AND s.track_id = ? AND s.question_count > 0
                    ORDER BY COALESCE(
                                 s.completed_at_utc,
                                 s.last_activity_at_utc,
