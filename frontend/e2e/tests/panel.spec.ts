@@ -38,7 +38,7 @@ test("core shell routes through Home, Learn, Quiz, Stats and Profiles", async ({
   await expect(page.getByText("Correct", { exact: true })).toBeVisible();
 
   await openMain(page, "Progress");
-  await expect(page.getByRole("heading", { name: "Stats & difficulties" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Progress", exact: true })).toBeVisible();
   await expect(page.getByText("80%")).toBeVisible();
 
   await openManagement(page, "Profiles");

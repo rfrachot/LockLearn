@@ -16,6 +16,7 @@ _VERIFIED_MODES = frozenset(
 )
 _TRUSTED_QUALITIES = frozenset({"verified", "weak", "medium", "strong"})
 _SELF_KNOWN_RESULTS = frozenset({"correct", "known", "knew", "easy", "hard"})
+_FORECAST_DAYS = 7
 
 
 class StatsServiceError(ValueError):
@@ -184,6 +185,13 @@ class StatsService:
             if self._candidate_due(candidate, now=now, due_before=due_deadline):
                 due_today += 1
 
+        due_forecast = self._due_forecast(
+            candidates,
+            now=now,
+            today=local_now.date(),
+            zone=ZoneInfo(timezone_name),
+        )
+
         recent_correct = sum(str(event["result"]) == "correct" for event in recent_verified)
         latest_verified = verified[-1] if verified else None
         mastery_values = [
@@ -230,6 +238,7 @@ class StatsService:
             "generated_at_utc": now.isoformat(),
             "local_date": local_now.date().isoformat(),
             "due_today": due_today,
+            "due_forecast": due_forecast,
             "states": state_counts,
             "latest_verified_retention": (
                 None
@@ -588,6 +597,32 @@ class StatsService:
         if not isinstance(due, str) or not due:
             return False
         return StatsService._parse_time(due) < due_before
+
+    @classmethod
+    def _due_forecast(
+        cls,
+        candidates: Sequence[dict[str, Any]],
+        *,
+        now: datetime,
+        today: date,
+        zone: ZoneInfo,
+    ) -> list[dict[str, Any]]:
+        """Count the reviews already scheduled for each of the next local days.
+
+        Today includes overdue cards. New cards and the reviews that future
+        answers will create are unknown, so they are not guessed.
+        """
+        forecast: list[dict[str, Any]] = []
+        counted = 0
+        for offset in range(_FORECAST_DAYS):
+            day = today + timedelta(days=offset)
+            end = datetime.combine(day + timedelta(days=1), time.min, tzinfo=zone).astimezone(UTC)
+            due = sum(
+                cls._candidate_due(candidate, now=now, due_before=end) for candidate in candidates
+            )
+            forecast.append({"local_date": day.isoformat(), "cards": due - counted})
+            counted = due
+        return forecast
 
     @staticmethod
     def _candidate_due(

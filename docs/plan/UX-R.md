@@ -154,11 +154,25 @@ up: read `AGENTS.md`, `PROJECT.md`, this file and the files it names.
 ## UX-R.5 — Progress
 
 ### Deliverables
-- [ ] Stats presented with hierarchy and charts; exposure stays visibly separate
-      from verified retrieval; mastery stays a secondary indicator.
+- [x] Stats presented with hierarchy and charts; exposure stays visibly separate
+      from verified retrieval; mastery stays a secondary indicator. The order is:
+      due today with the reviews already scheduled over seven days, verified
+      accuracy, card states, last 14 days, difficult cards, confusions. Mastery and
+      calibration are folded under "More figures".
+- [x] Difficult cards and confusions show the words, in their language, instead of
+      internal identifiers.
+- [x] The figures load when the screen opens, no longer at every Home Assistant
+      state change, and nothing of a Profile stays on screen for the next one.
 
 ### Exit criteria
-- [ ] Empty, small and large data sets render correctly.
+- [x] Empty, small and large data sets render correctly
+      (`frontend/e2e/tests/progress.spec.ts`).
+
+### Choices
+- The seven-day forecast counts only cards that already have a date. New cards and
+  the effect of future answers are not guessed.
+- "Review the difficult cards" starts one session for a whole Track. The mock-up has
+  a button for each card, but no session exists for a single card.
 
 ## UX-R.6 — Management screens
 

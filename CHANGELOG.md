@@ -20,6 +20,10 @@ All notable changes will be documented here.
   demand, and no menu on phones during a session. After an answer, the right choice
   and your own are shown together. Quiz and exam texts use the font and
   pronunciation of their language, and typed questions name the expected script.
+- Rebuild Progress: cards due today and the reviews planned over seven days,
+  verified accuracy apart from answers only seen, the state of all cards, the last
+  14 days, then difficult and confused cards with their words. Secondary figures are
+  folded.
 - Add targeted review to Quiz: difficult cards, cards to work on or acquired cards,
   among those already due.
 - Add "My learning" (ADR-0062): a short questionnaire about wishes and habits, in
@@ -55,6 +59,8 @@ All notable changes will be documented here.
   daily limit for child Profiles. Nothing is implemented yet.
 
 ### Fixed
+- Stop reloading statistics at every Home Assistant state change, and clear personal
+  mnemonics from the screen when the Profile changes.
 - Show the real value in lists filled at run time (Profile, Track, languages, Pack,
   exam size). They showed the first entry instead, and saving a Track could then
   silently change its source language.

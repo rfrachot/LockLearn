@@ -28,7 +28,12 @@ export type ColorToken =
   | "shadow"
   | "lit-edge"
   | "lit-top"
-  | "lit-shadow";
+  | "lit-shadow"
+  | "srs-new"
+  | "srs-learning"
+  | "srs-review"
+  | "srs-relearning"
+  | "srs-leech";
 
 export const VEILLEUSE_LIGHT: SchemeTokens = {
   ground: "#dfe9eb",
@@ -53,6 +58,12 @@ export const VEILLEUSE_LIGHT: SchemeTokens = {
   "lit-edge": "#ffffff",
   "lit-top": "#ffffff",
   "lit-shadow": "0 14px 54px rgb(11 31 40 / 20%)",
+  // Card states in charts, checked for colour blindness in this order.
+  "srs-new": "#8fa4ac",
+  "srs-learning": "#2f68cf",
+  "srs-review": "#14876a",
+  "srs-relearning": "#cf4a35",
+  "srs-leech": "#8e44ad",
 };
 
 export const VEILLEUSE_DARK: SchemeTokens = {
@@ -78,6 +89,11 @@ export const VEILLEUSE_DARK: SchemeTokens = {
   "lit-edge": "#7c6844",
   "lit-top": "#2c3a3e",
   "lit-shadow": "0 14px 54px rgb(255 194 103 / 15%)",
+  "srs-new": "#55707e",
+  "srs-learning": "#5c92ee",
+  "srs-review": "#2fa98c",
+  "srs-relearning": "#e8705c",
+  "srs-leech": "#b57be0",
 };
 
 function declarations(scheme: "light" | "dark", tokens: SchemeTokens): CSSResult {

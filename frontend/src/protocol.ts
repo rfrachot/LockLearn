@@ -356,8 +356,24 @@ export interface StatsStreak {
 export interface ConfusionRecord {
   card_key: string;
   expected_answer_id: string;
+  /** Null when the answer has left the content. */
+  expected_text: string | null;
+  expected_language: string | null;
   chosen_answer_id: string;
+  chosen_text: string | null;
+  chosen_language: string | null;
   count: number;
+}
+
+export interface CardText {
+  text: string;
+  language: string | null;
+}
+
+/** Reviews already scheduled for one local day; today includes overdue cards. */
+export interface DueForecastDay {
+  local_date: string;
+  cards: number;
 }
 
 export interface StatsDailyRecord {
@@ -388,6 +404,7 @@ export interface StatsResponse {
   generated_at_utc: string;
   local_date: string;
   due_today: number;
+  due_forecast: DueForecastDay[];
   states: StatsStateCounts;
   latest_verified_retention: StatsRetention | null;
   recent_verified_accuracy: StatsAccuracy;
@@ -427,6 +444,9 @@ export interface DifficultyRecord {
   content_status: string;
   policy_version: string;
   updated_at_utc: string;
+  /** Null when the card has left the Track. */
+  prompt: CardText | null;
+  answer: CardText | null;
   confusions: ConfusionRecord[];
   annotations: DifficultyAnnotation[];
   recommended_remediation: "create_personal_mnemonic" | "edit_personal_mnemonic";

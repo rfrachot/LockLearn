@@ -64,6 +64,18 @@ describe.each<[string, SchemeTokens]>([
   });
 });
 
+it("gives every card state its own colour, visible on a card", () => {
+  for (const tokens of [VEILLEUSE_LIGHT, VEILLEUSE_DARK]) {
+    const states = (["learning", "review", "relearning", "leech"] as const).map(
+      (name) => tokens[`srs-${name}`],
+    );
+    expect(new Set([...states, tokens["srs-new"]]).size).toBe(5);
+    for (const color of states) {
+      expect(contrast(color, tokens.surface), color).toBeGreaterThanOrEqual(3);
+    }
+  }
+});
+
 it("honours a forced scheme and reduced motion", () => {
   expect(themeStyles.cssText).toContain(':host(:not([data-scheme="light"]))');
   expect(themeStyles.cssText).toContain(':host([data-scheme="dark"])');

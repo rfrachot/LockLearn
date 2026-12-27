@@ -2630,11 +2630,25 @@ class ReviewEventsRepository:
                 counts.items(),
                 key=lambda item: (-item[1], item[0][0], item[0][1], item[0][2]),
             )[:limit]
+            # An answer can leave the content after an update: its text is then unknown.
+            texts: dict[str, tuple[str, str]] = {}
+            for term_id in {answer_id for key, _count in ordered for answer_id in key[1:]}:
+                term = connection.execute(
+                    "SELECT text, language_tag FROM content.terms WHERE term_id = ?",
+                    (term_id,),
+                ).fetchone()
+                if term is not None:
+                    texts[term_id] = (str(term[0]), str(term[1]))
+            unknown = (None, None)
             return tuple(
                 {
                     "card_key": key[0],
                     "expected_answer_id": key[1],
+                    "expected_text": texts.get(key[1], unknown)[0],
+                    "expected_language": texts.get(key[1], unknown)[1],
                     "chosen_answer_id": key[2],
+                    "chosen_text": texts.get(key[2], unknown)[0],
+                    "chosen_language": texts.get(key[2], unknown)[1],
                     "count": count,
                 }
                 for key, count in ordered

@@ -5,9 +5,11 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import Any, cast
 
 from custom_components.locklearn.core.difficulties import DifficultyService
 from custom_components.locklearn.core.leeches import LeechPolicyV1
+from custom_components.locklearn.core.presentation import PresentationError
 from custom_components.locklearn.core.profiles import ProfileService
 from custom_components.locklearn.core.reviews import ReviewEventService
 from custom_components.locklearn.core.tracks import TrackService
@@ -251,7 +253,11 @@ async def test_leech_detection_confusions_mnemonic_and_reactivation(tmp_path: Pa
             {
                 "card_key": identity["card_key"],
                 "expected_answer_id": "expected-answer",
+                "expected_text": None,
+                "expected_language": None,
                 "chosen_answer_id": "chosen-wrong",
+                "chosen_text": None,
+                "chosen_language": None,
                 "count": 6,
             },
         )
@@ -308,3 +314,46 @@ async def test_leech_detection_confusions_mnemonic_and_reactivation(tmp_path: Pa
         assert await difficulties.async_list_annotations(profile_id=identity["profile_id"]) == ()
     finally:
         await storage.async_close()
+
+
+async def test_difficult_cards_are_named_and_a_removed_card_is_not_an_error() -> None:
+    class _Progress:
+        async def async_list_leeches(self, **_scope: Any) -> tuple[dict[str, Any], ...]:
+            return tuple(
+                {"track_id": "track", "card_key": key, "learning_item_id": key}
+                for key in ("known", "removed")
+            )
+
+    class _Empty:
+        async def async_list(self, **_scope: Any) -> tuple[dict[str, Any], ...]:
+            return ()
+
+        async def async_confusions(self, **_scope: Any) -> tuple[dict[str, Any], ...]:
+            return ()
+
+    class _Presentation:
+        async def async_for_card(self, *, track_id: str, card_key: str) -> dict[str, Any]:
+            assert track_id == "track"
+            if card_key == "removed":
+                raise PresentationError("card is not enabled in track")
+            return {
+                "prompt": {"language_tag": "ja", "blocks": [{"payload": {"text": "\u99c5"}}]},
+                "answer": {
+                    "language_tag": "en",
+                    "blocks": [{"language_tag": "en", "payload": {"text": "station"}}],
+                },
+            }
+
+    service = DifficultyService(
+        cast(Any, _Progress()),
+        cast(Any, _Empty()),
+        cast(Any, _Empty()),
+        cast(Any, None),
+        presentation=_Presentation(),
+    )
+    named, removed = await service.async_list(profile_id="profile")
+
+    assert named["prompt"] == {"text": "\u99c5", "language": "ja"}
+    assert named["answer"] == {"text": "station", "language": "en"}
+    assert removed["prompt"] is None
+    assert removed["answer"] is None

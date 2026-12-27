@@ -352,7 +352,7 @@ export class LlNav extends LitElement {
         gap: 3px;
         min-width: 0;
         min-height: 60px;
-        padding: 0 var(--ll-space-1);
+        padding: 0;
         border: 0;
         border-radius: var(--ll-radius-control);
         color: var(--ll-muted);

@@ -119,3 +119,13 @@ P3.13. Sensor exposure remains the opt-in privacy boundary of later phases.
 - confusion views reuse canonical non-undone ReviewEvents;
 - notification receptivity remains dependent on the P4 notification runtime and
   is not fabricated in P3.13.
+
+## Addition: planned reviews and card texts (UX-R.5, 2026-12-27)
+
+`locklearn/stats/get` also returns `due_forecast`: seven Profile-local days with the
+number of cards already scheduled. The first day equals `due_today`, overdue cards
+included. New cards and the effect of future answers are not estimated.
+
+Confusions carry the text and language of both answers, and difficult cards those of
+their prompt and answer. They are null when the content no longer has them. Access
+rules are unchanged.
