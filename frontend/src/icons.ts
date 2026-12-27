@@ -30,5 +30,7 @@ export const ICONS = {
   manage: icon(
     svg`<path d="M4 8h8M18 8h2M4 16h2M12 16h8"/><circle cx="15" cy="8" r="2.5"/><circle cx="9" cy="16" r="2.5"/>`,
   ),
+  close: icon(svg`<path d="M6 6l12 12M18 6 6 18"/>`),
+  check: icon(svg`<path d="M5 12.5l4.5 4.5L19 7.5"/>`),
   menu: icon(svg`<path d="M4 7h16M4 12h16M4 17h16"/>`),
 } as const;

@@ -16,6 +16,12 @@ All notable changes will be documented here.
 - Rebuild Home: one button for the thing to do now (resume, review or learn), the
   goal of the day, the streak and a short summary of each Track. A child Profile
   sees a simpler version. Verified accuracy and retention stay under Progress.
+- Rebuild the Learn, Quiz and Exam screens: one clear action, explanations on
+  demand, and no menu on phones during a session. After an answer, the right choice
+  and your own are shown together. Quiz and exam texts use the font and
+  pronunciation of their language, and typed questions name the expected script.
+- Add targeted review to Quiz: difficult cards, cards to work on or acquired cards,
+  among those already due.
 - Add "My learning" (ADR-0062): a short questionnaire about wishes and habits, in
   child wording for a child Profile, that suggests settings. Every change is shown
   with its reason before it is applied, a setting changed by hand is kept, and

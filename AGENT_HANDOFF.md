@@ -13,12 +13,15 @@ Earlier mission logs are in the Git history of this file (up to `2a105509`).
 - Only `main` exists on GitHub. Six old local branches predate the history
   rewrite and must stay local.
 - UX-R.1 (design system, #36), UX-R.2 (app shell, #37) and UX-R.2b (learning
-  orientation, #38) are merged. UX-R.3 (home) is on `feat/ux-r3-home`, merged once
-  its CI is green. None has been tried on a real Home Assistant; check there that the
+  orientation, #38) and UX-R.3 (home, #39) are merged. UX-R.4 (Learn, Quiz and
+  Exam) is on `feat/ux-r4-sessions`, merged once its CI is green. None has been tried on a real Home Assistant; check there that the
   menu button opens the sidebar and that reminders arrive after the questionnaire.
 - The maintainer accepted on 2026-12-27 the longer questionnaire (six to eight
   questions) as a first version. Values marked † in ADR-0062 were chosen during
   implementation and may still be adjusted.
+- Known defect, not fixed: quiz and exam wrong choices are not filtered by language
+  (`core/quiz.py`, `_eligible_distractors`). In a Track with both directions the
+  language can give the answer away.
 - UX-R.2 also fixes a data bug: saving a Track could change its source language to
   the first one of its Pack. Releases up to beta.4 are affected; check the languages
   of Tracks edited with them.
@@ -128,7 +131,7 @@ The next session starts without the earlier conversations: this file,
 `AGENTS.md`, `PROJECT.md` and `docs/plan/UX-R.md` are the starting point. The
 maintainer's scope decisions are recorded in `docs/ux/redesign/README.md`.
 
-1. Once UX-R.3 is merged, start UX-R.4 (learn, quiz and exam screens), then the following packages in
+1. Once UX-R.4 is merged, start UX-R.5 (progress), then the following packages in
    order, one merged change each. UX-R.13 (content) may run in parallel.
 
 Waiting on the maintainer: the dataset signing key, now two secrets created

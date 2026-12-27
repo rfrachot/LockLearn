@@ -168,9 +168,10 @@ async def test_exam_finish_is_atomic_neutral_and_replay_safe(tmp_path: Any) -> N
                     "payload": {
                         "quiz": {
                             "prompt_text": "猫",
+                            "prompt_language": "ja",
                             "context_hint": "animal",
                             "options": [
-                                {"answer_id": "a", "text": "cat"},
+                                {"answer_id": "a", "text": "cat", "language": "en"},
                                 {"answer_id": "b", "text": "dog"},
                             ],
                         }
@@ -234,6 +235,10 @@ async def test_exam_finish_is_atomic_neutral_and_replay_safe(tmp_path: Any) -> N
                 "context": "animal",
                 "given": "cat",
                 "correct": "cat",
+                "prompt_language": "ja",
+                "context_language": None,
+                "given_language": "en",
+                "correct_language": "en",
                 "result": "correct",
             }
         ]

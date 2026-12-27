@@ -129,15 +129,27 @@ up: read `AGENTS.md`, `PROJECT.md`, this file and the files it names.
 ## UX-R.4 — Learn, Quiz and Exam screens
 
 ### Deliverables
-- [ ] Session screens rebuilt on the design system; readiness explanations kept
-      but progressive (short by default, detail on demand).
-- [ ] Quiz and exam prompts and options carry the `lang` of their content; today
-      they are plain text and miss the learned-language font.
-- [ ] Typed-reading questions surfaced; simple targeted-review filters.
+- [x] Session screens rebuilt on the design system; readiness explanations kept
+      but progressive (short by default, detail on demand). On phones the main
+      menu steps aside during a session and a "leave" button stays; a left session
+      can be resumed.
+- [x] Quiz and exam prompts, options and corrections carry the `lang` of their
+      content. The language is stated per option, because one question can mix two.
+      Sessions stored before this change have no language and stay plain text.
+- [x] Typed-reading questions surfaced: "Type the answer" is a visible choice, and
+      the question names the expected script or language.
+- [x] Targeted review in Quiz: difficult (`leech`), to work on (`learning`,
+      `relearning`), acquired (`review`). The `review_focus` setting only narrows
+      cards that are already due (ADR-0030).
 
 ### Exit criteria
-- [ ] No pedagogical rule changes: CAS, undo, known-already and exam behaviour
-      are covered by the existing backend and E2E tests, all still green.
+- [x] No pedagogical rule changes: CAS, undo, known-already and exam behaviour
+      are covered by the existing backend and E2E tests, all still green. E2E
+      tests changed only where a label or a layout changed.
+
+### Found, not changed here
+- Wrong choices are not filtered by language. In a Track with both directions, an
+  English answer can be offered next to Japanese choices, which gives it away.
 
 ## UX-R.5 — Progress
 

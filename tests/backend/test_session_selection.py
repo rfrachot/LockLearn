@@ -1129,3 +1129,61 @@ async def test_prerequisite_blocker_never_invents_next_available_time() -> None:
     assert availability["prerequisite_blocked_cards"] == 1
     assert availability["blockers"][0]["code"] == "prerequisite"
     assert availability["blockers"][0]["until_utc"] is None
+
+
+@pytest.mark.parametrize(
+    ("focus", "expected"),
+    [
+        ("difficult", ["card-1"]),
+        ("to_work_on", ["card-2", "card-3"]),
+        ("acquired", ["card-4"]),
+    ],
+)
+@pytest.mark.asyncio
+async def test_review_focus_only_narrows_cards_that_are_already_due(
+    focus: str, expected: list[str]
+) -> None:
+    due = "2026-09-23T10:00:00+00:00"
+    later = "2026-09-30T10:00:00+00:00"
+    service = _service(
+        (
+            _candidate(1, state="leech", content_type="vocabulary", due=due),
+            _candidate(2, state="learning", content_type="vocabulary", due=due),
+            _candidate(3, state="relearning", content_type="vocabulary", due=due),
+            _candidate(4, state="review", content_type="vocabulary", due=due),
+            _candidate(5, state="leech", content_type="vocabulary", due=later),
+            _candidate(6, state="relearning", content_type="vocabulary", due=later),
+            _candidate(7, state="review", content_type="vocabulary", due=later),
+            _candidate(8, state="new", content_type="vocabulary"),
+        )
+    )
+
+    selected = await service.async_prepare(
+        profile_id="profile-1",
+        track_id="track-1",
+        session_type="quiz",
+        settings={"requested_cards": 10, "review_focus": focus},
+    )
+    focused = await service.async_availability(
+        profile_id="profile-1",
+        track_id="track-1",
+        session_type="quiz",
+        settings={"requested_cards": 10, "review_focus": focus},
+    )
+    everything = await service.async_availability(
+        profile_id="profile-1",
+        track_id="track-1",
+        session_type="quiz",
+        settings={"requested_cards": 1},
+    )
+
+    assert sorted(item.card_key for item in selected) == expected
+    assert focused["available_now"] == len(expected)
+    # The counts ignore the session length, so that a filter is never hidden by it.
+    assert everything["focus_counts"] == {"difficult": 1, "to_work_on": 2, "acquired": 1}
+
+
+@pytest.mark.parametrize("value", ["leech", "", 1, True, ["difficult"]])
+def test_review_focus_must_be_a_known_filter(value: object) -> None:
+    with pytest.raises(SessionSelectionError, match="review_focus"):
+        _service(()).validate_session_settings({"review_focus": value})

@@ -47,6 +47,7 @@ class _AnswerTerm:
     normalized_text: str
     normalization_version: int
     script: str | None
+    language_tag: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -164,18 +165,14 @@ class QuizSessionService:
                         meta=meta,
                     )
                 else:
+                    if resolved_format == "cloze_mcq":
+                        quiz_payload["prompt_language"] = self._cloze_language(presentation)
                     quiz_payload.update(
                         {
                             "format": question.format.value,
                             "prompt_text": question.prompt_text,
                             "context_hint": question.context_hint,
-                            "options": [
-                                {
-                                    "answer_id": option.answer_id,
-                                    "text": option.display_text,
-                                }
-                                for option in question.options
-                            ],
+                            "options": self._option_payloads(question),
                             "idk_available": question.idk_available,
                             "reportable": question.reportable,
                         }
@@ -790,6 +787,7 @@ class QuizSessionService:
         return QuizCandidate(
             answer_id=answer.term_id,
             display_text=answer.text,
+            language_tag=answer.language_tag,
             normalized_answer=answer.normalized_text,
             learning_item_id=meta.learning_item_id,
             content_type=meta.content_type,
@@ -816,10 +814,65 @@ class QuizSessionService:
             "hint_blocks": list(presentation.get("hint_blocks", []))
             + list(presentation.get("mnemonic_blocks", [])),
             "content_type": meta.content_type,
+            # Language metadata only: it never tells which option is right.
+            "prompt_language": QuizSessionService._block_language(
+                QuizSessionService._prompt_block(presentation)
+            )
+            or QuizSessionService._facet_value(presentation, "prompt", "language_tag"),
+            "context_language": QuizSessionService._context_language(presentation),
+            "answer_language": meta.canonical_answer.language_tag,
+            "answer_script": meta.canonical_answer.script,
+            "answer_role": QuizSessionService._facet_value(presentation, "answer", "facet_key"),
         }
 
     @staticmethod
+    def _option_payloads(question: QuizQuestion) -> list[dict[str, Any]]:
+        return [
+            {
+                "answer_id": option.answer_id,
+                "text": option.display_text,
+                "language": option.language_tag,
+            }
+            for option in question.options
+        ]
+
+    @staticmethod
+    def _facet_value(presentation: dict[str, Any], side: str, key: str) -> str | None:
+        facet = presentation.get(side)
+        value = facet.get(key) if isinstance(facet, dict) else None
+        return value if isinstance(value, str) and value else None
+
+    @staticmethod
+    def _block_language(block: dict[str, Any]) -> str | None:
+        value = block.get("language_tag")
+        return value if isinstance(value, str) and value else None
+
+    @staticmethod
+    def _cloze_language(presentation: dict[str, Any]) -> str | None:
+        """Language of the masked sentence, when the dataset states it."""
+        for block in presentation.get("introduction_blocks", []):
+            if isinstance(block, dict) and str(block.get("mask_strategy", "none")) != "none":
+                return QuizSessionService._block_language(block)
+        return None
+
+    @staticmethod
+    def _context_language(presentation: dict[str, Any]) -> str | None:
+        """The context is joined into one text: tag it only when it has one language."""
+        context = presentation.get("context")
+        languages = {
+            facet.get("language_tag")
+            for facet in (context if isinstance(context, list) else [])
+            if isinstance(facet, dict)
+        }
+        value = languages.pop() if len(languages) == 1 else None
+        return value if isinstance(value, str) and value else None
+
+    @staticmethod
     def _prompt_text(presentation: dict[str, Any]) -> str:
+        return str(QuizSessionService._prompt_block(presentation)["payload"]["text"])
+
+    @staticmethod
+    def _prompt_block(presentation: dict[str, Any]) -> dict[str, Any]:
         prompt = presentation.get("prompt")
         blocks = prompt.get("blocks") if isinstance(prompt, dict) else None
         if not isinstance(blocks, list):
@@ -829,7 +882,7 @@ class QuizSessionService:
                 payload = block.get("payload")
                 text = payload.get("text") if isinstance(payload, dict) else None
                 if isinstance(text, str) and text:
-                    return text
+                    return block
         raise QuizSessionError("quiz prompt has no renderable text")
 
     @staticmethod
@@ -1034,6 +1087,7 @@ class QuizSessionService:
                         normalized_text=normalized,
                         normalization_version=normalization_version,
                         script=None if row[8] is None else str(row[8]),
+                        language_tag=None if row[7] is None else str(row[7]),
                     )
                 )
             return {

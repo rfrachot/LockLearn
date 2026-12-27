@@ -161,3 +161,11 @@ Final repository gate on 2026-09-23:
 - mypy: PASS, 106 source files.
 - resource registries: PASS.
 - pytest: PASS, 287 tests in 6.88 s.
+
+## Addition: targeted review (UX-R.4, 2026-12-27)
+
+`settings.review_focus` accepts `difficult` (`leech`), `to_work_on` (`learning`,
+`relearning`) or `acquired` (`review`). It only narrows the eligible cards: due
+dates, spacing and constraints apply first and are unchanged. Availability returns
+`focus_counts`, the number of cards ready for each filter, not limited by the
+session length. The older `leeches_only` setting is unchanged.

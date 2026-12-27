@@ -1,6 +1,8 @@
+import type { TranslationKey } from "./i18n";
 import type {
   DashboardSession,
   QuizFeedback,
+  QuizOption,
   QuizQuestionPayload,
   SessionQuestion,
   VisibleProfile,
@@ -40,4 +42,34 @@ export function canReportFreeText(
     feedback.grading_policy_version !== undefined &&
     feedback.normalization_version !== undefined
   );
+}
+
+export interface QuizInstruction {
+  key: TranslationKey;
+  script?: string | null;
+  language?: string | null;
+}
+
+/**
+ * What to do, in one sentence. A reading asks for its script: without it, a
+ * right answer typed with the wrong keyboard would be refused by surprise.
+ */
+export function quizInstruction(payload: QuizQuestionPayload): QuizInstruction {
+  if (payload.format === "cloze_mcq") return { key: "quiz.askCloze" };
+  const reading = payload.answer_role === "reading";
+  if (payload.format === "mcq") return { key: reading ? "quiz.askReading" : "quiz.askChoice" };
+  if (reading && payload.answer_script) {
+    return { key: "quiz.askTypeReading", script: payload.answer_script };
+  }
+  return payload.answer_language
+    ? { key: "quiz.askTypeIn", language: payload.answer_language }
+    : { key: "quiz.askType" };
+}
+
+/** How one choice is shown once the answer is known. */
+export function optionOutcome(option: QuizOption, feedback: QuizFeedback): "good" | "bad" | "rest" {
+  const chosen = feedback.selected_answer_id === option.answer_id;
+  if (chosen && feedback.result === "correct") return "good";
+  if (feedback.reveal_correct_answer && feedback.correct_answer === option.text) return "good";
+  return chosen ? "bad" : "rest";
 }

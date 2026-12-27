@@ -112,6 +112,8 @@ export class LockLearnPanel extends LitElement {
   @state() private wide = false;
   @state() private manageOpen = false;
   @state() private levelTest = false;
+  /** A session is on screen: the menu steps aside, the leave button stays. */
+  @state() private sessionActive = false;
   @state() private schemePreference = readSchemePreference();
   @state() private online = globalThis.navigator?.onLine ?? true;
 
@@ -148,6 +150,10 @@ export class LockLearnPanel extends LitElement {
     .shell.narrow {
       --ll-bottom-inset: calc(61px + max(8px, env(safe-area-inset-bottom)));
       grid-template-rows: auto 1fr auto;
+    }
+
+    .shell.narrow.in-session {
+      --ll-bottom-inset: 0px;
     }
 
     header {
@@ -266,6 +272,10 @@ export class LockLearnPanel extends LitElement {
     }
 
     .review-modes {
+      box-sizing: border-box;
+      width: 100%;
+      max-width: 720px;
+      margin-inline: auto;
       display: flex;
       gap: var(--ll-space-2);
       margin-bottom: var(--ll-space-4);
@@ -409,6 +419,11 @@ export class LockLearnPanel extends LitElement {
     globalThis.removeEventListener?.("offline", this.handleConnectivity);
     this.sizeObserver?.disconnect();
     super.disconnectedCallback();
+  }
+
+  protected willUpdate(changed: Map<PropertyKey, unknown>): void {
+    // A removed view can no longer say that its session is over.
+    if (changed.has("activeRoute")) this.sessionActive = false;
   }
 
   protected updated(changed: Map<PropertyKey, unknown>): void {
@@ -655,6 +670,10 @@ export class LockLearnPanel extends LitElement {
     navigateToRoute(route);
   }
 
+  private setSessionActive(event: CustomEvent<{ active: boolean }>): void {
+    this.sessionActive = Boolean(event.detail?.active);
+  }
+
   private clearSessionHandoff(): void {
     this.handoffSession = undefined;
   }
@@ -793,7 +812,7 @@ export class LockLearnPanel extends LitElement {
             this.selectRoute(event.detail.id as RouteName)}
         ></ll-nav>`;
     return html`
-      <div class="shell ${this.wide ? "wide" : "narrow"}">
+      <div class="shell ${this.wide ? "wide" : "narrow"} ${this.sessionActive ? "in-session" : ""}">
         <header>
           ${needsHaMenuButton(this.narrow, this.hass)
             ? html`<button
@@ -818,7 +837,10 @@ export class LockLearnPanel extends LitElement {
         ${this.online
           ? nothing
           : html`<div class="connection-banner" role="status">${this.t("state.offline")}</div>`}
-        <main>
+        <main
+          @locklearn-session-active=${this.setSessionActive}
+          @locklearn-session-left=${() => void this.loadDashboard()}
+        >
           ${this.renderReviewModes()}
           ${this.profiles.length === 0
             ? html`<locklearn-management-view
@@ -895,7 +917,7 @@ export class LockLearnPanel extends LitElement {
                       ></locklearn-management-view>`
                     : this.renderPlay()}
         </main>
-        ${this.wide ? nothing : navigation}
+        ${this.wide || this.sessionActive ? nothing : navigation}
         ${this.renderManageSheet()}
         ${this.pendingNavigation === undefined
           ? nothing
@@ -991,6 +1013,7 @@ export class LockLearnPanel extends LitElement {
 
   private renderReviewModes() {
     if (this.profiles.length === 0 || primaryRouteOf(this.activeRoute) !== "quiz") return nothing;
+    if (this.sessionActive) return nothing;
     return html`<nav class="review-modes" aria-label=${this.t("nav.reviewModes")}>
       ${REVIEW_MODES.map((mode) => this.renderRouteButton(mode))}
     </nav>`;

@@ -18,6 +18,22 @@ import {
   setExamPaused,
   startExam,
 } from "./protocol";
+import { languageFallback, translate, type UiLanguage } from "./i18n";
+import { quizInstruction } from "./quiz-model";
+import {
+  contentText,
+  fillText,
+  labelled,
+  renderCockpit,
+  sessionStyles,
+  type Translate,
+} from "./session-ui";
+
+const CONTENT_TYPES = ["vocabulary", "kanji", "grammar", "expression", "sentence"] as const;
+
+function fieldValue(event: Event): string {
+  return (event.currentTarget as HTMLInputElement | HTMLSelectElement).value;
+}
 
 export class LockLearnExamView extends LitElement {
   @property({ attribute: false }) hass?: HomeAssistantLike;
@@ -39,28 +55,43 @@ export class LockLearnExamView extends LitElement {
   @state() private busy = false;
   @state() private error = "";
 
-  static styles = css`
-    :host { display: block; color: var(--ll-text); }
-    section { display: grid; gap: 16px; padding: clamp(16px, 4vw, 28px);
-      background: var(--ll-surface);
-      border-radius: 14px; max-width: 760px; margin-inline: auto; }
-    button, select, input { font: inherit; min-height: 44px; padding: 8px 12px;
-      border: 1px solid var(--ll-edge); border-radius: 8px;
-      color: var(--ll-text); background: var(--ll-raised); }
-    button { text-align: left; cursor: pointer; }
-    button:disabled { opacity: .55; cursor: default; }
-    .choices { display: grid; gap: 10px; }
-    fieldset { display: grid; gap: 6px; border: 1px solid var(--ll-line); border-radius: 8px; }
-    fieldset label { display: block; }
-    .history { font-size: .95rem; }
-    label { display: grid; gap: 6px; }
-    .prompt { font-size: clamp(1.4rem, 4vw, 2rem); text-align: center; padding: 22px 8px; }
-    .muted { color: var(--ll-muted); }
-    .error { color: var(--ll-ko); }
-    .weak { border-inline-start: 3px solid var(--ll-lamp-text); padding-inline: 12px; }
-  `;
+  static styles = [
+    sessionStyles,
+    css`
+      .ask {
+        color: var(--ll-muted);
+        font-size: var(--ll-text-lead);
+      }
+
+      .mistake {
+        border-inline-start: 3px solid var(--ll-lamp-text);
+      }
+    `,
+  ];
+
+  private announced = false;
+
+  /** True while a question is on screen: the menu steps aside. */
+  private isRunning(): boolean {
+    return this.session?.status === "active" && Boolean(this.session.current_question);
+  }
+
+  /** The panel hides its menu while a session is on screen. */
+  private announce(): void {
+    const running = this.isRunning();
+    if (running === this.announced) return;
+    this.announced = running;
+    this.dispatchEvent(
+      new CustomEvent("locklearn-session-active", {
+        detail: { active: running },
+        bubbles: true,
+        composed: true,
+      }),
+    );
+  }
 
   protected updated(changes: Map<PropertyKey, unknown>): void {
+    this.announce();
     if (changes.has("profile")) {
       this.session = undefined;
       this.result = undefined;
@@ -80,11 +111,6 @@ export class LockLearnExamView extends LitElement {
     } catch {
       // History is supplementary; the active/resumable session remains usable.
     }
-  }
-
-  private get fr(): boolean {
-    const lang = this.hass?.locale?.language ?? this.hass?.language ?? "en";
-    return lang.toLowerCase().startsWith("fr");
   }
 
   private async perform(operation: () => Promise<void>): Promise<void> {
@@ -175,122 +201,338 @@ export class LockLearnExamView extends LitElement {
     });
   }
 
-  protected render() {
-    if (!this.profile) return html`<section>${this.fr ? "Aucun profil disponible." : "No profile available."}</section>`;
-    const tracks = this.dashboard?.tracks ?? [];
-    const last = tracks.find(t => t.track_id === this.trackId)?.last_session;
-    const resumable = last?.session_type === "exam" &&
-      (last.status === "active" || last.status === "paused" || last.status === "completed");
-    const question = this.session?.current_question;
-    const quiz = question?.payload.quiz;
+  private locale(): UiLanguage {
+    return languageFallback(
+      this.hass?.locale?.language ?? this.hass?.language ?? globalThis.navigator?.language ?? "en",
+    );
+  }
 
-    return html`<section>
-      <h1>${this.fr ? "Examen" : "Exam"}</h1>
-      <p class="muted">${this.fr
-        ? "Les réponses sont définitives. Le corrigé et le score apparaissent uniquement à la fin. Aucun changement direct des boxes SRS."
-        : "Answers are final. Corrections and score appear only at the end. No direct SRS box promotion."}</p>
-      ${!this.session ? html`
-        <label>${this.fr ? "Parcours" : "Track"}
-          <select .value=${this.trackId} @change=${(e: Event) => { this.trackId = (e.target as HTMLSelectElement).value; }}>
-            ${tracks.map(t => html`<option value=${t.track_id} ?selected=${t.track_id === this.trackId}>${t.name}</option>`)}
-          </select>
-        </label>
-        <label>${this.fr ? "Nombre de questions" : "Number of questions"}
-          <select .value=${String(this.count)} @change=${(e: Event) => { this.count = Number((e.target as HTMLSelectElement).value); }}>
-            ${[10, 20, 30, 40].map(n => html`<option value=${n} ?selected=${n === this.count}>${n}</option>`)}
-          </select>
-        </label>
-        <fieldset>
-          <legend>${this.fr ? "Types de contenu" : "Content types"}</legend>
-          ${["vocabulary", "kanji", "grammar", "expression", "sentence"].map(type => html`
-            <label><input type="checkbox" .checked=${this.contentTypes.includes(type)}
-              @change=${(e: Event) => {
-                const checked = (e.target as HTMLInputElement).checked;
-                this.contentTypes = checked
-                  ? [...this.contentTypes, type]
-                  : this.contentTypes.filter(value => value !== type);
-              }} /> ${type}</label>
-          `)}
-        </fieldset>
-        <label>${this.fr ? "Direction" : "Direction"}
-          <select .value=${this.direction} @change=${(e: Event) => {
-            this.direction = (e.target as HTMLSelectElement).value as typeof this.direction;
-          }}>
-            <option value="any">${this.fr ? "Les deux" : "Any"}</option>
-            <option value="forward">${this.fr ? "Source → cible" : "Source → target"}</option>
-            <option value="reverse">${this.fr ? "Cible → source" : "Target → source"}</option>
-          </select>
-        </label>
-        <label>${this.fr ? "Pack (identifiant, optionnel)" : "Pack (optional id)"}
-          <input .value=${this.packId} @input=${(e: Event) => {
-            this.packId = (e.target as HTMLInputElement).value;
-          }} />
-        </label>
-        <label>${this.fr ? "Niveau (tag level, optionnel)" : "Level (optional level tag)"}
-          <input .value=${this.level} @input=${(e: Event) => {
-            this.level = (e.target as HTMLInputElement).value;
-          }} />
-        </label>
-        <label>${this.fr ? "Tags (séparés par des virgules)" : "Tags (comma-separated)"}
-          <input .value=${this.tags} @input=${(e: Event) => {
-            this.tags = (e.target as HTMLInputElement).value;
-          }} />
-        </label>
-        <label><input type="checkbox" .checked=${this.shuffle}
-          @change=${(e: Event) => { this.shuffle = (e.target as HTMLInputElement).checked; }} />
-          ${this.fr ? "Mélanger les questions" : "Shuffle questions"}</label>
-        <label>${this.fr ? "Nombre d'options par QCM" : "Options per MCQ"}
-          <select .value=${String(this.optionCount)} @change=${(e: Event) => {
-            this.optionCount = Number((e.target as HTMLSelectElement).value);
-          }}>
-            ${[2, 3, 4, 5, 6].map(n => html`<option value=${n} ?selected=${n === this.optionCount}>${n}</option>`)}
-          </select>
-        </label>
-        ${this.profile.role === "viewer" ? nothing : html`
-          <button @click=${this.begin} ?disabled=${this.busy || !this.trackId}>${this.fr ? "Commencer l'examen" : "Start exam"}</button>
-        `}
-        ${resumable ? html`<button @click=${this.resume} ?disabled=${this.busy}>${this.fr ? "Reprendre / consulter" : "Resume / review"}</button>` : nothing}
-        ${this.history.length ? html`
-          <h2>${this.fr ? "Examens précédents" : "Previous exams"}</h2>
-          ${this.history.map(attempt => html`<button class="history" @click=${() => this.openHistory(attempt)}>
-            ${new Date(attempt.started_at_utc).toLocaleString()} —
-            ${attempt.status === "completed" ? `${attempt.correct_count}/${attempt.question_count}` : attempt.status}
-          </button>`)}
-        ` : nothing}
-      ` : this.result ? html`
-        <h2>${this.result.correct} / ${this.result.total} — ${this.result.percentage}%</h2>
-        <h3>${this.fr ? "Revoir mes erreurs" : "Review mistakes"}</h3>
-        ${this.result.questions.filter(q => q.result !== "correct").map(q => html`
-          <div class="weak">
-            <p><strong>${q.prompt}</strong></p>
-            <p>${this.fr ? "Votre réponse" : "Your answer"}: ${q.given ?? (this.fr ? "Je ne sais pas" : "I don't know")}</p>
-            <p>${this.fr ? "Bonne réponse" : "Correct answer"}: ${q.correct}</p>
-            ${q.context ? html`<p class="muted">${q.context}</p>` : nothing}
-          </div>
-        `)}
-        <button @click=${() => { this.session = undefined; this.result = undefined; }}>${this.fr ? "Retour" : "Back"}</button>
-      ` : this.session.status === "paused" ? html`
-        <p>${this.fr ? "Examen en pause." : "Exam paused."}</p>
-        <button @click=${this.resumePaused} ?disabled=${this.busy}>${this.fr ? "Reprendre" : "Resume"}</button>
-    ` : question && quiz ? html`
-        <p>${this.fr ? "Question" : "Question"} ${question.position + 1} / ${this.session.question_count}</p>
-        <div class="prompt">${quiz.prompt_text}</div>
-        <div class="choices">
-          ${quiz.options.map(option => html`<button ?disabled=${this.busy || this.profile?.role === "viewer"}
-            @click=${() => this.answer(option.answer_id)}>${option.text}</button>`)}
-          <button ?disabled=${this.busy || this.profile?.role === "viewer"}
-            @click=${() => this.answer(null)}>${this.fr ? "Je ne sais pas" : "I don't know"}</button>
-        </div>
-        <p class="muted">${this.fr ? "Pas de correction avant la fin." : "No correction until the end."}</p>
-        <button @click=${this.pause} ?disabled=${this.busy}>${this.fr ? "Mettre en pause" : "Pause exam"}</button>
-      ` : html`
-        <p>${this.fr ? "Toutes les réponses sont enregistrées." : "All answers have been recorded."}</p>
-        <button @click=${this.finish} ?disabled=${this.busy || this.session?.status !== "active"}>
-          ${this.fr ? "Terminer et voir le score" : "Finish and see score"}
-        </button>
-      `}
+  private readonly t: Translate = (key, values) =>
+    fillText(translate(this.locale(), key), values);
+
+  private readOnly(): boolean {
+    return this.profile?.role === "viewer";
+  }
+
+  private back(): void {
+    this.session = undefined;
+    this.result = undefined;
+    this.error = "";
+    this.dispatchEvent(new CustomEvent("locklearn-session-left", { bubbles: true, composed: true }));
+  }
+
+  protected render() {
+    if (!this.profile) return html`<ll-card><p>${this.t("exam.noProfile")}</p></ll-card>`;
+    return html`<section class="stack">
+      ${this.session === undefined
+        ? this.renderSetup()
+        : this.result !== undefined
+          ? this.renderResult(this.result)
+          : this.session.status === "paused"
+            ? this.renderPaused()
+            : this.renderRunning(this.session)}
       ${this.error ? html`<p class="error" role="alert">${this.error}</p>` : nothing}
     </section>`;
+  }
+
+  private renderSetup() {
+    const tracks = this.dashboard?.tracks ?? [];
+    const last = tracks.find((track) => track.track_id === this.trackId)?.last_session;
+    const resumable =
+      last?.session_type === "exam" && ["active", "paused", "completed"].includes(last.status);
+    const unfinished = resumable && last.status !== "completed";
+    return html`
+      <h1>${this.t("exam.title")}</h1>
+      <ll-card lit>
+        <div class="setup">
+          <h2>${this.t("exam.setupTitle")}</h2>
+          <p>${this.t("exam.rules")}</p>
+          <label class="field">
+            <span>${this.t("learn.track")}</span>
+            <select
+              .value=${this.trackId}
+              @change=${(event: Event) => (this.trackId = fieldValue(event))}
+            >
+              ${tracks.map(
+                (track) => html`<option
+                  value=${track.track_id}
+                  ?selected=${track.track_id === this.trackId}
+                >
+                  ${track.name}
+                </option>`,
+              )}
+            </select>
+          </label>
+          <label class="field">
+            <span>${this.t("exam.count")}</span>
+            <select
+              .value=${String(this.count)}
+              @change=${(event: Event) => (this.count = Number(fieldValue(event)))}
+            >
+              ${[10, 20, 30, 40].map(
+                (n) => html`<option value=${n} ?selected=${n === this.count}>${n}</option>`,
+              )}
+            </select>
+          </label>
+          <div class="actions">
+            ${this.readOnly()
+              ? nothing
+              : html`<ll-button
+                  variant=${unfinished ? "secondary" : "primary"}
+                  @click=${this.begin}
+                  ?disabled=${this.busy || !this.trackId}
+                  >${this.t("exam.start")}</ll-button
+                >`}
+            ${resumable
+              ? html`<ll-button
+                  variant=${unfinished ? "primary" : "secondary"}
+                  @click=${this.resume}
+                  ?disabled=${this.busy}
+                  >${this.t(unfinished ? "exam.resume" : "exam.seeLast")}</ll-button
+                >`
+              : nothing}
+          </div>
+          <details>
+            <summary>${this.t("exam.options")}</summary>
+            <div class="details-body">${this.renderExamOptions()}</div>
+          </details>
+        </div>
+      </ll-card>
+      ${this.history.length === 0
+        ? nothing
+        : html`<ll-card>
+            <div class="setup">
+              <h2>${this.t("exam.history")}</h2>
+              <ul class="options">
+                ${this.history.map(
+                  (attempt) => html`<li>
+                    <button
+                      class="option"
+                      @click=${() => this.openHistory(attempt)}
+                      ?disabled=${this.busy}
+                    >
+                      <span>${this.date(attempt.started_at_utc)}</span>
+                      <small
+                        >${attempt.status === "completed"
+                          ? `${attempt.correct_count} / ${attempt.question_count}`
+                          : this.t("exam.unfinished")}</small
+                      >
+                    </button>
+                  </li>`,
+                )}
+              </ul>
+            </div>
+          </ll-card>`}
+    `;
+  }
+
+  private renderExamOptions() {
+    return html`
+      <fieldset class="choice-group">
+        <legend>${this.t("exam.contentTypes")}</legend>
+        <div class="choice-list">
+          ${CONTENT_TYPES.map(
+            (type) => html`<label class="choice">
+              <input
+                type="checkbox"
+                .checked=${this.contentTypes.includes(type)}
+                @change=${(event: Event) => {
+                  const checked = (event.currentTarget as HTMLInputElement).checked;
+                  this.contentTypes = checked
+                    ? [...this.contentTypes, type]
+                    : this.contentTypes.filter((value) => value !== type);
+                }}
+              />
+              <span>${this.t(`exam.type.${type}`)}</span>
+            </label>`,
+          )}
+        </div>
+      </fieldset>
+      <p class="muted">${this.t("exam.contentTypesHelp")}</p>
+      <label class="field">
+        <span>${this.t("exam.direction")}</span>
+        <select
+          .value=${this.direction}
+          @change=${(event: Event) =>
+            (this.direction = fieldValue(event) as typeof this.direction)}
+        >
+          ${(["any", "forward", "reverse"] as const).map(
+            (value) => html`<option value=${value} ?selected=${value === this.direction}>
+              ${this.t(`exam.direction.${value}`)}
+            </option>`,
+          )}
+        </select>
+      </label>
+      <label class="field">
+        <span>${this.t("exam.optionCount")}</span>
+        <select
+          .value=${String(this.optionCount)}
+          @change=${(event: Event) => (this.optionCount = Number(fieldValue(event)))}
+        >
+          ${[2, 3, 4, 5, 6].map(
+            (n) => html`<option value=${n} ?selected=${n === this.optionCount}>${n}</option>`,
+          )}
+        </select>
+      </label>
+      <label class="field">
+        <span>${this.t("exam.pack")}</span>
+        <input
+          .value=${this.packId}
+          @input=${(event: Event) => (this.packId = fieldValue(event))}
+        />
+      </label>
+      <label class="field">
+        <span>${this.t("exam.level")}</span>
+        <input .value=${this.level} @input=${(event: Event) => (this.level = fieldValue(event))} />
+      </label>
+      <label class="field">
+        <span>${this.t("exam.tags")}</span>
+        <input .value=${this.tags} @input=${(event: Event) => (this.tags = fieldValue(event))} />
+      </label>
+      <label class="choice">
+        <input
+          type="checkbox"
+          .checked=${this.shuffle}
+          @change=${(event: Event) =>
+            (this.shuffle = (event.currentTarget as HTMLInputElement).checked)}
+        />
+        <span>${this.t("exam.shuffle")}</span>
+      </label>
+    `;
+  }
+
+  private renderPaused() {
+    return html`<ll-card lit>
+      <div class="setup">
+        <h2>${this.t("exam.paused")}</h2>
+        <div class="actions">
+          <ll-button variant="primary" @click=${this.resumePaused} ?disabled=${this.busy}
+            >${this.t("exam.resume")}</ll-button
+          >
+          <ll-button @click=${this.back} ?disabled=${this.busy}>${this.t("exam.back")}</ll-button>
+        </div>
+      </div>
+    </ll-card>`;
+  }
+
+  private renderRunning(session: SessionState) {
+    const question = session.current_question;
+    const quiz = question?.payload.quiz;
+    if (!question || !quiz) {
+      return html`<ll-card lit>
+        <div class="setup">
+          <h2>${this.t("exam.allAnswered")}</h2>
+          <div class="actions">
+            <ll-button
+              variant="primary"
+              @click=${this.finish}
+              ?disabled=${this.busy || session.status !== "active" || this.readOnly()}
+              >${this.t("exam.finish")}</ll-button
+            >
+          </div>
+        </div>
+      </ll-card>`;
+    }
+    const locked = this.busy || this.readOnly();
+    return html`
+      ${renderCockpit({
+        position: question.position,
+        count: session.question_count,
+        progressLabel: this.t("exam.progress"),
+        leaveLabel: this.t("session.leave"),
+        onLeave: () => this.back(),
+        disabled: this.busy,
+      })}
+      <ll-card lit>
+        <article class="question">
+          <h2 class="ask">${this.t(quizInstruction(quiz).key)}</h2>
+          ${quiz.context_hint
+            ? html`<p class="muted">
+                ${labelled(this.t("quiz.context"), this.locale())} ${contentText(quiz.context_hint, quiz.context_language)}
+              </p>`
+            : nothing}
+          <div class="prompt">${contentText(quiz.prompt_text, quiz.prompt_language)}</div>
+          <div class="options" role="group" aria-label=${this.t("quiz.answers")}>
+            ${quiz.options.map(
+              (option) => html`<button
+                class="option"
+                ?disabled=${locked}
+                @click=${() => this.answer(option.answer_id)}
+              >
+                <span>${contentText(option.text, option.language)}</span>
+              </button>`,
+            )}
+            <ll-button ?disabled=${locked} @click=${() => this.answer(null)}
+              >${this.t("quiz.idk")}</ll-button
+            >
+          </div>
+          <p class="muted">${this.t("exam.noCorrection")}</p>
+          <div class="actions">
+            <ll-button variant="quiet" @click=${this.pause} ?disabled=${locked}
+              >${this.t("exam.pause")}</ll-button
+            >
+          </div>
+        </article>
+      </ll-card>
+    `;
+  }
+
+  private renderResult(result: ExamResult) {
+    const mistakes = result.questions.filter((question) => question.result !== "correct");
+    return html`<ll-card>
+        <div class="setup">
+          <h2>${this.t("exam.score", { correct: result.correct, total: result.total })}</h2>
+          <ll-progress
+            .value=${result.correct}
+            .max=${result.total}
+            .label=${this.t("exam.scoreLabel")}
+          ></ll-progress>
+          <p class="muted">${this.percentage(result.percentage)}</p>
+          <div class="actions">
+            <ll-button @click=${this.back}>${this.t("exam.back")}</ll-button>
+          </div>
+        </div>
+      </ll-card>
+      ${mistakes.length === 0
+        ? html`<p>${this.t("exam.noMistake")}</p>`
+        : html`<h2>${this.t("exam.mistakes")}</h2>
+            ${mistakes.map(
+              (question) => html`<ll-card class="mistake">
+                <div class="setup">
+                  <h3>${contentText(question.prompt, question.prompt_language)}</h3>
+                  ${question.context
+                    ? html`<p class="muted">
+                        ${contentText(question.context, question.context_language)}
+                      </p>`
+                    : nothing}
+                  <p>
+                    ${labelled(this.t("quiz.yourAnswer"), this.locale())}
+                    ${question.given === null
+                      ? this.t("quiz.idk")
+                      : contentText(question.given, question.given_language)}
+                  </p>
+                  <p>
+                    ${labelled(this.t("quiz.correctAnswer"), this.locale())}
+                    <strong>${contentText(question.correct, question.correct_language)}</strong>
+                  </p>
+                </div>
+              </ll-card>`,
+            )}`}`;
+  }
+
+  private date(value: string): string {
+    return new Intl.DateTimeFormat(this.locale(), {
+      dateStyle: "medium",
+      timeStyle: "short",
+      timeZone: this.profile?.timezone,
+    }).format(new Date(value));
+  }
+
+  private percentage(value: number): string {
+    return new Intl.NumberFormat(this.locale(), {
+      style: "percent",
+      maximumFractionDigits: 0,
+    }).format(value / 100);
   }
 }
 

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import sqlite3
+from dataclasses import replace
 from pathlib import Path
 from typing import Any, cast
 
@@ -640,3 +641,63 @@ def test_cloze_requires_explicit_maskable_content() -> None:
 
     assert service._cloze_prompt(plain, accepted) is None
     assert service._cloze_prompt(masked, accepted) == "____ is here."
+
+
+def test_quiz_payload_states_the_language_of_each_text() -> None:
+    def term(text: str, language: str, script: str) -> _AnswerTerm:
+        return _AnswerTerm(text, text, text, 1, script, language)
+
+    metas = [
+        replace(_meta(index), answer_terms=(term(f"answer {index}", "en", "Latn"),))
+        for index in range(1, 5)
+    ]
+    # A Track with both directions can offer choices written in two languages.
+    metas.append(replace(_meta(5), answer_terms=(term("\u3048\u304d", "ja", "Hira"),)))
+    catalog = {meta.card_key: meta for meta in metas}
+    presentation: dict[str, Any] = {
+        "prompt": {
+            "language_tag": "ja",
+            "blocks": [{"language_tag": "ja", "payload": {"text": "\u99c5"}}],
+        },
+        "answer": {"facet_key": "meaning", "language_tag": "en", "blocks": []},
+        "context": [
+            {"language_tag": "ja", "blocks": [{"payload": {"text": "a"}}]},
+            {"language_tag": "en", "blocks": [{"payload": {"text": "b"}}]},
+        ],
+    }
+
+    payload = QuizSessionService._base_payload("mcq", presentation=presentation, meta=metas[0])
+    question = _service()._build_choice_question(
+        metas[0],
+        catalog=catalog,
+        state="review",
+        presentation=presentation,
+        cloze_prompt=None,
+        quiz_format="mcq",
+        option_count=5,
+        presentation_index=0,
+    )
+    languages = {
+        option["text"]: option["language"]
+        for option in QuizSessionService._option_payloads(question)
+    }
+
+    assert payload["prompt_text"] == "\u99c5"
+    assert payload["prompt_language"] == "ja"
+    assert payload["answer_language"] == "en"
+    assert payload["answer_script"] == "Latn"
+    assert payload["answer_role"] == "meaning"
+    assert payload["context_language"] is None
+    assert languages["\u3048\u304d"] == "ja"
+    assert languages["answer 1"] == "en"
+
+
+def test_cloze_language_is_the_one_of_the_masked_sentence() -> None:
+    presentation = {
+        "introduction_blocks": [
+            {"mask_strategy": "none", "language_tag": "en"},
+            {"mask_strategy": "blank_span", "language_tag": "ja"},
+        ]
+    }
+    assert QuizSessionService._cloze_language(presentation) == "ja"
+    assert QuizSessionService._cloze_language({"introduction_blocks": []}) is None
