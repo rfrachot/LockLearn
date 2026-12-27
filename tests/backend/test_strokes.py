@@ -66,7 +66,7 @@ def test_drawable_characters_put_met_ones_first_and_keep_the_shortest_clue(
     library: StrokeLibrary,
 ) -> None:
     deck = (_card("日本", "Japon", seen=False), _card("本", "livre", seen=True))
-    entries = drawable_characters(deck, library)  # type: ignore[arg-type]
+    entries = drawable_characters(deck, library)
     assert [entry["character"] for entry in entries] == ["本", "日"]
     assert [entry["seen"] for entry in entries] == [True, False]
     assert [word["text"] for word in entries[0]["words"]] == ["本", "日本"]
