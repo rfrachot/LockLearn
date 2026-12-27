@@ -51,13 +51,13 @@ type InkTone = "ink" | DefectSeverity;
 export class LockLearnDrawSurface extends LitElement {
   static styles = css`
     :host {
-      --_ink: var(--ll-draw-ink, var(--primary-text-color, #1c1b19));
-      --_surface: var(--ll-draw-surface, var(--card-background-color, #ffffff));
-      --_line: var(--ll-draw-line, var(--divider-color, #c9ccd1));
-      --_ghost: var(--ll-draw-ghost, var(--secondary-text-color, #6b7280));
-      --_accent: var(--ll-draw-accent, var(--primary-color, #b36b00));
-      --_minor: var(--ll-draw-minor, var(--warning-color, #b26a00));
-      --_major: var(--ll-draw-major, var(--error-color, #b3261e));
+      --_ink: var(--ll-draw-ink, var(--ll-glyph, #1c1b19));
+      --_surface: var(--ll-draw-surface, var(--ll-raised, #ffffff));
+      --_line: var(--ll-draw-line, var(--ll-line, #c9ccd1));
+      --_ghost: var(--ll-draw-ghost, var(--ll-muted, #6b7280));
+      --_accent: var(--ll-draw-accent, var(--ll-tick, #b36b00));
+      --_minor: var(--ll-draw-minor, var(--ll-tick, #b26a00));
+      --_major: var(--ll-draw-major, var(--ll-ko, #b3261e));
       display: block;
       max-width: var(--ll-draw-max-size, 420px);
       margin-inline: auto;

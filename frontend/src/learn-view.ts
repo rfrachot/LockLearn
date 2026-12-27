@@ -143,25 +143,25 @@ export class LockLearnLearnView extends LitElement {
     .toolbar {
       justify-content: space-between;
       padding: 16px;
-      border: 1px solid var(--divider-color);
+      border: 1px solid var(--ll-line);
       border-radius: 12px;
-      background: var(--card-background-color, var(--primary-background-color));
+      background: var(--ll-surface);
     }
 
     label {
       display: grid;
       gap: 6px;
-      color: var(--secondary-text-color);
+      color: var(--ll-muted);
       font-size: 0.82rem;
     }
 
     select,
     textarea {
       box-sizing: border-box;
-      border: 1px solid var(--divider-color);
+      border: 1px solid var(--ll-edge);
       border-radius: 8px;
-      color: var(--primary-text-color);
-      background: var(--card-background-color, var(--primary-background-color));
+      color: var(--ll-text);
+      background: var(--ll-surface);
       font: inherit;
     }
 
@@ -182,18 +182,18 @@ export class LockLearnLearnView extends LitElement {
       max-width: 100%;
       min-height: 42px;
       padding: 9px 14px;
-      border: 1px solid var(--divider-color);
+      border: 1px solid var(--ll-edge);
       border-radius: 9px;
-      color: var(--primary-text-color);
-      background: var(--secondary-background-color);
+      color: var(--ll-text);
+      background: var(--ll-raised);
       font: inherit;
       cursor: pointer;
     }
 
     button.primary {
-      border-color: var(--primary-color);
-      color: var(--text-primary-color, white);
-      background: var(--primary-color);
+      border-color: var(--ll-lamp);
+      color: var(--ll-on-lamp);
+      background: var(--ll-lamp);
     }
 
     button:disabled {
@@ -206,20 +206,20 @@ export class LockLearnLearnView extends LitElement {
       gap: 18px;
       padding: clamp(18px, 4vw, 32px);
       border-radius: 14px;
-      background: var(--card-background-color, var(--primary-background-color));
-      box-shadow: var(--ha-card-box-shadow, none);
+      background: var(--ll-surface);
+      box-shadow: none;
     }
 
     .progress {
       display: flex;
       justify-content: space-between;
       gap: 12px;
-      color: var(--secondary-text-color);
+      color: var(--ll-muted);
       font-size: 0.85rem;
     }
 
     .stage {
-      color: var(--secondary-text-color);
+      color: var(--ll-muted);
       font-size: 0.85rem;
       font-weight: 650;
       text-transform: uppercase;
@@ -239,7 +239,7 @@ export class LockLearnLearnView extends LitElement {
 
     .answer {
       padding-top: 18px;
-      border-top: 1px solid var(--divider-color);
+      border-top: 1px solid var(--ll-line);
     }
 
     .hint-state,
@@ -247,7 +247,7 @@ export class LockLearnLearnView extends LitElement {
     .error {
       padding: 10px 12px;
       border-radius: 8px;
-      background: var(--secondary-background-color);
+      background: var(--ll-raised);
     }
 
     dl {
@@ -258,7 +258,7 @@ export class LockLearnLearnView extends LitElement {
     }
 
     dt {
-      color: var(--secondary-text-color);
+      color: var(--ll-muted);
     }
 
     dd {
@@ -267,14 +267,14 @@ export class LockLearnLearnView extends LitElement {
     }
 
     .error {
-      color: var(--error-color, var(--primary-text-color));
+      color: var(--ll-ko);
     }
 
     .annotation {
       display: grid;
       gap: 8px;
       padding-top: 14px;
-      border-top: 1px solid var(--divider-color);
+      border-top: 1px solid var(--ll-line);
     }
 
     .secondary-actions button {
@@ -288,7 +288,7 @@ export class LockLearnLearnView extends LitElement {
       display: grid;
       place-items: center;
       padding: 20px;
-      background: rgb(0 0 0 / 45%);
+      background: var(--ll-scrim);
     }
 
     .bulk-guard-card {
@@ -297,8 +297,8 @@ export class LockLearnLearnView extends LitElement {
       gap: 14px;
       padding: 20px;
       border-radius: 14px;
-      background: var(--card-background-color, var(--primary-background-color));
-      box-shadow: var(--ha-card-box-shadow, 0 12px 36px rgb(0 0 0 / 30%));
+      background: var(--ll-surface);
+      box-shadow: var(--ll-shadow);
     }
 
     .known-snackbar {
@@ -313,9 +313,9 @@ export class LockLearnLearnView extends LitElement {
       gap: 12px;
       padding: 12px 14px;
       border-radius: 12px;
-      background: var(--card-background-color, var(--primary-background-color));
-      color: var(--primary-text-color);
-      box-shadow: var(--ha-card-box-shadow, 0 8px 28px rgb(0 0 0 / 24%));
+      background: var(--ll-surface);
+      color: var(--ll-text);
+      box-shadow: var(--ll-shadow);
     }
 
     @media (max-width: 600px) {

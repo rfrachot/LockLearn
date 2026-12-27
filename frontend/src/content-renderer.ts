@@ -1,5 +1,6 @@
 import { css, html, nothing, type TemplateResult } from "lit";
 
+import { learnedLanguageStyles } from "./fonts";
 import type { LearnContentBlock } from "./protocol";
 
 interface RubySegmentPayload {
@@ -23,16 +24,9 @@ export const contentRendererStyles = css`
     line-height: 1.55;
   }
 
+  ${learnedLanguageStyles}
+
   .content-block:lang(ja) {
-    font-family:
-      "Hiragino Sans",
-      "Hiragino Kaku Gothic ProN",
-      "Yu Gothic",
-      "YuGothic",
-      "Noto Sans CJK JP",
-      "Noto Sans JP",
-      Meiryo,
-      sans-serif;
     font-size: max(1.125rem, 1em);
     line-height: 1.75;
     text-autospace: normal;
@@ -60,8 +54,14 @@ export const contentRendererStyles = css`
 `;
 
 export const interactiveAccessibilityStyles = css`
+  h1,
+  h2,
+  h3 {
+    font-family: var(--ll-font-display);
+  }
+
   :where(button, a, input, select, textarea):focus-visible {
-    outline: 3px solid var(--primary-color, currentColor);
+    outline: var(--ll-focus-width) solid var(--ll-lamp-text);
     outline-offset: 2px;
   }
 

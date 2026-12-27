@@ -41,6 +41,8 @@ REQUIRED_RUNTIME_FILES = (
     "services.yaml",
     "strings.json",
     "frontend/locklearn-panel.js",
+    "frontend/fonts/Figtree-OFL.txt",
+    "frontend/fonts/KleeOne-OFL.txt",
     "translations/en.json",
     "translations/fr.json",
     "datasets/resources/bundled_datasets.json",

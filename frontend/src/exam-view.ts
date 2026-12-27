@@ -40,24 +40,24 @@ export class LockLearnExamView extends LitElement {
   @state() private error = "";
 
   static styles = css`
-    :host { display: block; color: var(--primary-text-color); }
+    :host { display: block; color: var(--ll-text); }
     section { display: grid; gap: 16px; padding: clamp(16px, 4vw, 28px);
-      background: var(--card-background-color, var(--primary-background-color));
+      background: var(--ll-surface);
       border-radius: 14px; max-width: 760px; margin-inline: auto; }
     button, select, input { font: inherit; min-height: 44px; padding: 8px 12px;
-      border: 1px solid var(--divider-color); border-radius: 8px;
-      color: var(--primary-text-color); background: var(--secondary-background-color); }
+      border: 1px solid var(--ll-edge); border-radius: 8px;
+      color: var(--ll-text); background: var(--ll-raised); }
     button { text-align: left; cursor: pointer; }
     button:disabled { opacity: .55; cursor: default; }
     .choices { display: grid; gap: 10px; }
-    fieldset { display: grid; gap: 6px; border: 1px solid var(--divider-color); border-radius: 8px; }
+    fieldset { display: grid; gap: 6px; border: 1px solid var(--ll-line); border-radius: 8px; }
     fieldset label { display: block; }
     .history { font-size: .95rem; }
     label { display: grid; gap: 6px; }
     .prompt { font-size: clamp(1.4rem, 4vw, 2rem); text-align: center; padding: 22px 8px; }
-    .muted { color: var(--secondary-text-color); }
-    .error { color: var(--error-color); }
-    .weak { border-inline-start: 3px solid var(--warning-color); padding-inline: 12px; }
+    .muted { color: var(--ll-muted); }
+    .error { color: var(--ll-ko); }
+    .weak { border-inline-start: 3px solid var(--ll-lamp-text); padding-inline: 12px; }
   `;
 
   protected updated(changes: Map<PropertyKey, unknown>): void {

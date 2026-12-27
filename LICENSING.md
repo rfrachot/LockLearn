@@ -69,6 +69,22 @@ each upstream license, especially attribution and ShareAlike obligations.
 Funding channels therefore remain separate from licensing rights.
 
 
+## Bundled fonts
+
+Two fonts ship with the integration as reduced WOFF2 subsets, under the
+**SIL Open Font License 1.1**. Neither declares a reserved font name. Their licence
+texts ship in `custom_components/locklearn/frontend/fonts/`.
+
+| Font | Use | Upstream | Version taken from |
+|---|---|---|---|
+| Figtree (variable) | titles | <https://github.com/erikdkennedy/figtree> | `google/fonts`, `ofl/figtree` |
+| Klee One Regular | Japanese content | <https://github.com/fontworks-fonts/Klee> | `google/fonts`, `ofl/kleeone` |
+
+Files were taken from <https://github.com/google/fonts> on 2026-12-27; their
+SHA-256 values are pinned in `scripts/build_fonts.py`, which is also the subsetting
+command. The interface refers to them as "LockLearn Display" and
+"LockLearn Japanese" so that they never affect Home Assistant.
+
 ## Machine-enforced license scopes
 
 P1.7 gives license use an explicit scope:

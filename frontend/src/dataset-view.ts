@@ -54,23 +54,23 @@ export class LockLearnDatasetView extends LitElement {
     :host { display: block; }
     .stack { display: grid; gap: 16px; }
     .grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(300px,1fr)); gap: 14px; }
-    .card { padding: 18px; border: 1px solid var(--divider-color); border-radius: 12px;
-      background: var(--card-background-color,var(--primary-background-color)); overflow-wrap: anywhere; }
+    .card { padding: 18px; border: 1px solid var(--ll-line); border-radius: 12px;
+      background: var(--ll-surface); overflow-wrap: anywhere; }
     .card h2, .card h3 { margin-top: 0; }
-    .meta, .muted { color: var(--secondary-text-color); }
+    .meta, .muted { color: var(--ll-muted); }
     .meta { font-size: .86rem; }
-    .notice, .error, .warning { padding: 12px; border-radius: 9px; background: var(--secondary-background-color); line-height: 1.45; }
-    .error, .warning { color: var(--error-color,var(--primary-text-color)); }
+    .notice, .error, .warning { padding: 12px; border-radius: 9px; background: var(--ll-raised); line-height: 1.45; }
+    .error, .warning { color: var(--ll-ko); }
     dl { display: grid; grid-template-columns: minmax(150px,auto) 1fr; gap: 6px 12px; margin: 0; }
-    dt { color: var(--secondary-text-color); }
+    dt { color: var(--ll-muted); }
     dd { margin: 0; }
     .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-    button { min-height: 40px; padding: 8px 12px; border: 1px solid var(--divider-color); border-radius: 8px;
-      color: var(--primary-text-color); background: var(--secondary-background-color); font: inherit; cursor: pointer; }
-    button.primary { border-color: var(--primary-color); color: var(--text-primary-color,white); background: var(--primary-color); }
+    button { min-height: 40px; padding: 8px 12px; border: 1px solid var(--ll-edge); border-radius: 8px;
+      color: var(--ll-text); background: var(--ll-raised); font: inherit; cursor: pointer; }
+    button.primary { border-color: var(--ll-lamp); color: var(--ll-on-lamp); background: var(--ll-lamp); }
     button:disabled { cursor: not-allowed; opacity: .55; }
     ul { padding-left: 20px; }
-    a { color: var(--primary-color); }
+    a { color: var(--ll-lamp-text); }
     @media (max-width: 600px) {
       .grid, dl { grid-template-columns: 1fr; }
       .actions { flex-direction: column; align-items: stretch; }

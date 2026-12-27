@@ -87,31 +87,31 @@ export class LockLearnStatsView extends LitElement {
     :host { display: block; }
     .stack { display: grid; gap: 18px; }
     .grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(190px,1fr)); gap: 12px; }
-    .card { padding: 16px; border: 1px solid var(--divider-color); border-radius: 12px;
-      background: var(--card-background-color,var(--primary-background-color)); overflow-wrap: anywhere; }
+    .card { padding: 16px; border: 1px solid var(--ll-line); border-radius: 12px;
+      background: var(--ll-surface); overflow-wrap: anywhere; }
     .metric strong { display: block; font-size: 1.55rem; margin-top: 4px; }
-    .muted, .meta { color: var(--secondary-text-color); }
+    .muted, .meta { color: var(--ll-muted); }
     .meta { font-size: .86rem; }
-    .verified { border-inline-start: 4px solid var(--primary-color); }
+    .verified { border-inline-start: 4px solid var(--ll-lamp-text); }
     .secondary { opacity: .92; }
-    .notice, .error { padding: 12px; border-radius: 9px; background: var(--secondary-background-color); }
-    .error { color: var(--error-color,var(--primary-text-color)); }
+    .notice, .error { padding: 12px; border-radius: 9px; background: var(--ll-raised); }
+    .error { color: var(--ll-ko); }
     .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; }
     label { display: grid; gap: 5px; }
     select, textarea, button { font: inherit; }
-    select { min-height: 40px; padding: 7px; border: 1px solid var(--divider-color);
-      border-radius: 8px; color: var(--primary-text-color);
-      background: var(--card-background-color,var(--primary-background-color)); }
+    select { min-height: 40px; padding: 7px; border: 1px solid var(--ll-edge);
+      border-radius: 8px; color: var(--ll-text);
+      background: var(--ll-surface); }
     textarea { width: 100%; min-height: 70px; resize: vertical; padding: 8px;
-      border: 1px solid var(--divider-color); border-radius: 8px;
-      color: var(--primary-text-color); background: var(--primary-background-color); }
-    button { min-height: 40px; padding: 8px 12px; border: 1px solid var(--divider-color);
-      border-radius: 8px; color: var(--primary-text-color);
-      background: var(--secondary-background-color); cursor: pointer; }
+      border: 1px solid var(--ll-edge); border-radius: 8px;
+      color: var(--ll-text); background: var(--ll-ground); }
+    button { min-height: 40px; padding: 8px 12px; border: 1px solid var(--ll-edge);
+      border-radius: 8px; color: var(--ll-text);
+      background: var(--ll-raised); cursor: pointer; }
     button:disabled { opacity: .55; cursor: not-allowed; }
     .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
     table { width: 100%; border-collapse: collapse; font-size: .9rem; }
-    th, td { padding: 7px 8px; text-align: left; border-bottom: 1px solid var(--divider-color); }
+    th, td { padding: 7px 8px; text-align: left; border-bottom: 1px solid var(--ll-line); }
     .table-wrap { overflow-x: auto; }
     ul { padding-left: 20px; }
     h1, h2, h3, p { overflow-wrap: anywhere; }

@@ -11,6 +11,15 @@ import "./dataset-view";
 import "./stats-view";
 import type { LockLearnManagementView, ManagementRoute } from "./management-view";
 import { isRouteVisible, visibleNavigation } from "./navigation";
+import {
+  SCHEME_PREFERENCES,
+  applySchemePreference,
+  parseSchemePreference,
+  readSchemePreference,
+  saveSchemePreference,
+} from "./color-scheme";
+import { installFonts } from "./fonts";
+import { VEILLEUSE_LIGHT, themeStyles } from "./theme";
 import { defaultProfileId, groupProfiles } from "./profile-switcher";
 import {
   bootstrap,
@@ -84,6 +93,7 @@ export class LockLearnPanel extends LitElement {
   @state() private navigationSaving = false;
   @state() private loadFailures = 0;
   @state() private diagnosticNotice = "";
+  @state() private schemePreference = readSchemePreference();
   @state() private online = globalThis.navigator?.onLine ?? true;
 
   private loadGeneration = 0;
@@ -91,19 +101,21 @@ export class LockLearnPanel extends LitElement {
   private initialLoadStarted = false;
 
   static styles = css`
+    ${themeStyles}
     ${interactiveAccessibilityStyles}
     :host {
       display: block;
       min-height: 100%;
       box-sizing: border-box;
-      color: var(--primary-text-color);
-      background: var(--primary-background-color);
-      font-family: var(--paper-font-body1_-_font-family, system-ui, sans-serif);
+      color: var(--ll-text);
+      background: var(--ll-ground);
+      font-family: var(--ll-font-ui);
     }
 
     .shell {
       min-height: 100vh;
       display: grid;
+      grid-template-columns: minmax(0, 1fr);
       grid-template-rows: auto 1fr;
     }
 
@@ -116,31 +128,37 @@ export class LockLearnPanel extends LitElement {
       gap: 20px;
       min-height: 64px;
       padding: 0 24px;
-      border-bottom: 1px solid var(--divider-color);
-      background: var(--card-background-color, var(--primary-background-color));
+      border-bottom: 1px solid var(--ll-line);
+      background: var(--ll-surface);
     }
 
     .brand {
+      font-family: var(--ll-font-display);
       font-size: 1.15rem;
       font-weight: 700;
       white-space: nowrap;
     }
 
     .profile-switcher {
+      min-width: 170px;
+    }
+
+    .profile-switcher,
+    .scheme-switcher {
       display: grid;
       gap: 2px;
-      min-width: 170px;
-      color: var(--secondary-text-color);
+      color: var(--ll-muted);
       font-size: 0.75rem;
     }
 
-    .profile-switcher select {
+    .profile-switcher select,
+    .scheme-switcher select {
       min-width: 0;
       padding: 7px 28px 7px 9px;
-      border: 1px solid var(--divider-color);
+      border: 1px solid var(--ll-edge);
       border-radius: 8px;
-      color: var(--primary-text-color);
-      background: var(--card-background-color, var(--primary-background-color));
+      color: var(--ll-text);
+      background: var(--ll-surface);
       font: inherit;
       font-size: 0.9rem;
     }
@@ -167,14 +185,14 @@ export class LockLearnPanel extends LitElement {
 
     .nav-button {
       padding: 9px 11px;
-      color: var(--secondary-text-color);
+      color: var(--ll-muted);
       background: transparent;
       white-space: nowrap;
     }
 
     .nav-button[aria-current="page"] {
-      color: var(--primary-text-color);
-      background: var(--secondary-background-color);
+      color: var(--ll-text);
+      background: var(--ll-raised);
       font-weight: 600;
     }
 
@@ -189,8 +207,8 @@ export class LockLearnPanel extends LitElement {
     .page {
       padding: 24px;
       border-radius: 12px;
-      background: var(--card-background-color, var(--primary-background-color));
-      box-shadow: var(--ha-card-box-shadow, none);
+      background: var(--ll-surface);
+      box-shadow: none;
     }
 
     .state-card {
@@ -205,16 +223,16 @@ export class LockLearnPanel extends LitElement {
       display: grid;
       place-items: center;
       padding: 20px;
-      background: color-mix(in srgb, var(--primary-text-color) 30%, transparent);
+      background: var(--ll-scrim);
     }
 
     .guard-dialog {
       width: min(520px, 100%);
       padding: 20px;
       border-radius: 14px;
-      background: var(--card-background-color, var(--primary-background-color));
-      color: var(--primary-text-color);
-      box-shadow: var(--ha-card-box-shadow, 0 12px 36px rgb(0 0 0 / 24%));
+      background: var(--ll-surface);
+      color: var(--ll-text);
+      box-shadow: var(--ll-shadow);
     }
 
     .guard-dialog h2 { margin-top: 0; }
@@ -225,8 +243,8 @@ export class LockLearnPanel extends LitElement {
       z-index: 2;
       padding: 8px 16px;
       text-align: center;
-      background: var(--warning-color, var(--secondary-background-color));
-      color: var(--primary-text-color);
+      background: var(--ll-ko-bg);
+      color: var(--ll-text);
     }
     .guard-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
     .guard-actions button { min-height: 44px; padding: 9px 12px; }
@@ -251,10 +269,10 @@ export class LockLearnPanel extends LitElement {
 
     .track-card {
       padding: 20px;
-      border: 1px solid var(--divider-color);
+      border: 1px solid var(--ll-line);
       border-radius: 12px;
-      background: var(--card-background-color, var(--primary-background-color));
-      box-shadow: var(--ha-card-box-shadow, none);
+      background: var(--ll-surface);
+      box-shadow: none;
     }
 
     .track-card h2 {
@@ -264,7 +282,7 @@ export class LockLearnPanel extends LitElement {
 
     .track-languages {
       margin-top: 4px;
-      color: var(--secondary-text-color);
+      color: var(--ll-muted);
       font-size: 0.85rem;
     }
 
@@ -279,11 +297,11 @@ export class LockLearnPanel extends LitElement {
       min-width: 0;
       padding: 12px;
       border-radius: 10px;
-      background: var(--secondary-background-color);
+      background: var(--ll-raised);
     }
 
     .metric-label {
-      color: var(--secondary-text-color);
+      color: var(--ll-muted);
       font-size: 0.78rem;
     }
 
@@ -295,7 +313,7 @@ export class LockLearnPanel extends LitElement {
 
     .metric-detail {
       margin-top: 4px;
-      color: var(--secondary-text-color);
+      color: var(--ll-muted);
       font-size: 0.78rem;
       line-height: 1.3;
     }
@@ -307,36 +325,42 @@ export class LockLearnPanel extends LitElement {
 
     .state-card p,
     .page p {
-      color: var(--secondary-text-color);
+      color: var(--ll-muted);
       line-height: 1.5;
     }
 
     .primary-button {
       margin-top: 8px;
       padding: 10px 14px;
-      color: var(--text-primary-color, white);
-      background: var(--primary-color);
+      color: var(--ll-on-lamp);
+      background: var(--ll-lamp);
     }
 
     .meta {
       margin-top: 18px;
       font-size: 0.85rem;
-      color: var(--secondary-text-color);
+      color: var(--ll-muted);
     }
 
     @media (max-width: 720px) {
       header {
-        align-items: flex-start;
-        flex-direction: column;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 8px;
         padding: 14px 16px 10px;
       }
 
-      .profile-switcher {
-        width: 100%;
+      .brand,
+      nav {
+        grid-column: 1 / -1;
       }
 
-      .profile-switcher select {
+      .profile-switcher {
+        min-width: 0;
+      }
+
+      .profile-switcher select,
+      .scheme-switcher select {
         width: 100%;
       }
 
@@ -364,6 +388,8 @@ export class LockLearnPanel extends LitElement {
 
   connectedCallback(): void {
     super.connectedCallback();
+    installFonts();
+    applySchemePreference(this, this.schemePreference);
     globalThis.addEventListener?.("popstate", this.handlePopState);
     globalThis.addEventListener?.("beforeunload", this.handleBeforeUnload);
     globalThis.addEventListener?.("online", this.handleConnectivity);
@@ -407,6 +433,12 @@ export class LockLearnPanel extends LitElement {
     if (!this.managementDirty) return;
     event.preventDefault();
     event.returnValue = "";
+  };
+
+  private readonly selectScheme = (event: Event): void => {
+    this.schemePreference = parseSchemePreference((event.target as HTMLSelectElement).value);
+    saveSchemePreference(this.schemePreference);
+    applySchemePreference(this, this.schemePreference);
   };
 
   private readonly handleConnectivity = (): void => {
@@ -716,6 +748,17 @@ export class LockLearnPanel extends LitElement {
                       </optgroup>`}
                 </select>
               </label>`}
+          <label class="scheme-switcher">
+            <span>${this.t("scheme.label")}</span>
+            <select @change=${this.selectScheme}>
+              ${SCHEME_PREFERENCES.map(
+                (preference) =>
+                  html`<option value=${preference} ?selected=${preference === this.schemePreference}>
+                    ${this.t(`scheme.${preference}`)}
+                  </option>`,
+              )}
+            </select>
+          </label>
           <nav aria-label="LockLearn">
             ${navigation.map(
               (item) => html`
@@ -976,13 +1019,13 @@ function showHardReloadOverlay(
   overlay.setAttribute("role", "alert");
   overlay.style.cssText =
     "position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;" +
-    "padding:24px;background:var(--primary-background-color,#fff);" +
-    "color:var(--primary-text-color,#111);font-family:system-ui,sans-serif";
+    `padding:24px;background:${VEILLEUSE_LIGHT.ground};` +
+    `color:${VEILLEUSE_LIGHT.text};color-scheme:light;font-family:system-ui,sans-serif`;
 
   const card = document.createElement("div");
   card.style.cssText =
-    "max-width:680px;padding:24px;border:1px solid var(--divider-color,#ddd);" +
-    "border-radius:12px;background:var(--card-background-color,#fff)";
+    `max-width:680px;padding:24px;border:1px solid ${VEILLEUSE_LIGHT.line};` +
+    `border-radius:18px;background:${VEILLEUSE_LIGHT.surface}`;
 
   const title = document.createElement("h1");
   title.textContent = "LockLearn was updated";

@@ -123,6 +123,6 @@ describe("P5.8 content renderer", () => {
     expect(contentRendererStyles.cssText).toContain("rt");
 
     expect(interactiveAccessibilityStyles.cssText).toContain(":focus-visible");
-    expect(interactiveAccessibilityStyles.cssText).toContain("outline: 3px");
+    expect(interactiveAccessibilityStyles.cssText).toContain("outline: var(--ll-focus-width)");
   });
 });

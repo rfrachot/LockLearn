@@ -94,6 +94,21 @@ them; raising one needs a change to this ADR.
 - Visible focus and `prefers-reduced-motion` are part of the tokens.
 - Playwright keeps reference screenshots for light and dark.
 
+## Confirmation by UX-R.1 (2026-12-27)
+
+- Fonts kept: Figtree for titles and Klee One Regular for Japanese content, both
+  OFL 1.1 without a reserved font name, checked at their source. Zen Kaku Gothic
+  New and Shippori Mincho are not bundled. Figtree has no kana: kana in a title
+  uses system fonts, unless it is marked learned-language content.
+- Measured: 18 KB for titles, 21 KB for hiragana and punctuation, 14 KB for
+  katakana, 4 KB for the 20 kanji taught today; 57 KiB in total. The caps are
+  unchanged, because the kanji set will grow.
+- Colours are those of mock-up C. All tested text pairs reach 4.5:1 and control
+  edges 3:1 in both schemes.
+- Tokens are written as two explicit blocks rather than with `light-dark()`, which
+  older tablets do not support.
+- Reference screenshots are kept per operating system, since text rendering differs.
+
 ## Alternatives considered
 
 - **Keep Home Assistant theme inheritance.** Rejected by the maintainer: it is
