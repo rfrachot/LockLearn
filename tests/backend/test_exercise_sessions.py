@@ -307,6 +307,8 @@ async def test_state_v6_gains_the_draws_and_keeps_its_rows(tmp_path: Path) -> No
     connection.executescript(STATE_SCHEMA)
     connection.execute("DROP TABLE exercise_draws")
     connection.execute("DROP TABLE lesson_progress")
+    connection.execute("DROP TABLE case_answers")
+    connection.execute("DROP TABLE case_attempts")
     for table, column in (
         ("review_events", "draw_id"),
         ("review_events", "score"),

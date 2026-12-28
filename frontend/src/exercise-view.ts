@@ -38,6 +38,23 @@ import { fillText, labelled, renderSparks, sessionStyles, type Translate } from 
 
 const SLOW_MS = 8000;
 
+/** Who keeps and grades the answers when it is not a session: a case study. */
+export interface ExerciseDesk {
+  /** What was typed before, here or on another device. */
+  draft: Record<string, unknown>;
+  unread: string[];
+  /** Whether the answer moves a card. */
+  counts: boolean;
+  /** Without it, answers are only kept: they are graded together later. */
+  check: boolean;
+  disabled: boolean;
+  busy: boolean;
+  changed: (answers: Record<string, unknown>) => void;
+  submit: (answers: Record<string, unknown>) => void;
+  hint: () => void;
+  reference: (fieldId: string) => Promise<ReferenceTable>;
+}
+
 /**
  * One exercise: its values, its answers, its correction. Learn and Quiz both show it.
  *
@@ -49,8 +66,9 @@ export class LockLearnExercise extends LitElement {
   @property({ attribute: false }) hass?: HomeAssistantLike;
   @property({ attribute: false }) session?: SessionState;
   @property({ attribute: false }) question?: SessionQuestion;
-  /** Shown alone, without a session: a worked example. */
+  /** Shown without a session: a worked example, or a question of a case with its desk. */
   @property({ attribute: false }) exercise?: ExerciseQuestion | SolvedExercise;
+  @property({ attribute: false }) desk?: ExerciseDesk;
   @property() language: UiLanguage = "en";
   @property({ type: Boolean }) early = false;
   @property({ type: Number }) streak = 0;
@@ -67,6 +85,8 @@ export class LockLearnExercise extends LitElement {
 
   private startedAt = performance.now();
   private shownDraw = "";
+  private shownKind = "";
+  private shownUnread: string[] = [];
   private focusOn?: string;
 
   static styles = [
@@ -159,9 +179,19 @@ export class LockLearnExercise extends LitElement {
 
   protected willUpdate(): void {
     const draw = this.shown()?.draw_id ?? "";
-    if (draw === this.shownDraw) return;
+    const kind = this.shown()?.kind ?? "";
+    if (draw === this.shownDraw) {
+      if (this.desk === undefined) return;
+      // The same question comes back corrected, or with fields that could not be read.
+      if (kind === "correction" && this.shownKind !== kind) this.focusOn = ".verdict h3";
+      this.shownKind = kind;
+      this.takeUnread(this.desk.unread);
+      return;
+    }
     this.shownDraw = draw;
-    this.answers = {};
+    this.shownKind = kind;
+    this.shownUnread = [];
+    this.answers = { ...this.desk?.draft };
     this.marked = {};
     this.unread = [];
     this.correction = undefined;
@@ -169,7 +199,15 @@ export class LockLearnExercise extends LitElement {
     this.errorMessage = "";
     this.slow = false;
     this.startedAt = performance.now();
+    if (this.desk !== undefined) this.takeUnread(this.desk.unread);
     void this.loadReferences();
+  }
+
+  private takeUnread(unread: string[]): void {
+    if (unread.join() === this.shownUnread.join()) return;
+    this.shownUnread = unread;
+    this.unread = unread;
+    if (unread.length > 0) this.focusOn = `#field-${unread[0]}`;
   }
 
   /** Labels help to fill the table. Without them it can still be filled. */
@@ -180,7 +218,9 @@ export class LockLearnExercise extends LitElement {
       const id = field.reference;
       if (id === undefined || this.references[id] !== undefined) continue;
       try {
-        const table = await getExerciseReference(this.hass, exercise.draw_id, field.id);
+        const table = await (this.desk === undefined
+          ? getExerciseReference(this.hass, exercise.draw_id, field.id)
+          : this.desk.reference(field.id));
         this.references = { ...this.references, [id]: table };
       } catch {
         // Not allowed, or no connection.
@@ -189,7 +229,8 @@ export class LockLearnExercise extends LitElement {
   }
 
   protected updated(): void {
-    if (this.focusOn === undefined) return;
+    // A field cannot take the focus before it is open again.
+    if (this.focusOn === undefined || this.loading || this.desk?.busy === true) return;
     const target = this.renderRoot.querySelector<HTMLElement>(this.focusOn);
     this.focusOn = undefined;
     target?.focus();
@@ -207,10 +248,11 @@ export class LockLearnExercise extends LitElement {
       marked: this.marked,
       unread: this.unread,
       references: this.references,
-      disabled: this.loading,
+      disabled: this.locked(),
       setAnswer: (id, value) => this.setAnswer(id, value),
       setMarked: (id, value) => {
         this.marked = { ...this.marked, [id]: value };
+        this.desk?.changed(this.allAnswers());
       },
       focus: (selector) => {
         this.focusOn = selector;
@@ -243,6 +285,10 @@ export class LockLearnExercise extends LitElement {
     };
   }
 
+  private locked(): boolean {
+    return this.loading || this.desk?.busy === true || this.desk?.disabled === true;
+  }
+
   private allAnswers(): Record<string, unknown> {
     return withMarked(this.answers, this.marked);
   }
@@ -258,6 +304,12 @@ export class LockLearnExercise extends LitElement {
   }
 
   private async submit(answers: Record<string, unknown>): Promise<void> {
+    if (this.desk !== undefined) {
+      // The same unreadable answer sent again has to be pointed at again.
+      this.shownUnread = [];
+      if (this.desk.check && !this.locked()) this.desk.submit(answers);
+      return;
+    }
     const { hass, session, question } = this;
     if (this.loading || hass === undefined || session === undefined || question === undefined) return;
     this.loading = true;
@@ -307,6 +359,10 @@ export class LockLearnExercise extends LitElement {
   }
 
   private async hint(): Promise<void> {
+    if (this.desk !== undefined) {
+      this.desk.hint();
+      return;
+    }
     const { hass, session, question } = this;
     if (this.loading || hass === undefined || session === undefined || question === undefined) return;
     this.loading = true;
@@ -326,6 +382,7 @@ export class LockLearnExercise extends LitElement {
   private setAnswer(id: string, value: unknown): void {
     this.answers = { ...this.answers, [id]: value };
     this.unread = this.unread.filter((item) => item !== id);
+    this.desk?.changed(this.allAnswers());
   }
 
   protected render() {
@@ -336,8 +393,8 @@ export class LockLearnExercise extends LitElement {
       ${this.renderValidity()}
       <div class="course statement">${renderBlocks(exercise.statement, this.statementBlocks(exercise))}</div>
       ${this.renderHints(exercise)}
-      ${this.correction !== undefined
-        ? this.renderCorrection(this.correction)
+      ${exercise.kind === "correction"
+        ? this.renderCorrection(exercise as ExerciseCorrection)
         : exercise.kind === "example"
           ? this.renderExample(exercise as SolvedExercise)
           : this.renderForm(exercise)}
@@ -394,7 +451,7 @@ export class LockLearnExercise extends LitElement {
         if (!blank) void this.submit(this.allAnswers());
       }}
     >
-      <fieldset class="fields" ?disabled=${this.loading}>
+      <fieldset class="fields" ?disabled=${this.locked()}>
         ${exercise.fields.map((field) =>
           field.placed === true ? renderUnread(field, ctx) : renderField(field, ctx),
         )}
@@ -406,18 +463,25 @@ export class LockLearnExercise extends LitElement {
         : nothing}
       <!-- With several fields, Enter needs a native button to send the form. -->
       <button type="submit" hidden></button>
+      ${this.desk?.check === true && !this.desk.disabled
+        ? html`<p class="muted" lang=${this.language}>
+            ${this.t(this.desk.counts ? "case.counts" : "case.practice")}
+          </p>`
+        : nothing}
       <div class="actions" lang=${this.language}>
-        <ll-button
-          variant="primary"
-          @click=${() => void this.submit(this.allAnswers())}
-          ?disabled=${this.loading || blank}
-          >${this.t("exercise.check")}</ll-button
-        >
-        <ll-button @click=${() => void this.submit({})} ?disabled=${this.loading}
-          >${this.t("quiz.idk")}</ll-button
-        >
-        ${left > 0
-          ? html`<ll-button variant="quiet" @click=${() => void this.hint()} ?disabled=${this.loading}
+        ${this.desk?.check === false
+          ? nothing
+          : html`<ll-button
+                variant="primary"
+                @click=${() => void this.submit(this.allAnswers())}
+                ?disabled=${this.locked() || blank}
+                >${this.t("exercise.check")}</ll-button
+              >
+              <ll-button @click=${() => void this.submit({})} ?disabled=${this.locked()}
+                >${this.t("quiz.idk")}</ll-button
+              >`}
+        ${left > 0 && this.desk?.disabled !== true
+          ? html`<ll-button variant="quiet" @click=${() => void this.hint()} ?disabled=${this.locked()}
               >${this.t(left === 1 ? "exercise.lastHint" : "exercise.hint", { n: left })}</ll-button
             >`
           : nothing}
@@ -450,8 +514,11 @@ export class LockLearnExercise extends LitElement {
 
   private renderCorrection(correction: ExerciseCorrection) {
     const { verdict, result, score } = correction.grading;
+    // In a case, most questions are practice: no level to talk about.
     const effect: TranslationKey | undefined =
-      verdict === "hold"
+      this.desk?.counts === false
+        ? undefined
+        : verdict === "hold"
         ? "exercise.effectHold"
         : verdict === "relearn"
           ? "exercise.effectRelearn"

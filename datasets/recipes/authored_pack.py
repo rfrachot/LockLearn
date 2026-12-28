@@ -12,10 +12,12 @@ The Pack brings every word. This recipe knows the record kinds, not the subject:
   to look a key up while filling a balanced table;
 - ``lesson``: a ``title`` and ``sections``, each with a ``key``, a ``title``, a ``level``,
   its ``blocks`` and ``links`` to the records that practise it. An exercise can name
-  sections too, as ``lesson/section`` in the ``links`` of its model.
+  sections too, as ``lesson/section`` in the ``links`` of its model;
+- ``case_study``: a ``title``, a ``model`` (statement, ``documents``, calculation) and
+  ``questions``: ``key``, ``points``, ``skill`` (an exercise), and the body of an exercise.
 
-A notion, an exercise or a lesson may have a ``validity``: ``valid_from``, ``valid_until``,
-``edition``, ``after_end`` (``flag`` or ``retire``) and ``replaced_by``, another record.
+A notion, an exercise, a lesson or a case may have a ``validity``: ``valid_from``,
+``valid_until``, ``edition``, ``after_end`` (``flag`` or ``retire``) and ``replaced_by``, another record.
 """
 
 from __future__ import annotations
@@ -39,6 +41,11 @@ from custom_components.locklearn.core.exercises import (
     document_sha256,
     parse_model,
 )
+from custom_components.locklearn.core.exercises.cases import (
+    CASE_DOCUMENT_FORMAT,
+    StoredQuestion,
+    parse_case,
+)
 from custom_components.locklearn.core.lesson_documents import (
     LESSON_DOCUMENT_FORMAT,
     LessonError,
@@ -57,6 +64,8 @@ MAX_REFERENCE_ENTRIES = 2000
 MAX_SECTIONS = 200
 _EXERCISE_FIELDS = {"title", "model", "tags", "after", "validity"}
 _LESSON_FIELDS = {"title", "sections", "validity"}
+_CASE_FIELDS = {"title", "model", "questions", "validity"}
+_QUESTION_FIELDS = {"key", "points", "skill"}
 _SECTION_FIELDS = {"key", "title", "level", "blocks", "links"}
 _VALIDITY_FIELDS = {"valid_from", "valid_until", "edition", "after_end", "replaced_by"}
 _NOTION_FIELDS = {
@@ -92,6 +101,7 @@ class PackDraft:
     references: dict[str, frozenset[str]] = field(default_factory=dict)
     sections: dict[str, str] = field(default_factory=dict)
     lesson_ids: dict[str, str] = field(default_factory=dict)
+    case_ids: dict[str, str] = field(default_factory=dict)
     exercise_links: dict[str, tuple[str, ...]] = field(default_factory=dict)
 
     @property
@@ -239,15 +249,26 @@ class AuthoredPackRecipe:
         for record in records:
             if record.kind in {"pack_metadata", "reference_table"}:
                 continue
+            if record.kind == "case_study":
+                # Its questions name exercises and other cases: written last.
+                key = record.source_record_id
+                draft.case_ids[key] = draft.stable_id("case", key)
+                links.append(record)
+                continue
             writer = writers.get(record.kind)
             if writer is None:
                 raise DatasetBuildError(f"unsupported record kind: {record.kind}")
             writer(draft, record)
             links.append(record)
         for record in links:
-            _write_order(draft, record)
-            _write_validity(draft, record)
+            if record.kind != "case_study":
+                _write_order(draft, record)
+                _write_validity(draft, record)
         _write_links(draft, links)
+        for record in links:
+            if record.kind == "case_study":
+                _write_case(draft, record)
+                _write_validity(draft, record)
         if draft.position == 0:
             raise DatasetBuildError("an authored Pack needs at least one item")
         return {**draft.counts, "packs": 1, "pack_versions": 1}
@@ -587,6 +608,81 @@ def _write_lesson(draft: PackDraft, record: NormalizedRecord) -> None:
         )
 
 
+def _write_case(draft: PackDraft, record: NormalizedRecord) -> None:
+    """Write one case study, after a thousand draws of the whole of it."""
+    _only(record, _CASE_FIELDS)
+    key = record.source_record_id
+    case_id = draft.case_ids[key]
+    raw, raw_questions = record.payload.get("model"), record.payload.get("questions")
+    if not isinstance(raw, dict) or not isinstance(raw_questions, list):
+        raise DatasetBuildError(f"{key}: a case has a model and questions")
+    document = _json({"format": CASE_DOCUMENT_FORMAT, **raw})
+    rows: list[tuple[StoredQuestion, str | None]] = []
+    for item in raw_questions:
+        if not isinstance(item, dict) or not {"key", "points"} <= set(item):
+            raise DatasetBuildError(f"{key}: a question has a key and points")
+        skill = item.get("skill")
+        skills = {
+            language: item_id
+            for (name, language), item_id in draft.item_ids.items()
+            if skill is not None and name == skill
+        }
+        if skill is not None and not skills:
+            raise DatasetBuildError(f"{key}: unknown exercise in skill: {skill!r}")
+        body = _with_references(
+            draft, {name: value for name, value in item.items() if name not in _QUESTION_FIELDS}
+        )
+        assert isinstance(body, dict)
+        for section_id in body.get("links", []):
+            if section_id not in draft.sections.values():
+                raise DatasetBuildError(f"{key}: unknown section {section_id!r}")
+        rows.append(
+            (
+                StoredQuestion(
+                    str(item["key"]),
+                    str(item["points"]),
+                    _json({**body, **({"skills": skills} if skills else {})}),
+                ),
+                skills.get(draft.languages[0]),
+            )
+        )
+    try:
+        case = parse_case(document, [row for row, _item in rows])
+        if case.model.languages != draft.languages:
+            raise ExerciseModelError("a case has the languages of its Pack")
+        _known_images(draft, key, case.model.assets)
+        check_model(case.model, exercise_id=case_id, references=draft.references)
+    except (ExerciseModelError, ExerciseCheckError) as err:
+        raise DatasetBuildError(f"{key}: {err}") from err
+    draft.connection.execute(
+        """INSERT INTO case_studies(
+               case_study_id, pack_version_id, case_key, position, title_json,
+               model_version, document_format, document_json
+           ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
+        (
+            case_id,
+            draft.pack_version_id,
+            key,
+            list(draft.case_ids).index(key),
+            _json(_texts(draft, record, "title")),
+            case.model.model_version,
+            CASE_DOCUMENT_FORMAT,
+            document,
+        ),
+    )
+    draft.connection.executemany(
+        """INSERT INTO case_questions(
+               case_study_id, question_key, position, points, learning_item_id, document_json
+           ) VALUES (?, ?, ?, ?, ?, ?)""",
+        [
+            (case_id, row.key, position, row.points, item_id, row.document)
+            for position, (row, item_id) in enumerate(rows)
+        ],
+    )
+    draft.count("case_studies")
+    draft.provenance(record, "case_study", case_id)
+
+
 def _write_links(draft: PackDraft, records: list[NormalizedRecord]) -> None:
     """Link sections and cards, whichever of the two names the other."""
     known = set(draft.sections.values())
@@ -624,8 +720,9 @@ def _write_validity(draft: PackDraft, record: NormalizedRecord) -> None:
     other = raw.get("replaced_by")
 
     def ids(name: object) -> dict[str, str]:
-        if record.kind == "lesson":
-            found = draft.lesson_ids.get(str(name))
+        if record.kind in {"lesson", "case_study"}:
+            known = draft.lesson_ids if record.kind == "lesson" else draft.case_ids
+            found = known.get(str(name))
             return {} if found is None else {"": found}
         return {language: item for (at, language), item in draft.item_ids.items() if at == name}
 
@@ -646,7 +743,7 @@ def _write_validity(draft: PackDraft, record: NormalizedRecord) -> None:
                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
             (
                 draft.context.dataset_id,
-                "lesson" if record.kind == "lesson" else "learning_item",
+                record.kind if record.kind in {"lesson", "case_study"} else "learning_item",
                 object_id,
                 *values.values(),
                 targets.get(language),

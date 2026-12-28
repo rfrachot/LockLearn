@@ -87,7 +87,11 @@ Earlier mission logs are in the Git history of this file (up to `2a105509`).
   table, reference search, list and T views. No schema change.
 - EX.5 is done on the local branch `feat/ex5-lessons`, stacked on EX.4: lessons and dated
   content, state schema v8 (`lesson_progress`). An instance that ran it cannot go back to
-  older code. Next: EX.6, case studies.
+  older code. Same checks left.
+- EX.6 is done on the local branch `feat/ex6-case-studies`, stacked on EX.5: case studies
+  under Review, state schema v9 (no way back to older code). Format:
+  `docs/data/CASE_FORMAT.md`; browser data: `scripts/generate_case_fixture.py`. Next: EX.7,
+  exams and the full pass over the new data.
 - `frontend/e2e/exercise-data.json` and `lesson-data.json` come from
   `scripts/generate_exercise_fixture.py` and `scripts/generate_lesson_fixture.py`:
   run both again after a change of the demonstration Pack or of the engine.

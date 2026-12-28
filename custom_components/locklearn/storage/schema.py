@@ -315,6 +315,49 @@ CREATE TABLE IF NOT EXISTS lesson_progress (
     PRIMARY KEY(track_id, section_id)
 );
 
+CREATE TABLE IF NOT EXISTS case_attempts (
+    attempt_id TEXT PRIMARY KEY,
+    profile_id TEXT NOT NULL REFERENCES profiles(profile_id) ON DELETE CASCADE,
+    track_id TEXT NOT NULL REFERENCES tracks(track_id) ON DELETE CASCADE,
+    case_study_id TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'open' CHECK (status IN ('open', 'finished', 'abandoned')),
+    correction TEXT NOT NULL CHECK (correction IN ('each', 'end')),
+    generator_version INTEGER NOT NULL CHECK (generator_version >= 1),
+    model_version INTEGER NOT NULL CHECK (model_version >= 1),
+    model_sha256 TEXT NOT NULL CHECK (length(model_sha256) = 64),
+    dataset_generation TEXT NOT NULL,
+    language TEXT NOT NULL,
+    seed TEXT NOT NULL,
+    fingerprint TEXT NOT NULL,
+    document_json TEXT NOT NULL,
+    points REAL CHECK (points IS NULL OR points >= 0),
+    max_points REAL NOT NULL CHECK (max_points > 0),
+    started_at_utc TEXT NOT NULL,
+    updated_at_utc TEXT NOT NULL,
+    finished_at_utc TEXT
+);
+CREATE UNIQUE INDEX IF NOT EXISTS case_attempts_one_open
+ON case_attempts(track_id, case_study_id) WHERE status = 'open';
+CREATE INDEX IF NOT EXISTS case_attempts_profile_started
+ON case_attempts(profile_id, started_at_utc DESC);
+
+CREATE TABLE IF NOT EXISTS case_answers (
+    attempt_id TEXT NOT NULL REFERENCES case_attempts(attempt_id) ON DELETE CASCADE,
+    question_key TEXT NOT NULL,
+    position INTEGER NOT NULL CHECK (position >= 0),
+    status TEXT NOT NULL DEFAULT 'open' CHECK (status IN ('open', 'answered')),
+    draft_json TEXT NOT NULL DEFAULT '{}',
+    hints_used INTEGER NOT NULL DEFAULT 0 CHECK (hints_used >= 0),
+    grading_json TEXT,
+    score REAL CHECK (score IS NULL OR (score >= 0 AND score <= 1)),
+    points REAL CHECK (points IS NULL OR points >= 0),
+    review_event_id TEXT,
+    saved_at_utc TEXT,
+    answered_at_utc TEXT,
+    PRIMARY KEY(attempt_id, question_key),
+    UNIQUE(attempt_id, position)
+);
+
 CREATE TABLE IF NOT EXISTS scheduler_config (
     profile_id TEXT PRIMARY KEY REFERENCES profiles(profile_id) ON DELETE CASCADE,
     version INTEGER NOT NULL CHECK (version >= 1),
@@ -494,6 +537,8 @@ STATE_REQUIRED_TABLES = frozenset(
         "exam_attempts",
         "exercise_draws",
         "lesson_progress",
+        "case_attempts",
+        "case_answers",
         "scheduler_config",
         "scheduled_slots",
         "notification_interactions",
@@ -524,6 +569,8 @@ STATE_REQUIRED_INDEXES = frozenset(
         "exam_attempts_profile_started",
         "exercise_draws_card",
         "exercise_draws_session",
+        "case_attempts_one_open",
+        "case_attempts_profile_started",
         "scheduled_slots_profile_scheduled_status",
         "notification_interactions_target_status_expires",
         "notification_interactions_profile_created",

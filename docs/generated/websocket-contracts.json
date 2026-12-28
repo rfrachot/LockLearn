@@ -233,6 +233,124 @@
       "subscription": false
     },
     {
+      "access": "authenticated",
+      "command": "locklearn/case/answer",
+      "errors": [],
+      "handler": "ws_case_answer",
+      "optional_request_fields": [],
+      "protocol_version": 3,
+      "required_request_fields": [
+        "attempt_id",
+        "question_key",
+        "answers",
+        "language"
+      ],
+      "response": "Home Assistant WebSocket result envelope; payload is handler-defined",
+      "subscription": false
+    },
+    {
+      "access": "authenticated",
+      "command": "locklearn/case/finish",
+      "errors": [],
+      "handler": "ws_case_finish",
+      "optional_request_fields": [],
+      "protocol_version": 3,
+      "required_request_fields": [
+        "attempt_id",
+        "language"
+      ],
+      "response": "Home Assistant WebSocket result envelope; payload is handler-defined",
+      "subscription": false
+    },
+    {
+      "access": "authenticated",
+      "command": "locklearn/case/get",
+      "errors": [],
+      "handler": "ws_case_get",
+      "optional_request_fields": [],
+      "protocol_version": 3,
+      "required_request_fields": [
+        "attempt_id"
+      ],
+      "response": "Home Assistant WebSocket result envelope; payload is handler-defined",
+      "subscription": false
+    },
+    {
+      "access": "authenticated",
+      "command": "locklearn/case/hint",
+      "errors": [],
+      "handler": "ws_case_hint",
+      "optional_request_fields": [],
+      "protocol_version": 3,
+      "required_request_fields": [
+        "attempt_id",
+        "question_key"
+      ],
+      "response": "Home Assistant WebSocket result envelope; payload is handler-defined",
+      "subscription": false
+    },
+    {
+      "access": "authenticated",
+      "command": "locklearn/case/list",
+      "errors": [],
+      "handler": "ws_case_list",
+      "optional_request_fields": [],
+      "protocol_version": 3,
+      "required_request_fields": [
+        "profile_id",
+        "track_id"
+      ],
+      "response": "Home Assistant WebSocket result envelope; payload is handler-defined",
+      "subscription": false
+    },
+    {
+      "access": "authenticated",
+      "command": "locklearn/case/reference",
+      "errors": [],
+      "handler": "ws_case_reference",
+      "optional_request_fields": [],
+      "protocol_version": 3,
+      "required_request_fields": [
+        "attempt_id",
+        "field_id"
+      ],
+      "response": "Home Assistant WebSocket result envelope; payload is handler-defined",
+      "subscription": false
+    },
+    {
+      "access": "authenticated",
+      "command": "locklearn/case/save",
+      "errors": [],
+      "handler": "ws_case_save",
+      "optional_request_fields": [],
+      "protocol_version": 3,
+      "required_request_fields": [
+        "attempt_id",
+        "question_key",
+        "answers"
+      ],
+      "response": "Home Assistant WebSocket result envelope; payload is handler-defined",
+      "subscription": false
+    },
+    {
+      "access": "authenticated",
+      "command": "locklearn/case/start",
+      "errors": [],
+      "handler": "ws_case_start",
+      "optional_request_fields": [
+        "correction",
+        "restart"
+      ],
+      "protocol_version": 3,
+      "required_request_fields": [
+        "profile_id",
+        "track_id",
+        "case_id"
+      ],
+      "response": "Home Assistant WebSocket result envelope; payload is handler-defined",
+      "subscription": false
+    },
+    {
       "access": "profile-acl",
       "command": "locklearn/confusions/list",
       "errors": [

@@ -54,9 +54,10 @@ def retired_items(connection: sqlite3.Connection, today: date) -> frozenset[str]
     )
 
 
-def _validities(
+def validities(
     connection: sqlite3.Connection, object_type: str, ids: list[str]
 ) -> dict[str, Validity]:
+    """Return the period of the objects that have one."""
     if not ids or not content_has_table(connection, "content_validity"):
         return {}
     return {
@@ -84,8 +85,8 @@ class LessonsRepository:
     def __init__(self, storage: Any) -> None:
         self._storage = storage
 
-    async def async_scope(self, track_id: str) -> LessonScope | None:
-        """Find the lessons of a Track.
+    async def async_scope(self, track_id: str, *, table: str = "lessons") -> LessonScope | None:
+        """Find the lessons of a Track, or another kind of content kept the same way.
 
         The catalog keeps the lessons of the installed version only. A Track that has not
         taken it yet reads them too: old lessons would be missing otherwise.
@@ -103,12 +104,12 @@ class LessonsRepository:
             if track is None:
                 return None
             version = None
-            if content_has_table(connection, "lessons"):
+            if content_has_table(connection, table):
                 version = connection.execute(
-                    """SELECT lesson.pack_version_id
+                    f"""SELECT lesson.pack_version_id
                        FROM content.pack_versions AS pinned
                        JOIN content.pack_versions AS other ON other.pack_id = pinned.pack_id
-                       JOIN content.lessons AS lesson
+                       JOIN content.{table} AS lesson
                          ON lesson.pack_version_id = other.pack_version_id
                        WHERE pinned.pack_version_id = ?
                        ORDER BY lesson.pack_version_id = pinned.pack_version_id DESC,
@@ -147,7 +148,7 @@ class LessonsRepository:
                     (scope.pack_version_id,),
                 )
             }
-            for lesson_id, validity in _validities(connection, "lesson", list(lessons)).items():
+            for lesson_id, validity in validities(connection, "lesson", list(lessons)).items():
                 lessons[lesson_id]["validity"] = validity
             for row in connection.execute(
                 """SELECT section.lesson_id, section.section_id, section.title_json,
@@ -309,8 +310,8 @@ class LessonsRepository:
                 (scope.pinned_version_id, scope.track_id, json.dumps(sorted(retired))),
             ).fetchall()
             names = {str(row[0]): "" if row[1] is None else str(row[1]) for row in rows}
-            validities = _validities(connection, "learning_item", list(names))
-            targets = [item.replacement_id for item in validities.values() if item.replacement_id]
+            periods = validities(connection, "learning_item", list(names))
+            targets = [item.replacement_id for item in periods.values() if item.replacement_id]
             titles = {
                 str(row[0]): row[1]
                 for row in connection.execute(
@@ -326,7 +327,7 @@ class LessonsRepository:
                     "validity": validity.view(scope.today),
                     "replacement": titles.get(str(validity.replacement_id)),
                 }
-                for item_id, validity in validities.items()
+                for item_id, validity in periods.items()
             ]
 
         result: list[dict[str, Any]] = await self._storage._async_reader(read)
@@ -339,7 +340,7 @@ class LessonsRepository:
         now = self._storage.now()
 
         def read(connection: sqlite3.Connection) -> dict[str, dict[str, Any]]:
-            found = _validities(connection, "learning_item", learning_item_ids)
+            found = validities(connection, "learning_item", learning_item_ids)
             if not found:
                 return {}
             today = local_day(connection, profile_id, now)

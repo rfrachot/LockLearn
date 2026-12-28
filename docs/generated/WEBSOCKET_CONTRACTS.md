@@ -24,6 +24,14 @@ describes the additional LockLearn authorization boundary enforced by the backen
 | `locklearn/calibration/sample` | `ws_calibration_sample` | profile-acl | `profile_id`, `track_id` | `sample_size` | `ERR_INVALID_REQUEST`, `ERR_NOT_FOUND` |
 | `locklearn/cards/concerned/list` | `ws_cards_concerned_list` | profile-acl | `profile_id`, `track_id`, `filter` | `mode` | `ERR_NOT_FOUND` |
 | `locklearn/cards/learn_instead` | `ws_cards_learn_instead` | profile-acl | `profile_id`, `track_id`, `card_key` | — | `ERR_INVALID_REQUEST` |
+| `locklearn/case/answer` | `ws_case_answer` | authenticated | `attempt_id`, `question_key`, `answers`, `language` | — | — |
+| `locklearn/case/finish` | `ws_case_finish` | authenticated | `attempt_id`, `language` | — | — |
+| `locklearn/case/get` | `ws_case_get` | authenticated | `attempt_id` | — | — |
+| `locklearn/case/hint` | `ws_case_hint` | authenticated | `attempt_id`, `question_key` | — | — |
+| `locklearn/case/list` | `ws_case_list` | authenticated | `profile_id`, `track_id` | — | — |
+| `locklearn/case/reference` | `ws_case_reference` | authenticated | `attempt_id`, `field_id` | — | — |
+| `locklearn/case/save` | `ws_case_save` | authenticated | `attempt_id`, `question_key`, `answers` | — | — |
+| `locklearn/case/start` | `ws_case_start` | authenticated | `profile_id`, `track_id`, `case_id` | `correction`, `restart` | — |
 | `locklearn/confusions/list` | `ws_confusions_list` | profile-acl | `profile_id` | `track_id`, `card_key`, `limit` | `ERR_NOT_FOUND` |
 | `locklearn/content/report` | `ws_content_report` | profile-acl | `profile_id`, `track_id`, `card_key`, `learning_item_id`, `prompt_facet_id`, `answer_facet_id`, `submitted_text`, `grading_policy_kind`, `grading_policy_version`, `normalization_version` | `normalized_submission` | `ERR_INVALID_REQUEST`, `ERR_NOT_FOUND` |
 | `locklearn/content/report_question` | `ws_content_report_question` | profile-acl | `profile_id`, `track_id`, `card_key`, `learning_item_id`, `prompt_facet_id`, `answer_facet_id` | `reason`, `message`, `draw_id` | `ERR_INVALID_REQUEST` |

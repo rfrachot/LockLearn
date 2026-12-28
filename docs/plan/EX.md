@@ -76,9 +76,11 @@ One package, one branch, one merged change, with something usable at the end. Re
 
 ## EX.6 — Case studies
 
-- [ ] Shared draw, documents with drawn values, annexes beside the answer.
-- [ ] State schema v9, drafts on the server, resume on another device.
-- [ ] Step-by-step correction, "Again with other values".
+- [x] Shared draw, documents with drawn values, annexes beside the answer.
+- [x] State schema v9, drafts on the server, resume on another device.
+- [x] Step-by-step correction, "Again with other values".
+- **Usable at the end:** the case `village-planters` of the demonstration Pack.
+- [ ] Trial on a real Home Assistant, on a phone and a computer.
 
 ## EX.7 — Exams and finishing
 

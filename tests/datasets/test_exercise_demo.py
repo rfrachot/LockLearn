@@ -26,7 +26,7 @@ from custom_components.locklearn.core.tracks import TrackService, TrackValidatio
 from custom_components.locklearn.storage import SQLiteStorage
 from custom_components.locklearn.storage import content as content_module
 from datasets.pipeline import DatasetBuildError
-from scripts import generate_exercise_fixture, generate_lesson_fixture
+from scripts import generate_case_fixture, generate_exercise_fixture, generate_lesson_fixture
 from scripts.add_development_dataset import add_dataset
 
 from .authored_helpers import (
@@ -220,7 +220,7 @@ def test_a_faulty_notion_is_refused(
 
 
 def test_the_browser_tests_show_what_the_engine_sends() -> None:
-    for script in (generate_exercise_fixture, generate_lesson_fixture):
+    for script in (generate_case_fixture, generate_exercise_fixture, generate_lesson_fixture):
         saved = json.loads(script.TARGET.read_text(encoding="utf-8"))
         assert saved == json.loads(json.dumps(script.build()))
 

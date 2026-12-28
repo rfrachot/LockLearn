@@ -7,6 +7,7 @@ import json
 import re
 from pathlib import Path
 
+from custom_components.locklearn.api import cases as cases_api
 from custom_components.locklearn.api import lessons as lessons_api
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -94,6 +95,16 @@ LESSON_COMMANDS = {
     "locklearn/lesson/search": "READ",
     "locklearn/lesson/for_item": "READ",
 }
+CASE_COMMANDS = {
+    "locklearn/case/list": "READ",
+    "locklearn/case/start": "ANSWER",
+    "locklearn/case/get": "READ",
+    "locklearn/case/save": "ANSWER",
+    "locklearn/case/hint": "ANSWER",
+    "locklearn/case/answer": "ANSWER",
+    "locklearn/case/finish": "ANSWER",
+    "locklearn/case/reference": "READ",
+}
 TRACK_GUARDED_COMMANDS = frozenset(
     {
         "locklearn/tracks/update",
@@ -148,6 +159,7 @@ COMMAND_GROUPS = (
     SESSION_GUARDED_COMMANDS,
     ADMIN_GUARDED_COMMANDS,
     frozenset(LESSON_COMMANDS),
+    frozenset(CASE_COMMANDS),
     OPERATION_GUARDED_COMMANDS,
 )
 
@@ -186,10 +198,11 @@ def test_every_protected_websocket_command_has_the_expected_guard() -> None:
 
     for command in PROFILE_GUARDED_COMMANDS:
         assert "_require_profile_permission(" in blocks[command], command
-    lessons = inspect.getsource(lessons_api._reply)
-    assert lessons.index("_require_profile_permission(") < lessons.index("await action(")
-    assert 'str(track["profile_id"]) != profile_id' in lessons
-    for command, permission in LESSON_COMMANDS.items():
+    for module in (lessons_api, cases_api):
+        reply = inspect.getsource(module._reply)
+        assert reply.index("_require_profile_permission(") < reply.index("await action(")
+        assert 'str(track["profile_id"]) != profile_id' in reply
+    for command, permission in {**LESSON_COMMANDS, **CASE_COMMANDS}.items():
         assert "await _reply(" in blocks[command], command
         assert f"ProfilePermission.{permission}" in blocks[command], command
     for command in TRACK_GUARDED_COMMANDS:

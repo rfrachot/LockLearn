@@ -7,6 +7,8 @@
 
 ```mermaid
 erDiagram
+    case_attempts ||--o{ case_answers : references
+    profiles ||--o{ case_attempts : references
     profiles ||--o{ exercise_draws : references
     profiles ||--o{ lesson_progress : references
     profiles ||--o{ notification_targets : references
@@ -18,6 +20,7 @@ erDiagram
     scheduled_slots ||--o{ receptivity_samples : references
     sessions ||--o{ session_answers : references
     sessions ||--o{ session_items : references
+    tracks ||--o{ case_attempts : references
     tracks ||--o{ lesson_progress : references
     tracks ||--o{ track_card_rules : references
     tracks ||--o{ track_content_weights : references
@@ -427,6 +430,57 @@ CREATE TABLE IF NOT EXISTS lesson_progress (
     opened_at_utc TEXT NOT NULL,
     read_at_utc TEXT,
     PRIMARY KEY(track_id, section_id)
+);
+```
+
+### `case_attempts`
+
+```sql
+CREATE TABLE IF NOT EXISTS case_attempts (
+    attempt_id TEXT PRIMARY KEY,
+    profile_id TEXT NOT NULL REFERENCES profiles(profile_id) ON DELETE CASCADE,
+    track_id TEXT NOT NULL REFERENCES tracks(track_id) ON DELETE CASCADE,
+    case_study_id TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'open' CHECK (status IN ('open', 'finished', 'abandoned')),
+    correction TEXT NOT NULL CHECK (correction IN ('each', 'end')),
+    generator_version INTEGER NOT NULL CHECK (generator_version >= 1),
+    model_version INTEGER NOT NULL CHECK (model_version >= 1),
+    model_sha256 TEXT NOT NULL CHECK (length(model_sha256) = 64),
+    dataset_generation TEXT NOT NULL,
+    language TEXT NOT NULL,
+    seed TEXT NOT NULL,
+    fingerprint TEXT NOT NULL,
+    document_json TEXT NOT NULL,
+    points REAL CHECK (points IS NULL OR points >= 0),
+    max_points REAL NOT NULL CHECK (max_points > 0),
+    started_at_utc TEXT NOT NULL,
+    updated_at_utc TEXT NOT NULL,
+    finished_at_utc TEXT
+);
+```
+
+Indexes:
+
+- `case_attempts_profile_started` on `profile_id, started_at_utc DESC`
+
+### `case_answers`
+
+```sql
+CREATE TABLE IF NOT EXISTS case_answers (
+    attempt_id TEXT NOT NULL REFERENCES case_attempts(attempt_id) ON DELETE CASCADE,
+    question_key TEXT NOT NULL,
+    position INTEGER NOT NULL CHECK (position >= 0),
+    status TEXT NOT NULL DEFAULT 'open' CHECK (status IN ('open', 'answered')),
+    draft_json TEXT NOT NULL DEFAULT '{}',
+    hints_used INTEGER NOT NULL DEFAULT 0 CHECK (hints_used >= 0),
+    grading_json TEXT,
+    score REAL CHECK (score IS NULL OR (score >= 0 AND score <= 1)),
+    points REAL CHECK (points IS NULL OR points >= 0),
+    review_event_id TEXT,
+    saved_at_utc TEXT,
+    answered_at_utc TEXT,
+    PRIMARY KEY(attempt_id, question_key),
+    UNIQUE(attempt_id, position)
 );
 ```
 

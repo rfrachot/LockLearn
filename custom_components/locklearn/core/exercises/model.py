@@ -35,17 +35,27 @@ EXERCISE_DOCUMENT_FORMAT = 1
 MAX_DOCUMENT_BYTES = 64 * 1024
 MAX_MODEL_NODES = 2048
 MAX_CHOICES = 200
-_LIMITS = {
-    "variables": 32,
-    "situations": 16,
-    "constraints": 16,
-    "tables": 8,
-    "steps": 64,
-    "fields": 64,
-    "mistakes": 64,
-    "hints": 8,
-    "links": 8,
-}
+
+
+@dataclass(frozen=True, slots=True)
+class ModelLimits:
+    """How large each part of a document may be."""
+
+    variables: int = 32
+    situations: int = 16
+    constraints: int = 16
+    tables: int = 8
+    steps: int = 64
+    fields: int = 64
+    mistakes: int = 64
+    hints: int = 8
+    links: int = 8
+    nodes: int = MAX_MODEL_NODES
+
+
+EXERCISE_LIMITS = ModelLimits()
+_LISTS = ("situations", "constraints", "steps", "fields", "mistakes", "hints", "links")
+_OBJECTS = ("variables", "tables")
 _MAX_TABLE_ROWS = 200
 _REQUIRED = {
     "format",
@@ -181,15 +191,15 @@ def parse_model_json(document: str) -> ExerciseModel:
     return parse_model(raw)
 
 
-def parse_model(raw: object) -> ExerciseModel:
+def parse_model(raw: object, *, limits: ModelLimits = EXERCISE_LIMITS) -> ExerciseModel:
     """Check a whole document."""
     try:
-        return _parse(raw)
+        return _parse(raw, limits)
     except (ExpressionError, BlockError) as err:
         raise ExerciseModelError(str(err)) from err
 
 
-def _parse(raw: object) -> ExerciseModel:
+def _parse(raw: object, limits: ModelLimits) -> ExerciseModel:
     if not isinstance(raw, dict):
         raise ExerciseModelError("an exercise is an object")
     keys = set(raw)
@@ -202,6 +212,7 @@ def _parse(raw: object) -> ExerciseModel:
     version = raw["model_version"]
     if isinstance(version, bool) or not isinstance(version, int) or not 1 <= version <= 10**6:
         raise ExerciseModelError("model_version is a positive integer")
+    _check_sizes(raw, limits)
     languages = parse_languages(raw["languages"])
     if raw["default_language"] not in languages:
         raise ExerciseModelError("default_language is one of the languages")
@@ -259,7 +270,7 @@ def _parse(raw: object) -> ExerciseModel:
         check_blocks(hints, before, "hints")
     after = BlockRules(languages=languages, names=checker.names)
     check_blocks(raw["solution"], after, "solution")
-    if checker.nodes + before.nodes + after.nodes > MAX_MODEL_NODES:
+    if checker.nodes + before.nodes + after.nodes > limits.nodes:
         raise ExerciseModelError("the model has too many nodes")
     links = _sequence(raw, "links")
     if not all(isinstance(item, str) and item for item in links):
@@ -323,17 +334,24 @@ def parse_languages(raw: object) -> tuple[str, ...]:
     return tuple(raw)
 
 
+def _check_sizes(raw: Mapping[str, Any], limits: ModelLimits) -> None:
+    for key in _LISTS:
+        most = getattr(limits, key)
+        if not isinstance(raw.get(key, []), list) or len(raw.get(key, [])) > most:
+            raise ExerciseModelError(f"{key} is a list of at most {most}")
+    for key in _OBJECTS:
+        most = getattr(limits, key)
+        if not isinstance(raw.get(key, {}), dict) or len(raw.get(key, {})) > most:
+            raise ExerciseModelError(f"{key} is an object with at most {most} names")
+
+
 def _sequence(raw: Mapping[str, Any], key: str) -> list[Any]:
-    value = raw.get(key, [])
-    if not isinstance(value, list) or len(value) > _LIMITS[key]:
-        raise ExerciseModelError(f"{key} is a list of at most {_LIMITS[key]}")
+    value: list[Any] = raw.get(key, [])
     return value
 
 
 def _mapping(raw: Mapping[str, Any], key: str) -> dict[str, Any]:
-    value = raw.get(key, {})
-    if not isinstance(value, dict) or len(value) > _LIMITS[key]:
-        raise ExerciseModelError(f"{key} is an object with at most {_LIMITS[key]} names")
+    value: dict[str, Any] = raw.get(key, {})
     return value
 
 
@@ -434,7 +452,7 @@ def _situations(
         weight = item.get("weight", 1)
         if isinstance(weight, bool) or not isinstance(weight, int) or not 1 <= weight <= 1000:
             raise ExerciseModelError(f"{where}: weight is an integer from 1 to 1000")
-        if not isinstance(item["set"], dict) or len(item["set"]) > _LIMITS["variables"]:
+        if not isinstance(item["set"], dict) or len(item["set"]) > EXERCISE_LIMITS.variables:
             raise ExerciseModelError(f"{where}: set gives names and values")
         values = {
             name: _literal(value, f"{where}.{name}", languages)

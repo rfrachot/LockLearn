@@ -36,6 +36,7 @@ from ..core.exercises import (
     document_sha256,
     parse_model_json,
 )
+from ..core.exercises.cases import CASE_DOCUMENT_FORMAT, StoredQuestion, parse_case
 from ..core.lesson_documents import (
     LESSON_DOCUMENT_FORMAT,
     LessonError,
@@ -67,7 +68,7 @@ _TABLES_WIDENED_IN_V3 = ("learning_items", "provenance_records")
 _DOCUMENT_FORMATS: dict[str, frozenset[int]] = {
     "exercise_models": frozenset({EXERCISE_DOCUMENT_FORMAT}),
     "lesson_sections": frozenset({LESSON_DOCUMENT_FORMAT}),
-    "case_studies": frozenset(),
+    "case_studies": frozenset({CASE_DOCUMENT_FORMAT}),
     "exam_papers": frozenset(),
 }
 
@@ -731,6 +732,7 @@ class ContentGenerationValidator:
         if orphan is not None:
             raise ContentValidationError(f"exercise and model do not match: {orphan[0]}")
         ContentGenerationValidator._validate_lessons(connection)
+        ContentGenerationValidator._validate_cases(connection)
         ContentGenerationValidator._validate_periods(connection)
 
     @staticmethod
@@ -756,7 +758,11 @@ class ContentGenerationValidator:
             }
             if section.assets - known:
                 raise ContentValidationError(f"section {section_id} shows an unknown image")
-        for table, column in (("lessons", "lesson_id"), ("lesson_sections", "section_id")):
+        for table, column in (
+            ("lessons", "lesson_id"),
+            ("lesson_sections", "section_id"),
+            ("case_studies", "case_study_id"),
+        ):
             for object_id, title in connection.execute(f"SELECT {column}, title_json FROM {table}"):
                 try:
                     texts = json.loads(str(title))
@@ -768,6 +774,61 @@ class ContentGenerationValidator:
                     or not all(isinstance(text, str) and text for text in texts.values())
                 ):
                     raise ContentValidationError(f"{object_id} has no title")
+
+    @staticmethod
+    def _validate_cases(connection: sqlite3.Connection) -> None:
+        """Refuse a case that could not be drawn, or that names something unknown."""
+        for case_id, dataset_id, version, document in connection.execute(
+            """SELECT study.case_study_id, pack.dataset_id, study.model_version,
+                      study.document_json
+               FROM case_studies AS study
+               JOIN pack_versions AS version USING (pack_version_id)
+               JOIN packs AS pack USING (pack_id)"""
+        ).fetchall():
+            rows = connection.execute(
+                """SELECT question_key, points, document_json, learning_item_id
+                   FROM case_questions WHERE case_study_id = ? ORDER BY position""",
+                (case_id,),
+            ).fetchall()
+            try:
+                case = parse_case(
+                    str(document),
+                    [StoredQuestion(str(row[0]), str(row[1]), str(row[2])) for row in rows],
+                )
+            except ExerciseModelError as err:
+                raise ContentValidationError(f"invalid case {case_id}: {err}") from err
+            if case.model.model_version != version:
+                raise ContentValidationError(f"case {case_id} has two versions")
+            named = {
+                (table, column, name, filters)
+                for table, column, names, filters in (
+                    ("assets_metadata", "asset_id", case.model.assets, "AND kind = 'image'"),
+                    (
+                        "reference_tables",
+                        "reference_table_id",
+                        frozenset(case.model.reference_keys),
+                        "",
+                    ),
+                    (
+                        "learning_items",
+                        "learning_item_id",
+                        frozenset(
+                            item for question in case.questions for item in question.skills.values()
+                        ),
+                        "AND content_type = 'exercise'",
+                    ),
+                )
+                for name in names
+            }
+            for table, column, name, filters in sorted(named):
+                if (
+                    connection.execute(
+                        f"SELECT 1 FROM {table} WHERE {column} = ? AND dataset_id = ? {filters}",
+                        (name, dataset_id),
+                    ).fetchone()
+                    is None
+                ):
+                    raise ContentValidationError(f"case {case_id} names an unknown object: {name}")
 
     @staticmethod
     def _validate_periods(connection: sqlite3.Connection) -> None:

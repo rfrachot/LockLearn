@@ -6,6 +6,7 @@ import { interactiveAccessibilityStyles } from "./content-renderer";
 import { languageFallback, translate, type UiLanguage } from "./i18n";
 import "./learn-view";
 import "./lesson-view";
+import "./case-view";
 import "./quiz-view";
 import "./draw-view";
 import "./exam-view";
@@ -289,6 +290,7 @@ export class LockLearnPanel extends LitElement {
       max-width: 720px;
       margin-inline: auto;
       display: flex;
+      flex-wrap: wrap;
       gap: var(--ll-space-2);
       margin-bottom: var(--ll-space-4);
     }
@@ -941,6 +943,14 @@ export class LockLearnPanel extends LitElement {
                       .dashboard=${this.dashboard}
                       @locklearn-open-session=${this.openTargetedSession}
                     ></locklearn-lesson-view>`
+                : this.activeRoute === "cases"
+                  ? html`<locklearn-case-view
+                      .hass=${hass}
+                      .profile=${this.profiles.find(
+                        (profile) => profile.profile_id === this.selectedProfileId,
+                      )}
+                      .dashboard=${this.dashboard}
+                    ></locklearn-case-view>`
                 : this.activeRoute === "quiz"
                   ? html`<locklearn-quiz-view
                       .hass=${hass}
@@ -1110,8 +1120,11 @@ export class LockLearnPanel extends LitElement {
     if (this.profiles.length === 0 || this.sessionActive) return nothing;
     const destination = primaryRouteOf(this.activeRoute);
     const lessons = this.dashboard?.tracks.some((track) => track.has_lessons === true) ?? false;
+    const cases = this.dashboard?.tracks.some((track) => track.has_cases === true) ?? false;
     const modes =
-      destination === "quiz" ? REVIEW_MODES : destination === "learn" && lessons ? LEARN_MODES : [];
+      destination === "quiz"
+        ? REVIEW_MODES.filter((mode) => mode.route !== "cases" || cases)
+        : destination === "learn" && lessons ? LEARN_MODES : [];
     if (modes.length === 0) return nothing;
     return html`<nav
       class="review-modes"

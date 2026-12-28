@@ -15,6 +15,7 @@ from homeassistant.helpers.template import Template, result_as_boolean
 
 from .const import DOMAIN
 from .core.acl import ProfileACLService
+from .core.cases import CaseService
 from .core.content_reports import ContentReportService
 from .core.dashboard import DashboardService
 from .core.difficulties import DifficultyService
@@ -80,6 +81,7 @@ class LockLearnRuntime:
     session_questions: SessionQuestionBuilder
     exercise_sessions: ExerciseSessionService
     lessons: LessonService
+    cases: CaseService
     presentation: CardPresentationService
     operations: OperationRegistry
     profiles: ProfileService
@@ -275,6 +277,7 @@ class LockLearnRuntime:
                 LearningStateMachine(),
                 event_emitter=lambda event_type, data: hass.bus.async_fire(event_type, data),
             )
+            lessons = LessonService(storage.repositories.lessons)
             presentation = CardPresentationService(storage)
             grading = FreeTextGrader()
             quiz = QuizEngine()
@@ -363,7 +366,15 @@ class LockLearnRuntime:
                     periods=storage.repositories.lessons.async_item_validity,
                 ),
                 exercise_sessions=exercise_sessions,
-                lessons=LessonService(storage.repositories.lessons),
+                lessons=lessons,
+                cases=CaseService(
+                    storage,
+                    exercise_sessions,
+                    lessons,
+                    dataset_generation=lambda: (
+                        storage.content_generations.active_metadata.generation_id
+                    ),
+                ),
                 presentation=presentation,
                 operations=OperationRegistry(),
                 profiles=ProfileService(

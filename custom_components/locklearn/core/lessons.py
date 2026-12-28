@@ -5,6 +5,7 @@ Reading is an exposure: it is remembered, and never changes the schedule of a ca
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from datetime import date
 from typing import Any
 
@@ -204,7 +205,21 @@ class LessonService:
     async def async_sections_of(self, track_id: str, learning_item_id: str) -> list[dict[str, str]]:
         """Return the sections to read again after a mistake."""
         scope = await self._scope(track_id)
-        wanted = await self._repository.async_sections_of(scope, learning_item_id)
+        return await self._named(
+            scope, await self._repository.async_sections_of(scope, learning_item_id)
+        )
+
+    async def async_sections_named(
+        self, track_id: str, section_ids: Sequence[str], learning_item_id: str | None
+    ) -> list[dict[str, str]]:
+        """Return the sections a question names, with those of the skill it feeds."""
+        scope = await self._scope(track_id)
+        wanted = list(section_ids)
+        if learning_item_id is not None:
+            wanted += await self._repository.async_sections_of(scope, learning_item_id)
+        return await self._named(scope, wanted)
+
+    async def _named(self, scope: LessonScope, wanted: Sequence[str]) -> list[dict[str, str]]:
         if not wanted:
             return []
         lessons, _ended = await self._open_lessons(scope)

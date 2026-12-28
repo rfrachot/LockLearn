@@ -45,7 +45,8 @@ def localized_reference(
     }
 
 
-def _grading(grade: ExerciseGrade, *, language: str) -> dict[str, Any]:
+def grading_view(grade: ExerciseGrade, *, language: str) -> dict[str, Any]:
+    """Return the result of an answer, as it is stored and shown."""
     return {
         "rule_version": PARTIAL_CREDIT_VERSION,
         "verdict": grade.verdict.value,
@@ -123,11 +124,19 @@ class ExerciseSessionService:
                 "unrecognized_fields": list(grade.unrecognized),
             }
 
-        event = await self._event(
-            session,
-            current,
-            stored,
+        event = await self.async_event(
+            {
+                "profile_id": str(session["profile_id"]),
+                "track_id": str(session["track_id"]),
+                "card_key": str(current["card_key"]),
+                "learning_item_id": str(current["learning_item_id"]),
+                "prompt_facet_id": str(current["prompt_facet_id"]),
+                "answer_facet_id": str(current["answer_facet_id"]),
+            },
             grade,
+            hint_used=int(stored["hints_used"]) > 0,
+            session_id=str(session["id"]),
+            draw_id=str(stored["draw_id"]),
             written=any(
                 result.status is not FieldStatus.BLANK and item.written
                 for result, item in zip(grade.fields, exercise.model.fields, strict=True)
@@ -135,7 +144,7 @@ class ExerciseSessionService:
             presentation_to_answer_ms=presentation_to_answer_ms,
         )
         grading = {
-            **_grading(grade, language=language),
+            **grading_view(grade, language=language),
             "answers": draw.answers_shown(exercise.model),
         }
         try:
@@ -157,7 +166,7 @@ class ExerciseSessionService:
                 return await self._already_answered(canonical, question_id, answers)
             raise
         self._sessions.publish(session_id, state)
-        self._emit(event, session_id)
+        self.emit(event, session_id)
         return {
             "session": state,
             "recorded": True,
@@ -250,7 +259,7 @@ class ExerciseSessionService:
             stored,
             draw,
             draw.answers_shown(exercise.model),
-            _grading(grade, language=language),
+            grading_view(grade, language=language),
             title=exercise.title,
         )
 
@@ -292,28 +301,21 @@ class ExerciseSessionService:
             raise ExerciseError("this exercise is not open")
         return stored
 
-    async def _event(
+    async def async_event(
         self,
-        session: Mapping[str, Any],
-        current: Mapping[str, Any],
-        stored: Mapping[str, Any],
+        identity: dict[str, str],
         grade: ExerciseGrade,
         *,
+        hint_used: bool,
         written: bool,
-        presentation_to_answer_ms: int | None,
+        session_id: str | None = None,
+        draw_id: str | None = None,
+        presentation_to_answer_ms: int | None = None,
     ) -> Any:
-        identity = {
-            "profile_id": str(session["profile_id"]),
-            "track_id": str(session["track_id"]),
-            "card_key": str(current["card_key"]),
-            "learning_item_id": str(current["learning_item_id"]),
-            "prompt_facet_id": str(current["prompt_facet_id"]),
-            "answer_facet_id": str(current["answer_facet_id"]),
-        }
+        """Prepare the review that a graded exercise makes. The caller stores it."""
         pre = await self._learning_sessions.async_snapshot(identity)
         if str(pre["state"]) == "new":
             raise ExerciseError("a new exercise starts with its worked example")
-        hint_used = int(stored["hints_used"]) > 0
         decision = exercise_decision(grade.verdict, written=written, hint_used=hint_used)
         moved = apply_partial_credit(
             pre,
@@ -345,8 +347,8 @@ class ExerciseSessionService:
             pre_state_snapshot=pre,
             post_state_snapshot=moved.post_state,
             presentation_to_answer_ms=presentation_to_answer_ms,
-            session_id=str(session["id"]),
-            draw_id=str(stored["draw_id"]),
+            session_id=session_id,
+            draw_id=draw_id,
             score=float(grade.score),
             persist=False,
         )
@@ -377,7 +379,8 @@ class ExerciseSessionService:
                     }
         raise ExerciseError("question is no longer current")
 
-    def _emit(self, event: Any, session_id: str) -> None:
+    def emit(self, event: Any, session_id: str | None) -> None:
+        """Tell Home Assistant that a review was recorded, without its content."""
         if self._event_emitter is None:
             return
         self._event_emitter(

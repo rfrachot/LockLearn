@@ -1,4 +1,5 @@
 import type { ReferenceTable } from "./balance-model";
+import type { CaseCorrectionMode, CaseList, CaseReply, CaseState } from "./case-model";
 import type { CourseNode, ExerciseCorrection, ExerciseQuestion } from "./exercise-model";
 import type {
   CharacterResultPayload,
@@ -1103,6 +1104,8 @@ export interface DashboardTrack {
   states: Record<string, number>;
   /** Its Pack has lessons to read, or content that is no longer valid. */
   has_lessons?: boolean;
+  /** Its Pack has case studies. */
+  has_cases?: boolean;
   last_session: DashboardSession | null;
   next_notification: DashboardNotification | null;
 }
@@ -1646,6 +1649,105 @@ export async function getLessonsForItem(
     learning_item_id: learningItemId,
   });
   return sections;
+}
+
+export async function getCases(
+  hass: HomeAssistantLike,
+  profileId: string,
+  trackId: string,
+): Promise<CaseList> {
+  return hass.callWS<CaseList>({
+    type: "locklearn/case/list",
+    profile_id: profileId,
+    track_id: trackId,
+  });
+}
+
+/** Resumes the attempt under way, or draws a new one. */
+export async function startCase(
+  hass: HomeAssistantLike,
+  profileId: string,
+  trackId: string,
+  caseId: string,
+  options: { correction: CaseCorrectionMode; restart: boolean },
+): Promise<CaseState> {
+  return hass.callWS<CaseState>({
+    type: "locklearn/case/start",
+    profile_id: profileId,
+    track_id: trackId,
+    case_id: caseId,
+    ...options,
+  });
+}
+
+export async function getCase(hass: HomeAssistantLike, attemptId: string): Promise<CaseState> {
+  return hass.callWS<CaseState>({ type: "locklearn/case/get", attempt_id: attemptId });
+}
+
+export async function saveCaseDraft(
+  hass: HomeAssistantLike,
+  attemptId: string,
+  questionKey: string,
+  answers: Record<string, unknown>,
+): Promise<void> {
+  await hass.callWS<{ saved_at_utc: string }>({
+    type: "locklearn/case/save",
+    attempt_id: attemptId,
+    question_key: questionKey,
+    answers,
+  });
+}
+
+export async function answerCase(
+  hass: HomeAssistantLike,
+  attemptId: string,
+  questionKey: string,
+  answers: Record<string, unknown>,
+  language: string,
+): Promise<CaseReply> {
+  return hass.callWS<CaseReply>({
+    type: "locklearn/case/answer",
+    attempt_id: attemptId,
+    question_key: questionKey,
+    answers,
+    language,
+  });
+}
+
+export async function revealCaseHint(
+  hass: HomeAssistantLike,
+  attemptId: string,
+  questionKey: string,
+): Promise<CaseState> {
+  return hass.callWS<CaseState>({
+    type: "locklearn/case/hint",
+    attempt_id: attemptId,
+    question_key: questionKey,
+  });
+}
+
+export async function finishCase(
+  hass: HomeAssistantLike,
+  attemptId: string,
+  language: string,
+): Promise<CaseReply> {
+  return hass.callWS<CaseReply>({
+    type: "locklearn/case/finish",
+    attempt_id: attemptId,
+    language,
+  });
+}
+
+export async function getCaseReference(
+  hass: HomeAssistantLike,
+  attemptId: string,
+  fieldId: string,
+): Promise<ReferenceTable> {
+  return hass.callWS<ReferenceTable>({
+    type: "locklearn/case/reference",
+    attempt_id: attemptId,
+    field_id: fieldId,
+  });
 }
 
 export async function getExerciseReference(

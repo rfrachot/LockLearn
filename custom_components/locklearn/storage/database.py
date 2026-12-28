@@ -716,6 +716,64 @@ def _migrate_state_v7_to_v8(path: Path, schema: str) -> None:
     _run_transactional_state_migration(path, 7, 8, migrate)
 
 
+def _migrate_state_v8_to_v9(path: Path, schema: str) -> None:
+    """Add case studies: one draw, and the answers being written (ADR-0073)."""
+    del schema
+
+    def migrate(connection: sqlite3.Connection) -> None:
+        connection.execute(
+            """CREATE TABLE IF NOT EXISTS case_attempts (
+                attempt_id TEXT PRIMARY KEY,
+                profile_id TEXT NOT NULL REFERENCES profiles(profile_id) ON DELETE CASCADE,
+                track_id TEXT NOT NULL REFERENCES tracks(track_id) ON DELETE CASCADE,
+                case_study_id TEXT NOT NULL,
+                status TEXT NOT NULL DEFAULT 'open' CHECK (status IN ('open', 'finished', 'abandoned')),
+                correction TEXT NOT NULL CHECK (correction IN ('each', 'end')),
+                generator_version INTEGER NOT NULL CHECK (generator_version >= 1),
+                model_version INTEGER NOT NULL CHECK (model_version >= 1),
+                model_sha256 TEXT NOT NULL CHECK (length(model_sha256) = 64),
+                dataset_generation TEXT NOT NULL,
+                language TEXT NOT NULL,
+                seed TEXT NOT NULL,
+                fingerprint TEXT NOT NULL,
+                document_json TEXT NOT NULL,
+                points REAL CHECK (points IS NULL OR points >= 0),
+                max_points REAL NOT NULL CHECK (max_points > 0),
+                started_at_utc TEXT NOT NULL,
+                updated_at_utc TEXT NOT NULL,
+                finished_at_utc TEXT
+            )"""
+        )
+        connection.execute(
+            """CREATE UNIQUE INDEX IF NOT EXISTS case_attempts_one_open
+            ON case_attempts(track_id, case_study_id) WHERE status = 'open'"""
+        )
+        connection.execute(
+            """CREATE INDEX IF NOT EXISTS case_attempts_profile_started
+            ON case_attempts(profile_id, started_at_utc DESC)"""
+        )
+        connection.execute(
+            """CREATE TABLE IF NOT EXISTS case_answers (
+                attempt_id TEXT NOT NULL REFERENCES case_attempts(attempt_id) ON DELETE CASCADE,
+                question_key TEXT NOT NULL,
+                position INTEGER NOT NULL CHECK (position >= 0),
+                status TEXT NOT NULL DEFAULT 'open' CHECK (status IN ('open', 'answered')),
+                draft_json TEXT NOT NULL DEFAULT '{}',
+                hints_used INTEGER NOT NULL DEFAULT 0 CHECK (hints_used >= 0),
+                grading_json TEXT,
+                score REAL CHECK (score IS NULL OR (score >= 0 AND score <= 1)),
+                points REAL CHECK (points IS NULL OR points >= 0),
+                review_event_id TEXT,
+                saved_at_utc TEXT,
+                answered_at_utc TEXT,
+                PRIMARY KEY(attempt_id, question_key),
+                UNIQUE(attempt_id, position)
+            )"""
+        )
+
+    _run_transactional_state_migration(path, 8, 9, migrate)
+
+
 _STATE_MIGRATIONS: dict[int, StateMigration] = {
     1: _migrate_state_v1_to_v2,
     2: _migrate_state_v2_to_v3,
@@ -724,6 +782,7 @@ _STATE_MIGRATIONS: dict[int, StateMigration] = {
     5: _migrate_state_v5_to_v6,
     6: _migrate_state_v6_to_v7,
     7: _migrate_state_v7_to_v8,
+    8: _migrate_state_v8_to_v9,
 }
 
 

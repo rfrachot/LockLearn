@@ -57,7 +57,7 @@ still accepted, and an active v2 generation still opens: it just has no exercise
   the schedule. The learner sees which.
 - Correction comes after each question, or at the end if the learner prefers. Errors are
   carried between questions only while no correction was shown.
-- Typing is saved on the server (`session_drafts`), so that a case resumes on another device.
+- Typing is saved on the server (`case_answers`), so that a case resumes on another device.
 
 ### Exams
 
@@ -82,7 +82,7 @@ those enabled by default. Tracks with a direction do not change.
 ### State schema
 
 Each package adds only what it uses: v7 in EX.2 (`exercise_draws`, two columns), v8 in EX.5
-(`lesson_progress`), v9 in EX.6 (`case_attempts`, `session_drafts`), v10 in EX.7 (exam
+(`lesson_progress`), v9 in EX.6 (`case_attempts`, `case_answers`), v10 in EX.7 (exam
 end time and scale). Each has its migration and its test from v6.
 
 ### Added while building EX.1
@@ -106,6 +106,23 @@ end time and scale). Each has its migration and its test from v6.
   the session. It would give the answer away before.
 - A user who may only look at a Profile reads its lessons and leaves no trace.
 - Retired items are left out of the selection, the counts and the prerequisites.
+
+### Added while building EX.6
+
+- The format is in `docs/data/CASE_FORMAT.md`.
+- For the engine, a case is one exercise model: one calculation, one list of fields. Each
+  question is a slice of it. Carried errors work across questions without a new rule, and
+  "nothing before the answer may show it" is checked for the whole case.
+- Drafts live with the answers (`case_answers`), not in a separate `session_drafts`: a case
+  is not a session.
+- An attempt keeps the text and the draw it started with. A new version of the Pack never
+  breaks a case under way.
+- Two corrections: after each question, or all at the end. In the first one, answers that
+  were shown stop excusing later errors.
+- A question moves the card of its exercise only when its review is due, once in a case.
+  Repeating a case would otherwise push the same card up several times in one evening.
+- One attempt is open per Track and case. Starting over leaves it without a result.
+- An export holds finished cases only, with their seed and no text of the Pack.
 
 ## Consequences
 

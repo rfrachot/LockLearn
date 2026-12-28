@@ -78,6 +78,29 @@ def solved_view(
     }
 
 
+def fresh_draw(
+    model: ExerciseModel,
+    *,
+    exercise_id: str,
+    language: str,
+    seeds: Callable[[], str],
+    recent: frozenset[str],
+) -> ExerciseDraw:
+    """Draw values that were not shown lately."""
+    draw: ExerciseDraw | None = None
+    for _attempt in range(FRESH_DRAW_TRIES):
+        try:
+            draw = draw_exercise(model, seed=seeds(), exercise_id=exercise_id, language=language)
+        except DrawError:
+            continue
+        if draw.fingerprint not in recent:
+            return draw
+    if draw is None:
+        raise ExerciseError("this exercise gives no valid values")
+    # A model with few combinations has to show one of them again.
+    return draw
+
+
 class ExerciseDrawService:
     """Read models, draw values never seen lately, and build the views."""
 
@@ -128,7 +151,13 @@ class ExerciseDrawService:
         recent = avoid | await self._storage.repositories.exercise_draws.async_recent_fingerprints(
             profile_id=profile_id, card_key=card_key, limit=RECENT_DRAWS
         )
-        draw = self._draw(exercise, learning_item_id, recent)
+        draw = fresh_draw(
+            exercise.model,
+            exercise_id=learning_item_id,
+            language=exercise.language,
+            seeds=self._seeds,
+            recent=recent,
+        )
         draw_id = uuid4().hex
         record = DrawRecord(
             draw_id=draw_id,
@@ -153,24 +182,3 @@ class ExerciseDrawService:
             else question_view(draw, draw_id=draw_id, title=exercise.title)
         )
         return PreparedDraw(record, view)
-
-    def _draw(
-        self, exercise: LoadedExercise, learning_item_id: str, recent: frozenset[str]
-    ) -> ExerciseDraw:
-        draw: ExerciseDraw | None = None
-        for _attempt in range(FRESH_DRAW_TRIES):
-            try:
-                draw = draw_exercise(
-                    exercise.model,
-                    seed=self._seeds(),
-                    exercise_id=learning_item_id,
-                    language=exercise.language,
-                )
-            except DrawError:
-                continue
-            if draw.fingerprint not in recent:
-                return draw
-        if draw is None:
-            raise ExerciseError("this exercise gives no valid values")
-        # A model with few combinations has to show one of them again.
-        return draw

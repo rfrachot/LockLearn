@@ -49,6 +49,7 @@ describe("permission-aware navigation", () => {
   it("highlights Review for both quiz and exam, and nothing on management routes", () => {
     expect(primaryRouteOf("quiz")).toBe("quiz");
     expect(primaryRouteOf("exam")).toBe("quiz");
+    expect(primaryRouteOf("cases")).toBe("quiz");
     expect(primaryRouteOf("tracks")).toBeNull();
   });
 

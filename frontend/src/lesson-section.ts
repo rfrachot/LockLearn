@@ -125,6 +125,8 @@ export class LockLearnLessonLinks extends LitElement {
   @property() profileId = "";
   @property() trackId = "";
   @property() itemId = "";
+  /** Sections already known: nothing to ask. */
+  @property({ attribute: false }) given?: LessonSectionLink[];
   @property() language: UiLanguage = "en";
 
   @state() private sections: LessonSectionLink[] = [];
@@ -152,7 +154,8 @@ export class LockLearnLessonLinks extends LitElement {
     fillText(translate(this.language, key), values);
 
   protected willUpdate(changed: Map<PropertyKey, unknown>): void {
-    if (["itemId", "trackId", "profileId"].some((name) => changed.has(name))) void this.load();
+    if (this.given !== undefined) this.sections = this.given;
+    else if (["itemId", "trackId", "profileId"].some((name) => changed.has(name))) void this.load();
     this.hidden = this.sections.length === 0;
   }
 

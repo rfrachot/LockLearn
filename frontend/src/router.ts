@@ -4,6 +4,7 @@ export const ROUTES = [
   "lessons",
   "quiz",
   "exam",
+  "cases",
   "draw",
   "play",
   "stats",

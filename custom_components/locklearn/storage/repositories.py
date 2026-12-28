@@ -15,6 +15,7 @@ from ..const import (
     VERIFIED_RETRIEVAL_MODES,
     sql_texts,
 )
+from .cases import CasesRepository
 from .exercise_draws import ExerciseDrawsRepository
 from .lessons import LessonsRepository, local_day, retired_items
 
@@ -494,6 +495,7 @@ class ProfilesRepository:
                     "exam_attempts",
                     "exercise_draws",
                     "lesson_progress",
+                    "case_attempts",
                     "review_events",
                     "progress",
                     "sessions",
@@ -1002,6 +1004,7 @@ class TracksRepository:
                     "exam_attempts",
                     "exercise_draws",
                     "lesson_progress",
+                    "case_attempts",
                     "review_events",
                     "progress",
                     "sessions",
@@ -5300,6 +5303,7 @@ class StateRepositories:
     scheduler: SchedulerRepository
     settings: SettingsRepository
     exercise_draws: ExerciseDrawsRepository
+    cases: CasesRepository
     lessons: LessonsRepository
 
     @classmethod
@@ -5317,5 +5321,6 @@ class StateRepositories:
             scheduler=SchedulerRepository(storage),
             settings=SettingsRepository(storage),
             exercise_draws=ExerciseDrawsRepository(storage),
+            cases=CasesRepository(storage),
             lessons=LessonsRepository(storage),
         )

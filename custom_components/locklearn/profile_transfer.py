@@ -50,6 +50,7 @@ _ALLOWED_MEMBERS = frozenset(
         "sessions.json",
         "draws.json",
         "lessons.json",
+        "cases.json",
     }
 )
 _REQUIRED_MEMBERS = frozenset(
@@ -622,6 +623,34 @@ def _export_profile_rows(
             (profile_id,),
         )
 
+        # Like the draws: finished work only, and no text of the Pack.
+        cases = (
+            [
+                {**row, "document_json": {}}
+                for row in _select_dicts(
+                    connection,
+                    """SELECT * FROM case_attempts WHERE profile_id = ? AND status = 'finished'
+                       ORDER BY started_at_utc, attempt_id""",
+                    (profile_id,),
+                )
+            ]
+            if include_reviews
+            else []
+        )
+        for case in cases:
+            case["answers"] = [
+                {
+                    **row,
+                    "draft_json": json.loads(str(row["draft_json"])),
+                    "grading_json": _shareable_grading(str(row["grading_json"])),
+                }
+                for row in _select_dicts(
+                    connection,
+                    "SELECT * FROM case_answers WHERE attempt_id = ? ORDER BY position",
+                    (case["attempt_id"],),
+                )
+            ]
+
         sessions_document: dict[str, object] | None = None
         if include_sessions:
             sessions = _select_dicts(
@@ -687,6 +716,7 @@ def _export_profile_rows(
         "sessions": sessions_document,
         "draws": draws,
         "lessons": lessons,
+        "cases": cases,
     }
 
 
@@ -707,14 +737,19 @@ def _shareable_payload(learning_item_id: str, payload: Any) -> Any:
     return {**kept, "text_left_out": True}
 
 
-def _shareable_draw(row: dict[str, Any]) -> dict[str, Any]:
-    """Keep what is needed to compute an answered exercise again, and no text of the Pack."""
-    values = json.loads(str(row["document_json"])).get("values", {})
-    grading = json.loads(str(row["grading_json"]))
+def _shareable_grading(document: str) -> dict[str, Any]:
+    """Keep the results of an answer without the texts of the Pack."""
+    grading: dict[str, Any] = json.loads(document)
     grading.pop("answers", None)
     for item in grading.get("fields", ()):
         item.pop("message", None)
         item.pop("details", None)
+    return grading
+
+
+def _shareable_draw(row: dict[str, Any]) -> dict[str, Any]:
+    """Keep what is needed to compute an answered exercise again, and no text of the Pack."""
+    values = json.loads(str(row["document_json"])).get("values", {})
     return {
         **row,
         "document_json": {
@@ -725,7 +760,7 @@ def _shareable_draw(row: dict[str, Any]) -> dict[str, Any]:
             }
         },
         "answer_json": json.loads(str(row["answer_json"])),
-        "grading_json": grading,
+        "grading_json": _shareable_grading(str(row["grading_json"])),
     }
 
 
@@ -757,6 +792,8 @@ def _build_archive(payload: dict[str, Any]) -> bytes:
         members["draws.json"] = _json_bytes(payload["draws"])
     if payload["lessons"]:
         members["lessons.json"] = _json_bytes(payload["lessons"])
+    if payload["cases"]:
+        members["cases.json"] = _json_bytes(payload["cases"])
 
     manifest = {
         "schema_version": PROFILE_EXPORT_SCHEMA_VERSION,
@@ -1061,6 +1098,7 @@ def _validate_document(document: dict[str, Any]) -> None:
     _optional_list(document, "reviews")
     _optional_list(document, "draws")
     _optional_list(document, "lessons")
+    _optional_list(document, "cases")
     sessions = document.get("sessions")
     if sessions is not None:
         obj = _require_object(sessions, "sessions")
@@ -1146,6 +1184,7 @@ def _import_profile_rows(
     reviews = _optional_list(document, "reviews")
     draws = _optional_list(document, "draws")
     lessons = _optional_list(document, "lessons")
+    cases = _optional_list(document, "cases")
     annotations = _require_list(document, "annotations")
     stats = _require_list(document, "stats")
     sessions_doc = document.get("sessions")
@@ -1451,6 +1490,30 @@ def _import_profile_rows(
             if source_track in track_map:
                 row = {**raw, "profile_id": new_profile_id, "track_id": track_map[source_track]}
                 _insert_row(connection, "lesson_progress", row, _LESSON_COLUMNS)
+
+        case_columns, case_answer_columns = (
+            frozenset(str(item[1]) for item in connection.execute(f"PRAGMA table_info({name})"))
+            for name in ("case_attempts", "case_answers")
+        )
+        for raw in cases:
+            row = dict(raw)
+            answers_of = row.pop("answers", [])
+            source_track = str(row.get("track_id", ""))
+            if source_track not in track_map or not isinstance(answers_of, list):
+                continue
+            row["attempt_id"] = uuid.uuid4().hex
+            row["profile_id"] = new_profile_id
+            row["track_id"] = track_map[source_track]
+            _insert_row(connection, "case_attempts", row, case_columns)
+            for answer in answers_of:
+                if isinstance(answer, dict):
+                    # The review has another id now. Only its existence matters here.
+                    _insert_row(
+                        connection,
+                        "case_answers",
+                        {**answer, "attempt_id": row["attempt_id"]},
+                        case_answer_columns,
+                    )
 
         connection.commit()
     except Exception:

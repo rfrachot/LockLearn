@@ -140,6 +140,13 @@ def grade_exercise(
                 details=judgement.details,
             )
         )
+    return conclude(model, grades, accept_unreadable=accept_unreadable)
+
+
+def conclude(
+    model: ExerciseModel, grades: list[FieldGrade], *, accept_unreadable: bool = False
+) -> ExerciseGrade:
+    """Give the score and the verdict of some fields of a model."""
     score = sum((grade.earned for grade in grades), Decimal(0)) / sum(
         (grade.weight for grade in grades), Decimal(0)
     )
@@ -159,8 +166,8 @@ def _verdict(
         score,
         keys_right=all(
             grade.status in {FieldStatus.CORRECT, FieldStatus.CARRIED}
-            for grade, item in zip(grades, model.fields, strict=True)
-            if item.key
+            for grade in grades
+            if model.field(grade.field_id).key
         ),
     )
 
