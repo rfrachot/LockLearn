@@ -8,7 +8,7 @@ from typing import Any
 from uuid import uuid4
 
 from ..storage.database import SQLiteStorage
-from ..storage.exercise_draws import DrawRecord
+from ..storage.exercise_draws import DrawAnswer, DrawRecord
 
 SessionListener = Callable[[dict[str, Any]], None]
 
@@ -147,6 +147,7 @@ class SessionService:
         answer: Any,
         *,
         allow_exam: bool = False,
+        draw_answer: DrawAnswer | None = None,
     ) -> dict[str, Any]:
         """Apply one CAS answer and publish the winning state."""
         state = await self._storage.async_answer_session(
@@ -155,6 +156,7 @@ class SessionService:
             question_id,
             answer,
             allow_exam=allow_exam,
+            draw_answer=draw_answer,
         )
         self._publish(session_id, state)
         return state

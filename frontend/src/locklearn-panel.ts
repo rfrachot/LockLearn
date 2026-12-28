@@ -643,6 +643,9 @@ export class LockLearnPanel extends LitElement {
     if (this.activeRoute === "lessons" && !tracks.some((track) => track.has_lessons === true)) {
       this.selectRoute("learn");
     }
+    if (this.activeRoute === "draw" && !tracks.some((track) => track.has_drawing !== false)) {
+      this.selectRoute("quiz");
+    }
     if (this.activeRoute === "cases" && !tracks.some((track) => track.has_cases === true)) {
       this.selectRoute("quiz");
     }
@@ -1198,9 +1201,12 @@ export class LockLearnPanel extends LitElement {
     const destination = primaryRouteOf(this.activeRoute);
     const lessons = this.shown?.tracks.some((track) => track.has_lessons === true) ?? false;
     const cases = this.shown?.tracks.some((track) => track.has_cases === true) ?? false;
+    const drawing = this.shown?.tracks.some((track) => track.has_drawing !== false) ?? true;
     const modes =
       destination === "quiz"
-        ? REVIEW_MODES.filter((mode) => mode.route !== "cases" || cases)
+        ? REVIEW_MODES.filter(
+            (mode) => (mode.route !== "cases" || cases) && (mode.route !== "draw" || drawing),
+          )
         : destination === "learn" && lessons ? LEARN_MODES : [];
     if (modes.length === 0) return nothing;
     return html`<nav

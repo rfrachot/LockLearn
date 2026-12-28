@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 
 import {
   gameItems,
+  gamesFor,
+  itemsOf,
   formatTime,
   nextItem,
   pickDistinct,
@@ -16,6 +18,7 @@ import type { PracticeCard } from "./protocol";
 const text = (value: string, language = "ja") => ({ text: value, language, script: null });
 const item = (sign: string, clue: string, groups: string[] = []): GameItem => ({
   id: sign,
+  kind: "sign",
   sign: text(sign),
   clue: text(clue, /^[a-z]+$/.test(clue) ? "ja-Latn" : "ja"),
   groups,
@@ -47,6 +50,39 @@ describe("game items", () => {
   it("never shows two signs with the same reading", () => {
     const picked = pickDistinct([item("か", "ka"), item("カ", "ka"), item("き", "ki")], 3);
     expect(picked.map((entry) => entry.clue.text).sort()).toEqual(["ka", "ki"]);
+  });
+});
+
+describe("games for each kind of card", () => {
+  const signs = gameItems([card("yama", "山", "やま")]);
+  const words = gameItems([
+    { ...card("cat", "cat", "chat"), prompt: text("cat", "en"), answer: text("chat", "fr") },
+  ]);
+  const asked = (id: string, prompt: string, answer: string) => ({
+    ...card(id, prompt, answer),
+    prompt: text(prompt, "en"),
+    answer: text(answer, "en"),
+  });
+  const questions = gameItems([
+    asked("a", "What does a level check?", "A flat surface"),
+    asked("b", "A sharp edge", "What makes a clean cut?"),
+  ]);
+
+  it("keeps the games of signs away from questions, and the other way round", () => {
+    expect(gamesFor(signs)).toEqual(["karuta", "pictures", "twins", "typing"]);
+    expect(gamesFor(words)).toEqual(["karuta", "pictures", "typing"]);
+    expect(gamesFor(questions)).toEqual(["answers"]);
+    expect(gamesFor([])).toEqual([]);
+    expect(itemsOf("karuta", [...signs, ...questions])).toEqual(signs);
+    expect(itemsOf("answers", [...signs, ...questions])).toEqual(questions);
+  });
+
+  it("calls the question and shows the answers, whatever the direction of the card", () => {
+    expect(questions.map((entry) => entry.sign.text)).toEqual(["A flat surface", "A sharp edge"]);
+  });
+
+  it("leaves out an answer too long for the mat", () => {
+    expect(itemsOf("answers", gameItems([asked("c", "Why?", "word ".repeat(40))]))).toEqual([]);
   });
 });
 

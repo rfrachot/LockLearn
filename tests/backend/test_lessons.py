@@ -81,6 +81,31 @@ async def test_a_lesson_is_read_resumed_and_leaves_the_schedule_alone(desk: Desk
 
 
 @whole_pack
+async def test_a_section_is_practised_ahead_of_the_schedule(desk: Desk) -> None:
+    overview = await lesson(desk, "list")
+    sections = [
+        await lesson(desk, "section", section_id=item["section_id"])
+        for part in overview["lessons"]
+        for item in part["sections"]
+    ]
+    for section in sections:
+        # The cards of the whole lesson come only where the section has none.
+        assert not (section["cards"] and section["lesson_cards"])
+    chosen = next(section for section in sections if section["cards"])
+    state = await desk.send(
+        "session/start_v04",
+        profile_id=desk.profile_id,
+        track_id=desk.track_id,
+        session_type="quiz",
+        settings={"practice": True, "card_keys": [card["card_key"] for card in chosen["cards"]]},
+    )
+    # A notion has a card in each direction: one of them is enough.
+    titles = {card["card_key"]: card["title"] for card in chosen["cards"]}
+    asked = [titles[item["card_key"]] for item in state["items"]]
+    assert sorted(asked) == sorted(set(titles.values()))
+
+
+@whole_pack
 async def test_a_search_ignores_accents_and_the_other_language(desk: Desk) -> None:
     found = (await lesson(desk, "search", query="METRE carre"))["results"]
     assert found

@@ -6,12 +6,12 @@ import "./game-board";
 import "./replay-cards";
 import type { GameOverDetail } from "./game-board";
 import {
-  GAMES,
   MINIMUM_ITEMS,
   formatTime,
   gameItems,
+  gamesFor,
+  itemsOf,
   pickDistinct,
-  pictureItems,
   twinPairs,
   type GameItem,
   type GameName,
@@ -176,8 +176,7 @@ export class LockLearnPlayView extends LitElement {
   }
 
   private itemsFor(game: GameName): readonly GameItem[] {
-    const items = this.items ?? [];
-    return game === "pictures" ? pictureItems(items) : items;
+    return itemsOf(game, this.items ?? []);
   }
 
   private playable(game: GameName): boolean {
@@ -342,7 +341,11 @@ export class LockLearnPlayView extends LitElement {
   private renderHub() {
     const tracks = this.dashboard?.tracks ?? [];
     const loading = this.items === undefined && this.trackId !== "" && this.errorMessage === "";
-    const none = !loading && !GAMES.some((game) => this.playable(game));
+    const games = gamesFor(this.items ?? []);
+    const none = !loading && !games.some((game) => this.playable(game));
+    // Only the games that suit the cards of this Track, and drawing where there are signs.
+    const drawing =
+      tracks.find((track) => track.track_id === this.trackId)?.has_drawing !== false;
     return html`<section class="stack">
       <h1>${this.t("nav.play")}</h1>
       ${tracks.length < 2
@@ -392,8 +395,8 @@ export class LockLearnPlayView extends LitElement {
       ${loading
         ? nothing
         : html`<div class="games">
-              ${none ? nothing : GAMES.map((game) => this.renderGame(game))}
-              ${this.renderCalligraphy()}
+              ${none ? nothing : games.map((game) => this.renderGame(game))}
+              ${drawing ? this.renderCalligraphy() : nothing}
             </div>
             <p class="muted">${this.t("play.neverCounts")}</p>`}
     </section>`;
@@ -435,6 +438,8 @@ export class LockLearnPlayView extends LitElement {
 
   /** A taste of the game, made of the player's own cards. */
   private renderFace(game: GameName) {
+    // Sentences say nothing at a glance.
+    if (game === "answers") return nothing;
     const items = this.itemsFor(game);
     const shown =
       game === "twins" ? (twinPairs(items)[0] ?? []) : items.slice(0, game === "karuta" ? 3 : 1);

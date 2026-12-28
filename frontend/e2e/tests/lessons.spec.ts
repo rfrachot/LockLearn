@@ -213,14 +213,50 @@ test("the cards of a section are practised on their own", async ({ page }) => {
   const view = lessons(page);
   const { section_id: id, title } = data.en.overview.lessons[0].sections[0];
   await view.getByRole("button", { name: title }).click();
+  // Free practice first: it ignores the dates and the limit of the day.
   await view.getByRole("button", { name: "Practise now" }).click();
-  await expect(page.locator("locklearn-learn-view .cockpit")).toBeVisible();
+  await expect(page.locator("locklearn-quiz-view .cockpit")).toBeVisible();
   const [start] = await sent(page, "locklearn/session/start_v04");
   const cards = (data.en.sections as Record<string, { cards: { card_key: string }[] }>)[id].cards;
   expect(start).toMatchObject({
-    session_type: "learn",
-    settings: { card_keys: cards.map((card) => card.card_key) },
+    session_type: "quiz",
+    settings: { practice: true, card_keys: cards.map((card) => card.card_key) },
   });
+});
+
+test("the cards of a section can also join the reviews", async ({ page }) => {
+  await open(page, "en");
+  const view = lessons(page);
+  await view.getByRole("button", { name: data.en.overview.lessons[0].sections[0].title }).click();
+  await view.getByRole("button", { name: "Add to my learning" }).click();
+  await expect(page.locator("locklearn-learn-view .cockpit")).toBeVisible();
+  const [start] = await sent(page, "locklearn/session/start_v04");
+  expect(start).toMatchObject({ session_type: "learn" });
+});
+
+test("a session without any card keeps the reader on the section", async ({ page }) => {
+  await open(page, "en");
+  await page.evaluate(() => {
+    const panel = document.querySelector("locklearn-panel") as unknown as {
+      hass: { callWS: (message: Call) => Promise<unknown> };
+    };
+    const { callWS } = panel.hass;
+    panel.hass = {
+      ...panel.hass,
+      callWS: async (message) => {
+        const result = await callWS(message);
+        return message.type === "locklearn/session/start_v04"
+          ? { ...(result as object), question_count: 0, items: [], current_question: null }
+          : result;
+      },
+    };
+  });
+  const view = lessons(page);
+  const [first] = data.en.overview.lessons[0].sections;
+  await view.getByRole("button", { name: first.title }).click();
+  await view.getByRole("button", { name: "Add to my learning" }).click();
+  await expect(view.getByRole("alert")).toContainText("today’s limit is reached");
+  await expect(view.getByRole("heading", { name: first.title, exact: true })).toBeVisible();
 });
 
 test("someone who may only look leaves no trace", async ({ page }) => {

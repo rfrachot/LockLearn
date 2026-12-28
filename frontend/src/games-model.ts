@@ -8,7 +8,7 @@ import type { PracticeCard, PracticeText } from "./protocol";
  * change a review: a game is played with copies of the texts, on the device.
  */
 
-export const GAMES = ["karuta", "pictures", "twins", "typing"] as const;
+export const GAMES = ["karuta", "pictures", "twins", "typing", "answers"] as const;
 export type GameName = (typeof GAMES)[number];
 /** Against the clock, as fast as possible to a set number of answers, or neither. */
 export type Pace = "timed" | "sprint" | "calm";
@@ -18,9 +18,28 @@ export const LIGHTS = 3;
 export const SPRINT_GOAL = 20;
 export const SPRINT_PENALTY = 3;
 
+/**
+ * What a card is made of, whatever its Pack: signs of a script to learn, a word and its
+ * translation, or a question answered in its own language.
+ */
+export type ItemKind = "sign" | "word" | "question";
+
+/** Reading a sign out loud says nothing about VAT, and the other way round. */
+const FITS: Record<GameName, readonly ItemKind[]> = {
+  karuta: ["sign", "word"],
+  pictures: ["sign", "word"],
+  twins: ["sign"],
+  typing: ["sign", "word"],
+  answers: ["question"],
+};
+
+/** Longer answers do not fit on a card of the mat. */
+const MAX_ANSWER = 120;
+
 /** One thing to know: a sign and what it says. */
 export interface GameItem {
   id: string;
+  kind: ItemKind;
   sign: PracticeText;
   clue: PracticeText;
   groups: readonly string[];
@@ -33,6 +52,7 @@ export const MINIMUM_ITEMS: Record<GameName, number> = {
   pictures: 4,
   twins: 2,
   typing: 1,
+  answers: 4,
 };
 
 type Random = () => number;
@@ -41,6 +61,29 @@ function signRank(text: PracticeText): number {
   const scripts = [...text.text].map(scriptOf);
   if (scripts.includes("Hani")) return 3;
   return scripts.some((script) => script !== null) ? 2 : 1;
+}
+
+function kindOf(card: PracticeCard): ItemKind {
+  if (Math.max(signRank(card.prompt), signRank(card.answer)) > 1) return "sign";
+  return card.prompt.language === card.answer.language ? "question" : "word";
+}
+
+const asks = (text: PracticeText) => /[?？:]\s*$/.test(text.text);
+
+/** The items a game can use, among those of a Track. */
+export function itemsOf(game: GameName, items: readonly GameItem[]): readonly GameItem[] {
+  const fitting = items.filter(
+    (item) =>
+      FITS[game].includes(item.kind) &&
+      (item.kind !== "question" || item.sign.text.length <= MAX_ANSWER),
+  );
+  return game === "pictures" ? pictureItems(fitting) : fitting;
+}
+
+/** The games that make sense for these cards, even when a few more must be met first. */
+export function gamesFor(items: readonly GameItem[]): GameName[] {
+  const kinds = new Set(items.map((item) => item.kind));
+  return GAMES.filter((game) => FITS[game].some((kind) => kinds.has(kind)));
 }
 
 /** Both directions of a card teach the same thing: one item, sign first. */
@@ -53,9 +96,15 @@ export function gameItems(cards: readonly PracticeCard[]): GameItem[] {
       items.set(known.id, { ...known, cards: [...known.cards, card.card_key] });
       continue;
     }
-    const reversed = signRank(card.answer) > signRank(card.prompt);
+    const kind = kindOf(card);
+    // The mat shows the signs, or the answers: what is called is the other side.
+    const reversed =
+      kind === "question"
+        ? !(asks(card.answer) && !asks(card.prompt))
+        : signRank(card.answer) > signRank(card.prompt);
     items.set(card.learning_item_id, {
       id: card.learning_item_id,
+      kind,
       sign: reversed ? card.answer : card.prompt,
       clue: reversed ? card.prompt : card.answer,
       groups: card.confusable_group_ids,
@@ -152,7 +201,7 @@ export function typedMatches(typed: string, item: GameItem): boolean {
 
 /** Seconds for one answer: a little less every five right answers, never too few. */
 export function secondsFor(game: GameName, score: number, child: boolean): number {
-  const [start, floor] = { karuta: [7, 2], pictures: [7, 2], twins: [4.5, 1.5], typing: [8, 3] }[game];
+  const [start, floor] = { karuta: [7, 2], pictures: [7, 2], twins: [4.5, 1.5], typing: [8, 3], answers: [20, 8] }[game];
   const seconds = Math.max(floor, start * 0.9 ** Math.floor(score / 5));
   return child ? seconds * 1.5 : seconds;
 }

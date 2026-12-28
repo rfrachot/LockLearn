@@ -19,8 +19,10 @@ import {
   canQuizProfile,
   canReportFreeText,
   isChoiceQuiz,
+  isPracticeSession,
   isResumableQuizSession,
   optionOutcome,
+  practiceCards,
   quizInstruction,
   quizPayload,
 } from "./quiz-model";
@@ -38,6 +40,7 @@ import {
   reportQuestion,
   startCalibrationFollowup,
   startLearnSession,
+  startPracticeSession,
   startQuizSession,
   submitQuizAnswer,
   type ConcernedCardsFilter,
@@ -530,6 +533,27 @@ export class LockLearnQuizView extends LitElement {
       if (this.session?.question_count === 0 && (this.availability?.available_now ?? 0) > 0) {
         this.notice = this.t("quiz.nothingFits");
       }
+    } catch (error) {
+      this.errorMessage = error instanceof Error ? error.message : String(error);
+    } finally {
+      this.loading = false;
+    }
+  }
+
+  /** The same cards once more, in another order and with other values. */
+  private async practiseAgain(session: SessionState): Promise<void> {
+    if (this.hass === undefined || this.profile === undefined || this.loading) return;
+    this.loading = true;
+    this.errorMessage = "";
+    try {
+      this.applySession(
+        await startPracticeSession(
+          this.hass,
+          this.profile.profile_id,
+          session.track_id ?? this.trackId,
+          practiceCards(session),
+        ),
+      );
     } catch (error) {
       this.errorMessage = error instanceof Error ? error.message : String(error);
     } finally {
@@ -1102,6 +1126,9 @@ export class LockLearnQuizView extends LitElement {
         onLeave: () => this.leave(),
         disabled: this.loading,
       })}
+      ${isPracticeSession(this.session)
+        ? html`<p class="muted">${this.t("quiz.practiceNote")}</p>`
+        : nothing}
       ${exercisePayload(question) !== undefined
         ? keyed(question.question_id, this.renderExercise(question))
         : payload === undefined
@@ -1112,6 +1139,7 @@ export class LockLearnQuizView extends LitElement {
 
   private renderCompleted(session: SessionState) {
     const calibration = session.type === "calibration";
+    const practice = isPracticeSession(session);
     const summary = session.calibration_summary;
     const perfect = !calibration && session.question_count >= 3 && this.streak >= session.question_count;
     return html`
@@ -1126,7 +1154,13 @@ export class LockLearnQuizView extends LitElement {
                 ? "quiz.perfect"
                 : "quiz.completed",
           )}</h2>
-          <p>${this.t(calibration ? "quiz.calibrationCompletedBody" : "quiz.completedBody")}</p>
+          <p>${this.t(
+            calibration
+              ? "quiz.calibrationCompletedBody"
+              : practice
+                ? "quiz.practiceCompletedBody"
+                : "quiz.completedBody",
+          )}</p>
           ${calibration && summary !== undefined
             ? html`<dl>
                 <dt>${this.t("quiz.calibrationKnown")}</dt>
@@ -1144,7 +1178,19 @@ export class LockLearnQuizView extends LitElement {
                   >${this.t("quiz.learnRemaining")}</ll-button
                 >`
               : nothing}
-            ${calibration
+            ${practice
+              ? html`<ll-button
+                    variant="primary"
+                    @click=${() => void this.practiseAgain(session)}
+                    ?disabled=${this.loading}
+                    >${this.t("quiz.practiseAgain")}</ll-button
+                  >
+                  ${this.selectedTrack()?.has_lessons === true
+                    ? html`<ll-button @click=${() => navigateToRoute("lessons")}
+                        >${this.t("quiz.backToLessons")}</ll-button
+                      >`
+                    : nothing}`
+              : calibration
               ? (this.availability?.available_now ?? 0) > 0
                 ? html`<ll-button @click=${() => void this.start()} ?disabled=${this.loading}
                     >${this.t("quiz.start")}</ll-button

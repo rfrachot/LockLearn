@@ -147,6 +147,50 @@ async def test_every_kind_of_answer_is_asked_graded_and_replayed(desk: Desk) -> 
     assert set().union(*kinds.values()) == set(FIELD_TYPES)
 
 
+async def test_free_practice_asks_new_cards_and_moves_nothing(desk: Desk) -> None:
+    candidates = await desk.runtime.storage.repositories.tracks.async_session_candidates(
+        profile_id=desk.profile_id, track_id=desk.track_id
+    )
+    exercises = [row for row in candidates if row["content_type"] == "exercise"]
+    keys = [row["card_key"] for row in exercises]
+    assert {row["state"] for row in exercises} == {"new"}
+    start: dict[str, Any] = {
+        "profile_id": desk.profile_id,
+        "track_id": desk.track_id,
+        "settings": {"practice": True, "card_keys": keys},
+    }
+    await desk.send("session/start_v04", **start, session_type="learn", ok=False)
+    await desk.send(
+        "session/start_v04",
+        **{**start, "settings": {"practice": True}},
+        session_type="quiz",
+        ok=False,
+    )
+
+    for _again in range(2):
+        state = await desk.send("session/start_v04", **start, session_type="quiz")
+        assert state["question_count"] == len(keys)
+        while state["current_question"] is not None:
+            assert state["current_question"]["payload"]["exercise"]["kind"] == "question"
+            _row, right = await desk.draw(state)
+            graded = await desk.answer(state, right)
+            assert graded["correction"]["grading"]["result"] == "correct"
+            # The first reply was lost: the same correction comes back.
+            assert (await desk.answer(state, right))["correction"] == graded["correction"]
+            state = graded["session"]
+
+    def left(connection: sqlite3.Connection) -> tuple[int, int]:
+        return (
+            int(connection.execute("SELECT count(*) FROM progress").fetchone()[0]),
+            int(connection.execute("SELECT count(*) FROM review_events").fetchone()[0]),
+        )
+
+    assert await desk.runtime.storage._async_reader(left) == (0, 0)
+    # Nothing to draw in a Pack without signs.
+    dashboard = await desk.send("dashboard/get", profile_id=desk.profile_id)
+    assert dashboard["tracks"][0]["has_drawing"] is False
+
+
 async def test_dont_know_and_undo(desk: Desk) -> None:
     state = await desk.introduce(await desk.start())
     refused = await desk.send(

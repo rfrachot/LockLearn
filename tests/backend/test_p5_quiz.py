@@ -543,6 +543,44 @@ async def test_real_ws_quiz_answer_is_atomic_and_generic_session_answer_is_rejec
     track = await owner.receive_json()
     assert track["success"] is True
     track_id = str(track["result"]["track_id"])
+
+    # Free practice asks a card never met, and leaves no trace on it.
+    await owner.send_json_auto_id(
+        {
+            "type": "locklearn/session/start_v04",
+            "profile_id": profile_id,
+            "track_id": track_id,
+            "session_type": "quiz",
+            "settings": {
+                "practice": True,
+                "card_keys": [card_key],
+                "quiz_format": "free_text",
+            },
+        }
+    )
+    training = (await owner.receive_json())["result"]
+    await owner.send_json_auto_id(
+        {
+            "type": "locklearn/quiz/answer_v04",
+            "session_id": training["id"],
+            "expected_version": training["version"],
+            "question_id": training["current_question"]["question_id"],
+            "answer": {"kind": "quiz", "submitted_text": "réponse"},
+        }
+    )
+    trained = await owner.receive_json()
+    assert trained["result"]["feedback"]["result"] == "correct"
+    assert trained["result"]["session"]["current_question"] is None
+    assert not await runtime.storage.repositories.review_events.async_list_scope_events(
+        profile_id=profile_id, track_id=track_id
+    )
+    assert (
+        await runtime.storage.repositories.progress.async_get(
+            profile_id=profile_id, track_id=track_id, card_key=card_key
+        )
+        is None
+    )
+
     await _seed_review_progress(
         hass,
         profile_id=profile_id,

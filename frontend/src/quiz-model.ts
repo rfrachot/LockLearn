@@ -5,6 +5,7 @@ import type {
   QuizOption,
   QuizQuestionPayload,
   SessionQuestion,
+  SessionState,
   VisibleProfile,
 } from "./protocol";
 
@@ -20,6 +21,16 @@ export function isResumableQuizSession(
 
 export function canQuizProfile(profile: VisibleProfile | undefined): boolean {
   return profile !== undefined && profile.role !== "viewer";
+}
+
+/** Free practice: the answers of this session never change a review. */
+export function isPracticeSession(session: SessionState): boolean {
+  return session.settings?.practice === true;
+}
+
+export function practiceCards(session: SessionState): string[] {
+  const keys = session.settings?.card_keys;
+  return Array.isArray(keys) ? keys.map(String) : [];
 }
 
 export function quizPayload(

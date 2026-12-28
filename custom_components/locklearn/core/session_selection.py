@@ -27,6 +27,11 @@ REVIEW_FOCUS_STATES: dict[str, frozenset[str]] = {
 MAX_CHOSEN_CARDS = 100
 
 
+def is_free_practice(settings: object) -> bool:
+    """Tell whether a session only trains: its answers never move a card."""
+    return isinstance(settings, dict) and settings.get("practice") is True
+
+
 class SessionSelectionError(ValueError):
     """Raised when a session selection request cannot be interpreted safely."""
 
@@ -166,7 +171,12 @@ class SessionSelectionService:
         if not isinstance(raw_allow_early, bool):
             raise SessionSelectionError("allow_early_learning must be boolean")
         self._focus_states(settings)
-        self._chosen_cards(settings)
+        chosen_cards = self._chosen_cards(settings)
+        raw_practice = settings.get("practice", False)
+        if not isinstance(raw_practice, bool):
+            raise SessionSelectionError("practice must be boolean")
+        if raw_practice and chosen_cards is None:
+            raise SessionSelectionError("practice needs card_keys")
 
     async def async_prepare(
         self,
@@ -199,6 +209,16 @@ class SessionSelectionService:
         leeches_only = bool(settings.get("leeches_only", False))
         focus_states = self._focus_states(settings)
         chosen_cards = self._chosen_cards(settings)
+        if is_free_practice(settings):
+            if normalized_type != "quiz":
+                raise SessionSelectionError("practice needs a quiz session")
+            return await self._async_practice(
+                profile_id=profile_id,
+                track_id=track_id,
+                chosen_cards=chosen_cards or frozenset(),
+                requested_cards=requested_cards,
+                seed=str(settings.get("selection_seed", "")),
+            )
         allow_early_learning = bool(settings.get("allow_early_learning", False))
         weights = await self._tracks.async_get_content_weights(track_id)
         now = self._clock.now()
@@ -298,6 +318,48 @@ class SessionSelectionService:
                 },
             )
             for c in ordered
+        )
+
+    async def _async_practice(
+        self,
+        *,
+        profile_id: str,
+        track_id: str,
+        chosen_cards: frozenset[str],
+        requested_cards: int,
+        seed: str,
+    ) -> tuple[PreparedSessionSelection, ...]:
+        """Return the chosen cards whatever their schedule, each skill once.
+
+        Dates, daily limits and prerequisites protect the schedule. Practice does not
+        touch it, so only a card the learner suspended stays out.
+        """
+        rows = await self._tracks.async_session_candidates(profile_id=profile_id, track_id=track_id)
+        candidates = [
+            candidate
+            for candidate in map(_Candidate.from_row, rows)
+            if candidate.card_key in chosen_cards and candidate.user_state != "suspended"
+        ]
+        candidates.sort(key=lambda c: sha256(f"{seed}\0{c.card_key}".encode()).hexdigest())
+        by_item: dict[str, _Candidate] = {}
+        for candidate in candidates:
+            by_item.setdefault(candidate.learning_item_id, candidate)
+        return tuple(
+            PreparedSessionSelection(
+                card_key=c.card_key,
+                learning_item_id=c.learning_item_id,
+                prompt_facet_id=c.prompt_facet_id,
+                answer_facet_id=c.answer_facet_id,
+                payload={
+                    "selection": {
+                        "content_type": c.content_type,
+                        "progress_state": c.state,
+                        "reason": "practice",
+                        "pack_position": c.pack_position,
+                    }
+                },
+            )
+            for c in list(by_item.values())[:requested_cards]
         )
 
     async def async_availability(

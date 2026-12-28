@@ -103,6 +103,23 @@ Profile, the Track chosen on a screen was forgotten on the next one.
 - Reminders do not follow it: they keep the priority and the pause of each Track.
 - [ ] Trial on a real Home Assistant, on a phone and a computer.
 
+## EX.9 — Practise ahead, and games that fit the cards
+
+Asked for by the maintainer on 2026-12-28, after a first look at a whole course: the button
+of a section followed the reviews planned for the Profile, and every game was offered to
+every Pack.
+
+- [x] Free practice of a section: its cards at once, met or not, without date, limit of the
+  day or prerequisite, as often as wanted. It makes no review and moves no card.
+- [x] A section without its own cards offers those of its whole lesson.
+- [x] Adding the cards to the reviews stays a second, separate button. When the day has no
+  room for them, the reader stays on the section and is told why.
+- [x] Each game says which cards it needs: signs, words with a translation, or questions
+  answered in their own language. The cards decide, never the name of a Pack.
+- [x] Quick answers, a game for questions. Writing shows only where there are signs.
+- Games still use the cards already met, and free practice does not make a card met.
+- [ ] Trial on a real Home Assistant, on a phone and a computer.
+
 ## Exit criteria
 
 Those of section 7 of the mission: the demonstration Pack covers every mechanic from the

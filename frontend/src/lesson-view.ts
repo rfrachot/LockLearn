@@ -4,7 +4,13 @@ import { property, query, state } from "lit/decorators.js";
 import { languageFallback, translate, type UiLanguage } from "./i18n";
 import { ICONS } from "./icons";
 import { canAnswerProfile } from "./learn-model";
-import { blockAt, lessonPractice, sharePosition, validityText } from "./lesson-model";
+import {
+  blockAt,
+  lessonPractice,
+  sharePosition,
+  validityText,
+  type LessonPractice,
+} from "./lesson-model";
 import "./lesson-section";
 import type { LockLearnLessonSection } from "./lesson-section";
 import {
@@ -12,13 +18,16 @@ import {
   saveLessonProgress,
   searchLessons,
   startLearnSession,
+  startPracticeSession,
   startQuizSession,
   type DashboardResponse,
   type DashboardTrack,
   type HomeAssistantLike,
+  type LessonCard,
   type LessonOverview,
   type LessonSearchResult,
   type LessonSection,
+  type SessionState,
   type VisibleProfile,
 } from "./protocol";
 import { scrollToTop } from "./scroll";
@@ -283,17 +292,35 @@ export class LockLearnLessonView extends LitElement {
     await this.close();
   }
 
-  private async practise(): Promise<void> {
-    const practice = lessonPractice(this.section?.cards ?? []);
-    if (this.hass === undefined || this.profile === undefined || practice === undefined) return;
+  /** Only these cards, as often as wanted, whatever the reviews planned. */
+  private practise(cards: readonly LessonCard[]): Promise<void> {
+    return this.openSession((hass, profileId) =>
+      startPracticeSession(hass, profileId, this.trackId, cards.map((card) => card.card_key)),
+    );
+  }
+
+  /** The real thing: it counts, and follows the limits of the day. */
+  private study(practice: LessonPractice): Promise<void> {
+    return this.openSession((hass, profileId) =>
+      practice.mode === "learn"
+        ? startLearnSession(hass, profileId, this.trackId, undefined, false, practice.cardKeys)
+        : startQuizSession(hass, profileId, this.trackId, undefined, "mixed", undefined, practice.cardKeys),
+    );
+  }
+
+  private async openSession(
+    start: (hass: HomeAssistantLike, profileId: string) => Promise<SessionState>,
+  ): Promise<void> {
+    if (this.hass === undefined || this.profile === undefined || this.loading) return;
     this.loading = true;
     this.errorMessage = "";
-    const { profile_id: profileId } = this.profile;
     try {
-      const session =
-        practice.mode === "learn"
-          ? await startLearnSession(this.hass, profileId, this.trackId, undefined, false, practice.cardKeys)
-          : await startQuizSession(this.hass, profileId, this.trackId, undefined, "mixed", undefined, practice.cardKeys);
+      const session = await start(this.hass, this.profile.profile_id);
+      if (session.question_count === 0) {
+        // Another screen would show other cards: stay here and say why.
+        this.errorMessage = this.t("lesson.practiseLater");
+        return;
+      }
       this.dispatchEvent(
         new CustomEvent("locklearn-open-session", {
           detail: { session },
@@ -302,8 +329,7 @@ export class LockLearnLessonView extends LitElement {
         }),
       );
     } catch {
-      // Limits of the day, or cards that wait for others.
-      this.errorMessage = this.t("lesson.practiseLater");
+      this.errorMessage = this.t("lesson.practiseFailed");
     } finally {
       this.loading = false;
     }
@@ -513,24 +539,39 @@ export class LockLearnLessonView extends LitElement {
   }
 
   private renderCards(section: LessonSection) {
-    if (section.cards.length === 0) return nothing;
-    const titles = [...new Set(section.cards.map((card) => card.title))];
-    const practice = lessonPractice(section.cards);
+    const own = section.cards.length > 0;
+    const cards = own ? section.cards : (section.lesson_cards ?? []);
+    if (cards.length === 0) return nothing;
+    const titles = [...new Set(cards.map((card) => card.title))];
+    const planned = own ? lessonPractice(cards) : undefined;
     return html`<ll-card>
       <div class="setup">
-        <h2>${this.t("lesson.cards")}</h2>
-        <ul class="cards" lang=${section.language || nothing}>
-          ${titles.map((title) => html`<li>${title}</li>`)}
-        </ul>
+        <h2>${this.t(own ? "lesson.cards" : "lesson.lessonCards")}</h2>
+        ${own
+          ? html`<ul class="cards" lang=${section.language || nothing}>
+              ${titles.map((title) => html`<li>${title}</li>`)}
+            </ul>`
+          : html`<p>${this.t("lesson.lessonCardsBody", { n: titles.length })}</p>`}
         ${!canAnswerProfile(this.profile)
           ? nothing
-          : practice === undefined
-            ? html`<p class="muted">${this.t("lesson.practiseLater")}</p>`
-            : html`<div class="actions">
-                <ll-button @click=${() => void this.practise()} ?disabled=${this.loading}
+          : html`<div class="actions">
+                <ll-button @click=${() => void this.practise(cards)} ?disabled=${this.loading}
                   >${this.t("lesson.practise")}</ll-button
                 >
-              </div>`}
+                ${planned === undefined
+                  ? nothing
+                  : html`<ll-button
+                      variant="quiet"
+                      @click=${() => void this.study(planned)}
+                      ?disabled=${this.loading}
+                      >${this.t(
+                        planned.mode === "learn" ? "lesson.studyCards" : "lesson.reviewCards",
+                      )}</ll-button
+                    >`}
+              </div>
+              <p class="muted">
+                ${this.t(planned === undefined ? "lesson.practiseHelp" : "lesson.practiseHelpBoth")}
+              </p>`}
       </div>
     </ll-card>`;
   }

@@ -10,7 +10,7 @@ from typing import Any
 from .exercise_draws import EXERCISE_CONTENT_TYPE, ExerciseDrawService, ExerciseError
 from .presentation import CardPresentationService
 from .quiz_sessions import QuizSessionService
-from .session_selection import PreparedSessionSelection
+from .session_selection import PreparedSessionSelection, is_free_practice
 from .sessions import SessionQuestion
 
 _LOGGER = logging.getLogger(__name__)
@@ -81,7 +81,9 @@ class SessionQuestionBuilder:
             return prepared
         by_card = {question.card_key: question for question in prepared}
         for item in exercises:
-            question = await self._exercise_question(profile_id, track_id, session_type, item)
+            question = await self._exercise_question(
+                profile_id, track_id, session_type, item, practice=is_free_practice(settings)
+            )
             if question is not None:
                 by_card[item.card_key] = question
         return tuple(by_card[item.card_key] for item in selected if item.card_key in by_card)
@@ -100,9 +102,16 @@ class SessionQuestionBuilder:
         return tuple(prepared)
 
     async def _exercise_question(
-        self, profile_id: str, track_id: str, session_type: str, item: PreparedSessionSelection
+        self,
+        profile_id: str,
+        track_id: str,
+        session_type: str,
+        item: PreparedSessionSelection,
+        *,
+        practice: bool,
     ) -> SessionQuestion | None:
-        is_new = item.payload.get("selection", {}).get("progress_state") == "new"
+        # Practice comes after the lesson: a card never met is asked at once.
+        is_new = not practice and item.payload.get("selection", {}).get("progress_state") == "new"
         if is_new and session_type != "learn":
             return None
         try:

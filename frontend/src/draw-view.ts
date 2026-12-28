@@ -11,6 +11,7 @@ import { drawingRun, maskedWord, scriptOf } from "./practice-model";
 import {
   drawableCharacters,
   type DashboardResponse,
+  type DashboardTrack,
   type DrawableCharacter,
   type HomeAssistantLike,
   type VisibleProfile,
@@ -94,7 +95,7 @@ export class LockLearnDrawView extends LitElement {
     const previous = changed.get("profile") as VisibleProfile | undefined;
     const otherProfile =
       changed.has("profile") && previous?.profile_id !== this.profile?.profile_id;
-    const tracks = this.dashboard?.tracks ?? [];
+    const tracks = this.tracks();
     if (otherProfile || !tracks.some((track) => track.track_id === this.trackId)) {
       const next = tracks[0]?.track_id ?? "";
       if (otherProfile || next !== this.trackId) this.selectTrack(next);
@@ -112,6 +113,10 @@ export class LockLearnDrawView extends LitElement {
         composed: true,
       }),
     );
+  }
+
+  private tracks(): DashboardTrack[] {
+    return (this.dashboard?.tracks ?? []).filter((track) => track.has_drawing !== false);
   }
 
   private selectTrack(trackId: string): void {
@@ -159,7 +164,7 @@ export class LockLearnDrawView extends LitElement {
   }
 
   private renderSetup() {
-    const tracks = this.dashboard?.tracks ?? [];
+    const tracks = this.tracks();
     const characters = this.characters ?? [];
     const seen = characters.filter((entry) => entry.seen);
     const others = characters.filter((entry) => !entry.seen);

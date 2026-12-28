@@ -248,3 +248,70 @@ test("another screen and the end of a game start from the top", async ({ page })
   await expect(play(page)).toBeVisible();
   await expect.poll(top).toBe(0);
 });
+
+for (const width of [375, 1280]) {
+  test(`questions have their own game, at ${width} px`, async ({ page }, info) => {
+    await page.setViewportSize({ width, height: 800 });
+    const answers = Array.from({ length: 8 }, (_unused, index) => ({
+      ask: `What is tool number ${index + 1} of the shared workshop used for?`,
+      answer: `Holding part ${index + 1} still while the glue between both boards dries`,
+    }));
+    await page.evaluate(async (pairs) => {
+      const panel = document.querySelector("locklearn-panel") as unknown as {
+        hass: { callWS: (message: Record<string, unknown>) => Promise<unknown> };
+        loadDashboard: () => Promise<void>;
+      };
+      const { callWS } = panel.hass;
+      const text = (value: string) => ({ text: value, language: "en", script: null });
+      panel.hass = {
+        ...panel.hass,
+        callWS: async (message) => {
+          const result = structuredClone(await callWS(message));
+          if (message.type === "locklearn/dashboard/get") {
+            for (const track of (result as { tracks: Record<string, unknown>[] }).tracks) {
+              track.has_drawing = false;
+            }
+          }
+          return message.type !== "locklearn/practice/deck"
+            ? result
+            : {
+                items: pairs.map(({ ask, answer }, index) => ({
+                  card_key: `card-q${index}`,
+                  learning_item_id: `item-q${index}`,
+                  content_type: "notion",
+                  prompt: text(ask),
+                  answer: text(answer),
+                  seen: true,
+                  confusable_group_ids: [],
+                })),
+              };
+        },
+      };
+      await panel.loadDashboard();
+    }, answers);
+    const main = page.getByRole("navigation", { name: "Main navigation" });
+    await main.getByRole("button", { name: "Review" }).click();
+    // Nothing to draw here: the tab is gone.
+    const modes = page.getByRole("navigation", { name: "Ways to review" });
+    await expect(modes.getByRole("button", { name: "Quiz" })).toBeVisible();
+    await expect(modes.getByRole("button", { name: "Writing" })).toHaveCount(0);
+
+    await main.getByRole("button", { name: "Play" }).click();
+    await expect(play(page).locator(".game h2")).toHaveText(["Quick answers"]);
+    await play(page).getByText("Calm, no clock").click();
+    await play(page).getByRole("button", { name: "Play Quick answers" }).click();
+    await expect(board(page).locator(".sign")).toHaveCount(6);
+    const call = await board(page).locator(".call strong").innerText();
+    const right = answers.find(({ ask }) => ask === call.trim())!.answer;
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      ),
+    ).toBeLessThanOrEqual(0);
+    await page.screenshot({ path: info.outputPath(`answers-${width}.png`), fullPage: true });
+    await board(page).locator(".sign").filter({ hasNotText: right }).first().click();
+    await expect(board(page).locator(".lesson")).toContainText(right);
+    await board(page).getByRole("button", { name: "Stop" }).click();
+    await expect(play(page).getByRole("heading", { name: "Game over" })).toBeVisible();
+  });
+}

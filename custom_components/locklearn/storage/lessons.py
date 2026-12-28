@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import sqlite3
+from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import date, datetime
 from typing import Any
@@ -219,8 +220,10 @@ class LessonsRepository:
         result: list[tuple[str, str]] = await self._storage._async_reader(read)
         return result
 
-    async def async_linked_cards(self, scope: LessonScope, section_id: str) -> list[dict[str, Any]]:
-        """Return the cards of the Track that practise a section."""
+    async def async_linked_cards(
+        self, scope: LessonScope, section_ids: Sequence[str]
+    ) -> list[dict[str, Any]]:
+        """Return the cards of the Track that practise these sections, each one once."""
 
         def read(connection: sqlite3.Connection) -> list[dict[str, Any]]:
             if scope.pack_version_id is None:
@@ -235,10 +238,11 @@ class LessonsRepository:
                     "next_due_at_utc": row[5],
                 }
                 for row in connection.execute(
-                    f"""SELECT card.card_key, item.learning_item_id, {_TITLE.format(item="item")},
+                    f"""SELECT DISTINCT card.card_key, item.learning_item_id, {_TITLE.format(item="item")},
                                item.content_type, COALESCE(progress.state, 'new'),
                                progress.next_due_at_utc
                         FROM content.lesson_links AS link
+                        JOIN json_each(?) AS wanted ON wanted.value = link.section_id
                         JOIN content.learning_items AS item
                           ON item.learning_item_id = link.learning_item_id
                          AND item.lifecycle_status = 'active'
@@ -254,9 +258,8 @@ class LessonsRepository:
                         LEFT JOIN progress
                           ON progress.track_id = rule.track_id
                          AND progress.card_key = card.card_key
-                        WHERE link.section_id = ?
                         ORDER BY member.position, card.card_key""",
-                    (scope.pinned_version_id, scope.track_id, section_id),
+                    (json.dumps(list(section_ids)), scope.pinned_version_id, scope.track_id),
                 )
                 if str(row[1]) not in retired
             ]

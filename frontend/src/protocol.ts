@@ -1107,6 +1107,8 @@ export interface DashboardTrack {
   has_lessons?: boolean;
   /** Its Pack has case studies. */
   has_cases?: boolean;
+  /** It has signs to draw. Missing means unknown: drawing stays offered. */
+  has_drawing?: boolean;
   /** Its Pack has timed exams made of cases. */
   has_exam_papers?: boolean;
   last_session: DashboardSession | null;
@@ -1359,6 +1361,30 @@ export async function startQuizSession(
   });
 }
 
+/** The most cards one session accepts by name. */
+const MAX_CHOSEN_CARDS = 100;
+
+/** Free practice: these cards whatever their date, and no effect on the reviews. */
+export async function startPracticeSession(
+  hass: HomeAssistantLike,
+  profileId: string,
+  trackId: string,
+  cardKeys: readonly string[],
+): Promise<SessionState> {
+  return hass.callWS<SessionState>({
+    type: "locklearn/session/start_v04",
+    profile_id: profileId,
+    track_id: trackId,
+    session_type: "quiz",
+    strategy: "practice",
+    settings: {
+      practice: true,
+      quiz_format: "mixed",
+      card_keys: cardKeys.slice(0, MAX_CHOSEN_CARDS),
+      option_count: 4,
+    },
+  });
+}
 
 export async function startCalibrationSession(
   hass: HomeAssistantLike,
@@ -1576,6 +1602,8 @@ export interface LessonSection extends LessonSectionLink {
   previous: { section_id: string; title: string } | null;
   next: { section_id: string; title: string } | null;
   cards: LessonCard[];
+  /** The cards of the whole lesson, only for a section that has none of its own. */
+  lesson_cards?: LessonCard[];
 }
 
 export interface LessonSearchResult extends LessonSectionLink {

@@ -141,6 +141,16 @@ Each package adds only what it uses: v7 in EX.2 (`exercise_draws`, two columns),
 - The standalone app keeps its shell only: exercises, cases and exams need the server. If
   UX-R.12 adds offline cards, it has to leave them out.
 
+### Added while building EX.9
+
+- Free practice is a quiz session with `practice: true` and the list of its cards. The
+  session keeps the answers and the draws; no `ReviewEvent` is written, so schedule,
+  statistics and streak do not see it. No schema change.
+- Prerequisites and daily limits protect the schedule. Practice leaves it alone, so only a
+  suspended or retired card stays out. A skill with a card in each direction is asked once.
+- The dashboard tells whether a Track has signs to draw (`has_drawing`), from the script of
+  its facets.
+
 ## Consequences
 
 - A Pack built for v3 is refused by an older LockLearn, with the existing message.

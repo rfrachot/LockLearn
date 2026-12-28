@@ -135,6 +135,7 @@ class LessonService:
         if place is None or document is None:
             raise LessonError("this section is not available")
         lesson, section = order[place]
+        cards = await self._repository.async_linked_cards(scope, [section_id])
 
         def neighbour(index: int) -> dict[str, str] | None:
             if not 0 <= index < len(order):
@@ -154,7 +155,15 @@ class LessonService:
             "position": section["position"],
             "previous": neighbour(place - 1),
             "next": neighbour(place + 1),
-            "cards": await self._repository.async_linked_cards(scope, section_id),
+            "cards": cards,
+            # A section without its own cards is practised with the rest of its lesson.
+            "lesson_cards": (
+                []
+                if cards
+                else await self._repository.async_linked_cards(
+                    scope, [item["section_id"] for item in lesson["sections"]]
+                )
+            ),
         }
 
     async def async_save_progress(

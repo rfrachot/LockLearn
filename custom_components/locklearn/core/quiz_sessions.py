@@ -33,7 +33,7 @@ from .quiz import (
 )
 from .review_policy import ReviewPolicyV1
 from .reviews import ReviewEventService
-from .session_selection import PreparedSessionSelection
+from .session_selection import PreparedSessionSelection, is_free_practice
 from .sessions import SessionQuestion, SessionService
 from .signals import SignalMode, SignalOutcome, SignalPolicy
 
@@ -118,11 +118,12 @@ class QuizSessionService:
         requested_format = self._quiz_format(settings)
         option_count = self._option_count(settings)
         catalog = await self._load_catalog(track_id)
+        new_allowed = session_type == "calibration" or is_free_practice(settings)
         prepared: list[SessionQuestion] = []
 
         for selection in selected:
             state = str(selection.payload.get("selection", {}).get("progress_state", ""))
-            if state == "new" and session_type != "calibration":
+            if state == "new" and not new_allowed:
                 continue
             meta = catalog.get(selection.card_key)
             if meta is None or not meta.answer_terms:
@@ -252,6 +253,13 @@ class QuizSessionService:
                 ):
                     raise QuizSessionError("free-text submission changed after evaluation")
         feedback = await self._evaluate_current(session, question_id, answer)
+        if is_free_practice(session.get("settings")):
+            # No review event: the schedule of the card does not know about it.
+            state = await self._sessions.async_answer(
+                session_id, expected_version, question_id, answer
+            )
+            self._pending_evaluations.pop((session_id, question_id), None)
+            return {"feedback": feedback, "session": state}
         assert isinstance(current, dict)
         track_id = session.get("track_id")
         if not isinstance(track_id, str) or not track_id:

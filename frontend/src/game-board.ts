@@ -35,6 +35,10 @@ export interface GameOverDetail {
 
 const MAT_SIZE = 12;
 const CHILD_MAT_SIZE = 6;
+/** Whole answers take longer to read than signs. */
+const ANSWERS_SIZE = 6;
+const CHILD_ANSWERS_SIZE = 4;
+const ANSWERS_WRONG_PAUSE_MS = 4000;
 const RIGHT_PAUSE_MS = 450;
 const WRONG_PAUSE_MS = 2200;
 /** Time to read a correction when the player chose to go fast. */
@@ -156,6 +160,19 @@ export class LockLearnGameBoard extends LitElement {
         display: grid;
         grid-template-columns: repeat(auto-fill, minmax(min(92px, 28%), 1fr));
         gap: var(--ll-space-2);
+      }
+      .mat.answers {
+        grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr));
+      }
+      .answers .sign,
+      .answers .sign.long {
+        min-height: 64px;
+        font-size: var(--ll-text-body, 1rem);
+        line-height: 1.35;
+        overflow-wrap: anywhere;
+      }
+      .call strong.sentence {
+        font-size: var(--ll-text-lead);
       }
       .twins {
         grid-template-columns: 1fr 1fr;
@@ -341,7 +358,7 @@ export class LockLearnGameBoard extends LitElement {
 
   /** Karuta, called by a reading or by a picture. */
   private get onMat(): boolean {
-    return this.game === "karuta" || this.game === "pictures";
+    return this.game === "karuta" || this.game === "pictures" || this.game === "answers";
   }
 
   private get timed(): boolean {
@@ -379,7 +396,7 @@ export class LockLearnGameBoard extends LitElement {
       if (this.left().length === 0) {
         this.deal += 1;
         this.taken = new Set();
-        this.choices = pickDistinct(this.items, this.child || this.duel ? CHILD_MAT_SIZE : MAT_SIZE);
+        this.choices = pickDistinct(this.items, this.matSize());
       }
       this.asked = nextItem(this.left(), this.misses, undefined);
     } else {
@@ -392,6 +409,11 @@ export class LockLearnGameBoard extends LitElement {
       this.frame = requestAnimationFrame(this.runClock);
     }
     this.startTimer();
+  }
+
+  private matSize(): number {
+    if (this.game === "answers") return this.child ? CHILD_ANSWERS_SIZE : ANSWERS_SIZE;
+    return this.child || this.duel ? CHILD_MAT_SIZE : MAT_SIZE;
   }
 
   private left(): GameItem[] {
@@ -453,6 +475,8 @@ export class LockLearnGameBoard extends LitElement {
       },
       right
         ? RIGHT_PAUSE_MS
+        : this.game === "answers"
+          ? ANSWERS_WRONG_PAUSE_MS
         : this.pace === "calm" || this.duel
           ? WRONG_PAUSE_MS
           : FAST_WRONG_PAUSE_MS,
@@ -519,7 +543,7 @@ export class LockLearnGameBoard extends LitElement {
   private renderCall(asked: GameItem) {
     const script = scriptOf(asked.sign.text);
     return html`<div class="call" aria-live="polite">
-      ${keyed(this.question, html`<strong class=${this.game === "pictures" ? "image" : ""}>${this.game === "pictures" ? pictureContent(asked.clue.text) : this.reading(asked.clue, asked.sign)}</strong>`)}
+      ${keyed(this.question, html`<strong class=${this.game === "pictures" ? "image" : this.game === "answers" ? "sentence" : ""}>${this.game === "pictures" ? pictureContent(asked.clue.text) : this.reading(asked.clue, asked.sign)}</strong>`)}
       ${this.game === "pictures" || script === null || script === "Hani"
         ? nothing
         : html`<ll-chip>${this.t(`draw.script.${script}`)}</ll-chip>`}
@@ -529,7 +553,7 @@ export class LockLearnGameBoard extends LitElement {
   private renderChoice(asked: GameItem) {
     return html`${this.renderCall(asked)}
       <div
-        class="mat ${this.game === "twins" ? "twins" : ""}"
+        class="mat ${this.game === "twins" || this.game === "answers" ? this.game : ""}"
         role="group"
         aria-label=${this.t(`play.${this.game}.ask`)}
       >
@@ -645,6 +669,9 @@ export class LockLearnGameBoard extends LitElement {
     const other = this.choices.find(
       (item) => item.id === outcome.chosen && item.id !== asked.id,
     );
+    if (this.game === "answers") {
+      return html`${asked.clue.text}<br /><b>${asked.sign.text}</b>`;
+    }
     const line = (item: GameItem) =>
       html`${this.reading(item.sign, item.clue)} = ${this.reading(item.clue, item.sign)}`;
     return html`<b>${line(asked)}</b>${other ? html`<br />${line(other)}` : nothing}`;

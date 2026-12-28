@@ -77,6 +77,7 @@ async def test_drawing_practice_judges_without_changing_any_card(
     assert unknown["error"]["code"] == "locklearn/not_found"
 
     dashboard = await call(type="locklearn/dashboard/get", profile_id=profile_id)
+    assert dashboard["result"]["tracks"][0]["has_drawing"] is True
     states = dashboard["result"]["tracks"][0]["states"]
     assert states.get("new", 0) == sum(states.values())
 

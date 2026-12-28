@@ -351,6 +351,7 @@ export class LockLearnHomeView extends LitElement {
   /** Shown when the learning choices put writing forward (ADR-0062). */
   private renderWriting() {
     if (this.preference("guided_drawing") !== "featured") return nothing;
+    if (!this.dashboard?.tracks.some((track) => track.has_drawing !== false)) return nothing;
     return html`<ll-card>
       <div class="row">
         <div>

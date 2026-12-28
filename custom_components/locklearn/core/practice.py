@@ -17,6 +17,8 @@ from .strokes import StrokeLibrary
 
 MAX_DECK_CARDS = 3000
 MAX_WORDS_PER_CHARACTER = 3
+# Scripts of the characters that the stroke library can judge.
+_DRAWN_SCRIPTS = ("Hira", "Kana", "Hani", "Jpan")
 
 
 class PracticeStorage(Protocol):
@@ -29,6 +31,28 @@ class PracticeDeckService:
 
     def __init__(self, storage: PracticeStorage) -> None:
         self._storage = storage
+
+    async def async_has_drawing(self, track_id: str) -> bool:
+        """Tell whether a Track holds signs to draw: drawing means nothing without them."""
+
+        def read(connection: sqlite3.Connection) -> bool:
+            marks = ", ".join("?" * len(_DRAWN_SCRIPTS))
+            row = connection.execute(
+                f"""SELECT EXISTS(
+                        SELECT 1
+                        FROM track_card_rules AS rule
+                        JOIN content.card_definitions AS card ON card.card_key = rule.card_key
+                        JOIN content.facets AS facet
+                          ON facet.facet_id IN (card.prompt_facet_id, card.answer_facet_id)
+                        WHERE rule.track_id = ? AND rule.enabled = 1
+                          AND card.lifecycle_status = 'active' AND facet.kind = 'text'
+                          AND (facet.script IN ({marks})
+                               OR (facet.script IS NULL AND facet.language_tag = 'ja')))""",
+                (track_id, *_DRAWN_SCRIPTS),
+            ).fetchone()
+            return bool(row[0])
+
+        return bool(await self._storage._async_reader(read))
 
     async def async_deck(self, *, profile_id: str, track_id: str) -> tuple[dict[str, Any], ...]:
         """Return the enabled cards of a Track, in Pack order.

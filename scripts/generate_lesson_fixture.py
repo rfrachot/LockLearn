@@ -9,6 +9,7 @@ import argparse
 import asyncio
 import json
 import sys
+from collections.abc import Sequence
 from datetime import date
 from pathlib import Path
 from typing import Any, cast
@@ -111,7 +112,9 @@ class _Source:
         payload = row["payload"]
         return str(payload["title" if row["kind"] == "exercise" else "ask"][self._language])
 
-    async def async_linked_cards(self, scope: LessonScope, section_id: str) -> list[dict[str, Any]]:
+    async def async_linked_cards(
+        self, scope: LessonScope, section_ids: Sequence[str]
+    ) -> list[dict[str, Any]]:
         return [
             {
                 "card_key": f"card-{name}",
@@ -120,7 +123,9 @@ class _Source:
                 "state": "new",
                 "next_due_at_utc": None,
             }
-            for name in dict.fromkeys(self._links[section_id])
+            for name in dict.fromkeys(
+                link for section_id in section_ids for link in self._links[section_id]
+            )
         ]
 
     async def async_sections_of(self, scope: LessonScope, learning_item_id: str) -> list[str]:

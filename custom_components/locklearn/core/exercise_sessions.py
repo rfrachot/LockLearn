@@ -27,6 +27,7 @@ from .learning import LearningStateMachine
 from .learning_sessions import LearningSessionService
 from .partial_credit import apply_partial_credit, exercise_decision
 from .reviews import ReviewEventService
+from .session_selection import is_free_practice
 from .sessions import SessionService
 from .signals import SignalMode, SignalPolicy
 
@@ -124,49 +125,61 @@ class ExerciseSessionService:
                 "unrecognized_fields": list(grade.unrecognized),
             }
 
-        event = await self.async_event(
-            {
-                "profile_id": str(session["profile_id"]),
-                "track_id": str(session["track_id"]),
-                "card_key": str(current["card_key"]),
-                "learning_item_id": str(current["learning_item_id"]),
-                "prompt_facet_id": str(current["prompt_facet_id"]),
-                "answer_facet_id": str(current["answer_facet_id"]),
-            },
-            grade,
-            hint_used=int(stored["hints_used"]) > 0,
-            session_id=str(session["id"]),
-            draw_id=str(stored["draw_id"]),
-            written=any(
-                result.status is not FieldStatus.BLANK and item.written
-                for result, item in zip(grade.fields, exercise.model.fields, strict=True)
-            ),
-            presentation_to_answer_ms=presentation_to_answer_ms,
-        )
-        grading = {
-            **grading_view(grade, language=language),
-            "answers": draw.answers_shown(exercise.model),
-        }
-        try:
-            state = await self._storage.async_answer_learning_session(
-                event,
-                expected_version=expected_version,
-                question_id=question_id,
-                answer={"kind": "exercise", "answers": dict(answers)},
-                draw_answer=DrawAnswer(
-                    draw_id=str(stored["draw_id"]),
-                    answer=answers,
-                    grading=grading,
-                    score=float(grade.score),
+        # Free practice is graded the same way, but makes no review of the card.
+        event = (
+            None
+            if is_free_practice(session.get("settings"))
+            else await self.async_event(
+                {
+                    "profile_id": str(session["profile_id"]),
+                    "track_id": str(session["track_id"]),
+                    "card_key": str(current["card_key"]),
+                    "learning_item_id": str(current["learning_item_id"]),
+                    "prompt_facet_id": str(current["prompt_facet_id"]),
+                    "answer_facet_id": str(current["answer_facet_id"]),
+                },
+                grade,
+                hint_used=int(stored["hints_used"]) > 0,
+                session_id=str(session["id"]),
+                draw_id=str(stored["draw_id"]),
+                written=any(
+                    result.status is not FieldStatus.BLANK and item.written
+                    for result, item in zip(grade.fields, exercise.model.fields, strict=True)
                 ),
+                presentation_to_answer_ms=presentation_to_answer_ms,
             )
+        )
+        committed = {"kind": "exercise", "answers": dict(answers)}
+        draw_answer = DrawAnswer(
+            draw_id=str(stored["draw_id"]),
+            answer=answers,
+            grading={
+                **grading_view(grade, language=language),
+                "answers": draw.answers_shown(exercise.model),
+            },
+            score=float(grade.score),
+        )
+        try:
+            if event is None:
+                state = await self._sessions.async_answer(
+                    session_id, expected_version, question_id, committed, draw_answer=draw_answer
+                )
+            else:
+                state = await self._storage.async_answer_learning_session(
+                    event,
+                    expected_version=expected_version,
+                    question_id=question_id,
+                    answer=committed,
+                    draw_answer=draw_answer,
+                )
         except StaleSessionError:
             canonical = await self._session(session_id)
             if self._same_answer(canonical, question_id, answers):
                 return await self._already_answered(canonical, question_id, answers)
             raise
-        self._sessions.publish(session_id, state)
-        self.emit(event, session_id)
+        if event is not None:
+            self._sessions.publish(session_id, state)
+            self.emit(event, session_id)
         return {
             "session": state,
             "recorded": True,

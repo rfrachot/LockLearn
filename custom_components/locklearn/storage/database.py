@@ -1532,6 +1532,7 @@ class SQLiteStorage:
         answer: Any,
         *,
         allow_exam: bool = False,
+        draw_answer: DrawAnswer | None = None,
     ) -> dict[str, Any]:
         """Apply an answer with atomic session/question CAS semantics."""
         now = self._clock.now().isoformat()
@@ -1573,6 +1574,8 @@ class SQLiteStorage:
                     connection.rollback()
                     raise StaleSessionError(session_id)
 
+                if draw_answer is not None:
+                    close_draw(connection, draw_answer, answered_at_utc=now)
                 resulting_version = expected_version + 1
                 next_position = int(position) + 1
                 connection.execute(

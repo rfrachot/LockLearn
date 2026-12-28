@@ -2211,6 +2211,7 @@ async def ws_dashboard_get(
         for track in result["tracks"]:
             track["has_lessons"] = await runtime.lessons.async_has_lessons(track["track_id"])
             track["has_cases"] = await runtime.cases.async_has_cases(track["track_id"])
+            track["has_drawing"] = await runtime.practice.async_has_drawing(track["track_id"])
             track["has_exam_papers"] = await runtime.exam_papers.async_has_papers(track["track_id"])
     except DashboardServiceError as err:
         connection.send_error(msg["id"], ERR_INVALID_REQUEST, str(err))
