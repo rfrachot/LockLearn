@@ -35,6 +35,8 @@ Pack needs the production signing key, which does not exist yet.
 
 ## Consequences
 
+- The bundled Japanese font grows from one to three kanji slices (549 kanji, about
+  160 KB). A browser downloads only the slices a screen needs.
 - Installing LockLearn on that instance from `main` needs this step each time. Without
   it the Pack already installed stays, but it could not be installed again.
 - The development key is valid until 2027-06-27. To publish the Pack: create the
