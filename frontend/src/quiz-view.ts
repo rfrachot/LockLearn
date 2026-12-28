@@ -50,6 +50,7 @@ import {
   type SessionState,
   type VisibleProfile,
 } from "./protocol";
+import { ReadingAid, readingChoice } from "./reading-aid";
 import {
   contentText,
   displayName,
@@ -105,6 +106,13 @@ export class LockLearnQuizView extends LitElement {
   @state() private concernedFilter?: ConcernedCardsFilter;
   @state() private readyAlternative?: ReadyAlternative;
   @state() private hasNotificationTarget = false;
+
+  private readonly reading = new ReadingAid(this, () => ({
+    hass: this.hass,
+    profileId: this.profile?.profile_id,
+    trackId: this.session?.track_id ?? this.trackId,
+    version: `${readingChoice(this.profile?.settings)}|${this.session?.id ?? ""}`,
+  }));
 
   private announced = false;
   private questionStartedAt = nowMs();
@@ -1166,7 +1174,7 @@ export class LockLearnQuizView extends LitElement {
                 ${contentText(payload.context_hint, payload.context_language)}
               </p>`
             : nothing}
-          <div class="prompt">${contentText(payload.prompt_text, payload.prompt_language)}</div>
+          <div class="prompt">${this.reading.text(payload.prompt_text, payload.prompt_language, payload.answer_language)}</div>
           ${this.hintUsed
             ? html`<div class="notice" role="status">
                 ${payload.hint_blocks.map((block) => renderContentBlock(block))}
@@ -1209,7 +1217,7 @@ export class LockLearnQuizView extends LitElement {
               @click=${() => void this.submitDirect({ selected_answer_id: option.answer_id })}
               ?disabled=${this.loading}
             >
-              <span>${index + 1}. ${contentText(option.text, option.language)}</span>
+              <span>${index + 1}. ${this.reading.text(option.text, option.language, payload.prompt_language)}</span>
             </button>
           `,
         )}
@@ -1229,7 +1237,7 @@ export class LockLearnQuizView extends LitElement {
         const outcome = optionOutcome(option, feedback);
         return html`<li class="option ${outcome}">
           ${outcome === "good" ? ICONS.check : outcome === "bad" ? ICONS.close : nothing}
-          <span>${contentText(option.text, option.language)}</span>
+          <span>${this.reading.text(option.text, option.language, payload.prompt_language)}</span>
           ${outcome === "rest"
             ? nothing
             : html`<small
@@ -1317,13 +1325,13 @@ export class LockLearnQuizView extends LitElement {
         )}
         ${typed
           ? html`<p>
-              ${labelled(this.t("quiz.yourAnswer"), this.locale())} ${contentText(typed, payload.answer_language)}
+              ${labelled(this.t("quiz.yourAnswer"), this.locale())} ${this.reading.text(typed, payload.answer_language, payload.prompt_language)}
             </p>`
           : nothing}
         ${!isChoiceQuiz(payload) && feedback.reveal_correct_answer && feedback.correct_answer
           ? html`<p>
               ${labelled(this.t("quiz.correctAnswer"), this.locale())}
-              <strong>${contentText(feedback.correct_answer, payload.answer_language)}</strong>
+              <strong>${this.reading.text(feedback.correct_answer, payload.answer_language, payload.prompt_language)}</strong>
             </p>`
           : nothing}
         ${feedback.contrastive_feedback ? html`<p>${this.t("quiz.contrastive")}</p>` : nothing}

@@ -32,6 +32,7 @@ from .core.profiles import ProfileService
 from .core.progress_state import ProgressUserStateService
 from .core.quiz import QuizEngine
 from .core.quiz_sessions import QuizSessionService
+from .core.reading import ReadingAidService
 from .core.ready_reminders import ReadyReminderService
 from .core.review_policy import ReviewPolicyV1
 from .core.reviews import ReviewEventService
@@ -105,6 +106,7 @@ class LockLearnRuntime:
     datasets: DatasetManager
     profile_transfers: ProfileTransferService
     practice: PracticeDeckService
+    reading: ReadingAidService
     strokes: StrokeLibrary
     drawing_budget: CallBudget
 
@@ -400,6 +402,7 @@ class LockLearnRuntime:
                 datasets=datasets,
                 profile_transfers=ProfileTransferService(storage, transfer_store),
                 practice=PracticeDeckService(storage),
+                reading=ReadingAidService(storage),
                 strokes=strokes,
                 drawing_budget=CallBudget(),
             )

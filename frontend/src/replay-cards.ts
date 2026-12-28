@@ -6,9 +6,9 @@ import type { GameItem } from "./games-model";
 import { interfaceLanguage, translate } from "./i18n";
 import { pictureOf } from "./illustrations";
 import { shuffled } from "./practice-model";
-import type { HomeAssistantLike } from "./protocol";
+import type { HomeAssistantLike, ReadingAidState } from "./protocol";
+import type { ReadingAid } from "./reading-aid";
 import {
-  contentText,
   fillText,
   renderCelebration,
   renderPicture,
@@ -23,6 +23,9 @@ import {
 export class LockLearnReplayCards extends LitElement {
   @property({ attribute: false }) hass?: HomeAssistantLike;
   @property({ attribute: false }) items: readonly GameItem[] = [];
+  @property({ attribute: false }) aid!: ReadingAid;
+  /** Same content as in `aid`: draws again when the readings arrive. */
+  @property({ attribute: false }) readings?: ReadingAidState;
 
   @state() private left: GameItem[] = [];
   @state() private shown = false;
@@ -104,12 +107,12 @@ export class LockLearnReplayCards extends LitElement {
           <p class="muted">${this.t("replay.left", { n: this.left.length })}</p>
           <div class="face" aria-live="polite">
             <strong class=${[...item.sign.text].length > 2 ? "long" : ""}
-              >${contentText(item.sign.text, item.sign.language)}</strong
+              >${this.aid.text(item.sign.text, item.sign.language, item.clue.language)}</strong
             >
             ${this.shown ? renderPicture(pictureOf(item.sign, item.clue)) : nothing}
             <p>
               ${this.shown
-                ? html`<span>${contentText(item.clue.text, item.clue.language)}</span>`
+                ? html`<span>${this.aid.text(item.clue.text, item.clue.language, item.sign.language)}</span>`
                 : nothing}
             </p>
           </div>

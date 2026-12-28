@@ -847,6 +847,25 @@ export async function practiceDeck(
   return items;
 }
 
+/** How the words of a Track are read, and the kana that no longer need romaji. */
+export interface ReadingAidState {
+  aid: "auto" | "both" | "kana" | "romaji";
+  fluent_kana: string[];
+  readings: Record<string, { text: string; reading?: string | null }[]>;
+}
+
+export async function getReadings(
+  hass: HomeAssistantLike,
+  profileId: string,
+  trackId: string,
+): Promise<ReadingAidState> {
+  return hass.callWS<ReadingAidState>({
+    type: "locklearn/reading/get",
+    profile_id: profileId,
+    track_id: trackId,
+  });
+}
+
 export async function drawableCharacters(
   hass: HomeAssistantLike,
   profileId: string,

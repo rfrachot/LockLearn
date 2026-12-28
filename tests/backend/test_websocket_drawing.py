@@ -49,6 +49,10 @@ async def test_drawing_practice_judges_without_changing_any_card(
     # Games only use cards already met.
     assert (await call(type="locklearn/practice/deck", **scope))["result"]["items"] == []
 
+    reading = (await call(type="locklearn/reading/get", **scope))["result"]
+    # The Starter asks for the reading of its words: it has none to show next to them.
+    assert reading == {"aid": "auto", "fluent_kana": [], "readings": {}}
+
     model = (await call(type="locklearn/drawing/model", profile_id=profile_id, character="あ"))[
         "result"
     ]["model"]

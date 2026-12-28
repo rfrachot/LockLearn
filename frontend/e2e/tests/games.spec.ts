@@ -20,7 +20,9 @@ const SIGNS: Record<string, string> = {
 
 /** The sign that answers the reading on screen. */
 async function asked(page: Page): Promise<string> {
-  return SIGNS[(await board(page).locator(".call strong").first().innerText()).trim()];
+  // Romaji may follow on its own line (ADR-0068).
+  const call = await board(page).locator(".call strong").first().innerText();
+  return SIGNS[call.trim().split("\n")[0]];
 }
 
 /** Waits for the pause after an answer to finish. */
@@ -105,13 +107,14 @@ test("Pictures asks for a word with an image, and recaps its reading", async ({ 
   };
   const cards = board(page).locator(".sign:not(.away)");
   await expect(cards).toHaveCount(5);
-  await cards.getByText(await word(), { exact: true }).click();
+  // A reading may cut the word (食(た)べる): its first kanji is enough to find it.
+  await cards.filter({ hasText: (await word())[0] }).click();
   await expect(cards).toHaveCount(4);
   await nextQuestion(page);
   const missed = await word();
-  await cards.filter({ hasNotText: missed }).first().click();
+  await cards.filter({ hasNotText: missed[0] }).first().click();
   await board(page).getByRole("button", { name: "Stop" }).click();
-  const line = play(page).getByRole("listitem").filter({ hasText: missed });
+  const line = play(page).getByRole("listitem").filter({ hasText: missed[0] });
   await expect(line).toContainText(readings[missed]);
 });
 
@@ -135,7 +138,7 @@ test("the called reading faces both players of a duel", async ({ page }) => {
   await play(page).getByRole("button", { name: "Two players" }).click();
   await expect(board(page).locator(".call strong")).toHaveCount(2);
   await expect(board(page).locator(".flipped .call strong")).toHaveText(
-    await board(page).locator(":not(.flipped) > .call strong").innerText(),
+    await board(page).locator(":not(.flipped) > .call strong").textContent().then((text) => text ?? ""),
   );
 });
 

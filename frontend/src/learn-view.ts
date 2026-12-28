@@ -50,6 +50,7 @@ import {
   type VisibleProfile,
   type LearnCardPresentation,
 } from "./protocol";
+import { ReadingAid, readingChoice } from "./reading-aid";
 import { pictureOf } from "./illustrations";
 import {
   dueText,
@@ -109,6 +110,13 @@ export class LockLearnLearnView extends LitElement {
   @state() private hasNotificationTarget = false;
   @state() private knownBulkGuardVisible = false;
   @state() private calibrationFollowup?: CalibrationFollowupStatus;
+
+  private readonly reading = new ReadingAid(this, () => ({
+    hass: this.hass,
+    profileId: this.profile?.profile_id,
+    trackId: this.session?.track_id ?? this.trackId,
+    version: `${readingChoice(this.profile?.settings)}|${this.session?.id ?? ""}`,
+  }));
 
   private announced = false;
   private questionStartedAt = nowMs();
@@ -1288,6 +1296,10 @@ export class LockLearnLearnView extends LitElement {
     const presentation = question.payload.presentation;
     if (presentation === undefined) return nothing;
     const last = question.position + 1 >= (this.session?.question_count ?? 0);
+    // あ is introduced with "a": romaji would only repeat it.
+    const introducedAs = presentation.introduction_blocks.find(
+      (block) => block.language_tag === "ja-Latn",
+    )?.language_tag;
     return html`
       <ll-card lit class="enter">
         <article class="question">
@@ -1295,7 +1307,7 @@ export class LockLearnLearnView extends LitElement {
           ${renderPicture(this.cardPicture(presentation))}
           <div class="content">
             ${presentation.introduction_blocks.map((block, index) =>
-              renderContentBlock(block, index === 0),
+              renderContentBlock(block, index === 0, this.reading.block(introducedAs)),
             )}
           </div>
           <p class="muted">${this.t("learn.introductionHelp")}</p>
@@ -1371,7 +1383,9 @@ export class LockLearnLearnView extends LitElement {
             ${presentation.context.flatMap((facet) =>
               facet.blocks.map((block) => renderContentBlock(block)),
             )}
-            ${presentation.prompt.blocks.map((block) => renderContentBlock(block, true))}
+            ${presentation.prompt.blocks.map((block) =>
+              renderContentBlock(block, true, this.reading.block(presentation.answer.language_tag)),
+            )}
           </div>
           ${this.hintUsed
             ? html`
@@ -1386,7 +1400,9 @@ export class LockLearnLearnView extends LitElement {
                 ${renderPicture(this.cardPicture(presentation))}
                 <div class="content answer" role="status">
                   <h3>${this.t("learn.answer")}</h3>
-                  ${presentation.answer.blocks.map((block) => renderContentBlock(block, true))}
+                  ${presentation.answer.blocks.map((block) =>
+                    renderContentBlock(block, true, this.reading.block(presentation.prompt.language_tag)),
+                  )}
                   ${this.pendingIdk ? html`<p>${this.t("learn.feedbackIdk")}</p>` : nothing}
                 </div>
               `

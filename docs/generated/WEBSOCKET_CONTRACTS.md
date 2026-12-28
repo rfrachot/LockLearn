@@ -62,6 +62,7 @@ describes the additional LockLearn authorization boundary enforced by the backen
 | `locklearn/progress/undo_last` | `ws_progress_undo_last` | profile-acl | `profile_id` | `track_id`, `card_key` | `ERR_INVALID_REQUEST` |
 | `locklearn/quiz/answer` | `ws_quiz_answer` | session-via-profile-acl | `session_id`, `expected_version`, `question_id`, `answer` | — | `ERR_INVALID_REQUEST`, `ERR_NOT_FOUND`, `ERR_STALE_SESSION` |
 | `locklearn/quiz/evaluate` | `ws_quiz_evaluate` | session-via-profile-acl | `session_id`, `question_id`, `answer` | — | `ERR_INVALID_REQUEST` |
+| `locklearn/reading/get` | `ws_reading_get` | profile-acl | `profile_id`, `track_id` | — | — |
 | `locklearn/reminders/ready/arm` | `ws_ready_reminder_arm` | profile-acl | `profile_id`, `track_id`, `mode` | `target_id` | `ERR_INVALID_REQUEST` |
 | `locklearn/reminders/ready/cancel` | `ws_ready_reminder_cancel` | profile-acl | `profile_id`, `track_id`, `mode` | — | — |
 | `locklearn/reminders/ready/status` | `ws_ready_reminder_status` | profile-acl | `profile_id`, `track_id`, `mode` | — | `ERR_INVALID_REQUEST` |

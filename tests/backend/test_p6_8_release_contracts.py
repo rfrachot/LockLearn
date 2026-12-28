@@ -40,6 +40,7 @@ PROFILE_GUARDED_COMMANDS = frozenset(
         "locklearn/orientation/preview",
         "locklearn/orientation/apply",
         "locklearn/practice/deck",
+        "locklearn/reading/get",
         "locklearn/drawing/characters",
         "locklearn/drawing/model",
         "locklearn/drawing/evaluate",

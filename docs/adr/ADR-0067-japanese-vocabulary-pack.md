@@ -21,7 +21,7 @@ Pack needs the production signing key, which does not exist yet.
 - Each word has a French and an English meaning, both ways: four cards, so four
   directions when a Track is created.
 - The reading is shown above the kanji (`ruby_segments`) when a card is learned, not in
-  the question of a quiz. The kana of the word decide where each reading goes; when two
+  the question of a quiz (changed by ADR-0068). The kana of the word decide where each reading goes; when two
   splits are possible, the reading covers the whole word.
 - The recipe refuses two words with the same Japanese, French or English text: a
   question must have one right answer. This is why some meanings carry a precision in

@@ -3,7 +3,7 @@ import { css, html, nothing, type TemplateResult } from "lit";
 import { learnedLanguageStyles } from "./fonts";
 import type { LearnContentBlock } from "./protocol";
 
-interface RubySegmentPayload {
+export interface RubySegmentPayload {
   text: string;
   reading: string | null;
 }
@@ -41,6 +41,20 @@ export const contentRendererStyles = css`
     font-size: 0.55em;
     line-height: 1;
     font-weight: 400;
+  }
+
+  .content-block .read {
+    display: inline-grid;
+    justify-items: center;
+    vertical-align: top;
+  }
+
+  .content-block .romaji {
+    color: var(--ll-muted);
+    font-family: var(--ll-font-ui);
+    font-size: max(0.75rem, 0.4em);
+    font-weight: 400;
+    line-height: 1.3;
   }
 
   .content-block p {
@@ -145,10 +159,21 @@ function richNode(value: unknown, depth = 0): TemplateResult | string | typeof n
   return nothing;
 }
 
-function renderPayload(block: LearnContentBlock): TemplateResult | string | typeof nothing {
+/** Lets a screen show a text its own way, with its reading for instance. */
+export type TextRenderer = (
+  text: string,
+  segments: RubySegmentPayload[] | null,
+  language: string | null | undefined,
+) => TemplateResult | string;
+
+function renderPayload(
+  block: LearnContentBlock,
+  renderText?: TextRenderer,
+): TemplateResult | string | typeof nothing {
   const rawText = block.payload.text;
   if (typeof rawText === "string" && rawText !== "") {
     const segments = safeRubySegments(block.payload, rawText);
+    if (renderText !== undefined) return renderText(rawText, segments, block.language_tag);
     return segments === null ? rawText : renderRubySegments(segments);
   }
 
@@ -163,8 +188,12 @@ function renderPayload(block: LearnContentBlock): TemplateResult | string | type
   return nothing;
 }
 
-export function renderContentBlock(block: LearnContentBlock, primary = false) {
-  const rendered = renderPayload(block);
+export function renderContentBlock(
+  block: LearnContentBlock,
+  primary = false,
+  renderText?: TextRenderer,
+) {
+  const rendered = renderPayload(block, renderText);
   if (rendered === nothing) return nothing;
   return html`
     <div

@@ -5,6 +5,10 @@ All notable changes will be documented here.
 ## [Unreleased]
 
 ### Added
+- Show how Japanese words are read in Learn, quizzes and games: kana above the kanji and
+  romaji below. By default the romaji of a word go once its kana are known by heart and
+  read quickly; a Profile setting offers both always, kana only or romaji only. A reading
+  that would give the answer away is never shown (ADR-0068).
 - Add the source of a Japanese vocabulary Pack: 622 everyday words, 142 of them verbs,
   with French and English meanings, readings above the kanji and a picture for 498 of
   them (ADR-0067). It is not in the release: that needs a production signing key.

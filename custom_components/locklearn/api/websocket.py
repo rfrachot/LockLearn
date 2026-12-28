@@ -46,6 +46,7 @@ from ..core.presentation import PresentationError
 from ..core.profiles import ProfileValidationError
 from ..core.progress_state import ProgressUserStateError
 from ..core.quiz_sessions import QuizSessionError
+from ..core.reading import reading_aid
 from ..core.ready_reminders import ReadyReminderError
 from ..core.scheduler import SchedulerValidationError
 from ..core.selection import SelectionConstraintError
@@ -3650,6 +3651,33 @@ async def ws_practice_deck(
 
 @websocket_api.websocket_command(
     {
+        vol.Required("type"): "locklearn/reading/get",
+        vol.Required("profile_id"): str,
+        vol.Required("track_id"): str,
+    }
+)
+@websocket_api.async_response
+async def ws_reading_get(
+    hass: HomeAssistant, connection: ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """Return the readings of one Track and how this Profile wants to see them."""
+    runtime = _require_runtime(hass, connection, msg["id"])
+    if runtime is None:
+        return
+    if not await _require_profile_permission(
+        runtime, connection, msg["id"], msg["profile_id"], ProfilePermission.READ
+    ):
+        return
+    profile = await runtime.storage.repositories.profiles.async_get(msg["profile_id"])
+    result = await runtime.reading.async_for_track(
+        profile_id=msg["profile_id"], track_id=msg["track_id"]
+    )
+    settings = {} if profile is None else profile["settings"]
+    connection.send_result(msg["id"], {"aid": reading_aid(settings), **result})
+
+
+@websocket_api.websocket_command(
+    {
         vol.Required("type"): "locklearn/drawing/characters",
         vol.Required("profile_id"): str,
         vol.Required("track_id"): str,
@@ -3768,6 +3796,7 @@ COMMANDS = (
     ws_orientation_preview,
     ws_orientation_apply,
     ws_practice_deck,
+    ws_reading_get,
     ws_drawing_characters,
     ws_drawing_model,
     ws_drawing_evaluate,

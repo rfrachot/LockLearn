@@ -33,7 +33,7 @@ test("core shell routes through Home, Learn, Quiz, Stats and Profiles", async ({
   await openMain(page, "Review");
   await expect(page.getByRole("button", { name: "Start quiz" })).toBeVisible();
   await page.getByRole("button", { name: "Start quiz" }).click();
-  await expect(page.getByText("日本", { exact: true })).toBeVisible();
+  await expect(page.locator("locklearn-quiz-view .prompt")).toContainText("日本");
   await page.getByRole("button", { name: /1\. Japan/ }).click();
   await expect(page.getByText("Correct", { exact: true })).toBeVisible();
 

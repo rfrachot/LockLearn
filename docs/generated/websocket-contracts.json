@@ -871,6 +871,20 @@
     },
     {
       "access": "profile-acl",
+      "command": "locklearn/reading/get",
+      "errors": [],
+      "handler": "ws_reading_get",
+      "optional_request_fields": [],
+      "protocol_version": 3,
+      "required_request_fields": [
+        "profile_id",
+        "track_id"
+      ],
+      "response": "Home Assistant WebSocket result envelope; payload is handler-defined",
+      "subscription": false
+    },
+    {
+      "access": "profile-acl",
       "command": "locklearn/reminders/ready/arm",
       "errors": [
         "ERR_INVALID_REQUEST"
