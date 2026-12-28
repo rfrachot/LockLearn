@@ -26,6 +26,7 @@ import {
   type HomeAssistantLike,
   type VisibleProfile,
 } from "./protocol";
+import { ReadingAid, readingChoice } from "./reading-aid";
 import { navigateToRoute } from "./router";
 import { scrollToTop } from "./scroll";
 import {
@@ -68,6 +69,13 @@ export class LockLearnPlayView extends LitElement {
   @state() private due = 0;
   @state() private busy = false;
   @state() private errorMessage = "";
+
+  private readonly reading = new ReadingAid(this, () => ({
+    hass: this.hass,
+    profileId: this.profile?.profile_id,
+    trackId: this.trackId,
+    version: readingChoice(this.profile?.settings),
+  }));
 
   private generation = 0;
   private announced = false;
@@ -304,6 +312,8 @@ export class LockLearnPlayView extends LitElement {
         <locklearn-replay-cards
           .hass=${this.hass}
           .items=${this.replay}
+          .aid=${this.reading}
+          .readings=${this.reading.state}
           @locklearn-replay-done=${() => (this.replay = undefined)}
         ></locklearn-replay-cards>
       </section>`;
@@ -317,6 +327,8 @@ export class LockLearnPlayView extends LitElement {
         html`<locklearn-game-board
           .hass=${this.hass}
           .items=${this.itemsFor(this.run.game)}
+          .aid=${this.reading}
+          .readings=${this.reading.state}
           .game=${this.run.game}
           .pace=${this.pace}
           .child=${this.isChild()}
@@ -499,8 +511,12 @@ export class LockLearnPlayView extends LitElement {
               <ul class="options">
                 ${result.missed.slice(0, 8).map(
                   (item) => html`<li class="option">
-                    <strong>${contentText(item.sign.text, item.sign.language)}</strong>
-                    <span>${contentText(item.clue.text, item.clue.language)}</span>
+                    <strong
+                      >${this.reading.text(item.sign.text, item.sign.language, item.clue.language)}</strong
+                    >
+                    <span
+                      >${this.reading.text(item.clue.text, item.clue.language, item.sign.language)}</span
+                    >
                   </li>`,
                 )}
               </ul>

@@ -19,8 +19,9 @@ import {
 import { interfaceLanguage, translate, type UiLanguage } from "./i18n";
 import { ICONS } from "./icons";
 import { scriptOf, shuffled } from "./practice-model";
-import type { HomeAssistantLike } from "./protocol";
-import { contentText, fillText, pictureContent, renderSparks, sessionStyles, type Translate } from "./session-ui";
+import type { HomeAssistantLike, PracticeText, ReadingAidState } from "./protocol";
+import type { ReadingAid } from "./reading-aid";
+import { fillText, pictureContent, renderSparks, sessionStyles, type Translate } from "./session-ui";
 
 export interface GameOverDetail {
   score: number;
@@ -43,6 +44,9 @@ const FAST_WRONG_PAUSE_MS = 1500;
 export class LockLearnGameBoard extends LitElement {
   @property({ attribute: false }) hass?: HomeAssistantLike;
   @property({ attribute: false }) items: readonly GameItem[] = [];
+  @property({ attribute: false }) aid!: ReadingAid;
+  /** Same content as in `aid`: draws again when the readings arrive. */
+  @property({ attribute: false }) readings?: ReadingAidState;
   @property() game: GameName = "karuta";
   @property() pace: Pace = "calm";
   @property({ type: Boolean }) child = false;
@@ -506,11 +510,16 @@ export class LockLearnGameBoard extends LitElement {
     </span>`;
   }
 
+  /** A side of a card, with its reading unless it gives the other side away. */
+  private reading(text: PracticeText, other: PracticeText) {
+    return this.aid.text(text.text, text.language, other.language);
+  }
+
   /** The reading that is called, with the script when it tells two signs apart. */
   private renderCall(asked: GameItem) {
     const script = scriptOf(asked.sign.text);
     return html`<div class="call" aria-live="polite">
-      ${keyed(this.question, html`<strong class=${this.game === "pictures" ? "image" : ""}>${this.game === "pictures" ? pictureContent(asked.clue.text) : contentText(asked.clue.text, asked.clue.language)}</strong>`)}
+      ${keyed(this.question, html`<strong class=${this.game === "pictures" ? "image" : ""}>${this.game === "pictures" ? pictureContent(asked.clue.text) : this.reading(asked.clue, asked.sign)}</strong>`)}
       ${this.game === "pictures" || script === null || script === "Hani"
         ? nothing
         : html`<ll-chip>${this.t(`draw.script.${script}`)}</ll-chip>`}
@@ -567,7 +576,7 @@ export class LockLearnGameBoard extends LitElement {
           aria-hidden=${away ? "true" : nothing}
           @click=${() => this.choose(item, player)}
         >
-          ${contentText(item.sign.text, item.sign.language)}
+          ${this.reading(item.sign, item.clue)}
         </button>`,
       );
     });
@@ -582,7 +591,7 @@ export class LockLearnGameBoard extends LitElement {
             ? "long"
             : ""}"
         >
-          ${contentText(asked.sign.text, asked.sign.language)}
+          ${this.reading(asked.sign, asked.clue)}
         </div>`,
       )}
       <form
@@ -637,8 +646,7 @@ export class LockLearnGameBoard extends LitElement {
       (item) => item.id === outcome.chosen && item.id !== asked.id,
     );
     const line = (item: GameItem) =>
-      html`${contentText(item.sign.text, item.sign.language)} =
-      ${contentText(item.clue.text, item.clue.language)}`;
+      html`${this.reading(item.sign, item.clue)} = ${this.reading(item.clue, item.sign)}`;
     return html`<b>${line(asked)}</b>${other ? html`<br />${line(other)}` : nothing}`;
   }
 }

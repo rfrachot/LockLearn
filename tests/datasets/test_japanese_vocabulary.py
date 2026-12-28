@@ -16,6 +16,7 @@ import pytest
 from custom_components.locklearn.core.practice import PracticeDeckService
 from custom_components.locklearn.core.profiles import ProfileService
 from custom_components.locklearn.core.quiz_sessions import QuizSessionService
+from custom_components.locklearn.core.reading import ReadingAidService
 from custom_components.locklearn.core.tracks import TrackService
 from custom_components.locklearn.datasets import OfficialRegistryPolicy
 from custom_components.locklearn.datasets.manager import (
@@ -202,6 +203,15 @@ async def _assert_words_are_not_all_read_for_each_card(storage: SQLiteStorage) -
     )
     assert len(deck) == len(WORDS)
     whole_pack = ("terms_language_normalized", "card_definitions_status_key")
+    assert plans
+    assert not [step for step in plans if any(index in step for index in whole_pack)]
+    plans.clear()
+    reading = await ReadingAidService(recorded).async_for_track(
+        profile_id=str(profile["profile_id"]), track_id=track_id
+    )
+    assert reading["fluent_kana"] == []
+    assert reading["readings"]["食べる"] == [{"text": "食", "reading": "た"}, {"text": "べる"}]
+    assert "テレビ" not in reading["readings"]
     assert plans
     assert not [step for step in plans if any(index in step for index in whole_pack)]
 

@@ -39,6 +39,11 @@ Earlier mission logs are in the Git history of this file (up to `2a105509`).
   It must be added to the copy sent to their instance with
   `scripts/add_development_dataset.py`, never to `main`. Next for pictures: the user's
   own images on their cards.
+- Feedback of 2026-12-28 on the vocabulary Pack: flying card, confetti, page changes and
+  quiz speed are good. Some pictures are hard to understand: review the drawings, verbs
+  first. Readings now show in quizzes and games, with romaji until the kana are known
+  (ADR-0068). The maintainer has the word list exported for a review by another language
+  model; check each correction it returns before applying it.
 - Known defect, not fixed: quiz choices rank the content type before the tags
   (`core/quiz.py`, `_candidate_rank`), so a verb is offered among nouns and its form
   can give the answer away. The vocabulary Pack stores word classes as tags for this.

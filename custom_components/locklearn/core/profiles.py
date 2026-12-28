@@ -13,6 +13,7 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from ..storage.repositories import ProfileMemberRecord, ProfileRecord, ProfilesRepository
 from .clock import Clock, SystemClock
+from .reading import READING_AIDS
 
 
 class ProfilePreset(StrEnum):
@@ -80,6 +81,7 @@ _LEARNING_PREFERENCE_CHOICES = {
     "guided_drawing": ("available", "featured"),
     "games_on_home": ("featured", "listed", "hidden"),
     "quiz_format": ("mixed", "mcq", "free_text"),
+    "reading_aid": READING_AIDS,
 }
 
 

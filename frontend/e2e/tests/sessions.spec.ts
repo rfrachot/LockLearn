@@ -75,7 +75,7 @@ test.beforeEach(async ({ page }) => {
 test("quiz texts carry the language of their content", async ({ page }) => {
   await main(page).getByRole("button", { name: "Review" }).click();
   await quiz(page).getByRole("button", { name: "Start quiz" }).click();
-  const prompt = quiz(page).getByText("日本", { exact: true });
+  const prompt = quiz(page).locator(".prompt .content-block");
   await expect(prompt).toHaveAttribute("lang", "ja");
   expect(await prompt.evaluate((element) => getComputedStyle(element).fontFamily)).toContain(
     "LockLearn Japanese",
@@ -87,7 +87,7 @@ test("a picture only comes with the answer", async ({ page }) => {
   const picture = page.locator("locklearn-quiz-view .picture");
   await main(page).getByRole("button", { name: "Review" }).click();
   await quiz(page).getByRole("button", { name: "Start quiz" }).click();
-  await expect(page.locator("locklearn-quiz-view").getByText("日本", { exact: true })).toBeVisible();
+  await expect(page.locator("locklearn-quiz-view .prompt")).toContainText("日本");
   await expect(picture).toHaveCount(0);
   await page.locator("locklearn-quiz-view button.option").first().click();
   await expect(picture).toHaveText("🗾");
@@ -112,7 +112,7 @@ test("a targeted review sends its filter, and empty filters cannot be chosen", a
   await expect(quiz(page).getByRole("radio", { name: "Difficult (0)" })).toBeDisabled();
   await quiz(page).getByRole("radio", { name: "To work on (1)" }).check();
   await quiz(page).getByRole("button", { name: "Start quiz" }).click();
-  await expect(quiz(page).getByText("日本", { exact: true })).toBeVisible();
+  await expect(quiz(page).locator(".prompt")).toContainText("日本");
   expect(await sent(page, "locklearn/session/start")).toMatchObject([
     { settings: { review_focus: "to_work_on", quiz_format: "mixed" } },
   ]);

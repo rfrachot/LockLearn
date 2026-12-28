@@ -41,6 +41,7 @@ import {
   type TrackRecord,
   type VisibleProfile,
 } from "./protocol";
+import { READING_AIDS, readingChoice } from "./reading-aid";
 import { fillText, labelled } from "./session-ui";
 import {
   CONTENT_TYPES,
@@ -425,6 +426,10 @@ export class LockLearnManagementView extends LitElement {
           quiet_hours: {
             start: String(data.get("quietStart") ?? "22:00"),
             end: String(data.get("quietEnd") ?? "08:00"),
+          },
+          learning_preferences: {
+            ...objectSetting(settings, "learning_preferences"),
+            reading_aid: String(data.get("readingAid") ?? "auto"),
           },
           scheduler: {
             ...scheduler,
@@ -1501,6 +1506,10 @@ export class LockLearnManagementView extends LitElement {
           <label>${this.t("manage.sessionLength")}<input name="session" type="number" min="1" .value=${String(settings.session_length_cards ?? 20)} /></label>
           <label>${this.t("manage.newPerDay")}<input name="new" type="number" min="0" .value=${String(settings.max_new_per_day_cards ?? 8)} /></label>
           <label>${this.t("manage.pushBudget")}<input name="push" type="number" min="0" .value=${String(settings.daily_push_budget ?? 6)} /></label>
+          <label>${this.t("manage.readingAid")}<select name="readingAid">
+            ${READING_AIDS.map((aid) => html`<option value=${aid} ?selected=${aid === readingChoice(settings)}>${this.t(`manage.readingAid.${aid}`)}</option>`)}
+          </select></label>
+          <p class="muted">${this.t("manage.readingAidHelp")}</p>
           <div class="form-grid hours">
           <label>${this.t("manage.quietStart")}<input name="quietStart" type="time" .value=${String(quiet.start ?? "22:00")} /></label>
           <label>${this.t("manage.quietEnd")}<input name="quietEnd" type="time" .value=${String(quiet.end ?? "08:00")} /></label>

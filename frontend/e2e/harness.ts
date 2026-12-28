@@ -430,6 +430,17 @@ const hass = {
         return orientationState();
       case "locklearn/practice/deck":
         return { items: practiceDeck };
+      case "locklearn/reading/get":
+        return {
+          aid: "auto",
+          fluent_kana: ["た", "へ", "る"],
+          readings: {
+            日本: [{ text: "日本", reading: "にほん" }],
+            学校: [{ text: "学校", reading: "がっこう" }],
+            山: [{ text: "山", reading: "やま" }],
+            食べる: [{ text: "食", reading: "た" }, { text: "べる" }],
+          },
+        };
       case "locklearn/drawing/characters":
         return {
           items: [

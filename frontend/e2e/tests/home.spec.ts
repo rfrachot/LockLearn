@@ -32,7 +32,7 @@ test.beforeEach(async ({ page }) => {
 test("the main button starts the due review", async ({ page }) => {
   await expect(home(page).getByRole("heading", { name: /ready to review/ })).toBeVisible();
   await home(page).getByRole("button", { name: "Start the review" }).click();
-  await expect(page.locator("locklearn-quiz-view").getByText("日本", { exact: true })).toBeVisible();
+  await expect(page.locator("locklearn-quiz-view .prompt")).toContainText("日本");
 });
 
 test("the goal of the day and the streak come from the backend", async ({ page }) => {
