@@ -64,7 +64,7 @@ export class LockLearnPaperView extends LitElement {
   private asked = "";
   private keepers: DraftKeeper[] = [];
   private endsAt = 0;
-  private timer?: ReturnType<typeof globalThis.setInterval>;
+  private timer?: ReturnType<typeof globalThis.setTimeout>;
   private closing = false;
   private askedAt = 0;
 
@@ -136,7 +136,7 @@ export class LockLearnPaperView extends LitElement {
 
   disconnectedCallback(): void {
     document.removeEventListener("visibilitychange", this.seen);
-    globalThis.clearInterval(this.timer);
+    globalThis.clearTimeout(this.timer);
     void this.flush();
     super.disconnectedCallback();
   }
@@ -203,7 +203,7 @@ export class LockLearnPaperView extends LitElement {
   }
 
   private leave(): void {
-    globalThis.clearInterval(this.timer);
+    globalThis.clearTimeout(this.timer);
     this.exam = undefined;
     this.keepers = [];
     this.unread = [];
@@ -266,11 +266,11 @@ export class LockLearnPaperView extends LitElement {
   private accept(found: PaperState): void {
     const wasOpen = this.exam?.status === "open";
     this.exam = found;
-    globalThis.clearInterval(this.timer);
+    globalThis.clearTimeout(this.timer);
     if (found.status === "open") {
       this.endsAt = performance.now() + found.remaining_seconds * 1000;
       this.left = found.remaining_seconds;
-      this.timer = globalThis.setInterval(() => this.tick(), TICK_MS);
+      this.wait();
       return;
     }
     this.closing = false;
@@ -310,6 +310,16 @@ export class LockLearnPaperView extends LitElement {
     } catch {
       // Asked again by the clock.
     }
+  }
+
+  /** One beat of the clock on screen: the next one only while this exam is open. */
+  private wait(): void {
+    globalThis.clearTimeout(this.timer);
+    this.timer = globalThis.setTimeout(() => {
+      if (!this.isConnected || this.exam?.status !== "open") return;
+      this.wait();
+      this.tick();
+    }, TICK_MS);
   }
 
   private tick(): void {

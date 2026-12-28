@@ -13054,7 +13054,7 @@ const ud = 500, pd = 2e3, qi = class qi extends y {
     super.connectedCallback(), document.addEventListener("visibilitychange", this.seen);
   }
   disconnectedCallback() {
-    document.removeEventListener("visibilitychange", this.seen), globalThis.clearInterval(this.timer), this.flush(), super.disconnectedCallback();
+    document.removeEventListener("visibilitychange", this.seen), globalThis.clearTimeout(this.timer), this.flush(), super.disconnectedCallback();
   }
   locale() {
     return ze(
@@ -13086,7 +13086,7 @@ const ud = 500, pd = 2e3, qi = class qi extends y {
     this.flush(), this.leave(), this.trackId = e, this.asked = "", this.list = void 0;
   }
   leave() {
-    globalThis.clearInterval(this.timer), this.exam = void 0, this.keepers = [], this.unread = [], this.confirming = "", this.saving = "", this.closing = !1;
+    globalThis.clearTimeout(this.timer), this.exam = void 0, this.keepers = [], this.unread = [], this.confirming = "", this.saving = "", this.closing = !1;
   }
   async load() {
     if (this.hass === void 0 || this.profile === void 0 || this.trackId === "") return;
@@ -13130,8 +13130,8 @@ const ud = 500, pd = 2e3, qi = class qi extends y {
   }
   accept(e) {
     const t = this.exam?.status === "open";
-    if (this.exam = e, globalThis.clearInterval(this.timer), e.status === "open") {
-      this.endsAt = performance.now() + e.remaining_seconds * 1e3, this.left = e.remaining_seconds, this.timer = globalThis.setInterval(() => this.tick(), ud);
+    if (this.exam = e, globalThis.clearTimeout(this.timer), e.status === "open") {
+      this.endsAt = performance.now() + e.remaining_seconds * 1e3, this.left = e.remaining_seconds, this.wait();
       return;
     }
     this.closing = !1, this.confirming = "", this.keepers = e.parts.map((s, a) => this.keeper(e.attempt_id, a)), this.unread = [], t && (this.place(0), ve(this));
@@ -13161,6 +13161,12 @@ const ud = 500, pd = 2e3, qi = class qi extends y {
       } catch {
       }
     }
+  }
+  /** One beat of the clock on screen: the next one only while this exam is open. */
+  wait() {
+    globalThis.clearTimeout(this.timer), this.timer = globalThis.setTimeout(() => {
+      !this.isConnected || this.exam?.status !== "open" || (this.wait(), this.tick());
+    }, ud);
   }
   tick() {
     if (this.left = Math.max(0, (this.endsAt - performance.now()) / 1e3), !(this.left > 0)) {
