@@ -1,0 +1,623 @@
+{"id":"vocabulary-pack-v1","kind":"pack_metadata","payload":{"name":"Japanese Vocabulary","version":"1.0.0"}}
+{"id":"vocabulary-0001","kind":"vocabulary","payload":{"written":"山","reading":"やま","fr":"montagne","en":"mountain","word_class":"noun","theme":"nature"}}
+{"id":"vocabulary-0002","kind":"vocabulary","payload":{"written":"川","reading":"かわ","fr":"rivière","en":"river","word_class":"noun","theme":"nature"}}
+{"id":"vocabulary-0003","kind":"vocabulary","payload":{"written":"海","reading":"うみ","fr":"mer","en":"sea","word_class":"noun","theme":"nature"}}
+{"id":"vocabulary-0004","kind":"vocabulary","payload":{"written":"木","reading":"き","fr":"arbre","en":"tree","word_class":"noun","theme":"nature"}}
+{"id":"vocabulary-0005","kind":"vocabulary","payload":{"written":"花","reading":"はな","fr":"fleur","en":"flower","word_class":"noun","theme":"nature"}}
+{"id":"vocabulary-0006","kind":"vocabulary","payload":{"written":"空","reading":"そら","fr":"ciel","en":"sky","word_class":"noun","theme":"nature"}}
+{"id":"vocabulary-0007","kind":"vocabulary","payload":{"written":"行く","reading":"いく","fr":"aller","en":"to go","word_class":"verb-godan","theme":"daily"}}
+{"id":"vocabulary-0008","kind":"vocabulary","payload":{"written":"飲む","reading":"のむ","fr":"boire","en":"to drink","word_class":"verb-godan","theme":"daily"}}
+{"id":"vocabulary-0009","kind":"vocabulary","payload":{"written":"食べる","reading":"たべる","fr":"manger","en":"to eat","word_class":"verb-ichidan","theme":"daily"}}
+{"id":"vocabulary-0010","kind":"vocabulary","payload":{"written":"見る","reading":"みる","fr":"regarder, voir","en":"to look, to see","word_class":"verb-ichidan","theme":"daily"}}
+{"id":"vocabulary-0011","kind":"vocabulary","payload":{"written":"犬","reading":"いぬ","fr":"chien","en":"dog","word_class":"noun","theme":"animals"}}
+{"id":"vocabulary-0012","kind":"vocabulary","payload":{"written":"猫","reading":"ねこ","fr":"chat","en":"cat","word_class":"noun","theme":"animals"}}
+{"id":"vocabulary-0013","kind":"vocabulary","payload":{"written":"鳥","reading":"とり","fr":"oiseau","en":"bird","word_class":"noun","theme":"animals"}}
+{"id":"vocabulary-0014","kind":"vocabulary","payload":{"written":"魚","reading":"さかな","fr":"poisson","en":"fish","word_class":"noun","theme":"animals"}}
+{"id":"vocabulary-0015","kind":"vocabulary","payload":{"written":"水","reading":"みず","fr":"eau","en":"water","word_class":"noun","theme":"food"}}
+{"id":"vocabulary-0016","kind":"vocabulary","payload":{"written":"ご飯","reading":"ごはん","fr":"riz cuit, repas","en":"cooked rice, meal","word_class":"noun","theme":"food"}}
+{"id":"vocabulary-0017","kind":"vocabulary","payload":{"written":"肉","reading":"にく","fr":"viande","en":"meat","word_class":"noun","theme":"food"}}
+{"id":"vocabulary-0018","kind":"vocabulary","payload":{"written":"卵","reading":"たまご","fr":"œuf","en":"egg","word_class":"noun","theme":"food"}}
+{"id":"vocabulary-0019","kind":"vocabulary","payload":{"written":"大きい","reading":"おおきい","fr":"grand","en":"big","word_class":"adjective-i","theme":"basics"}}
+{"id":"vocabulary-0020","kind":"vocabulary","payload":{"written":"小さい","reading":"ちいさい","fr":"petit","en":"small","word_class":"adjective-i","theme":"basics"}}
+{"id":"vocabulary-0021","kind":"vocabulary","payload":{"written":"人","reading":"ひと","fr":"personne","en":"person","word_class":"noun","theme":"people"}}
+{"id":"vocabulary-0022","kind":"vocabulary","payload":{"written":"男","reading":"おとこ","fr":"homme","en":"man","word_class":"noun","theme":"people"}}
+{"id":"vocabulary-0023","kind":"vocabulary","payload":{"written":"女","reading":"おんな","fr":"femme","en":"woman","word_class":"noun","theme":"people"}}
+{"id":"vocabulary-0024","kind":"vocabulary","payload":{"written":"子供","reading":"こども","fr":"enfant","en":"child","word_class":"noun","theme":"people"}}
+{"id":"vocabulary-0025","kind":"vocabulary","payload":{"written":"友達","reading":"ともだち","fr":"ami","en":"friend","word_class":"noun","theme":"people"}}
+{"id":"vocabulary-0026","kind":"vocabulary","payload":{"written":"する","reading":"する","fr":"faire","en":"to do","word_class":"verb-irregular","theme":"daily"}}
+{"id":"vocabulary-0027","kind":"vocabulary","payload":{"written":"来る","reading":"くる","fr":"venir","en":"to come","word_class":"verb-irregular","theme":"daily"}}
+{"id":"vocabulary-0028","kind":"vocabulary","payload":{"written":"読む","reading":"よむ","fr":"lire","en":"to read","word_class":"verb-godan","theme":"daily"}}
+{"id":"vocabulary-0029","kind":"vocabulary","payload":{"written":"書く","reading":"かく","fr":"écrire","en":"to write","word_class":"verb-godan","theme":"daily"}}
+{"id":"vocabulary-0030","kind":"vocabulary","payload":{"written":"聞く","reading":"きく","fr":"écouter, demander","en":"to listen, to ask","word_class":"verb-godan","theme":"daily"}}
+{"id":"vocabulary-0031","kind":"vocabulary","payload":{"written":"話す","reading":"はなす","fr":"parler","en":"to speak","word_class":"verb-godan","theme":"daily"}}
+{"id":"vocabulary-0032","kind":"vocabulary","payload":{"written":"買う","reading":"かう","fr":"acheter","en":"to buy","word_class":"verb-godan","theme":"daily"}}
+{"id":"vocabulary-0033","kind":"vocabulary","payload":{"written":"家","reading":"いえ","fr":"maison","en":"house","word_class":"noun","theme":"home"}}
+{"id":"vocabulary-0034","kind":"vocabulary","payload":{"written":"部屋","reading":"へや","fr":"pièce, chambre","en":"room","word_class":"noun","theme":"home"}}
+{"id":"vocabulary-0035","kind":"vocabulary","payload":{"written":"窓","reading":"まど","fr":"fenêtre","en":"window","word_class":"noun","theme":"home"}}
+{"id":"vocabulary-0036","kind":"vocabulary","payload":{"written":"椅子","reading":"いす","fr":"chaise","en":"chair","word_class":"noun","theme":"home"}}
+{"id":"vocabulary-0037","kind":"vocabulary","payload":{"written":"机","reading":"つくえ","fr":"bureau (meuble)","en":"desk","word_class":"noun","theme":"home"}}
+{"id":"vocabulary-0038","kind":"vocabulary","payload":{"written":"本","reading":"ほん","fr":"livre","en":"book","word_class":"noun","theme":"school"}}
+{"id":"vocabulary-0039","kind":"vocabulary","payload":{"written":"学校","reading":"がっこう","fr":"école","en":"school","word_class":"noun","theme":"school"}}
+{"id":"vocabulary-0040","kind":"vocabulary","payload":{"written":"先生","reading":"せんせい","fr":"professeur","en":"teacher","word_class":"noun","theme":"school"}}
+{"id":"vocabulary-0041","kind":"vocabulary","payload":{"written":"学生","reading":"がくせい","fr":"étudiant","en":"student","word_class":"noun","theme":"school"}}
+{"id":"vocabulary-0042","kind":"vocabulary","payload":{"written":"火","reading":"ひ","fr":"feu","en":"fire","word_class":"noun","theme":"nature"}}
+{"id":"vocabulary-0043","kind":"vocabulary","payload":{"written":"月","reading":"つき","fr":"lune","en":"moon","word_class":"noun","theme":"nature"}}
+{"id":"vocabulary-0044","kind":"vocabulary","payload":{"written":"星","reading":"ほし","fr":"étoile","en":"star","word_class":"noun","theme":"nature"}}
+{"id":"vocabulary-0045","kind":"vocabulary","payload":{"written":"雨","reading":"あめ","fr":"pluie","en":"rain","word_class":"noun","theme":"nature"}}
+{"id":"vocabulary-0046","kind":"vocabulary","payload":{"written":"雪","reading":"ゆき","fr":"neige","en":"snow","word_class":"noun","theme":"nature"}}
+{"id":"vocabulary-0047","kind":"vocabulary","payload":{"written":"風","reading":"かぜ","fr":"vent","en":"wind","word_class":"noun","theme":"nature"}}
+{"id":"vocabulary-0048","kind":"vocabulary","payload":{"written":"一","reading":"いち","fr":"un (1)","en":"one","word_class":"number","theme":"numbers"}}
+{"id":"vocabulary-0049","kind":"vocabulary","payload":{"written":"二","reading":"に","fr":"deux (2)","en":"two","word_class":"number","theme":"numbers"}}
+{"id":"vocabulary-0050","kind":"vocabulary","payload":{"written":"三","reading":"さん","fr":"trois (3)","en":"three","word_class":"number","theme":"numbers"}}
+{"id":"vocabulary-0051","kind":"vocabulary","payload":{"written":"四","reading":"よん","fr":"quatre (4)","en":"four","word_class":"number","theme":"numbers"}}
+{"id":"vocabulary-0052","kind":"vocabulary","payload":{"written":"五","reading":"ご","fr":"cinq (5)","en":"five","word_class":"number","theme":"numbers"}}
+{"id":"vocabulary-0053","kind":"vocabulary","payload":{"written":"六","reading":"ろく","fr":"six (6)","en":"six","word_class":"number","theme":"numbers"}}
+{"id":"vocabulary-0054","kind":"vocabulary","payload":{"written":"七","reading":"なな","fr":"sept (7)","en":"seven","word_class":"number","theme":"numbers"}}
+{"id":"vocabulary-0055","kind":"vocabulary","payload":{"written":"八","reading":"はち","fr":"huit (8)","en":"eight","word_class":"number","theme":"numbers"}}
+{"id":"vocabulary-0056","kind":"vocabulary","payload":{"written":"九","reading":"きゅう","fr":"neuf (9)","en":"nine","word_class":"number","theme":"numbers"}}
+{"id":"vocabulary-0057","kind":"vocabulary","payload":{"written":"十","reading":"じゅう","fr":"dix (10)","en":"ten","word_class":"number","theme":"numbers"}}
+{"id":"vocabulary-0058","kind":"vocabulary","payload":{"written":"百","reading":"ひゃく","fr":"cent (100)","en":"hundred","word_class":"number","theme":"numbers"}}
+{"id":"vocabulary-0059","kind":"vocabulary","payload":{"written":"千","reading":"せん","fr":"mille (1 000)","en":"thousand","word_class":"number","theme":"numbers"}}
+{"id":"vocabulary-0060","kind":"vocabulary","payload":{"written":"万","reading":"まん","fr":"dix mille (10 000)","en":"ten thousand","word_class":"number","theme":"numbers"}}
+{"id":"vocabulary-0061","kind":"vocabulary","payload":{"written":"今日","reading":"きょう","fr":"aujourd'hui","en":"today","word_class":"noun","theme":"time"}}
+{"id":"vocabulary-0062","kind":"vocabulary","payload":{"written":"明日","reading":"あした","fr":"demain","en":"tomorrow","word_class":"noun","theme":"time"}}
+{"id":"vocabulary-0063","kind":"vocabulary","payload":{"written":"昨日","reading":"きのう","fr":"hier","en":"yesterday","word_class":"noun","theme":"time"}}
+{"id":"vocabulary-0064","kind":"vocabulary","payload":{"written":"今","reading":"いま","fr":"maintenant","en":"now","word_class":"noun","theme":"time"}}
+{"id":"vocabulary-0065","kind":"vocabulary","payload":{"written":"朝","reading":"あさ","fr":"matin","en":"morning","word_class":"noun","theme":"time"}}
+{"id":"vocabulary-0066","kind":"vocabulary","payload":{"written":"昼","reading":"ひる","fr":"midi, journée","en":"midday, daytime","word_class":"noun","theme":"time"}}
+{"id":"vocabulary-0067","kind":"vocabulary","payload":{"written":"夜","reading":"よる","fr":"nuit","en":"night","word_class":"noun","theme":"time"}}
+{"id":"vocabulary-0068","kind":"vocabulary","payload":{"written":"起きる","reading":"おきる","fr":"se lever, se réveiller","en":"to get up, to wake up","word_class":"verb-ichidan","theme":"daily"}}
+{"id":"vocabulary-0069","kind":"vocabulary","payload":{"written":"寝る","reading":"ねる","fr":"aller se coucher","en":"to go to bed","word_class":"verb-ichidan","theme":"daily"}}
+{"id":"vocabulary-0070","kind":"vocabulary","payload":{"written":"帰る","reading":"かえる","fr":"rentrer chez soi","en":"to go home","word_class":"verb-godan","theme":"daily"}}
+{"id":"vocabulary-0071","kind":"vocabulary","payload":{"written":"歩く","reading":"あるく","fr":"marcher","en":"to walk","word_class":"verb-godan","theme":"daily"}}
+{"id":"vocabulary-0072","kind":"vocabulary","payload":{"written":"走る","reading":"はしる","fr":"courir","en":"to run","word_class":"verb-godan","theme":"daily"}}
+{"id":"vocabulary-0073","kind":"vocabulary","payload":{"written":"泳ぐ","reading":"およぐ","fr":"nager","en":"to swim","word_class":"verb-godan","theme":"daily"}}
+{"id":"vocabulary-0074","kind":"vocabulary","payload":{"written":"遊ぶ","reading":"あそぶ","fr":"jouer, s'amuser","en":"to play","word_class":"verb-godan","theme":"daily"}}
+{"id":"vocabulary-0075","kind":"vocabulary","payload":{"written":"高い","reading":"たかい","fr":"haut, cher","en":"high, expensive","word_class":"adjective-i","theme":"basics"}}
+{"id":"vocabulary-0076","kind":"vocabulary","payload":{"written":"安い","reading":"やすい","fr":"bon marché","en":"cheap","word_class":"adjective-i","theme":"basics"}}
+{"id":"vocabulary-0077","kind":"vocabulary","payload":{"written":"新しい","reading":"あたらしい","fr":"nouveau","en":"new","word_class":"adjective-i","theme":"basics"}}
+{"id":"vocabulary-0078","kind":"vocabulary","payload":{"written":"古い","reading":"ふるい","fr":"vieux, ancien (objet)","en":"old (thing)","word_class":"adjective-i","theme":"basics"}}
+{"id":"vocabulary-0079","kind":"vocabulary","payload":{"written":"良い","reading":"よい","fr":"bon, bien","en":"good","word_class":"adjective-i","theme":"basics"}}
+{"id":"vocabulary-0080","kind":"vocabulary","payload":{"written":"悪い","reading":"わるい","fr":"mauvais","en":"bad","word_class":"adjective-i","theme":"basics"}}
+{"id":"vocabulary-0081","kind":"vocabulary","payload":{"written":"車","reading":"くるま","fr":"voiture","en":"car","word_class":"noun","theme":"transport"}}
+{"id":"vocabulary-0082","kind":"vocabulary","payload":{"written":"電車","reading":"でんしゃ","fr":"train","en":"electric train","word_class":"noun","theme":"transport"}}
+{"id":"vocabulary-0083","kind":"vocabulary","payload":{"written":"自転車","reading":"じてんしゃ","fr":"vélo","en":"bicycle","word_class":"noun","theme":"transport"}}
+{"id":"vocabulary-0084","kind":"vocabulary","payload":{"written":"飛行機","reading":"ひこうき","fr":"avion","en":"aeroplane","word_class":"noun","theme":"transport"}}
+{"id":"vocabulary-0085","kind":"vocabulary","payload":{"written":"船","reading":"ふね","fr":"bateau","en":"ship","word_class":"noun","theme":"transport"}}
+{"id":"vocabulary-0086","kind":"vocabulary","payload":{"written":"駅","reading":"えき","fr":"gare","en":"station","word_class":"noun","theme":"transport"}}
+{"id":"vocabulary-0087","kind":"vocabulary","payload":{"written":"道","reading":"みち","fr":"chemin, route","en":"road","word_class":"noun","theme":"transport"}}
+{"id":"vocabulary-0088","kind":"vocabulary","payload":{"written":"目","reading":"め","fr":"œil","en":"eye","word_class":"noun","theme":"body"}}
+{"id":"vocabulary-0089","kind":"vocabulary","payload":{"written":"耳","reading":"みみ","fr":"oreille","en":"ear","word_class":"noun","theme":"body"}}
+{"id":"vocabulary-0090","kind":"vocabulary","payload":{"written":"口","reading":"くち","fr":"bouche","en":"mouth","word_class":"noun","theme":"body"}}
+{"id":"vocabulary-0091","kind":"vocabulary","payload":{"written":"鼻","reading":"はな","fr":"nez","en":"nose","word_class":"noun","theme":"body"}}
+{"id":"vocabulary-0092","kind":"vocabulary","payload":{"written":"手","reading":"て","fr":"main","en":"hand","word_class":"noun","theme":"body"}}
+{"id":"vocabulary-0093","kind":"vocabulary","payload":{"written":"足","reading":"あし","fr":"pied, jambe","en":"foot, leg","word_class":"noun","theme":"body"}}
+{"id":"vocabulary-0094","kind":"vocabulary","payload":{"written":"頭","reading":"あたま","fr":"tête","en":"head","word_class":"noun","theme":"body"}}
+{"id":"vocabulary-0095","kind":"vocabulary","payload":{"written":"顔","reading":"かお","fr":"visage","en":"face","word_class":"noun","theme":"body"}}
+{"id":"vocabulary-0096","kind":"vocabulary","payload":{"written":"上","reading":"うえ","fr":"dessus, haut","en":"above, top","word_class":"noun","theme":"directions"}}
+{"id":"vocabulary-0097","kind":"vocabulary","payload":{"written":"下","reading":"した","fr":"dessous, bas","en":"below, bottom","word_class":"noun","theme":"directions"}}
+{"id":"vocabulary-0098","kind":"vocabulary","payload":{"written":"左","reading":"ひだり","fr":"gauche","en":"left","word_class":"noun","theme":"directions"}}
+{"id":"vocabulary-0099","kind":"vocabulary","payload":{"written":"右","reading":"みぎ","fr":"droite","en":"right","word_class":"noun","theme":"directions"}}
+{"id":"vocabulary-0100","kind":"vocabulary","payload":{"written":"中","reading":"なか","fr":"dedans, intérieur","en":"inside","word_class":"noun","theme":"directions"}}
+{"id":"vocabulary-0101","kind":"vocabulary","payload":{"written":"外","reading":"そと","fr":"dehors, extérieur","en":"outside","word_class":"noun","theme":"directions"}}
+{"id":"vocabulary-0102","kind":"vocabulary","payload":{"written":"前","reading":"まえ","fr":"devant, avant","en":"in front, before","word_class":"noun","theme":"directions"}}
+{"id":"vocabulary-0103","kind":"vocabulary","payload":{"written":"後ろ","reading":"うしろ","fr":"derrière","en":"behind","word_class":"noun","theme":"directions"}}
+{"id":"vocabulary-0104","kind":"vocabulary","payload":{"written":"隣","reading":"となり","fr":"juste à côté, voisin","en":"next door, neighbour","word_class":"noun","theme":"directions"}}
+{"id":"vocabulary-0105","kind":"vocabulary","payload":{"written":"間","reading":"あいだ","fr":"entre, intervalle","en":"between, interval","word_class":"noun","theme":"directions"}}
+{"id":"vocabulary-0106","kind":"vocabulary","payload":{"written":"赤","reading":"あか","fr":"rouge (nom)","en":"red (noun)","word_class":"noun","theme":"colours"}}
+{"id":"vocabulary-0107","kind":"vocabulary","payload":{"written":"青","reading":"あお","fr":"bleu (nom)","en":"blue (noun)","word_class":"noun","theme":"colours"}}
+{"id":"vocabulary-0108","kind":"vocabulary","payload":{"written":"黄色","reading":"きいろ","fr":"jaune","en":"yellow","word_class":"noun","theme":"colours"}}
+{"id":"vocabulary-0109","kind":"vocabulary","payload":{"written":"緑","reading":"みどり","fr":"vert","en":"green","word_class":"noun","theme":"colours"}}
+{"id":"vocabulary-0110","kind":"vocabulary","payload":{"written":"茶色","reading":"ちゃいろ","fr":"marron","en":"brown","word_class":"noun","theme":"colours"}}
+{"id":"vocabulary-0111","kind":"vocabulary","payload":{"written":"白","reading":"しろ","fr":"blanc (nom)","en":"white (noun)","word_class":"noun","theme":"colours"}}
+{"id":"vocabulary-0112","kind":"vocabulary","payload":{"written":"黒","reading":"くろ","fr":"noir (nom)","en":"black (noun)","word_class":"noun","theme":"colours"}}
+{"id":"vocabulary-0113","kind":"vocabulary","payload":{"written":"色","reading":"いろ","fr":"couleur","en":"colour","word_class":"noun","theme":"colours"}}
+{"id":"vocabulary-0114","kind":"vocabulary","payload":{"written":"赤い","reading":"あかい","fr":"rouge (adjectif)","en":"red","word_class":"adjective-i","theme":"colours"}}
+{"id":"vocabulary-0115","kind":"vocabulary","payload":{"written":"青い","reading":"あおい","fr":"bleu (adjectif)","en":"blue","word_class":"adjective-i","theme":"colours"}}
+{"id":"vocabulary-0116","kind":"vocabulary","payload":{"written":"白い","reading":"しろい","fr":"blanc (adjectif)","en":"white","word_class":"adjective-i","theme":"colours"}}
+{"id":"vocabulary-0117","kind":"vocabulary","payload":{"written":"黒い","reading":"くろい","fr":"noir (adjectif)","en":"black","word_class":"adjective-i","theme":"colours"}}
+{"id":"vocabulary-0118","kind":"vocabulary","payload":{"written":"家族","reading":"かぞく","fr":"famille","en":"family","word_class":"noun","theme":"family"}}
+{"id":"vocabulary-0119","kind":"vocabulary","payload":{"written":"父","reading":"ちち","fr":"mon père","en":"my father","word_class":"noun","theme":"family"}}
+{"id":"vocabulary-0120","kind":"vocabulary","payload":{"written":"母","reading":"はは","fr":"ma mère","en":"my mother","word_class":"noun","theme":"family"}}
+{"id":"vocabulary-0121","kind":"vocabulary","payload":{"written":"お父さん","reading":"おとうさん","fr":"papa, père","en":"dad, father","word_class":"noun","theme":"family"}}
+{"id":"vocabulary-0122","kind":"vocabulary","payload":{"written":"お母さん","reading":"おかあさん","fr":"maman, mère","en":"mum, mother","word_class":"noun","theme":"family"}}
+{"id":"vocabulary-0123","kind":"vocabulary","payload":{"written":"兄","reading":"あに","fr":"mon grand frère","en":"my older brother","word_class":"noun","theme":"family"}}
+{"id":"vocabulary-0124","kind":"vocabulary","payload":{"written":"姉","reading":"あね","fr":"ma grande sœur","en":"my older sister","word_class":"noun","theme":"family"}}
+{"id":"vocabulary-0125","kind":"vocabulary","payload":{"written":"弟","reading":"おとうと","fr":"petit frère","en":"younger brother","word_class":"noun","theme":"family"}}
+{"id":"vocabulary-0126","kind":"vocabulary","payload":{"written":"妹","reading":"いもうと","fr":"petite sœur","en":"younger sister","word_class":"noun","theme":"family"}}
+{"id":"vocabulary-0127","kind":"vocabulary","payload":{"written":"両親","reading":"りょうしん","fr":"parents","en":"both parents","word_class":"noun","theme":"family"}}
+{"id":"vocabulary-0128","kind":"vocabulary","payload":{"written":"息子","reading":"むすこ","fr":"fils","en":"son","word_class":"noun","theme":"family"}}
+{"id":"vocabulary-0129","kind":"vocabulary","payload":{"written":"娘","reading":"むすめ","fr":"fille (de ses parents)","en":"daughter","word_class":"noun","theme":"family"}}
+{"id":"vocabulary-0130","kind":"vocabulary","payload":{"written":"夫","reading":"おっと","fr":"mari","en":"husband","word_class":"noun","theme":"family"}}
+{"id":"vocabulary-0131","kind":"vocabulary","payload":{"written":"妻","reading":"つま","fr":"épouse","en":"wife","word_class":"noun","theme":"family"}}
+{"id":"vocabulary-0132","kind":"vocabulary","payload":{"written":"祖父","reading":"そふ","fr":"grand-père","en":"grandfather","word_class":"noun","theme":"family"}}
+{"id":"vocabulary-0133","kind":"vocabulary","payload":{"written":"祖母","reading":"そぼ","fr":"grand-mère","en":"grandmother","word_class":"noun","theme":"family"}}
+{"id":"vocabulary-0134","kind":"vocabulary","payload":{"written":"赤ちゃん","reading":"あかちゃん","fr":"bébé","en":"baby","word_class":"noun","theme":"family"}}
+{"id":"vocabulary-0135","kind":"vocabulary","payload":{"written":"大人","reading":"おとな","fr":"adulte","en":"adult","word_class":"noun","theme":"family"}}
+{"id":"vocabulary-0136","kind":"vocabulary","payload":{"written":"男の子","reading":"おとこのこ","fr":"garçon","en":"boy","word_class":"noun","theme":"family"}}
+{"id":"vocabulary-0137","kind":"vocabulary","payload":{"written":"女の子","reading":"おんなのこ","fr":"petite fille","en":"girl","word_class":"noun","theme":"family"}}
+{"id":"vocabulary-0138","kind":"vocabulary","payload":{"written":"何","reading":"なに","fr":"quoi","en":"what","word_class":"pronoun","theme":"questions"}}
+{"id":"vocabulary-0139","kind":"vocabulary","payload":{"written":"誰","reading":"だれ","fr":"qui","en":"who","word_class":"pronoun","theme":"questions"}}
+{"id":"vocabulary-0140","kind":"vocabulary","payload":{"written":"どこ","reading":"どこ","fr":"où","en":"where","word_class":"pronoun","theme":"questions"}}
+{"id":"vocabulary-0141","kind":"vocabulary","payload":{"written":"いつ","reading":"いつ","fr":"quand","en":"when","word_class":"pronoun","theme":"questions"}}
+{"id":"vocabulary-0142","kind":"vocabulary","payload":{"written":"どれ","reading":"どれ","fr":"lequel","en":"which one","word_class":"pronoun","theme":"questions"}}
+{"id":"vocabulary-0143","kind":"vocabulary","payload":{"written":"なぜ","reading":"なぜ","fr":"pourquoi","en":"why","word_class":"pronoun","theme":"questions"}}
+{"id":"vocabulary-0144","kind":"vocabulary","payload":{"written":"いくら","reading":"いくら","fr":"combien (prix)","en":"how much","word_class":"pronoun","theme":"questions"}}
+{"id":"vocabulary-0145","kind":"vocabulary","payload":{"written":"私","reading":"わたし","fr":"je, moi","en":"I, me","word_class":"pronoun","theme":"questions"}}
+{"id":"vocabulary-0146","kind":"vocabulary","payload":{"written":"これ","reading":"これ","fr":"ceci","en":"this","word_class":"pronoun","theme":"questions"}}
+{"id":"vocabulary-0147","kind":"vocabulary","payload":{"written":"それ","reading":"それ","fr":"cela (près de toi)","en":"that (near you)","word_class":"pronoun","theme":"questions"}}
+{"id":"vocabulary-0148","kind":"vocabulary","payload":{"written":"あれ","reading":"あれ","fr":"cela, là-bas","en":"that over there","word_class":"pronoun","theme":"questions"}}
+{"id":"vocabulary-0149","kind":"vocabulary","payload":{"written":"ここ","reading":"ここ","fr":"ici","en":"here","word_class":"pronoun","theme":"questions"}}
+{"id":"vocabulary-0150","kind":"vocabulary","payload":{"written":"そこ","reading":"そこ","fr":"là (près de toi)","en":"there (near you)","word_class":"pronoun","theme":"questions"}}
+{"id":"vocabulary-0151","kind":"vocabulary","payload":{"written":"あそこ","reading":"あそこ","fr":"là-bas","en":"over there","word_class":"pronoun","theme":"questions"}}
+{"id":"vocabulary-0152","kind":"vocabulary","payload":{"written":"いる","reading":"いる","fr":"être là (être vivant)","en":"to be there (living)","word_class":"verb-ichidan","theme":"daily"}}
+{"id":"vocabulary-0153","kind":"vocabulary","payload":{"written":"開ける","reading":"あける","fr":"ouvrir","en":"to open","word_class":"verb-ichidan","theme":"daily"}}
+{"id":"vocabulary-0154","kind":"vocabulary","payload":{"written":"閉める","reading":"しめる","fr":"fermer","en":"to close","word_class":"verb-ichidan","theme":"daily"}}
+{"id":"vocabulary-0155","kind":"vocabulary","payload":{"written":"出る","reading":"でる","fr":"sortir","en":"to go out","word_class":"verb-ichidan","theme":"daily"}}
+{"id":"vocabulary-0156","kind":"vocabulary","payload":{"written":"入れる","reading":"いれる","fr":"mettre dedans","en":"to put in","word_class":"verb-ichidan","theme":"daily"}}
+{"id":"vocabulary-0157","kind":"vocabulary","payload":{"written":"着る","reading":"きる","fr":"mettre (un vêtement)","en":"to put on (clothes)","word_class":"verb-ichidan","theme":"daily"}}
+{"id":"vocabulary-0158","kind":"vocabulary","payload":{"written":"ある","reading":"ある","fr":"être là (chose)","en":"to be there (thing)","word_class":"verb-godan","theme":"daily"}}
+{"id":"vocabulary-0159","kind":"vocabulary","payload":{"written":"入る","reading":"はいる","fr":"entrer","en":"to enter","word_class":"verb-godan","theme":"daily"}}
+{"id":"vocabulary-0160","kind":"vocabulary","payload":{"written":"座る","reading":"すわる","fr":"s'asseoir","en":"to sit","word_class":"verb-godan","theme":"daily"}}
+{"id":"vocabulary-0161","kind":"vocabulary","payload":{"written":"立つ","reading":"たつ","fr":"se mettre debout","en":"to stand","word_class":"verb-godan","theme":"daily"}}
+{"id":"vocabulary-0162","kind":"vocabulary","payload":{"written":"待つ","reading":"まつ","fr":"attendre","en":"to wait","word_class":"verb-godan","theme":"daily"}}
+{"id":"vocabulary-0163","kind":"vocabulary","payload":{"written":"会う","reading":"あう","fr":"rencontrer","en":"to meet","word_class":"verb-godan","theme":"daily"}}
+{"id":"vocabulary-0164","kind":"vocabulary","payload":{"written":"持つ","reading":"もつ","fr":"tenir, avoir sur soi","en":"to hold, to have","word_class":"verb-godan","theme":"daily"}}
+{"id":"vocabulary-0165","kind":"vocabulary","payload":{"written":"取る","reading":"とる","fr":"prendre","en":"to take","word_class":"verb-godan","theme":"daily"}}
+{"id":"vocabulary-0166","kind":"vocabulary","payload":{"written":"置く","reading":"おく","fr":"poser","en":"to put down","word_class":"verb-godan","theme":"daily"}}
+{"id":"vocabulary-0167","kind":"vocabulary","payload":{"written":"乗る","reading":"のる","fr":"monter dans (un véhicule)","en":"to get on, to ride","word_class":"verb-godan","theme":"daily"}}
+{"id":"vocabulary-0168","kind":"vocabulary","payload":{"written":"脱ぐ","reading":"ぬぐ","fr":"enlever (un vêtement)","en":"to take off (clothes)","word_class":"verb-godan","theme":"daily"}}
+{"id":"vocabulary-0169","kind":"vocabulary","payload":{"written":"洗う","reading":"あらう","fr":"laver","en":"to wash","word_class":"verb-godan","theme":"daily"}}
+{"id":"vocabulary-0170","kind":"vocabulary","payload":{"written":"作る","reading":"つくる","fr":"fabriquer","en":"to make","word_class":"verb-godan","theme":"daily"}}
+{"id":"vocabulary-0171","kind":"vocabulary","payload":{"written":"使う","reading":"つかう","fr":"utiliser","en":"to use","word_class":"verb-godan","theme":"daily"}}
+{"id":"vocabulary-0172","kind":"vocabulary","payload":{"written":"分かる","reading":"わかる","fr":"comprendre","en":"to understand","word_class":"verb-godan","theme":"daily"}}
+{"id":"vocabulary-0173","kind":"vocabulary","payload":{"written":"言う","reading":"いう","fr":"dire","en":"to say","word_class":"verb-godan","theme":"daily"}}
+{"id":"vocabulary-0174","kind":"vocabulary","payload":{"written":"店","reading":"みせ","fr":"magasin","en":"shop","word_class":"noun","theme":"places"}}
+{"id":"vocabulary-0175","kind":"vocabulary","payload":{"written":"会社","reading":"かいしゃ","fr":"entreprise","en":"company","word_class":"noun","theme":"places"}}
+{"id":"vocabulary-0176","kind":"vocabulary","payload":{"written":"病院","reading":"びょういん","fr":"hôpital","en":"hospital","word_class":"noun","theme":"places"}}
+{"id":"vocabulary-0177","kind":"vocabulary","payload":{"written":"銀行","reading":"ぎんこう","fr":"banque","en":"bank","word_class":"noun","theme":"places"}}
+{"id":"vocabulary-0178","kind":"vocabulary","payload":{"written":"郵便局","reading":"ゆうびんきょく","fr":"bureau de poste","en":"post office","word_class":"noun","theme":"places"}}
+{"id":"vocabulary-0179","kind":"vocabulary","payload":{"written":"図書館","reading":"としょかん","fr":"bibliothèque","en":"library","word_class":"noun","theme":"places"}}
+{"id":"vocabulary-0180","kind":"vocabulary","payload":{"written":"公園","reading":"こうえん","fr":"parc","en":"park","word_class":"noun","theme":"places"}}
+{"id":"vocabulary-0181","kind":"vocabulary","payload":{"written":"大学","reading":"だいがく","fr":"université","en":"university","word_class":"noun","theme":"places"}}
+{"id":"vocabulary-0182","kind":"vocabulary","payload":{"written":"空港","reading":"くうこう","fr":"aéroport","en":"airport","word_class":"noun","theme":"places"}}
+{"id":"vocabulary-0183","kind":"vocabulary","payload":{"written":"喫茶店","reading":"きっさてん","fr":"salon de thé","en":"coffee shop","word_class":"noun","theme":"places"}}
+{"id":"vocabulary-0184","kind":"vocabulary","payload":{"written":"映画館","reading":"えいがかん","fr":"cinéma","en":"movie theatre","word_class":"noun","theme":"places"}}
+{"id":"vocabulary-0185","kind":"vocabulary","payload":{"written":"工場","reading":"こうじょう","fr":"usine","en":"factory","word_class":"noun","theme":"places"}}
+{"id":"vocabulary-0186","kind":"vocabulary","payload":{"written":"神社","reading":"じんじゃ","fr":"sanctuaire shinto","en":"Shinto shrine","word_class":"noun","theme":"places"}}
+{"id":"vocabulary-0187","kind":"vocabulary","payload":{"written":"教会","reading":"きょうかい","fr":"église","en":"church","word_class":"noun","theme":"places"}}
+{"id":"vocabulary-0188","kind":"vocabulary","payload":{"written":"城","reading":"しろ","fr":"château","en":"castle","word_class":"noun","theme":"places"}}
+{"id":"vocabulary-0189","kind":"vocabulary","payload":{"written":"橋","reading":"はし","fr":"pont","en":"bridge","word_class":"noun","theme":"places"}}
+{"id":"vocabulary-0190","kind":"vocabulary","payload":{"written":"町","reading":"まち","fr":"ville","en":"town","word_class":"noun","theme":"places"}}
+{"id":"vocabulary-0191","kind":"vocabulary","payload":{"written":"村","reading":"むら","fr":"village (rural)","en":"village","word_class":"noun","theme":"places"}}
+{"id":"vocabulary-0192","kind":"vocabulary","payload":{"written":"国","reading":"くに","fr":"pays","en":"country","word_class":"noun","theme":"places"}}
+{"id":"vocabulary-0193","kind":"vocabulary","payload":{"written":"遊園地","reading":"ゆうえんち","fr":"parc d'attractions","en":"amusement park","word_class":"noun","theme":"places"}}
+{"id":"vocabulary-0194","kind":"vocabulary","payload":{"written":"入口","reading":"いりぐち","fr":"entrée","en":"entrance","word_class":"noun","theme":"places"}}
+{"id":"vocabulary-0195","kind":"vocabulary","payload":{"written":"出口","reading":"でぐち","fr":"sortie","en":"exit","word_class":"noun","theme":"places"}}
+{"id":"vocabulary-0196","kind":"vocabulary","payload":{"written":"お手洗い","reading":"おてあらい","fr":"toilettes","en":"restroom","word_class":"noun","theme":"places"}}
+{"id":"vocabulary-0197","kind":"vocabulary","payload":{"written":"お茶","reading":"おちゃ","fr":"thé vert","en":"green tea","word_class":"noun","theme":"food"}}
+{"id":"vocabulary-0198","kind":"vocabulary","payload":{"written":"紅茶","reading":"こうちゃ","fr":"thé noir","en":"black tea","word_class":"noun","theme":"food"}}
+{"id":"vocabulary-0199","kind":"vocabulary","payload":{"written":"牛乳","reading":"ぎゅうにゅう","fr":"lait","en":"milk","word_class":"noun","theme":"food"}}
+{"id":"vocabulary-0200","kind":"vocabulary","payload":{"written":"お酒","reading":"おさけ","fr":"alcool, saké","en":"alcohol, sake","word_class":"noun","theme":"food"}}
+{"id":"vocabulary-0201","kind":"vocabulary","payload":{"written":"塩","reading":"しお","fr":"sel","en":"salt","word_class":"noun","theme":"food"}}
+{"id":"vocabulary-0202","kind":"vocabulary","payload":{"written":"砂糖","reading":"さとう","fr":"sucre","en":"sugar","word_class":"noun","theme":"food"}}
+{"id":"vocabulary-0203","kind":"vocabulary","payload":{"written":"酢","reading":"す","fr":"vinaigre","en":"vinegar","word_class":"noun","theme":"food"}}
+{"id":"vocabulary-0204","kind":"vocabulary","payload":{"written":"米","reading":"こめ","fr":"riz (grain)","en":"rice (grain)","word_class":"noun","theme":"food"}}
+{"id":"vocabulary-0205","kind":"vocabulary","payload":{"written":"麺","reading":"めん","fr":"nouilles","en":"noodles","word_class":"noun","theme":"food"}}
+{"id":"vocabulary-0206","kind":"vocabulary","payload":{"written":"豆","reading":"まめ","fr":"haricots, pois","en":"beans","word_class":"noun","theme":"food"}}
+{"id":"vocabulary-0207","kind":"vocabulary","payload":{"written":"野菜","reading":"やさい","fr":"légumes","en":"vegetables","word_class":"noun","theme":"food"}}
+{"id":"vocabulary-0208","kind":"vocabulary","payload":{"written":"果物","reading":"くだもの","fr":"fruits","en":"fruit","word_class":"noun","theme":"food"}}
+{"id":"vocabulary-0209","kind":"vocabulary","payload":{"written":"鶏肉","reading":"とりにく","fr":"viande de poulet","en":"chicken meat","word_class":"noun","theme":"food"}}
+{"id":"vocabulary-0210","kind":"vocabulary","payload":{"written":"朝ご飯","reading":"あさごはん","fr":"petit-déjeuner","en":"breakfast","word_class":"noun","theme":"food"}}
+{"id":"vocabulary-0211","kind":"vocabulary","payload":{"written":"昼ご飯","reading":"ひるごはん","fr":"déjeuner","en":"lunch","word_class":"noun","theme":"food"}}
+{"id":"vocabulary-0212","kind":"vocabulary","payload":{"written":"晩ご飯","reading":"ばんごはん","fr":"dîner","en":"dinner","word_class":"noun","theme":"food"}}
+{"id":"vocabulary-0213","kind":"vocabulary","payload":{"written":"お弁当","reading":"おべんとう","fr":"panier-repas","en":"boxed lunch","word_class":"noun","theme":"food"}}
+{"id":"vocabulary-0214","kind":"vocabulary","payload":{"written":"お菓子","reading":"おかし","fr":"friandise, gâteau","en":"sweets","word_class":"noun","theme":"food"}}
+{"id":"vocabulary-0215","kind":"vocabulary","payload":{"written":"料理","reading":"りょうり","fr":"cuisine, plat","en":"cooking, dish","word_class":"noun","theme":"food"}}
+{"id":"vocabulary-0216","kind":"vocabulary","payload":{"written":"味","reading":"あじ","fr":"goût","en":"taste","word_class":"noun","theme":"food"}}
+{"id":"vocabulary-0217","kind":"vocabulary","payload":{"written":"美味しい","reading":"おいしい","fr":"délicieux","en":"delicious","word_class":"adjective-i","theme":"food"}}
+{"id":"vocabulary-0218","kind":"vocabulary","payload":{"written":"甘い","reading":"あまい","fr":"sucré","en":"sweet","word_class":"adjective-i","theme":"food"}}
+{"id":"vocabulary-0219","kind":"vocabulary","payload":{"written":"辛い","reading":"からい","fr":"épicé","en":"spicy","word_class":"adjective-i","theme":"food"}}
+{"id":"vocabulary-0220","kind":"vocabulary","payload":{"written":"酸っぱい","reading":"すっぱい","fr":"acide","en":"sour","word_class":"adjective-i","theme":"food"}}
+{"id":"vocabulary-0221","kind":"vocabulary","payload":{"written":"苦い","reading":"にがい","fr":"amer","en":"bitter","word_class":"adjective-i","theme":"food"}}
+{"id":"vocabulary-0222","kind":"vocabulary","payload":{"written":"森","reading":"もり","fr":"forêt","en":"forest","word_class":"noun","theme":"nature"}}
+{"id":"vocabulary-0223","kind":"vocabulary","payload":{"written":"林","reading":"はやし","fr":"bois (petite forêt)","en":"grove","word_class":"noun","theme":"nature"}}
+{"id":"vocabulary-0224","kind":"vocabulary","payload":{"written":"石","reading":"いし","fr":"pierre","en":"stone","word_class":"noun","theme":"nature"}}
+{"id":"vocabulary-0225","kind":"vocabulary","payload":{"written":"島","reading":"しま","fr":"île","en":"island","word_class":"noun","theme":"nature"}}
+{"id":"vocabulary-0226","kind":"vocabulary","payload":{"written":"池","reading":"いけ","fr":"étang","en":"pond","word_class":"noun","theme":"nature"}}
+{"id":"vocabulary-0227","kind":"vocabulary","payload":{"written":"浜辺","reading":"はまべ","fr":"plage","en":"beach","word_class":"noun","theme":"nature"}}
+{"id":"vocabulary-0228","kind":"vocabulary","payload":{"written":"草","reading":"くさ","fr":"herbe","en":"grass","word_class":"noun","theme":"nature"}}
+{"id":"vocabulary-0229","kind":"vocabulary","payload":{"written":"葉","reading":"は","fr":"feuille d'arbre","en":"leaf","word_class":"noun","theme":"nature"}}
+{"id":"vocabulary-0230","kind":"vocabulary","payload":{"written":"枝","reading":"えだ","fr":"branche","en":"branch","word_class":"noun","theme":"nature"}}
+{"id":"vocabulary-0231","kind":"vocabulary","payload":{"written":"根","reading":"ね","fr":"racine","en":"root","word_class":"noun","theme":"nature"}}
+{"id":"vocabulary-0232","kind":"vocabulary","payload":{"written":"種","reading":"たね","fr":"graine","en":"seed","word_class":"noun","theme":"nature"}}
+{"id":"vocabulary-0233","kind":"vocabulary","payload":{"written":"竹","reading":"たけ","fr":"bambou","en":"bamboo","word_class":"noun","theme":"nature"}}
+{"id":"vocabulary-0234","kind":"vocabulary","payload":{"written":"桜","reading":"さくら","fr":"cerisier, fleurs de cerisier","en":"cherry blossom","word_class":"noun","theme":"nature"}}
+{"id":"vocabulary-0235","kind":"vocabulary","payload":{"written":"雲","reading":"くも","fr":"nuage","en":"cloud","word_class":"noun","theme":"nature"}}
+{"id":"vocabulary-0236","kind":"vocabulary","payload":{"written":"雷","reading":"かみなり","fr":"tonnerre, foudre","en":"thunder","word_class":"noun","theme":"nature"}}
+{"id":"vocabulary-0237","kind":"vocabulary","payload":{"written":"虹","reading":"にじ","fr":"arc-en-ciel","en":"rainbow","word_class":"noun","theme":"nature"}}
+{"id":"vocabulary-0238","kind":"vocabulary","payload":{"written":"日","reading":"ひ","fr":"soleil, jour","en":"sun, day","word_class":"noun","theme":"nature"}}
+{"id":"vocabulary-0239","kind":"vocabulary","payload":{"written":"天気","reading":"てんき","fr":"temps qu'il fait","en":"weather","word_class":"noun","theme":"nature"}}
+{"id":"vocabulary-0240","kind":"vocabulary","payload":{"written":"台風","reading":"たいふう","fr":"typhon","en":"typhoon","word_class":"noun","theme":"nature"}}
+{"id":"vocabulary-0241","kind":"vocabulary","payload":{"written":"曇り","reading":"くもり","fr":"temps couvert","en":"cloudy weather","word_class":"noun","theme":"nature"}}
+{"id":"vocabulary-0242","kind":"vocabulary","payload":{"written":"地面","reading":"じめん","fr":"sol (terre)","en":"ground","word_class":"noun","theme":"nature"}}
+{"id":"vocabulary-0243","kind":"vocabulary","payload":{"written":"畑","reading":"はたけ","fr":"champ","en":"field","word_class":"noun","theme":"nature"}}
+{"id":"vocabulary-0244","kind":"vocabulary","payload":{"written":"世界","reading":"せかい","fr":"monde","en":"world","word_class":"noun","theme":"nature"}}
+{"id":"vocabulary-0245","kind":"vocabulary","payload":{"written":"地球","reading":"ちきゅう","fr":"la Terre","en":"the Earth","word_class":"noun","theme":"nature"}}
+{"id":"vocabulary-0246","kind":"vocabulary","payload":{"written":"惑星","reading":"わくせい","fr":"planète","en":"planet","word_class":"noun","theme":"nature"}}
+{"id":"vocabulary-0247","kind":"vocabulary","payload":{"written":"春","reading":"はる","fr":"printemps","en":"spring (season)","word_class":"noun","theme":"time"}}
+{"id":"vocabulary-0248","kind":"vocabulary","payload":{"written":"夏","reading":"なつ","fr":"été","en":"summer","word_class":"noun","theme":"time"}}
+{"id":"vocabulary-0249","kind":"vocabulary","payload":{"written":"秋","reading":"あき","fr":"automne","en":"autumn","word_class":"noun","theme":"time"}}
+{"id":"vocabulary-0250","kind":"vocabulary","payload":{"written":"冬","reading":"ふゆ","fr":"hiver","en":"winter","word_class":"noun","theme":"time"}}
+{"id":"vocabulary-0251","kind":"vocabulary","payload":{"written":"夕方","reading":"ゆうがた","fr":"soirée, fin d'après-midi","en":"early evening","word_class":"noun","theme":"time"}}
+{"id":"vocabulary-0252","kind":"vocabulary","payload":{"written":"時間","reading":"じかん","fr":"temps, durée","en":"time","word_class":"noun","theme":"time"}}
+{"id":"vocabulary-0253","kind":"vocabulary","payload":{"written":"一時間","reading":"いちじかん","fr":"une heure (durée)","en":"one hour","word_class":"noun","theme":"time"}}
+{"id":"vocabulary-0254","kind":"vocabulary","payload":{"written":"週末","reading":"しゅうまつ","fr":"week-end","en":"weekend","word_class":"noun","theme":"time"}}
+{"id":"vocabulary-0255","kind":"vocabulary","payload":{"written":"毎日","reading":"まいにち","fr":"tous les jours","en":"every day","word_class":"noun","theme":"time"}}
+{"id":"vocabulary-0256","kind":"vocabulary","payload":{"written":"今年","reading":"ことし","fr":"cette année","en":"this year","word_class":"noun","theme":"time"}}
+{"id":"vocabulary-0257","kind":"vocabulary","payload":{"written":"去年","reading":"きょねん","fr":"l'année dernière","en":"last year","word_class":"noun","theme":"time"}}
+{"id":"vocabulary-0258","kind":"vocabulary","payload":{"written":"来年","reading":"らいねん","fr":"l'année prochaine","en":"next year","word_class":"noun","theme":"time"}}
+{"id":"vocabulary-0259","kind":"vocabulary","payload":{"written":"今週","reading":"こんしゅう","fr":"cette semaine","en":"this week","word_class":"noun","theme":"time"}}
+{"id":"vocabulary-0260","kind":"vocabulary","payload":{"written":"誕生日","reading":"たんじょうび","fr":"anniversaire","en":"birthday","word_class":"noun","theme":"time"}}
+{"id":"vocabulary-0261","kind":"vocabulary","payload":{"written":"過去","reading":"かこ","fr":"passé","en":"past","word_class":"noun","theme":"time"}}
+{"id":"vocabulary-0262","kind":"vocabulary","payload":{"written":"未来","reading":"みらい","fr":"futur","en":"future","word_class":"noun","theme":"time"}}
+{"id":"vocabulary-0263","kind":"vocabulary","payload":{"written":"最初","reading":"さいしょ","fr":"début, premier","en":"beginning, first","word_class":"noun","theme":"time"}}
+{"id":"vocabulary-0264","kind":"vocabulary","payload":{"written":"最後","reading":"さいご","fr":"fin, dernier","en":"end, last","word_class":"noun","theme":"time"}}
+{"id":"vocabulary-0265","kind":"vocabulary","payload":{"written":"月曜日","reading":"げつようび","fr":"lundi","en":"Monday","word_class":"noun","theme":"weekdays"}}
+{"id":"vocabulary-0266","kind":"vocabulary","payload":{"written":"火曜日","reading":"かようび","fr":"mardi","en":"Tuesday","word_class":"noun","theme":"weekdays"}}
+{"id":"vocabulary-0267","kind":"vocabulary","payload":{"written":"水曜日","reading":"すいようび","fr":"mercredi","en":"Wednesday","word_class":"noun","theme":"weekdays"}}
+{"id":"vocabulary-0268","kind":"vocabulary","payload":{"written":"木曜日","reading":"もくようび","fr":"jeudi","en":"Thursday","word_class":"noun","theme":"weekdays"}}
+{"id":"vocabulary-0269","kind":"vocabulary","payload":{"written":"金曜日","reading":"きんようび","fr":"vendredi","en":"Friday","word_class":"noun","theme":"weekdays"}}
+{"id":"vocabulary-0270","kind":"vocabulary","payload":{"written":"土曜日","reading":"どようび","fr":"samedi","en":"Saturday","word_class":"noun","theme":"weekdays"}}
+{"id":"vocabulary-0271","kind":"vocabulary","payload":{"written":"日曜日","reading":"にちようび","fr":"dimanche","en":"Sunday","word_class":"noun","theme":"weekdays"}}
+{"id":"vocabulary-0272","kind":"vocabulary","payload":{"written":"切る","reading":"きる","fr":"couper","en":"to cut","word_class":"verb-godan","theme":"actions"}}
+{"id":"vocabulary-0273","kind":"vocabulary","payload":{"written":"押す","reading":"おす","fr":"pousser, appuyer","en":"to push","word_class":"verb-godan","theme":"actions"}}
+{"id":"vocabulary-0274","kind":"vocabulary","payload":{"written":"引く","reading":"ひく","fr":"tirer","en":"to pull","word_class":"verb-godan","theme":"actions"}}
+{"id":"vocabulary-0275","kind":"vocabulary","payload":{"written":"拾う","reading":"ひろう","fr":"ramasser","en":"to pick up","word_class":"verb-godan","theme":"actions"}}
+{"id":"vocabulary-0276","kind":"vocabulary","payload":{"written":"運ぶ","reading":"はこぶ","fr":"transporter","en":"to carry","word_class":"verb-godan","theme":"actions"}}
+{"id":"vocabulary-0277","kind":"vocabulary","payload":{"written":"渡す","reading":"わたす","fr":"remettre, donner en main propre","en":"to hand over","word_class":"verb-godan","theme":"actions"}}
+{"id":"vocabulary-0278","kind":"vocabulary","payload":{"written":"送る","reading":"おくる","fr":"envoyer","en":"to send","word_class":"verb-godan","theme":"actions"}}
+{"id":"vocabulary-0279","kind":"vocabulary","payload":{"written":"貰う","reading":"もらう","fr":"recevoir","en":"to receive","word_class":"verb-godan","theme":"actions"}}
+{"id":"vocabulary-0280","kind":"vocabulary","payload":{"written":"選ぶ","reading":"えらぶ","fr":"choisir","en":"to choose","word_class":"verb-godan","theme":"actions"}}
+{"id":"vocabulary-0281","kind":"vocabulary","payload":{"written":"探す","reading":"さがす","fr":"chercher","en":"to look for","word_class":"verb-godan","theme":"actions"}}
+{"id":"vocabulary-0282","kind":"vocabulary","payload":{"written":"呼ぶ","reading":"よぶ","fr":"appeler (quelqu'un)","en":"to call out to","word_class":"verb-godan","theme":"actions"}}
+{"id":"vocabulary-0283","kind":"vocabulary","payload":{"written":"歌う","reading":"うたう","fr":"chanter","en":"to sing","word_class":"verb-godan","theme":"actions"}}
+{"id":"vocabulary-0284","kind":"vocabulary","payload":{"written":"踊る","reading":"おどる","fr":"danser","en":"to dance","word_class":"verb-godan","theme":"actions"}}
+{"id":"vocabulary-0285","kind":"vocabulary","payload":{"written":"笑う","reading":"わらう","fr":"rire, sourire","en":"to laugh, to smile","word_class":"verb-godan","theme":"actions"}}
+{"id":"vocabulary-0286","kind":"vocabulary","payload":{"written":"泣く","reading":"なく","fr":"pleurer","en":"to cry","word_class":"verb-godan","theme":"actions"}}
+{"id":"vocabulary-0287","kind":"vocabulary","payload":{"written":"怒る","reading":"おこる","fr":"se mettre en colère","en":"to get angry","word_class":"verb-godan","theme":"actions"}}
+{"id":"vocabulary-0288","kind":"vocabulary","payload":{"written":"働く","reading":"はたらく","fr":"travailler","en":"to work","word_class":"verb-godan","theme":"actions"}}
+{"id":"vocabulary-0289","kind":"vocabulary","payload":{"written":"休む","reading":"やすむ","fr":"se reposer","en":"to rest","word_class":"verb-godan","theme":"actions"}}
+{"id":"vocabulary-0290","kind":"vocabulary","payload":{"written":"眠る","reading":"ねむる","fr":"dormir","en":"to sleep","word_class":"verb-godan","theme":"actions"}}
+{"id":"vocabulary-0291","kind":"vocabulary","payload":{"written":"飛ぶ","reading":"とぶ","fr":"voler (dans l'air)","en":"to fly","word_class":"verb-godan","theme":"actions"}}
+{"id":"vocabulary-0292","kind":"vocabulary","payload":{"written":"登る","reading":"のぼる","fr":"grimper, gravir","en":"to climb","word_class":"verb-godan","theme":"actions"}}
+{"id":"vocabulary-0293","kind":"vocabulary","payload":{"written":"滑る","reading":"すべる","fr":"glisser","en":"to slip, to slide","word_class":"verb-godan","theme":"actions"}}
+{"id":"vocabulary-0294","kind":"vocabulary","payload":{"written":"転ぶ","reading":"ころぶ","fr":"tomber par terre","en":"to fall over","word_class":"verb-godan","theme":"actions"}}
+{"id":"vocabulary-0295","kind":"vocabulary","payload":{"written":"曲がる","reading":"まがる","fr":"tourner (changer de direction)","en":"to turn (a corner)","word_class":"verb-godan","theme":"actions"}}
+{"id":"vocabulary-0296","kind":"vocabulary","payload":{"written":"回る","reading":"まわる","fr":"tourner sur soi-même","en":"to spin","word_class":"verb-godan","theme":"actions"}}
+{"id":"vocabulary-0297","kind":"vocabulary","payload":{"written":"並ぶ","reading":"ならぶ","fr":"faire la queue, s'aligner","en":"to line up","word_class":"verb-godan","theme":"actions"}}
+{"id":"vocabulary-0298","kind":"vocabulary","payload":{"written":"触る","reading":"さわる","fr":"toucher","en":"to touch","word_class":"verb-godan","theme":"actions"}}
+{"id":"vocabulary-0299","kind":"vocabulary","payload":{"written":"描く","reading":"かく","fr":"dessiner","en":"to draw","word_class":"verb-godan","theme":"actions"}}
+{"id":"vocabulary-0300","kind":"vocabulary","payload":{"written":"撮る","reading":"とる","fr":"prendre (une photo)","en":"to take (a photo)","word_class":"verb-godan","theme":"actions"}}
+{"id":"vocabulary-0301","kind":"vocabulary","payload":{"written":"結ぶ","reading":"むすぶ","fr":"nouer","en":"to tie","word_class":"verb-godan","theme":"actions"}}
+{"id":"vocabulary-0302","kind":"vocabulary","payload":{"written":"包む","reading":"つつむ","fr":"emballer","en":"to wrap","word_class":"verb-godan","theme":"actions"}}
+{"id":"vocabulary-0303","kind":"vocabulary","payload":{"written":"折る","reading":"おる","fr":"plier, casser en deux","en":"to fold, to snap","word_class":"verb-godan","theme":"actions"}}
+{"id":"vocabulary-0304","kind":"vocabulary","payload":{"written":"割る","reading":"わる","fr":"briser","en":"to break","word_class":"verb-godan","theme":"actions"}}
+{"id":"vocabulary-0305","kind":"vocabulary","payload":{"written":"破る","reading":"やぶる","fr":"déchirer","en":"to tear","word_class":"verb-godan","theme":"actions"}}
+{"id":"vocabulary-0306","kind":"vocabulary","payload":{"written":"掘る","reading":"ほる","fr":"creuser","en":"to dig","word_class":"verb-godan","theme":"actions"}}
+{"id":"vocabulary-0307","kind":"vocabulary","payload":{"written":"吹く","reading":"ふく","fr":"souffler","en":"to blow","word_class":"verb-godan","theme":"actions"}}
+{"id":"vocabulary-0308","kind":"vocabulary","payload":{"written":"噛む","reading":"かむ","fr":"mordre, mâcher","en":"to bite, to chew","word_class":"verb-godan","theme":"actions"}}
+{"id":"vocabulary-0309","kind":"vocabulary","payload":{"written":"注ぐ","reading":"そそぐ","fr":"verser","en":"to pour","word_class":"verb-godan","theme":"actions"}}
+{"id":"vocabulary-0310","kind":"vocabulary","payload":{"written":"乾く","reading":"かわく","fr":"sécher (devenir sec)","en":"to become dry","word_class":"verb-godan","theme":"actions"}}
+{"id":"vocabulary-0311","kind":"vocabulary","payload":{"written":"沈む","reading":"しずむ","fr":"couler, se coucher (astre)","en":"to sink","word_class":"verb-godan","theme":"actions"}}
+{"id":"vocabulary-0312","kind":"vocabulary","payload":{"written":"守る","reading":"まもる","fr":"protéger","en":"to protect","word_class":"verb-godan","theme":"actions"}}
+{"id":"vocabulary-0313","kind":"vocabulary","payload":{"written":"祈る","reading":"いのる","fr":"prier","en":"to pray","word_class":"verb-godan","theme":"actions"}}
+{"id":"vocabulary-0314","kind":"vocabulary","payload":{"written":"勝つ","reading":"かつ","fr":"gagner","en":"to win","word_class":"verb-godan","theme":"actions"}}
+{"id":"vocabulary-0315","kind":"vocabulary","payload":{"written":"盗む","reading":"ぬすむ","fr":"dérober","en":"to steal","word_class":"verb-godan","theme":"actions"}}
+{"id":"vocabulary-0316","kind":"vocabulary","payload":{"written":"釣る","reading":"つる","fr":"pêcher (à la ligne)","en":"to fish","word_class":"verb-godan","theme":"actions"}}
+{"id":"vocabulary-0317","kind":"vocabulary","payload":{"written":"蹴る","reading":"ける","fr":"donner un coup de pied","en":"to kick","word_class":"verb-godan","theme":"actions"}}
+{"id":"vocabulary-0318","kind":"vocabulary","payload":{"written":"磨く","reading":"みがく","fr":"brosser, polir","en":"to brush, to polish","word_class":"verb-godan","theme":"actions"}}
+{"id":"vocabulary-0319","kind":"vocabulary","payload":{"written":"育つ","reading":"そだつ","fr":"grandir, pousser","en":"to grow","word_class":"verb-godan","theme":"actions"}}
+{"id":"vocabulary-0320","kind":"vocabulary","payload":{"written":"変わる","reading":"かわる","fr":"changer (devenir différent)","en":"to change","word_class":"verb-godan","theme":"actions"}}
+{"id":"vocabulary-0321","kind":"vocabulary","payload":{"written":"戻る","reading":"もどる","fr":"revenir","en":"to return","word_class":"verb-godan","theme":"actions"}}
+{"id":"vocabulary-0322","kind":"vocabulary","payload":{"written":"迷う","reading":"まよう","fr":"se perdre, hésiter","en":"to get lost, to hesitate","word_class":"verb-godan","theme":"actions"}}
+{"id":"vocabulary-0323","kind":"vocabulary","payload":{"written":"知る","reading":"しる","fr":"savoir, connaître","en":"to know","word_class":"verb-godan","theme":"actions"}}
+{"id":"vocabulary-0324","kind":"vocabulary","payload":{"written":"習う","reading":"ならう","fr":"apprendre (avec quelqu'un)","en":"to learn","word_class":"verb-godan","theme":"actions"}}
+{"id":"vocabulary-0325","kind":"vocabulary","payload":{"written":"住む","reading":"すむ","fr":"habiter","en":"to live (somewhere)","word_class":"verb-godan","theme":"actions"}}
+{"id":"vocabulary-0326","kind":"vocabulary","payload":{"written":"始まる","reading":"はじまる","fr":"commencer","en":"to begin","word_class":"verb-godan","theme":"actions"}}
+{"id":"vocabulary-0327","kind":"vocabulary","payload":{"written":"終わる","reading":"おわる","fr":"se terminer","en":"to end","word_class":"verb-godan","theme":"actions"}}
+{"id":"vocabulary-0328","kind":"vocabulary","payload":{"written":"払う","reading":"はらう","fr":"payer","en":"to pay","word_class":"verb-godan","theme":"actions"}}
+{"id":"vocabulary-0329","kind":"vocabulary","payload":{"written":"売る","reading":"うる","fr":"vendre","en":"to sell","word_class":"verb-godan","theme":"actions"}}
+{"id":"vocabulary-0330","kind":"vocabulary","payload":{"written":"急ぐ","reading":"いそぐ","fr":"se dépêcher","en":"to hurry","word_class":"verb-godan","theme":"actions"}}
+{"id":"vocabulary-0331","kind":"vocabulary","payload":{"written":"伸ばす","reading":"のばす","fr":"étirer, allonger","en":"to stretch","word_class":"verb-godan","theme":"actions"}}
+{"id":"vocabulary-0332","kind":"vocabulary","payload":{"written":"貸す","reading":"かす","fr":"prêter","en":"to lend","word_class":"verb-godan","theme":"actions"}}
+{"id":"vocabulary-0333","kind":"vocabulary","payload":{"written":"返す","reading":"かえす","fr":"rendre (un objet)","en":"to give back","word_class":"verb-godan","theme":"actions"}}
+{"id":"vocabulary-0334","kind":"vocabulary","payload":{"written":"思う","reading":"おもう","fr":"penser (avoir une opinion)","en":"to think","word_class":"verb-godan","theme":"actions"}}
+{"id":"vocabulary-0335","kind":"vocabulary","payload":{"written":"考える","reading":"かんがえる","fr":"réfléchir","en":"to think over","word_class":"verb-ichidan","theme":"actions"}}
+{"id":"vocabulary-0336","kind":"vocabulary","payload":{"written":"数える","reading":"かぞえる","fr":"compter","en":"to count","word_class":"verb-ichidan","theme":"actions"}}
+{"id":"vocabulary-0337","kind":"vocabulary","payload":{"written":"教える","reading":"おしえる","fr":"enseigner","en":"to teach","word_class":"verb-ichidan","theme":"actions"}}
+{"id":"vocabulary-0338","kind":"vocabulary","payload":{"written":"覚える","reading":"おぼえる","fr":"retenir, mémoriser","en":"to memorise","word_class":"verb-ichidan","theme":"actions"}}
+{"id":"vocabulary-0339","kind":"vocabulary","payload":{"written":"忘れる","reading":"わすれる","fr":"oublier","en":"to forget","word_class":"verb-ichidan","theme":"actions"}}
+{"id":"vocabulary-0340","kind":"vocabulary","payload":{"written":"助ける","reading":"たすける","fr":"aider, sauver","en":"to help, to rescue","word_class":"verb-ichidan","theme":"actions"}}
+{"id":"vocabulary-0341","kind":"vocabulary","payload":{"written":"間違える","reading":"まちがえる","fr":"se tromper","en":"to make a mistake","word_class":"verb-ichidan","theme":"actions"}}
+{"id":"vocabulary-0342","kind":"vocabulary","payload":{"written":"降りる","reading":"おりる","fr":"descendre","en":"to get off, to go down","word_class":"verb-ichidan","theme":"actions"}}
+{"id":"vocabulary-0343","kind":"vocabulary","payload":{"written":"落ちる","reading":"おちる","fr":"tomber (d'en haut)","en":"to fall","word_class":"verb-ichidan","theme":"actions"}}
+{"id":"vocabulary-0344","kind":"vocabulary","payload":{"written":"逃げる","reading":"にげる","fr":"s'enfuir","en":"to run away","word_class":"verb-ichidan","theme":"actions"}}
+{"id":"vocabulary-0345","kind":"vocabulary","payload":{"written":"追いかける","reading":"おいかける","fr":"poursuivre","en":"to chase","word_class":"verb-ichidan","theme":"actions"}}
+{"id":"vocabulary-0346","kind":"vocabulary","payload":{"written":"捨てる","reading":"すてる","fr":"jeter","en":"to throw away","word_class":"verb-ichidan","theme":"actions"}}
+{"id":"vocabulary-0347","kind":"vocabulary","payload":{"written":"片付ける","reading":"かたづける","fr":"ranger","en":"to tidy up","word_class":"verb-ichidan","theme":"actions"}}
+{"id":"vocabulary-0348","kind":"vocabulary","payload":{"written":"混ぜる","reading":"まぜる","fr":"mélanger","en":"to mix","word_class":"verb-ichidan","theme":"actions"}}
+{"id":"vocabulary-0349","kind":"vocabulary","payload":{"written":"分ける","reading":"わける","fr":"partager, séparer","en":"to divide","word_class":"verb-ichidan","theme":"actions"}}
+{"id":"vocabulary-0350","kind":"vocabulary","payload":{"written":"植える","reading":"うえる","fr":"planter","en":"to plant","word_class":"verb-ichidan","theme":"actions"}}
+{"id":"vocabulary-0351","kind":"vocabulary","payload":{"written":"建てる","reading":"たてる","fr":"construire","en":"to build","word_class":"verb-ichidan","theme":"actions"}}
+{"id":"vocabulary-0352","kind":"vocabulary","payload":{"written":"燃える","reading":"もえる","fr":"brûler","en":"to burn","word_class":"verb-ichidan","theme":"actions"}}
+{"id":"vocabulary-0353","kind":"vocabulary","payload":{"written":"壊れる","reading":"こわれる","fr":"se casser, tomber en panne","en":"to break down","word_class":"verb-ichidan","theme":"actions"}}
+{"id":"vocabulary-0354","kind":"vocabulary","payload":{"written":"濡れる","reading":"ぬれる","fr":"se mouiller","en":"to get wet","word_class":"verb-ichidan","theme":"actions"}}
+{"id":"vocabulary-0355","kind":"vocabulary","payload":{"written":"揺れる","reading":"ゆれる","fr":"trembler, se balancer","en":"to shake, to sway","word_class":"verb-ichidan","theme":"actions"}}
+{"id":"vocabulary-0356","kind":"vocabulary","payload":{"written":"着替える","reading":"きがえる","fr":"se changer (vêtements)","en":"to change clothes","word_class":"verb-ichidan","theme":"actions"}}
+{"id":"vocabulary-0357","kind":"vocabulary","payload":{"written":"掛ける","reading":"かける","fr":"accrocher","en":"to hang","word_class":"verb-ichidan","theme":"actions"}}
+{"id":"vocabulary-0358","kind":"vocabulary","payload":{"written":"借りる","reading":"かりる","fr":"emprunter","en":"to borrow","word_class":"verb-ichidan","theme":"actions"}}
+{"id":"vocabulary-0359","kind":"vocabulary","payload":{"written":"答える","reading":"こたえる","fr":"répondre","en":"to answer","word_class":"verb-ichidan","theme":"actions"}}
+{"id":"vocabulary-0360","kind":"vocabulary","payload":{"written":"始める","reading":"はじめる","fr":"commencer quelque chose","en":"to start something","word_class":"verb-ichidan","theme":"actions"}}
+{"id":"vocabulary-0361","kind":"vocabulary","payload":{"written":"見せる","reading":"みせる","fr":"montrer","en":"to show","word_class":"verb-ichidan","theme":"actions"}}
+{"id":"vocabulary-0362","kind":"vocabulary","payload":{"written":"あげる","reading":"あげる","fr":"donner","en":"to give","word_class":"verb-ichidan","theme":"actions"}}
+{"id":"vocabulary-0363","kind":"vocabulary","payload":{"written":"疲れる","reading":"つかれる","fr":"se fatiguer","en":"to get tired","word_class":"verb-ichidan","theme":"actions"}}
+{"id":"vocabulary-0364","kind":"vocabulary","payload":{"written":"勉強する","reading":"べんきょうする","fr":"étudier","en":"to study","word_class":"verb-irregular","theme":"actions"}}
+{"id":"vocabulary-0365","kind":"vocabulary","payload":{"written":"掃除する","reading":"そうじする","fr":"faire le ménage","en":"to clean","word_class":"verb-irregular","theme":"actions"}}
+{"id":"vocabulary-0366","kind":"vocabulary","payload":{"written":"洗濯する","reading":"せんたくする","fr":"faire la lessive","en":"to do the laundry","word_class":"verb-irregular","theme":"actions"}}
+{"id":"vocabulary-0367","kind":"vocabulary","payload":{"written":"運転する","reading":"うんてんする","fr":"conduire","en":"to drive","word_class":"verb-irregular","theme":"actions"}}
+{"id":"vocabulary-0368","kind":"vocabulary","payload":{"written":"電話する","reading":"でんわする","fr":"téléphoner","en":"to phone","word_class":"verb-irregular","theme":"actions"}}
+{"id":"vocabulary-0369","kind":"vocabulary","payload":{"written":"料理する","reading":"りょうりする","fr":"cuisiner","en":"to cook","word_class":"verb-irregular","theme":"actions"}}
+{"id":"vocabulary-0370","kind":"vocabulary","payload":{"written":"旅行する","reading":"りょこうする","fr":"voyager","en":"to travel","word_class":"verb-irregular","theme":"actions"}}
+{"id":"vocabulary-0371","kind":"vocabulary","payload":{"written":"結婚する","reading":"けっこんする","fr":"se marier","en":"to get married","word_class":"verb-irregular","theme":"actions"}}
+{"id":"vocabulary-0372","kind":"vocabulary","payload":{"written":"練習する","reading":"れんしゅうする","fr":"s'entraîner","en":"to practise","word_class":"verb-irregular","theme":"actions"}}
+{"id":"vocabulary-0373","kind":"vocabulary","payload":{"written":"散歩する","reading":"さんぽする","fr":"se promener","en":"to take a walk","word_class":"verb-irregular","theme":"actions"}}
+{"id":"vocabulary-0374","kind":"vocabulary","payload":{"written":"長い","reading":"ながい","fr":"long","en":"long (in length)","word_class":"adjective-i","theme":"basics"}}
+{"id":"vocabulary-0375","kind":"vocabulary","payload":{"written":"短い","reading":"みじかい","fr":"court","en":"short","word_class":"adjective-i","theme":"basics"}}
+{"id":"vocabulary-0376","kind":"vocabulary","payload":{"written":"重い","reading":"おもい","fr":"lourd","en":"heavy","word_class":"adjective-i","theme":"basics"}}
+{"id":"vocabulary-0377","kind":"vocabulary","payload":{"written":"軽い","reading":"かるい","fr":"léger","en":"light (in weight)","word_class":"adjective-i","theme":"basics"}}
+{"id":"vocabulary-0378","kind":"vocabulary","payload":{"written":"太い","reading":"ふとい","fr":"épais, gros","en":"thick","word_class":"adjective-i","theme":"basics"}}
+{"id":"vocabulary-0379","kind":"vocabulary","payload":{"written":"細い","reading":"ほそい","fr":"mince, fin","en":"thin","word_class":"adjective-i","theme":"basics"}}
+{"id":"vocabulary-0380","kind":"vocabulary","payload":{"written":"深い","reading":"ふかい","fr":"profond","en":"deep","word_class":"adjective-i","theme":"basics"}}
+{"id":"vocabulary-0381","kind":"vocabulary","payload":{"written":"浅い","reading":"あさい","fr":"peu profond","en":"shallow","word_class":"adjective-i","theme":"basics"}}
+{"id":"vocabulary-0382","kind":"vocabulary","payload":{"written":"速い","reading":"はやい","fr":"rapide","en":"fast","word_class":"adjective-i","theme":"basics"}}
+{"id":"vocabulary-0383","kind":"vocabulary","payload":{"written":"遅い","reading":"おそい","fr":"lent, tard","en":"slow, late","word_class":"adjective-i","theme":"basics"}}
+{"id":"vocabulary-0384","kind":"vocabulary","payload":{"written":"強い","reading":"つよい","fr":"fort","en":"strong","word_class":"adjective-i","theme":"basics"}}
+{"id":"vocabulary-0385","kind":"vocabulary","payload":{"written":"弱い","reading":"よわい","fr":"faible","en":"weak","word_class":"adjective-i","theme":"basics"}}
+{"id":"vocabulary-0386","kind":"vocabulary","payload":{"written":"若い","reading":"わかい","fr":"jeune","en":"young","word_class":"adjective-i","theme":"basics"}}
+{"id":"vocabulary-0387","kind":"vocabulary","payload":{"written":"明るい","reading":"あかるい","fr":"lumineux","en":"bright","word_class":"adjective-i","theme":"basics"}}
+{"id":"vocabulary-0388","kind":"vocabulary","payload":{"written":"暗い","reading":"くらい","fr":"sombre","en":"dark","word_class":"adjective-i","theme":"basics"}}
+{"id":"vocabulary-0389","kind":"vocabulary","payload":{"written":"暑い","reading":"あつい","fr":"chaud (temps)","en":"hot (weather)","word_class":"adjective-i","theme":"basics"}}
+{"id":"vocabulary-0390","kind":"vocabulary","payload":{"written":"寒い","reading":"さむい","fr":"froid (temps)","en":"cold (weather)","word_class":"adjective-i","theme":"basics"}}
+{"id":"vocabulary-0391","kind":"vocabulary","payload":{"written":"熱い","reading":"あつい","fr":"brûlant, chaud (au toucher)","en":"hot (to the touch)","word_class":"adjective-i","theme":"basics"}}
+{"id":"vocabulary-0392","kind":"vocabulary","payload":{"written":"冷たい","reading":"つめたい","fr":"froid (au toucher)","en":"cold (to the touch)","word_class":"adjective-i","theme":"basics"}}
+{"id":"vocabulary-0393","kind":"vocabulary","payload":{"written":"暖かい","reading":"あたたかい","fr":"doux, tiède","en":"warm","word_class":"adjective-i","theme":"basics"}}
+{"id":"vocabulary-0394","kind":"vocabulary","payload":{"written":"涼しい","reading":"すずしい","fr":"frais","en":"cool","word_class":"adjective-i","theme":"basics"}}
+{"id":"vocabulary-0395","kind":"vocabulary","payload":{"written":"忙しい","reading":"いそがしい","fr":"occupé","en":"busy","word_class":"adjective-i","theme":"basics"}}
+{"id":"vocabulary-0396","kind":"vocabulary","payload":{"written":"眠い","reading":"ねむい","fr":"qui a sommeil","en":"sleepy","word_class":"adjective-i","theme":"basics"}}
+{"id":"vocabulary-0397","kind":"vocabulary","payload":{"written":"痛い","reading":"いたい","fr":"douloureux","en":"painful","word_class":"adjective-i","theme":"basics"}}
+{"id":"vocabulary-0398","kind":"vocabulary","payload":{"written":"嬉しい","reading":"うれしい","fr":"content","en":"glad","word_class":"adjective-i","theme":"basics"}}
+{"id":"vocabulary-0399","kind":"vocabulary","payload":{"written":"悲しい","reading":"かなしい","fr":"triste","en":"sad","word_class":"adjective-i","theme":"basics"}}
+{"id":"vocabulary-0400","kind":"vocabulary","payload":{"written":"楽しい","reading":"たのしい","fr":"amusant, agréable","en":"fun","word_class":"adjective-i","theme":"basics"}}
+{"id":"vocabulary-0401","kind":"vocabulary","payload":{"written":"面白い","reading":"おもしろい","fr":"intéressant, drôle","en":"interesting, funny","word_class":"adjective-i","theme":"basics"}}
+{"id":"vocabulary-0402","kind":"vocabulary","payload":{"written":"難しい","reading":"むずかしい","fr":"difficile","en":"difficult","word_class":"adjective-i","theme":"basics"}}
+{"id":"vocabulary-0403","kind":"vocabulary","payload":{"written":"易しい","reading":"やさしい","fr":"facile","en":"easy","word_class":"adjective-i","theme":"basics"}}
+{"id":"vocabulary-0404","kind":"vocabulary","payload":{"written":"汚い","reading":"きたない","fr":"sale","en":"dirty","word_class":"adjective-i","theme":"basics"}}
+{"id":"vocabulary-0405","kind":"vocabulary","payload":{"written":"正しい","reading":"ただしい","fr":"correct, juste","en":"correct","word_class":"adjective-i","theme":"basics"}}
+{"id":"vocabulary-0406","kind":"vocabulary","payload":{"written":"近い","reading":"ちかい","fr":"proche","en":"near","word_class":"adjective-i","theme":"basics"}}
+{"id":"vocabulary-0407","kind":"vocabulary","payload":{"written":"遠い","reading":"とおい","fr":"loin","en":"far","word_class":"adjective-i","theme":"basics"}}
+{"id":"vocabulary-0408","kind":"vocabulary","payload":{"written":"多い","reading":"おおい","fr":"nombreux","en":"many","word_class":"adjective-i","theme":"basics"}}
+{"id":"vocabulary-0409","kind":"vocabulary","payload":{"written":"少ない","reading":"すくない","fr":"peu nombreux","en":"few","word_class":"adjective-i","theme":"basics"}}
+{"id":"vocabulary-0410","kind":"vocabulary","payload":{"written":"静か","reading":"しずか","fr":"calme, silencieux","en":"quiet","word_class":"adjective-na","theme":"basics"}}
+{"id":"vocabulary-0411","kind":"vocabulary","payload":{"written":"綺麗","reading":"きれい","fr":"beau, propre","en":"pretty, clean","word_class":"adjective-na","theme":"basics"}}
+{"id":"vocabulary-0412","kind":"vocabulary","payload":{"written":"元気","reading":"げんき","fr":"en forme","en":"healthy, lively","word_class":"adjective-na","theme":"basics"}}
+{"id":"vocabulary-0413","kind":"vocabulary","payload":{"written":"好き","reading":"すき","fr":"qu'on aime","en":"liked","word_class":"adjective-na","theme":"basics"}}
+{"id":"vocabulary-0414","kind":"vocabulary","payload":{"written":"嫌い","reading":"きらい","fr":"qu'on n'aime pas","en":"disliked","word_class":"adjective-na","theme":"basics"}}
+{"id":"vocabulary-0415","kind":"vocabulary","payload":{"written":"大切","reading":"たいせつ","fr":"important, précieux","en":"important","word_class":"adjective-na","theme":"basics"}}
+{"id":"vocabulary-0416","kind":"vocabulary","payload":{"written":"便利","reading":"べんり","fr":"pratique","en":"convenient","word_class":"adjective-na","theme":"basics"}}
+{"id":"vocabulary-0417","kind":"vocabulary","payload":{"written":"簡単","reading":"かんたん","fr":"simple","en":"simple, not hard","word_class":"adjective-na","theme":"basics"}}
+{"id":"vocabulary-0418","kind":"vocabulary","payload":{"written":"有名","reading":"ゆうめい","fr":"célèbre","en":"famous","word_class":"adjective-na","theme":"basics"}}
+{"id":"vocabulary-0419","kind":"vocabulary","payload":{"written":"大丈夫","reading":"だいじょうぶ","fr":"ça va, pas de problème","en":"all right","word_class":"adjective-na","theme":"basics"}}
+{"id":"vocabulary-0420","kind":"vocabulary","payload":{"written":"同じ","reading":"おなじ","fr":"pareil, identique","en":"same","word_class":"adjective-na","theme":"basics"}}
+{"id":"vocabulary-0421","kind":"vocabulary","payload":{"written":"髪","reading":"かみ","fr":"cheveux","en":"hair","word_class":"noun","theme":"body"}}
+{"id":"vocabulary-0422","kind":"vocabulary","payload":{"written":"首","reading":"くび","fr":"cou","en":"neck","word_class":"noun","theme":"body"}}
+{"id":"vocabulary-0423","kind":"vocabulary","payload":{"written":"肩","reading":"かた","fr":"épaule","en":"shoulder","word_class":"noun","theme":"body"}}
+{"id":"vocabulary-0424","kind":"vocabulary","payload":{"written":"腕","reading":"うで","fr":"bras","en":"arm","word_class":"noun","theme":"body"}}
+{"id":"vocabulary-0425","kind":"vocabulary","payload":{"written":"肘","reading":"ひじ","fr":"coude","en":"elbow","word_class":"noun","theme":"body"}}
+{"id":"vocabulary-0426","kind":"vocabulary","payload":{"written":"指","reading":"ゆび","fr":"doigt","en":"finger","word_class":"noun","theme":"body"}}
+{"id":"vocabulary-0427","kind":"vocabulary","payload":{"written":"膝","reading":"ひざ","fr":"genou","en":"knee","word_class":"noun","theme":"body"}}
+{"id":"vocabulary-0428","kind":"vocabulary","payload":{"written":"脚","reading":"あし","fr":"jambe","en":"leg","word_class":"noun","theme":"body"}}
+{"id":"vocabulary-0429","kind":"vocabulary","payload":{"written":"腰","reading":"こし","fr":"hanches, bas du dos","en":"hips, lower back","word_class":"noun","theme":"body"}}
+{"id":"vocabulary-0430","kind":"vocabulary","payload":{"written":"背中","reading":"せなか","fr":"dos","en":"back","word_class":"noun","theme":"body"}}
+{"id":"vocabulary-0431","kind":"vocabulary","payload":{"written":"お腹","reading":"おなか","fr":"ventre","en":"belly","word_class":"noun","theme":"body"}}
+{"id":"vocabulary-0432","kind":"vocabulary","payload":{"written":"胃","reading":"い","fr":"estomac","en":"stomach","word_class":"noun","theme":"body"}}
+{"id":"vocabulary-0433","kind":"vocabulary","payload":{"written":"歯","reading":"は","fr":"dent","en":"tooth","word_class":"noun","theme":"body"}}
+{"id":"vocabulary-0434","kind":"vocabulary","payload":{"written":"舌","reading":"した","fr":"langue (organe)","en":"tongue","word_class":"noun","theme":"body"}}
+{"id":"vocabulary-0435","kind":"vocabulary","payload":{"written":"唇","reading":"くちびる","fr":"lèvres","en":"lips","word_class":"noun","theme":"body"}}
+{"id":"vocabulary-0436","kind":"vocabulary","payload":{"written":"喉","reading":"のど","fr":"gorge","en":"throat","word_class":"noun","theme":"body"}}
+{"id":"vocabulary-0437","kind":"vocabulary","payload":{"written":"頬","reading":"ほお","fr":"joue","en":"cheek","word_class":"noun","theme":"body"}}
+{"id":"vocabulary-0438","kind":"vocabulary","payload":{"written":"眉","reading":"まゆ","fr":"sourcil","en":"eyebrow","word_class":"noun","theme":"body"}}
+{"id":"vocabulary-0439","kind":"vocabulary","payload":{"written":"体","reading":"からだ","fr":"corps","en":"body","word_class":"noun","theme":"body"}}
+{"id":"vocabulary-0440","kind":"vocabulary","payload":{"written":"心","reading":"こころ","fr":"cœur (sentiments)","en":"heart (feelings)","word_class":"noun","theme":"body"}}
+{"id":"vocabulary-0441","kind":"vocabulary","payload":{"written":"心臓","reading":"しんぞう","fr":"cœur (organe)","en":"heart (organ)","word_class":"noun","theme":"body"}}
+{"id":"vocabulary-0442","kind":"vocabulary","payload":{"written":"脳","reading":"のう","fr":"cerveau","en":"brain","word_class":"noun","theme":"body"}}
+{"id":"vocabulary-0443","kind":"vocabulary","payload":{"written":"骨","reading":"ほね","fr":"os","en":"bone","word_class":"noun","theme":"body"}}
+{"id":"vocabulary-0444","kind":"vocabulary","payload":{"written":"筋肉","reading":"きんにく","fr":"muscles","en":"muscle","word_class":"noun","theme":"body"}}
+{"id":"vocabulary-0445","kind":"vocabulary","payload":{"written":"力","reading":"ちから","fr":"force","en":"strength","word_class":"noun","theme":"body"}}
+{"id":"vocabulary-0446","kind":"vocabulary","payload":{"written":"薬","reading":"くすり","fr":"médicament","en":"medicine","word_class":"noun","theme":"health"}}
+{"id":"vocabulary-0447","kind":"vocabulary","payload":{"written":"病気","reading":"びょうき","fr":"maladie","en":"illness","word_class":"noun","theme":"health"}}
+{"id":"vocabulary-0448","kind":"vocabulary","payload":{"written":"風邪","reading":"かぜ","fr":"rhume","en":"cold (illness)","word_class":"noun","theme":"health"}}
+{"id":"vocabulary-0449","kind":"vocabulary","payload":{"written":"頭痛","reading":"ずつう","fr":"mal de tête","en":"headache","word_class":"noun","theme":"health"}}
+{"id":"vocabulary-0450","kind":"vocabulary","payload":{"written":"腹痛","reading":"ふくつう","fr":"mal de ventre","en":"stomach ache","word_class":"noun","theme":"health"}}
+{"id":"vocabulary-0451","kind":"vocabulary","payload":{"written":"虫歯","reading":"むしば","fr":"carie","en":"tooth decay","word_class":"noun","theme":"health"}}
+{"id":"vocabulary-0452","kind":"vocabulary","payload":{"written":"傷","reading":"きず","fr":"blessure","en":"wound","word_class":"noun","theme":"health"}}
+{"id":"vocabulary-0453","kind":"vocabulary","payload":{"written":"火傷","reading":"やけど","fr":"brûlure","en":"burn (injury)","word_class":"noun","theme":"health"}}
+{"id":"vocabulary-0454","kind":"vocabulary","payload":{"written":"骨折","reading":"こっせつ","fr":"fracture","en":"broken bone","word_class":"noun","theme":"health"}}
+{"id":"vocabulary-0455","kind":"vocabulary","payload":{"written":"手術","reading":"しゅじゅつ","fr":"opération chirurgicale","en":"surgery","word_class":"noun","theme":"health"}}
+{"id":"vocabulary-0456","kind":"vocabulary","payload":{"written":"仕事","reading":"しごと","fr":"travail","en":"job","word_class":"noun","theme":"jobs"}}
+{"id":"vocabulary-0457","kind":"vocabulary","payload":{"written":"医者","reading":"いしゃ","fr":"médecin","en":"doctor","word_class":"noun","theme":"jobs"}}
+{"id":"vocabulary-0458","kind":"vocabulary","payload":{"written":"歯医者","reading":"はいしゃ","fr":"dentiste","en":"dentist","word_class":"noun","theme":"jobs"}}
+{"id":"vocabulary-0459","kind":"vocabulary","payload":{"written":"看護師","reading":"かんごし","fr":"infirmier","en":"nurse","word_class":"noun","theme":"jobs"}}
+{"id":"vocabulary-0460","kind":"vocabulary","payload":{"written":"警察","reading":"けいさつ","fr":"police (force publique)","en":"police","word_class":"noun","theme":"jobs"}}
+{"id":"vocabulary-0461","kind":"vocabulary","payload":{"written":"大工","reading":"だいく","fr":"charpentier","en":"carpenter","word_class":"noun","theme":"jobs"}}
+{"id":"vocabulary-0462","kind":"vocabulary","payload":{"written":"農家","reading":"のうか","fr":"agriculteur","en":"farmer","word_class":"noun","theme":"jobs"}}
+{"id":"vocabulary-0463","kind":"vocabulary","payload":{"written":"運転手","reading":"うんてんしゅ","fr":"chauffeur","en":"driver","word_class":"noun","theme":"jobs"}}
+{"id":"vocabulary-0464","kind":"vocabulary","payload":{"written":"歌手","reading":"かしゅ","fr":"chanteur","en":"singer","word_class":"noun","theme":"jobs"}}
+{"id":"vocabulary-0465","kind":"vocabulary","payload":{"written":"兵士","reading":"へいし","fr":"soldat","en":"soldier","word_class":"noun","theme":"jobs"}}
+{"id":"vocabulary-0466","kind":"vocabulary","payload":{"written":"会社員","reading":"かいしゃいん","fr":"employé de bureau","en":"office worker","word_class":"noun","theme":"jobs"}}
+{"id":"vocabulary-0467","kind":"vocabulary","payload":{"written":"王","reading":"おう","fr":"roi","en":"king","word_class":"noun","theme":"jobs"}}
+{"id":"vocabulary-0468","kind":"vocabulary","payload":{"written":"動物","reading":"どうぶつ","fr":"un animal","en":"animal","word_class":"noun","theme":"animals"}}
+{"id":"vocabulary-0469","kind":"vocabulary","payload":{"written":"馬","reading":"うま","fr":"cheval","en":"horse","word_class":"noun","theme":"animals"}}
+{"id":"vocabulary-0470","kind":"vocabulary","payload":{"written":"牛","reading":"うし","fr":"vache, bœuf","en":"cow","word_class":"noun","theme":"animals"}}
+{"id":"vocabulary-0471","kind":"vocabulary","payload":{"written":"豚","reading":"ぶた","fr":"cochon","en":"pig","word_class":"noun","theme":"animals"}}
+{"id":"vocabulary-0472","kind":"vocabulary","payload":{"written":"羊","reading":"ひつじ","fr":"mouton","en":"sheep","word_class":"noun","theme":"animals"}}
+{"id":"vocabulary-0473","kind":"vocabulary","payload":{"written":"兎","reading":"うさぎ","fr":"lapin","en":"rabbit","word_class":"noun","theme":"animals"}}
+{"id":"vocabulary-0474","kind":"vocabulary","payload":{"written":"熊","reading":"くま","fr":"ours","en":"bear","word_class":"noun","theme":"animals"}}
+{"id":"vocabulary-0475","kind":"vocabulary","payload":{"written":"猿","reading":"さる","fr":"singe","en":"monkey","word_class":"noun","theme":"animals"}}
+{"id":"vocabulary-0476","kind":"vocabulary","payload":{"written":"象","reading":"ぞう","fr":"éléphant","en":"elephant","word_class":"noun","theme":"animals"}}
+{"id":"vocabulary-0477","kind":"vocabulary","payload":{"written":"虎","reading":"とら","fr":"tigre","en":"tiger","word_class":"noun","theme":"animals"}}
+{"id":"vocabulary-0478","kind":"vocabulary","payload":{"written":"狼","reading":"おおかみ","fr":"loup","en":"wolf","word_class":"noun","theme":"animals"}}
+{"id":"vocabulary-0479","kind":"vocabulary","payload":{"written":"狐","reading":"きつね","fr":"renard","en":"fox","word_class":"noun","theme":"animals"}}
+{"id":"vocabulary-0480","kind":"vocabulary","payload":{"written":"鹿","reading":"しか","fr":"cerf","en":"deer","word_class":"noun","theme":"animals"}}
+{"id":"vocabulary-0481","kind":"vocabulary","payload":{"written":"鼠","reading":"ねずみ","fr":"souris, rat","en":"mouse, rat","word_class":"noun","theme":"animals"}}
+{"id":"vocabulary-0482","kind":"vocabulary","payload":{"written":"亀","reading":"かめ","fr":"tortue","en":"turtle","word_class":"noun","theme":"animals"}}
+{"id":"vocabulary-0483","kind":"vocabulary","payload":{"written":"蛇","reading":"へび","fr":"serpent","en":"snake","word_class":"noun","theme":"animals"}}
+{"id":"vocabulary-0484","kind":"vocabulary","payload":{"written":"蛙","reading":"かえる","fr":"grenouille","en":"frog","word_class":"noun","theme":"animals"}}
+{"id":"vocabulary-0485","kind":"vocabulary","payload":{"written":"虫","reading":"むし","fr":"insecte","en":"insect","word_class":"noun","theme":"animals"}}
+{"id":"vocabulary-0486","kind":"vocabulary","payload":{"written":"蝶","reading":"ちょう","fr":"papillon","en":"butterfly","word_class":"noun","theme":"animals"}}
+{"id":"vocabulary-0487","kind":"vocabulary","payload":{"written":"蜂","reading":"はち","fr":"abeille","en":"bee","word_class":"noun","theme":"animals"}}
+{"id":"vocabulary-0488","kind":"vocabulary","payload":{"written":"貝","reading":"かい","fr":"coquillage","en":"shellfish","word_class":"noun","theme":"animals"}}
+{"id":"vocabulary-0489","kind":"vocabulary","payload":{"written":"白鳥","reading":"はくちょう","fr":"cygne","en":"swan","word_class":"noun","theme":"animals"}}
+{"id":"vocabulary-0490","kind":"vocabulary","payload":{"written":"竜","reading":"りゅう","fr":"dragon (mythologie)","en":"dragon","word_class":"noun","theme":"animals"}}
+{"id":"vocabulary-0491","kind":"vocabulary","payload":{"written":"羽","reading":"はね","fr":"plume, aile","en":"feather","word_class":"noun","theme":"animals"}}
+{"id":"vocabulary-0492","kind":"vocabulary","payload":{"written":"巣","reading":"す","fr":"nid","en":"nest","word_class":"noun","theme":"animals"}}
+{"id":"vocabulary-0493","kind":"vocabulary","payload":{"written":"庭","reading":"にわ","fr":"jardin","en":"garden","word_class":"noun","theme":"home"}}
+{"id":"vocabulary-0494","kind":"vocabulary","payload":{"written":"玄関","reading":"げんかん","fr":"entrée de la maison","en":"entrance hall","word_class":"noun","theme":"home"}}
+{"id":"vocabulary-0495","kind":"vocabulary","payload":{"written":"戸","reading":"と","fr":"porte coulissante","en":"sliding door","word_class":"noun","theme":"home"}}
+{"id":"vocabulary-0496","kind":"vocabulary","payload":{"written":"扉","reading":"とびら","fr":"porte battante","en":"door","word_class":"noun","theme":"home"}}
+{"id":"vocabulary-0497","kind":"vocabulary","payload":{"written":"壁","reading":"かべ","fr":"mur","en":"wall","word_class":"noun","theme":"home"}}
+{"id":"vocabulary-0498","kind":"vocabulary","payload":{"written":"床","reading":"ゆか","fr":"plancher","en":"floor","word_class":"noun","theme":"home"}}
+{"id":"vocabulary-0499","kind":"vocabulary","payload":{"written":"天井","reading":"てんじょう","fr":"plafond","en":"ceiling","word_class":"noun","theme":"home"}}
+{"id":"vocabulary-0500","kind":"vocabulary","payload":{"written":"階段","reading":"かいだん","fr":"escalier","en":"stairs","word_class":"noun","theme":"home"}}
+{"id":"vocabulary-0501","kind":"vocabulary","payload":{"written":"お風呂","reading":"おふろ","fr":"bain","en":"bath","word_class":"noun","theme":"home"}}
+{"id":"vocabulary-0502","kind":"vocabulary","payload":{"written":"本棚","reading":"ほんだな","fr":"étagère à livres","en":"bookcase","word_class":"noun","theme":"home"}}
+{"id":"vocabulary-0503","kind":"vocabulary","payload":{"written":"引き出し","reading":"ひきだし","fr":"tiroir","en":"drawer","word_class":"noun","theme":"home"}}
+{"id":"vocabulary-0504","kind":"vocabulary","payload":{"written":"冷蔵庫","reading":"れいぞうこ","fr":"réfrigérateur","en":"refrigerator","word_class":"noun","theme":"home"}}
+{"id":"vocabulary-0505","kind":"vocabulary","payload":{"written":"洗濯機","reading":"せんたくき","fr":"machine à laver","en":"washing machine","word_class":"noun","theme":"home"}}
+{"id":"vocabulary-0506","kind":"vocabulary","payload":{"written":"掃除機","reading":"そうじき","fr":"aspirateur","en":"vacuum cleaner","word_class":"noun","theme":"home"}}
+{"id":"vocabulary-0507","kind":"vocabulary","payload":{"written":"電気","reading":"でんき","fr":"électricité, lumière","en":"electricity, light","word_class":"noun","theme":"home"}}
+{"id":"vocabulary-0508","kind":"vocabulary","payload":{"written":"電話","reading":"でんわ","fr":"téléphone","en":"telephone","word_class":"noun","theme":"home"}}
+{"id":"vocabulary-0509","kind":"vocabulary","payload":{"written":"携帯電話","reading":"けいたいでんわ","fr":"téléphone portable","en":"mobile phone","word_class":"noun","theme":"home"}}
+{"id":"vocabulary-0510","kind":"vocabulary","payload":{"written":"時計","reading":"とけい","fr":"horloge","en":"clock","word_class":"noun","theme":"home"}}
+{"id":"vocabulary-0511","kind":"vocabulary","payload":{"written":"腕時計","reading":"うでどけい","fr":"montre","en":"wristwatch","word_class":"noun","theme":"home"}}
+{"id":"vocabulary-0512","kind":"vocabulary","payload":{"written":"鏡","reading":"かがみ","fr":"miroir","en":"mirror","word_class":"noun","theme":"home"}}
+{"id":"vocabulary-0513","kind":"vocabulary","payload":{"written":"鍵","reading":"かぎ","fr":"clé","en":"key","word_class":"noun","theme":"home"}}
+{"id":"vocabulary-0514","kind":"vocabulary","payload":{"written":"箱","reading":"はこ","fr":"boîte","en":"box","word_class":"noun","theme":"home"}}
+{"id":"vocabulary-0515","kind":"vocabulary","payload":{"written":"傘","reading":"かさ","fr":"parapluie","en":"umbrella","word_class":"noun","theme":"home"}}
+{"id":"vocabulary-0516","kind":"vocabulary","payload":{"written":"花瓶","reading":"かびん","fr":"vase","en":"flower vase","word_class":"noun","theme":"home"}}
+{"id":"vocabulary-0517","kind":"vocabulary","payload":{"written":"電池","reading":"でんち","fr":"pile électrique","en":"battery","word_class":"noun","theme":"home"}}
+{"id":"vocabulary-0518","kind":"vocabulary","payload":{"written":"写真","reading":"しゃしん","fr":"photo","en":"photograph","word_class":"noun","theme":"home"}}
+{"id":"vocabulary-0519","kind":"vocabulary","payload":{"written":"皿","reading":"さら","fr":"assiette","en":"plate","word_class":"noun","theme":"kitchen"}}
+{"id":"vocabulary-0520","kind":"vocabulary","payload":{"written":"箸","reading":"はし","fr":"baguettes","en":"chopsticks","word_class":"noun","theme":"kitchen"}}
+{"id":"vocabulary-0521","kind":"vocabulary","payload":{"written":"鍋","reading":"なべ","fr":"casserole, marmite","en":"cooking pot","word_class":"noun","theme":"kitchen"}}
+{"id":"vocabulary-0522","kind":"vocabulary","payload":{"written":"急須","reading":"きゅうす","fr":"théière japonaise","en":"Japanese teapot","word_class":"noun","theme":"kitchen"}}
+{"id":"vocabulary-0523","kind":"vocabulary","payload":{"written":"服","reading":"ふく","fr":"vêtements","en":"clothes","word_class":"noun","theme":"clothes"}}
+{"id":"vocabulary-0524","kind":"vocabulary","payload":{"written":"上着","reading":"うわぎ","fr":"veste","en":"jacket","word_class":"noun","theme":"clothes"}}
+{"id":"vocabulary-0525","kind":"vocabulary","payload":{"written":"着物","reading":"きもの","fr":"kimono (tenue)","en":"kimono","word_class":"noun","theme":"clothes"}}
+{"id":"vocabulary-0526","kind":"vocabulary","payload":{"written":"帽子","reading":"ぼうし","fr":"chapeau","en":"hat","word_class":"noun","theme":"clothes"}}
+{"id":"vocabulary-0527","kind":"vocabulary","payload":{"written":"靴","reading":"くつ","fr":"chaussures","en":"shoes","word_class":"noun","theme":"clothes"}}
+{"id":"vocabulary-0528","kind":"vocabulary","payload":{"written":"靴下","reading":"くつした","fr":"chaussettes","en":"socks","word_class":"noun","theme":"clothes"}}
+{"id":"vocabulary-0529","kind":"vocabulary","payload":{"written":"手袋","reading":"てぶくろ","fr":"gants","en":"gloves","word_class":"noun","theme":"clothes"}}
+{"id":"vocabulary-0530","kind":"vocabulary","payload":{"written":"眼鏡","reading":"めがね","fr":"lunettes","en":"glasses","word_class":"noun","theme":"clothes"}}
+{"id":"vocabulary-0531","kind":"vocabulary","payload":{"written":"指輪","reading":"ゆびわ","fr":"bague","en":"ring","word_class":"noun","theme":"clothes"}}
+{"id":"vocabulary-0532","kind":"vocabulary","payload":{"written":"財布","reading":"さいふ","fr":"portefeuille","en":"wallet","word_class":"noun","theme":"clothes"}}
+{"id":"vocabulary-0533","kind":"vocabulary","payload":{"written":"鞄","reading":"かばん","fr":"sac","en":"bag","word_class":"noun","theme":"clothes"}}
+{"id":"vocabulary-0534","kind":"vocabulary","payload":{"written":"糸","reading":"いと","fr":"fil","en":"thread","word_class":"noun","theme":"clothes"}}
+{"id":"vocabulary-0535","kind":"vocabulary","payload":{"written":"毛糸","reading":"けいと","fr":"laine à tricoter","en":"knitting wool","word_class":"noun","theme":"clothes"}}
+{"id":"vocabulary-0536","kind":"vocabulary","payload":{"written":"教室","reading":"きょうしつ","fr":"salle de classe","en":"classroom","word_class":"noun","theme":"school"}}
+{"id":"vocabulary-0537","kind":"vocabulary","payload":{"written":"黒板","reading":"こくばん","fr":"tableau noir","en":"blackboard","word_class":"noun","theme":"school"}}
+{"id":"vocabulary-0538","kind":"vocabulary","payload":{"written":"鉛筆","reading":"えんぴつ","fr":"crayon","en":"pencil","word_class":"noun","theme":"school"}}
+{"id":"vocabulary-0539","kind":"vocabulary","payload":{"written":"紙","reading":"かみ","fr":"papier","en":"paper","word_class":"noun","theme":"school"}}
+{"id":"vocabulary-0540","kind":"vocabulary","payload":{"written":"辞書","reading":"じしょ","fr":"dictionnaire","en":"dictionary","word_class":"noun","theme":"school"}}
+{"id":"vocabulary-0541","kind":"vocabulary","payload":{"written":"地図","reading":"ちず","fr":"carte, plan","en":"map","word_class":"noun","theme":"school"}}
+{"id":"vocabulary-0542","kind":"vocabulary","payload":{"written":"電卓","reading":"でんたく","fr":"calculatrice","en":"calculator","word_class":"noun","theme":"school"}}
+{"id":"vocabulary-0543","kind":"vocabulary","payload":{"written":"試験","reading":"しけん","fr":"examen","en":"exam","word_class":"noun","theme":"school"}}
+{"id":"vocabulary-0544","kind":"vocabulary","payload":{"written":"宿題","reading":"しゅくだい","fr":"devoirs","en":"homework","word_class":"noun","theme":"school"}}
+{"id":"vocabulary-0545","kind":"vocabulary","payload":{"written":"質問","reading":"しつもん","fr":"question (posée)","en":"question","word_class":"noun","theme":"school"}}
+{"id":"vocabulary-0546","kind":"vocabulary","payload":{"written":"問題","reading":"もんだい","fr":"problème","en":"problem","word_class":"noun","theme":"school"}}
+{"id":"vocabulary-0547","kind":"vocabulary","payload":{"written":"間違い","reading":"まちがい","fr":"erreur","en":"mistake","word_class":"noun","theme":"school"}}
+{"id":"vocabulary-0548","kind":"vocabulary","payload":{"written":"数学","reading":"すうがく","fr":"mathématiques","en":"mathematics","word_class":"noun","theme":"school"}}
+{"id":"vocabulary-0549","kind":"vocabulary","payload":{"written":"科学","reading":"かがく","fr":"sciences","en":"science","word_class":"noun","theme":"school"}}
+{"id":"vocabulary-0550","kind":"vocabulary","payload":{"written":"歴史","reading":"れきし","fr":"histoire (passé)","en":"history","word_class":"noun","theme":"school"}}
+{"id":"vocabulary-0551","kind":"vocabulary","payload":{"written":"地理","reading":"ちり","fr":"géographie","en":"geography","word_class":"noun","theme":"school"}}
+{"id":"vocabulary-0552","kind":"vocabulary","payload":{"written":"美術","reading":"びじゅつ","fr":"beaux-arts","en":"fine arts","word_class":"noun","theme":"school"}}
+{"id":"vocabulary-0553","kind":"vocabulary","payload":{"written":"言葉","reading":"ことば","fr":"mot, langage","en":"word, language","word_class":"noun","theme":"school"}}
+{"id":"vocabulary-0554","kind":"vocabulary","payload":{"written":"漢字","reading":"かんじ","fr":"kanji (caractère)","en":"kanji","word_class":"noun","theme":"school"}}
+{"id":"vocabulary-0555","kind":"vocabulary","payload":{"written":"名前","reading":"なまえ","fr":"nom","en":"name","word_class":"noun","theme":"school"}}
+{"id":"vocabulary-0556","kind":"vocabulary","payload":{"written":"音楽","reading":"おんがく","fr":"musique","en":"music","word_class":"noun","theme":"leisure"}}
+{"id":"vocabulary-0557","kind":"vocabulary","payload":{"written":"歌","reading":"うた","fr":"chanson","en":"song","word_class":"noun","theme":"leisure"}}
+{"id":"vocabulary-0558","kind":"vocabulary","payload":{"written":"音","reading":"おと","fr":"son, bruit","en":"sound","word_class":"noun","theme":"leisure"}}
+{"id":"vocabulary-0559","kind":"vocabulary","payload":{"written":"絵","reading":"え","fr":"dessin, tableau","en":"picture","word_class":"noun","theme":"leisure"}}
+{"id":"vocabulary-0560","kind":"vocabulary","payload":{"written":"映画","reading":"えいが","fr":"film","en":"movie","word_class":"noun","theme":"leisure"}}
+{"id":"vocabulary-0561","kind":"vocabulary","payload":{"written":"新聞","reading":"しんぶん","fr":"journal","en":"newspaper","word_class":"noun","theme":"leisure"}}
+{"id":"vocabulary-0562","kind":"vocabulary","payload":{"written":"手紙","reading":"てがみ","fr":"lettre (courrier)","en":"letter","word_class":"noun","theme":"leisure"}}
+{"id":"vocabulary-0563","kind":"vocabulary","payload":{"written":"封筒","reading":"ふうとう","fr":"enveloppe","en":"envelope","word_class":"noun","theme":"leisure"}}
+{"id":"vocabulary-0564","kind":"vocabulary","payload":{"written":"太鼓","reading":"たいこ","fr":"tambour","en":"drum","word_class":"noun","theme":"leisure"}}
+{"id":"vocabulary-0565","kind":"vocabulary","payload":{"written":"笛","reading":"ふえ","fr":"flûte","en":"flute","word_class":"noun","theme":"leisure"}}
+{"id":"vocabulary-0566","kind":"vocabulary","payload":{"written":"人形","reading":"にんぎょう","fr":"poupée","en":"doll","word_class":"noun","theme":"leisure"}}
+{"id":"vocabulary-0567","kind":"vocabulary","payload":{"written":"花火","reading":"はなび","fr":"feu d'artifice","en":"fireworks","word_class":"noun","theme":"leisure"}}
+{"id":"vocabulary-0568","kind":"vocabulary","payload":{"written":"祭り","reading":"まつり","fr":"fête, festival","en":"festival","word_class":"noun","theme":"leisure"}}
+{"id":"vocabulary-0569","kind":"vocabulary","payload":{"written":"旅行","reading":"りょこう","fr":"voyage","en":"trip","word_class":"noun","theme":"leisure"}}
+{"id":"vocabulary-0570","kind":"vocabulary","payload":{"written":"散歩","reading":"さんぽ","fr":"promenade","en":"a walk","word_class":"noun","theme":"leisure"}}
+{"id":"vocabulary-0571","kind":"vocabulary","payload":{"written":"買い物","reading":"かいもの","fr":"courses, achats","en":"shopping","word_class":"noun","theme":"leisure"}}
+{"id":"vocabulary-0572","kind":"vocabulary","payload":{"written":"野球","reading":"やきゅう","fr":"baseball (sport)","en":"baseball","word_class":"noun","theme":"leisure"}}
+{"id":"vocabulary-0573","kind":"vocabulary","payload":{"written":"水泳","reading":"すいえい","fr":"natation","en":"swimming","word_class":"noun","theme":"leisure"}}
+{"id":"vocabulary-0574","kind":"vocabulary","payload":{"written":"温泉","reading":"おんせん","fr":"source thermale","en":"hot spring","word_class":"noun","theme":"leisure"}}
+{"id":"vocabulary-0575","kind":"vocabulary","payload":{"written":"夢","reading":"ゆめ","fr":"rêve","en":"dream","word_class":"noun","theme":"leisure"}}
+{"id":"vocabulary-0576","kind":"vocabulary","payload":{"written":"地下鉄","reading":"ちかてつ","fr":"métro","en":"subway","word_class":"noun","theme":"transport"}}
+{"id":"vocabulary-0577","kind":"vocabulary","payload":{"written":"新幹線","reading":"しんかんせん","fr":"train à grande vitesse","en":"bullet train","word_class":"noun","theme":"transport"}}
+{"id":"vocabulary-0578","kind":"vocabulary","payload":{"written":"救急車","reading":"きゅうきゅうしゃ","fr":"ambulance (secours)","en":"ambulance","word_class":"noun","theme":"transport"}}
+{"id":"vocabulary-0579","kind":"vocabulary","payload":{"written":"消防車","reading":"しょうぼうしゃ","fr":"camion de pompiers","en":"fire engine","word_class":"noun","theme":"transport"}}
+{"id":"vocabulary-0580","kind":"vocabulary","payload":{"written":"切符","reading":"きっぷ","fr":"billet, ticket","en":"ticket","word_class":"noun","theme":"transport"}}
+{"id":"vocabulary-0581","kind":"vocabulary","payload":{"written":"信号","reading":"しんごう","fr":"feu de circulation","en":"traffic light","word_class":"noun","theme":"transport"}}
+{"id":"vocabulary-0582","kind":"vocabulary","payload":{"written":"横断歩道","reading":"おうだんほどう","fr":"passage piéton","en":"pedestrian crossing","word_class":"noun","theme":"transport"}}
+{"id":"vocabulary-0583","kind":"vocabulary","payload":{"written":"角","reading":"かど","fr":"coin de rue","en":"street corner","word_class":"noun","theme":"transport"}}
+{"id":"vocabulary-0584","kind":"vocabulary","payload":{"written":"お金","reading":"おかね","fr":"argent (monnaie)","en":"money","word_class":"noun","theme":"transport"}}
+{"id":"vocabulary-0585","kind":"vocabulary","payload":{"written":"円","reading":"えん","fr":"yen (monnaie)","en":"yen","word_class":"noun","theme":"transport"}}
+{"id":"vocabulary-0586","kind":"vocabulary","payload":{"written":"金","reading":"きん","fr":"or (métal)","en":"gold","word_class":"noun","theme":"transport"}}
+{"id":"vocabulary-0587","kind":"vocabulary","payload":{"written":"東","reading":"ひがし","fr":"est (direction)","en":"east","word_class":"noun","theme":"directions"}}
+{"id":"vocabulary-0588","kind":"vocabulary","payload":{"written":"西","reading":"にし","fr":"ouest","en":"west","word_class":"noun","theme":"directions"}}
+{"id":"vocabulary-0589","kind":"vocabulary","payload":{"written":"南","reading":"みなみ","fr":"sud","en":"south","word_class":"noun","theme":"directions"}}
+{"id":"vocabulary-0590","kind":"vocabulary","payload":{"written":"北","reading":"きた","fr":"nord","en":"north","word_class":"noun","theme":"directions"}}
+{"id":"vocabulary-0591","kind":"vocabulary","payload":{"written":"半分","reading":"はんぶん","fr":"moitié","en":"half","word_class":"noun","theme":"directions"}}
+{"id":"vocabulary-0592","kind":"vocabulary","payload":{"written":"建物","reading":"たてもの","fr":"bâtiment","en":"building","word_class":"noun","theme":"directions"}}
+{"id":"vocabulary-0593","kind":"vocabulary","payload":{"written":"日本","reading":"にほん","fr":"Japon","en":"Japan","word_class":"noun","theme":"directions"}}
+{"id":"vocabulary-0594","kind":"vocabulary","payload":{"written":"日本語","reading":"にほんご","fr":"langue japonaise","en":"Japanese language","word_class":"noun","theme":"directions"}}
+{"id":"vocabulary-0595","kind":"vocabulary","payload":{"written":"テレビ","reading":"テレビ","fr":"télévision","en":"television","word_class":"noun","theme":"katakana"}}
+{"id":"vocabulary-0596","kind":"vocabulary","payload":{"written":"パン","reading":"パン","fr":"pain","en":"bread","word_class":"noun","theme":"katakana"}}
+{"id":"vocabulary-0597","kind":"vocabulary","payload":{"written":"コーヒー","reading":"コーヒー","fr":"café (boisson)","en":"coffee","word_class":"noun","theme":"katakana"}}
+{"id":"vocabulary-0598","kind":"vocabulary","payload":{"written":"バス","reading":"バス","fr":"autobus","en":"bus","word_class":"noun","theme":"katakana"}}
+{"id":"vocabulary-0599","kind":"vocabulary","payload":{"written":"レストラン","reading":"レストラン","fr":"restaurant (lieu)","en":"restaurant","word_class":"noun","theme":"katakana"}}
+{"id":"vocabulary-0600","kind":"vocabulary","payload":{"written":"ホテル","reading":"ホテル","fr":"hôtel","en":"hotel","word_class":"noun","theme":"katakana"}}
+{"id":"vocabulary-0601","kind":"vocabulary","payload":{"written":"カメラ","reading":"カメラ","fr":"appareil photo","en":"camera","word_class":"noun","theme":"katakana"}}
+{"id":"vocabulary-0602","kind":"vocabulary","payload":{"written":"ペン","reading":"ペン","fr":"stylo","en":"pen","word_class":"noun","theme":"katakana"}}
+{"id":"vocabulary-0603","kind":"vocabulary","payload":{"written":"テーブル","reading":"テーブル","fr":"table (meuble)","en":"table","word_class":"noun","theme":"katakana"}}
+{"id":"vocabulary-0604","kind":"vocabulary","payload":{"written":"ドア","reading":"ドア","fr":"porte","en":"door (Western style)","word_class":"noun","theme":"katakana"}}
+{"id":"vocabulary-0605","kind":"vocabulary","payload":{"written":"ケーキ","reading":"ケーキ","fr":"gâteau","en":"cake","word_class":"noun","theme":"katakana"}}
+{"id":"vocabulary-0606","kind":"vocabulary","payload":{"written":"スプーン","reading":"スプーン","fr":"cuillère","en":"spoon","word_class":"noun","theme":"katakana"}}
+{"id":"vocabulary-0607","kind":"vocabulary","payload":{"written":"とても","reading":"とても","fr":"très","en":"very","word_class":"adverb","theme":"basics"}}
+{"id":"vocabulary-0608","kind":"vocabulary","payload":{"written":"少し","reading":"すこし","fr":"un peu","en":"a little","word_class":"adverb","theme":"basics"}}
+{"id":"vocabulary-0609","kind":"vocabulary","payload":{"written":"たくさん","reading":"たくさん","fr":"beaucoup","en":"a lot","word_class":"adverb","theme":"basics"}}
+{"id":"vocabulary-0610","kind":"vocabulary","payload":{"written":"もう","reading":"もう","fr":"déjà","en":"already","word_class":"adverb","theme":"basics"}}
+{"id":"vocabulary-0611","kind":"vocabulary","payload":{"written":"まだ","reading":"まだ","fr":"pas encore, encore","en":"still, not yet","word_class":"adverb","theme":"basics"}}
+{"id":"vocabulary-0612","kind":"vocabulary","payload":{"written":"いつも","reading":"いつも","fr":"toujours","en":"always","word_class":"adverb","theme":"basics"}}
+{"id":"vocabulary-0613","kind":"vocabulary","payload":{"written":"時々","reading":"ときどき","fr":"parfois","en":"sometimes","word_class":"adverb","theme":"basics"}}
+{"id":"vocabulary-0614","kind":"vocabulary","payload":{"written":"一緒に","reading":"いっしょに","fr":"ensemble","en":"together","word_class":"adverb","theme":"basics"}}
+{"id":"vocabulary-0615","kind":"vocabulary","payload":{"written":"おはよう","reading":"おはよう","fr":"bonjour (le matin)","en":"good morning","word_class":"expression","theme":"greetings"}}
+{"id":"vocabulary-0616","kind":"vocabulary","payload":{"written":"こんにちは","reading":"こんにちは","fr":"bonjour","en":"hello","word_class":"expression","theme":"greetings"}}
+{"id":"vocabulary-0617","kind":"vocabulary","payload":{"written":"こんばんは","reading":"こんばんは","fr":"bonsoir","en":"good evening","word_class":"expression","theme":"greetings"}}
+{"id":"vocabulary-0618","kind":"vocabulary","payload":{"written":"ありがとう","reading":"ありがとう","fr":"merci","en":"thank you","word_class":"expression","theme":"greetings"}}
+{"id":"vocabulary-0619","kind":"vocabulary","payload":{"written":"すみません","reading":"すみません","fr":"excusez-moi","en":"excuse me","word_class":"expression","theme":"greetings"}}
+{"id":"vocabulary-0620","kind":"vocabulary","payload":{"written":"さようなら","reading":"さようなら","fr":"au revoir","en":"goodbye","word_class":"expression","theme":"greetings"}}
+{"id":"vocabulary-0621","kind":"vocabulary","payload":{"written":"はい","reading":"はい","fr":"oui","en":"yes","word_class":"expression","theme":"greetings"}}
+{"id":"vocabulary-0622","kind":"vocabulary","payload":{"written":"いいえ","reading":"いいえ","fr":"non","en":"no","word_class":"expression","theme":"greetings"}}

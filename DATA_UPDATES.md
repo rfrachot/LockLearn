@@ -206,6 +206,20 @@ datasets/manifests/japanese-starter-1.0.0.json
 ```
 
 
+## Development Pack on a private instance
+
+The Japanese vocabulary Pack (ADR-0067) is built from repository-authored content and
+is not published. To try it, build it with a development key, then add it to a copy of
+the integration outside the repository:
+
+```bash
+python -m datasets.tools.build_dataset datasets/configs/japanese-vocabulary-1.0.0.json
+python scripts/add_development_dataset.py <copy of custom_components/locklearn> \
+  datasets/dist/locklearn-dataset-japanese-vocabulary-1.0.0.zip <public registry row>
+```
+
+Never add a development key to `signing_keys.json` in the repository.
+
 ## P1.11 signed public media assets
 
 Content schema v2 can package public image/audio assets without storing large

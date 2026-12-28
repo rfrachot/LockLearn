@@ -24,19 +24,25 @@ Earlier mission logs are in the Git history of this file (up to `2a105509`).
   merged. What remains of both is listed in
   `docs/plan/UX-R.md`: writing cards that count, practice events, long-session notice and child time limit.
 - UX-R.9 (standalone app, #43) is merged: the maintainer reported every device trial
-  as good on 2026-12-27. The test instance runs `516124e` (#50,
-  pictograms) since 2026-12-27; the previous code (`bb1999d`) is kept next to it in
-  `/config/.locklearn-previous-pictograms-bb1999d`.
+  as good on 2026-12-27. The test instance runs `f1a3a97` (#51,
+  import of Profiles) since 2026-12-28; the previous code (`516124e`) is kept next to
+  it in `/config/.locklearn-previous-feedback2-516124e`.
 - That version brings the replay of missed cards and celebrations (#48), emoji pictures
   and the Pictures game (ADR-0065, #49) and bundled pictograms (ADR-0066, #50). The
   maintainer tried it on 2026-12-28: replay and scrolling are good, the flying card,
-  confetti and screen loading are corrected on `feat/field-feedback-2` (not installed
-  yet), with the import of Profiles and `scripts/build_test_profiles.py`. Pictures
-  cannot be judged: the Starter has 20 words and no verb. A vocabulary Pack needs the
-  production signing key. Next for pictures: the user's own images on their cards.
+  confetti and screen loading are corrected (#51, installed on 2026-12-28), with the
+  import of Profiles and `scripts/build_test_profiles.py`. Pictures
+  cannot be judged: the Starter has 20 words and no verb. A vocabulary Pack of 622
+  words is ready (ADR-0067), signed with the development key at the maintainer's request.
+  It must be added to the copy sent to their instance with
+  `scripts/add_development_dataset.py`, never to `main`. Next for pictures: the user's
+  own images on their cards.
+- Known defect, not fixed: quiz choices rank the content type before the tags
+  (`core/quiz.py`, `_candidate_rank`), so a verb is offered among nouns and its form
+  can give the answer away. The vocabulary Pack stores word classes as tags for this.
 - A development signing key, `locklearn-dev-2026-12`, was generated on 2026-12-27 at
   the maintainer's request, on their Windows PC, outside the repository. It is valid
-  until 2027-06-27, serves local dataset builds only, and is not registered anywhere.
+  until 2027-06-27, serves local dataset builds only, and is not registered in the repository.
   The rule below on development keys applies to it.
 - `custom_components/locklearn/brand/icon.png` is damaged: its lower third does not
   decode. The app icons (`frontend/icon-*.png`) are a redrawn copy of the same design.

@@ -5,6 +5,9 @@ All notable changes will be documented here.
 ## [Unreleased]
 
 ### Added
+- Add the source of a Japanese vocabulary Pack: 622 everyday words, 142 of them verbs,
+  with French and English meanings, readings above the kanji and a picture for 498 of
+  them (ADR-0067). It is not in the release: that needs a production signing key.
 - Add games under Play, made of the cards already met: Karuta (alone, or two players
   on one screen), Twins for signs that look alike, and Fast fingers to type a
   reading. Each has a quick pace with three lights, a sprint to twenty right answers
