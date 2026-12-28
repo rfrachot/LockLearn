@@ -5,12 +5,14 @@ All notable changes will be documented here.
 ## [Unreleased]
 
 ### Added
+- Accept one meaning of a translation when it is typed in a quiz: "voir" is right for
+  "regarder, voir" (ADR-0069).
 - Show how Japanese words are read in Learn, quizzes and games: kana above the kanji and
   romaji below. By default the romaji of a word go once its kana are known by heart and
   read quickly; a Profile setting offers both always, kana only or romaji only. A reading
   that would give the answer away is never shown (ADR-0068).
 - Add the source of a Japanese vocabulary Pack: 622 everyday words, 142 of them verbs,
-  with French and English meanings, readings above the kanji and a picture for 498 of
+  with French and English meanings, readings above the kanji and a picture for 485 of
   them (ADR-0067). It is not in the release: that needs a production signing key.
 - Add games under Play, made of the cards already met: Karuta (alone, or two players
   on one screen), Twins for signs that look alike, and Fast fingers to type a
@@ -18,7 +20,7 @@ All notable changes will be documented here.
   with a best time, and a calm pace without a clock, and every mistake is explained.
   Games never change reviews; the records stay on the device. The cards missed in a
   game can be gone over at once, and reviewed for real when they are due.
-- Add pictures to about 580 Japanese words: emoji for objects, and pictograms from
+- Add pictures to about 570 Japanese words: emoji for objects, and pictograms from
   Mulberry Symbols (CC BY-SA 4.0) for verbs, adjectives, positions and more. They show when a card is introduced, with the answer
   in Learn and Quiz, and in the writing practice. The new Pictures game asks for a word
   with its picture (ADR-0065, ADR-0066).
@@ -108,6 +110,11 @@ All notable changes will be documented here.
   daily limit for child Profiles. Nothing is implemented yet.
 
 ### Fixed
+- Never offer two right answers in a quiz: words that share a meaning are kept apart, and
+  choices are the same kind of word as the answer, in the same script (ADR-0069).
+- Update a bundled dataset already installed when the integration carries a newer one.
+- Correct 54 words of the vocabulary Pack after a review, and remove or replace the
+  pictures that had to be guessed.
 - Answer quizzes and open games quickly with a large Pack: with 622 words, each quiz
   answer took over two seconds.
 - A quiz started when no card was ready no longer stays forever as a session to

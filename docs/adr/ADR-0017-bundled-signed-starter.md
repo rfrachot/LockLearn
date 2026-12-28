@@ -5,6 +5,8 @@
 Accepted for P1.10 implementation on 2026-09-22; local quality verification is
 required before P1.10 is marked PASS.
 
+Amended by ADR-0069 on 2026-12-28: a newer bundled dataset replaces the installed one.
+
 Amended by ADR-0063 on 2026-12-27: new datasets carry a hybrid Ed25519 +
 ML-DSA-65 signature, and an Ed25519-only key is accepted only for manifests
 pinned in the key registry.

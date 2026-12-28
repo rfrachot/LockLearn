@@ -44,9 +44,9 @@ Earlier mission logs are in the Git history of this file (up to `2a105509`).
   first. Readings now show in quizzes and games, with romaji until the kana are known
   (ADR-0068). The maintainer has the word list exported for a review by another language
   model; check each correction it returns before applying it.
-- Known defect, not fixed: quiz choices rank the content type before the tags
-  (`core/quiz.py`, `_candidate_rank`), so a verb is offered among nouns and its form
-  can give the answer away. The vocabulary Pack stores word classes as tags for this.
+- The review of the word list is applied (ADR-0069, dataset 1.1.0, Pack version still
+  1.0.0), with the quiz choices and the pictures. The installed Pack updates by itself when
+  the copy sent to the instance carries the new signed file.
 - A development signing key, `locklearn-dev-2026-12`, was generated on 2026-12-27 at
   the maintainer's request, on their Windows PC, outside the repository. It is valid
   until 2027-06-27, serves local dataset builds only, and is not registered in the repository.
@@ -56,9 +56,7 @@ Earlier mission logs are in the Git history of this file (up to `2a105509`).
 - The maintainer accepted on 2026-12-27 the longer questionnaire (six to eight
   questions) as a first version. Values marked † in ADR-0062 were chosen during
   implementation and may still be adjusted.
-- Known defect, not fixed: quiz and exam wrong choices are not filtered by language
-  (`core/quiz.py`, `_eligible_distractors`). In a Track with both directions the
-  language can give the answer away.
+- Quiz and exam wrong choices are in the language and script of the answer (ADR-0069).
 - UX-R.2 also fixes a data bug: saving a Track could change its source language to
   the first one of its Pack. Releases up to beta.4 are affected; check the languages
   of Tracks edited with them.

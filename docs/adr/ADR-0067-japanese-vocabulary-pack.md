@@ -44,5 +44,5 @@ Pack needs the production signing key, which does not exist yet.
 - A Pack of this size showed that two queries read every word for each card: a quiz
   answer took over two seconds. They now follow the keys of the card, and a test reads
   their plans.
-- Known limit: quiz choices are picked by content type before tags, so a verb can be
-  offered among nouns. Word class and theme are stored as tags for a later correction.
+- Word class and theme are stored as tags: quizzes use them since ADR-0069, which also
+  corrects 54 words.
