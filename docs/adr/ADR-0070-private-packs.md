@@ -1,8 +1,7 @@
 # ADR-0070 — Private Packs, accepted only by a prepared copy
 
-**Status:** Proposed on 2026-12-28 (EX.0), written with AI assistance. The maintainer
-decided that a private Pack lives in a separate private repository and is signed with the
-development key. The mechanism below awaits validation.
+**Status:** Accepted on 2026-12-28 by the maintainer, written with AI assistance. A
+private Pack lives in a separate private repository and is signed with the development key.
 
 ## Context
 

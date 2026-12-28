@@ -1,7 +1,7 @@
 # ADR-0072 — Answers with several fields: partial score, carried errors, SRS signal
 
-**Status:** Proposed on 2026-12-28 (EX.0), written with AI assistance. The thresholds †
-await the maintainer's decision.
+**Status:** Accepted on 2026-12-28 by the maintainer, written with AI assistance. The
+thresholds † were accepted and may be adjusted after real use.
 
 ## Context
 

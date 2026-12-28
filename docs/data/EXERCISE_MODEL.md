@@ -1,6 +1,6 @@
 # Exercise model format, version 1
 
-**Status:** proposed on 2026-12-28 (EX.0). Nothing here is implemented yet. The decisions
+**Status:** accepted on 2026-12-28 (EX.0). The decisions
 behind it are in ADR-0071 (generation) and ADR-0072 (answers and grading). Values marked
 † are first guesses, to adjust after real use.
 

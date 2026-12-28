@@ -1,6 +1,6 @@
 # ADR-0073 — Lessons, case studies, timed exams, dated content: content schema v3
 
-**Status:** Proposed on 2026-12-28 (EX.0), written with AI assistance.
+**Status:** Accepted on 2026-12-28 by the maintainer, written with AI assistance.
 
 ## Context
 

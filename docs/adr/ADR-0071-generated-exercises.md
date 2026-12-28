@@ -1,6 +1,6 @@
 # ADR-0071 — Generated exercises: declarative models, server-side draws
 
-**Status:** Proposed on 2026-12-28 (EX.0), written with AI assistance.
+**Status:** Accepted on 2026-12-28 by the maintainer, written with AI assistance.
 Format: `docs/data/EXERCISE_MODEL.md`.
 
 ## Context

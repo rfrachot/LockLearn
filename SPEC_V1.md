@@ -1,6 +1,6 @@
 # LockLearn — Spécification fonctionnelle et technique V1
 
-**Statut :** Draft v0.6 + amendement UX no-dead-end v0.3 validé + amendement tracé des caractères v0.1 + amendement refonte de l'interface v0.1 + amendement signature des jeux de données v0.1 + amendement cours et exercices v0.1 (proposé, non validé)  
+**Statut :** Draft v0.6 + amendement UX no-dead-end v0.3 validé + amendement tracé des caractères v0.1 + amendement refonte de l'interface v0.1 + amendement signature des jeux de données v0.1 + amendement cours et exercices v0.1  
 **Date :** 15 septembre 2026 — amendement UX validé le 30 septembre 2026 — amendement tracé décidé le 26 décembre 2026 — amendement refonte rédigé le 27 décembre 2026 — amendement signature décidé le 27 décembre 2026  
 **Nom de travail :** LockLearn  
 **Plateforme cible :** Home Assistant / HACS  
@@ -191,9 +191,9 @@ Décidé par le mainteneur le 27 décembre 2026. En cas de conflit avec une form
 
 ---
 
-## 0.5 Amendement cours et exercices v0.1 — proposé, en attente de validation
+## 0.5 Amendement cours et exercices v0.1 — normatif
 
-Rédigé le 28 décembre 2026 à la demande du mainteneur. **Il ne devient normatif qu'après sa validation** ; il prévaudra alors sur les formulations plus anciennes du présent document. Le détail technique est dans `docs/adr/ADR-0070-private-packs.md`, `ADR-0071-generated-exercises.md`, `ADR-0072-partial-scores-and-carried-errors.md`, `ADR-0073-lessons-cases-exams-content-v3.md` et `docs/data/EXERCISE_MODEL.md`.
+Rédigé et validé par le mainteneur le 28 décembre 2026. En cas de conflit avec une formulation plus ancienne du présent document, les règles ci-dessous prévalent. Le détail technique est dans `docs/adr/ADR-0070-private-packs.md`, `ADR-0071-generated-exercises.md`, `ADR-0072-partial-scores-and-carried-errors.md`, `ADR-0073-lessons-cases-exams-content-v3.md` et `docs/data/EXERCISE_MODEL.md`.
 
 Aucun invariant du §133 n'est levé. Le moteur ne connaît aucune matière : comptes, unités, taux, libellés et règles viennent du pack.
 

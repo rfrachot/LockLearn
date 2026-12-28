@@ -1,8 +1,8 @@
 # EX — Lessons and exercises — not a 1.0 blocker
 
 > Draft work packages for `MASTER_PLAN.md`. `SPEC_V1.md` remains normative.
-> Status: **EX.0 written on 2026-12-28, awaiting the maintainer's validation.** Nothing
-> after EX.0 may start before it.
+> Status: **EX.0 validated by the maintainer on 2026-12-28.** The following packages may be
+> chained; each stays a local branch until the maintainer asks for a push.
 
 Lets a learner read illustrated lessons, practise with values that change each time, fill
 balanced tables, work through case studies and sit timed exams. The engine knows no
@@ -25,8 +25,8 @@ One package, one branch, one merged change, with something usable at the end. Re
 
 ## EX.0 — Decisions
 
-- [x] Spec amendment 0.5 (proposed), ADR-0070 to ADR-0073, exercise format, this plan.
-- [ ] Validation by the maintainer (questions at the end of this file).
+- [x] Spec amendment 0.5, ADR-0070 to ADR-0073, exercise format, this plan.
+- [x] Validation by the maintainer on 2026-12-28 (end of this file).
 
 ## EX.1 — Private Packs, content v3, Track without direction
 
@@ -94,7 +94,7 @@ errors, access rights, migration and resume are tested; `AGENTS.md` §8 passes.
 
 ## Place next to UX-R and 1.0
 
-Proposal: EX is a separate line that does not block 1.0. UX-R.12, UX-R.13 and UX-R.14 stay
+EX is a separate line that does not block 1.0. UX-R.12, UX-R.13 and UX-R.14 stay
 the way to 1.0. EX packages are merged between them, one at a time. Without a Pack that
 uses them, the only visible changes are the Track without direction and the label
 "Private". Two points of contact:
@@ -115,7 +115,7 @@ uses them, the only visible changes are the Track without direction and the labe
 - `tracks` already accepts a missing language; only the service refuses it.
 - Pack images have no HTTP address yet, so no public path has to be closed.
 
-## To validate
+## Validated on 2026-12-28
 
 1. **Spec amendment 0.5**, in particular the end of "dynamic generation is V2+" for
    declarative models, and blanks for any subject through exercises.
