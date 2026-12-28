@@ -91,6 +91,18 @@ One package, one branch, one merged change, with something usable at the end. Re
 - **Usable at the end:** the exam `workshop-test` of the demonstration Pack.
 - [ ] Trial on a real Home Assistant, on a phone and a computer.
 
+## EX.8 — One Track for every screen
+
+Asked for by the maintainer on 2026-12-28, before the first trial: with two subjects in one
+Profile, the Track chosen on a screen was forgotten on the next one.
+
+- [x] One choice next to the Profile, "All" or one Track, for every learning screen.
+- [x] Kept on the device for each Profile, like the colours: no schema change. Hidden with a
+  single Track, on the management pages and during a session.
+- [x] The panel hands the screens a dashboard with this Track alone, so none has its own rule.
+- Reminders do not follow it: they keep the priority and the pause of each Track.
+- [ ] Trial on a real Home Assistant, on a phone and a computer.
+
 ## Exit criteria
 
 Those of section 7 of the mission: the demonstration Pack covers every mechanic from the

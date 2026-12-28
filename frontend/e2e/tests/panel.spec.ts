@@ -23,7 +23,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 test("core shell routes through Home, Learn, Quiz, Stats and Profiles", async ({ page }) => {
-  await expect(page.getByText("Japanese Core", { exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Japanese Core", exact: true })).toBeVisible();
 
   await openMain(page, "Learn");
   await page.getByRole("button", { name: "Continue now" }).click();

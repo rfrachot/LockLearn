@@ -36,6 +36,7 @@ import {
   readSchemePreference,
   saveSchemePreference,
 } from "./color-scheme";
+import { chosenCourse, dashboardFor, readCourse, saveCourse } from "./course-choice";
 import "./design-system";
 import { installFonts } from "./fonts";
 import { needsHaMenuButton, toggleHaMenu } from "./ha-menu";
@@ -73,6 +74,8 @@ type PendingNavigation =
   | { kind: "profile"; profileId: string };
 
 const WIDE_LAYOUT_PX = 960;
+/** Under this width, the name of the app gives its place to the choice of a Track. */
+const ROOMY_LAYOUT_PX = 1240;
 const HARD_RELOAD_OVERLAY_ID = "locklearn-hard-reload-required";
 
 async function withTimeout<T>(promise: Promise<T>, timeoutMs: number): Promise<T> {
@@ -109,6 +112,10 @@ export class LockLearnPanel extends LitElement {
   @state() private profiles: VisibleProfile[] = [];
   @state() private selectedProfileId: string | null = null;
   @state() private dashboard?: DashboardResponse;
+  /** The Track chosen for every screen; empty for all. */
+  @state() private course = "";
+  /** The dashboard the screens receive. One object as long as nothing changes. */
+  private shown?: DashboardResponse;
   @state() private dashboardLoading = false;
   @state() private dashboardError = "";
   @state() private errorMessage = "";
@@ -121,6 +128,7 @@ export class LockLearnPanel extends LitElement {
   /** Set by Home Assistant when its sidebar does not fit. */
   @property({ type: Boolean }) narrow = false;
   @state() private wide = false;
+  @state() private roomy = false;
   @state() private manageOpen = false;
   @state() private levelTest = false;
   /** A session is on screen: the menu steps aside, the leave button stays. */
@@ -140,6 +148,7 @@ export class LockLearnPanel extends LitElement {
       ? undefined
       : new ResizeObserver(([entry]) => {
           this.wide = entry.contentRect.width >= WIDE_LAYOUT_PX;
+          this.roomy = entry.contentRect.width >= ROOMY_LAYOUT_PX;
         });
 
   static styles = css`
@@ -222,6 +231,10 @@ export class LockLearnPanel extends LitElement {
       color: var(--ll-text);
       background: var(--ll-raised);
       font: inherit;
+    }
+
+    .wide .profile-select {
+      padding-inline: 8px 18px;
     }
 
     .bar-button {
@@ -449,7 +462,9 @@ export class LockLearnPanel extends LitElement {
     // shown: the other pages of Home Assistant keep their own behaviour.
     this.scrollRestoration = globalThis.history?.scrollRestoration;
     if (this.scrollRestoration !== undefined) globalThis.history.scrollRestoration = "manual";
-    this.wide = this.getBoundingClientRect().width >= WIDE_LAYOUT_PX;
+    const { width } = this.getBoundingClientRect();
+    this.wide = width >= WIDE_LAYOUT_PX;
+    this.roomy = width >= ROOMY_LAYOUT_PX;
     this.sizeObserver?.observe(this);
     applySchemePreference(this, this.schemePreference);
     globalThis.addEventListener?.("popstate", this.handlePopState);
@@ -474,6 +489,10 @@ export class LockLearnPanel extends LitElement {
     if (changed.has("hass")) setAssetAccess(this.hass);
     // A removed view can no longer say that its session is over.
     if (changed.has("activeRoute")) this.sessionActive = false;
+    if (changed.has("selectedProfileId")) this.course = readCourse(this.selectedProfileId ?? "");
+    if (changed.has("dashboard") || changed.has("course") || changed.has("selectedProfileId")) {
+      this.shown = dashboardFor(this.dashboard, this.course);
+    }
     if (
       this.status === "ready" &&
       ["status", "activeRoute", "selectedProfileId"].some((key) => changed.has(key))
@@ -616,6 +635,19 @@ export class LockLearnPanel extends LitElement {
     this.applyNavigation({ kind: "profile", profileId });
   }
 
+  private setCourse(trackId: string): void {
+    this.course = trackId;
+    if (this.selectedProfileId !== null) saveCourse(this.selectedProfileId, trackId);
+    // The tab on screen may not exist in this Track.
+    const tracks = dashboardFor(this.dashboard, trackId)?.tracks ?? [];
+    if (this.activeRoute === "lessons" && !tracks.some((track) => track.has_lessons === true)) {
+      this.selectRoute("learn");
+    }
+    if (this.activeRoute === "cases" && !tracks.some((track) => track.has_cases === true)) {
+      this.selectRoute("quiz");
+    }
+  }
+
   private applyNavigation(pending: PendingNavigation): void {
     this.levelTest = false;
     if (pending.kind === "route") {
@@ -727,6 +759,12 @@ export class LockLearnPanel extends LitElement {
       session.profile_id !== this.selectedProfileId
     ) {
       return;
+    }
+    if (
+      session.track_id &&
+      session.track_id !== (chosenCourse(this.dashboard, this.course)?.track_id ?? session.track_id)
+    ) {
+      this.setCourse(session.track_id);
     }
     this.handoffSession = session;
     const route = ["quiz", "calibration"].includes(session.type) ? "quiz" : "learn";
@@ -876,6 +914,8 @@ export class LockLearnPanel extends LitElement {
           @ll-navigate=${(event: CustomEvent<{ id: string }>) =>
             this.selectRoute(event.detail.id as RouteName)}
         ></ll-nav>`;
+    const courseSelect = this.renderCourseSelect();
+    const words = this.wide && (this.roomy || courseSelect === nothing);
     return html`
       <div class="shell ${this.wide ? "wide" : "narrow"} ${this.sessionActive ? "in-session" : ""}">
         <header>
@@ -888,15 +928,16 @@ export class LockLearnPanel extends LitElement {
                 ${ICONS.menu}
               </button>`
             : nothing}
-          ${this.wide ? html`<div class="brand">${this.t("app.title")}</div>${navigation}` : nothing}
-          ${this.renderProfileSelect()}
+          ${words ? html`<div class="brand">${this.t("app.title")}</div>` : nothing}
+          ${this.wide ? navigation : nothing}
+          ${this.renderProfileSelect()}${courseSelect}
           <button
             class="bar-button"
             aria-haspopup="dialog"
             aria-label=${this.t("nav.manage")}
             @click=${() => (this.manageOpen = true)}
           >
-            ${ICONS.manage}${this.wide ? html`<span>${this.t("nav.manage")}</span>` : nothing}
+            ${ICONS.manage}${words ? html`<span>${this.t("nav.manage")}</span>` : nothing}
           </button>
         </header>
         ${this.online
@@ -929,7 +970,7 @@ export class LockLearnPanel extends LitElement {
                     .profile=${this.profiles.find(
                       (profile) => profile.profile_id === this.selectedProfileId,
                     )}
-                    .dashboard=${this.dashboard}
+                    .dashboard=${this.shown}
                     .externalSession=${this.handoffSession}
                     .levelTest=${this.levelTest}
                     @locklearn-session-handoff-consumed=${this.clearSessionHandoff}
@@ -941,7 +982,7 @@ export class LockLearnPanel extends LitElement {
                       .profile=${this.profiles.find(
                         (profile) => profile.profile_id === this.selectedProfileId,
                       )}
-                      .dashboard=${this.dashboard}
+                      .dashboard=${this.shown}
                       @locklearn-open-session=${this.openTargetedSession}
                     ></locklearn-lesson-view>`
                 : this.activeRoute === "cases"
@@ -950,7 +991,7 @@ export class LockLearnPanel extends LitElement {
                       .profile=${this.profiles.find(
                         (profile) => profile.profile_id === this.selectedProfileId,
                       )}
-                      .dashboard=${this.dashboard}
+                      .dashboard=${this.shown}
                     ></locklearn-case-view>`
                 : this.activeRoute === "quiz"
                   ? html`<locklearn-quiz-view
@@ -958,7 +999,7 @@ export class LockLearnPanel extends LitElement {
                       .profile=${this.profiles.find(
                         (profile) => profile.profile_id === this.selectedProfileId,
                       )}
-                      .dashboard=${this.dashboard}
+                      .dashboard=${this.shown}
                       .externalSession=${this.handoffSession}
                       @locklearn-session-handoff-consumed=${this.clearSessionHandoff}
                       @locklearn-open-session=${this.openTargetedSession}
@@ -969,14 +1010,14 @@ export class LockLearnPanel extends LitElement {
                         .profile=${this.profiles.find(
                           (profile) => profile.profile_id === this.selectedProfileId,
                         )}
-                        .dashboard=${this.dashboard}
+                        .dashboard=${this.shown}
                       >
                         <locklearn-exam-view
                           .hass=${hass}
                           .profile=${this.profiles.find(
                             (profile) => profile.profile_id === this.selectedProfileId,
                           )}
-                          .dashboard=${this.dashboard}
+                          .dashboard=${this.shown}
                         ></locklearn-exam-view>
                       </locklearn-paper-view>`
                   : this.activeRoute === "draw"
@@ -985,7 +1026,7 @@ export class LockLearnPanel extends LitElement {
                         .profile=${this.profiles.find(
                           (profile) => profile.profile_id === this.selectedProfileId,
                         )}
-                        .dashboard=${this.dashboard}
+                        .dashboard=${this.shown}
                       ></locklearn-draw-view>`
                   : this.activeRoute === "stats"
                     ? html`<locklearn-stats-view
@@ -993,6 +1034,7 @@ export class LockLearnPanel extends LitElement {
                         .profile=${this.profiles.find(
                           (profile) => profile.profile_id === this.selectedProfileId,
                         )}
+                        .course=${chosenCourse(this.dashboard, this.course)?.track_id ?? ""}
                         @locklearn-open-session=${this.openTargetedSession}
                       ></locklearn-stats-view>`
                     : this.activeRoute === "learning"
@@ -1026,7 +1068,7 @@ export class LockLearnPanel extends LitElement {
                         .profile=${this.profiles.find(
                           (profile) => profile.profile_id === this.selectedProfileId,
                         )}
-                        .dashboard=${this.dashboard}
+                        .dashboard=${this.shown}
                         @locklearn-open-session=${this.openTargetedSession}
                       ></locklearn-play-view>`}
         </main>
@@ -1090,7 +1132,7 @@ export class LockLearnPanel extends LitElement {
     return html`<locklearn-home-view
       .hass=${hass}
       .profile=${this.profiles.find((profile) => profile.profile_id === this.selectedProfileId)}
-      .dashboard=${this.dashboard}
+      .dashboard=${this.shown}
       @locklearn-open-session=${this.openTargetedSession}
       >${this.renderOrientationInvite()}</locklearn-home-view
     >`;
@@ -1125,11 +1167,37 @@ export class LockLearnPanel extends LitElement {
     </select>`;
   }
 
+  /** One Track, or all: only where it changes something, and never during a session. */
+  private renderCourseSelect() {
+    const tracks = this.dashboard?.tracks ?? [];
+    if (
+      tracks.length < 2 ||
+      this.sessionActive ||
+      this.dashboard?.profile.profile_id !== this.selectedProfileId ||
+      primaryRouteOf(this.activeRoute) === null
+    ) {
+      return nothing;
+    }
+    const chosen = chosenCourse(this.dashboard, this.course)?.track_id ?? "";
+    return html`<select
+      class="profile-select course-select"
+      aria-label=${this.t("course.select")}
+      @change=${(event: Event) => this.setCourse((event.currentTarget as HTMLSelectElement).value)}
+    >
+      <option value="" ?selected=${chosen === ""}>${this.t("course.all")}</option>
+      ${tracks.map(
+        (track) => html`<option value=${track.track_id} ?selected=${track.track_id === chosen}>
+          ${track.name}
+        </option>`,
+      )}
+    </select>`;
+  }
+
   private renderReviewModes() {
     if (this.profiles.length === 0 || this.sessionActive) return nothing;
     const destination = primaryRouteOf(this.activeRoute);
-    const lessons = this.dashboard?.tracks.some((track) => track.has_lessons === true) ?? false;
-    const cases = this.dashboard?.tracks.some((track) => track.has_cases === true) ?? false;
+    const lessons = this.shown?.tracks.some((track) => track.has_lessons === true) ?? false;
+    const cases = this.shown?.tracks.some((track) => track.has_cases === true) ?? false;
     const modes =
       destination === "quiz"
         ? REVIEW_MODES.filter((mode) => mode.route !== "cases" || cases)

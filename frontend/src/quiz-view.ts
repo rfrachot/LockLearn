@@ -217,6 +217,11 @@ export class LockLearnQuizView extends LitElement {
       const available = this.tracks();
       if (!available.some((track) => track.track_id === this.trackId)) {
         this.trackId = available[0]?.track_id ?? "";
+        // The end of a session of another Track has no place here.
+        if (!this.isRunning()) {
+          this.session = undefined;
+          this.resetQuestionUi();
+        }
       }
       if (changed.has("profile")) {
         this.session = undefined;
@@ -940,7 +945,7 @@ export class LockLearnQuizView extends LitElement {
       <h1>${this.t("quiz.title")}</h1>
       <ll-card lit>
         <div class="setup">
-          <label class="field">
+          ${this.tracks().length < 2 ? nothing : html`<label class="field">
             <span>${this.t("quiz.track")}</span>
             <select .value=${this.trackId} @change=${this.setTrack} ?disabled=${this.loading}>
               ${this.tracks().map(
@@ -951,7 +956,7 @@ export class LockLearnQuizView extends LitElement {
                 `,
               )}
             </select>
-          </label>
+          </label>`}
           <h2>${heading}</h2>
           ${resumable || ready > 0 || availability === undefined
             ? nothing

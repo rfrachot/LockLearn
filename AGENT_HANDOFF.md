@@ -97,6 +97,9 @@ Earlier mission logs are in the Git history of this file (up to `2a105509`).
   `frontend/e2e/paper-data.json`. All EX packages are now built. Left: CI on Linux, a trial
   on a real Home Assistant on a phone and a computer, then push and merge in order from
   EX.0, once the maintainer agrees.
+- EX.8 is done on `feat/ex8-course-switch`, stacked on EX.7: one choice of Track for every
+  screen (`frontend/src/course-choice.ts`). The maintainer asked on 2026-12-28 to push this
+  branch, wait for CI and install it on their test instance. Merging was not asked.
 - `frontend/e2e/exercise-data.json` and `lesson-data.json` come from
   `scripts/generate_exercise_fixture.py` and `scripts/generate_lesson_fixture.py`:
   run both again after a change of the demonstration Pack or of the engine.

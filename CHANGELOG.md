@@ -5,6 +5,8 @@ All notable changes will be documented here.
 ## [Unreleased]
 
 ### Added
+- Choose one Track for every screen at the top of the app, when a Profile has several, or
+  all of them. The device remembers the choice for each Profile. Reminders do not change.
 - Add exercises with new values each time. Learn shows a solved example, then asks the
   same exercise with other values. Hints come one at a time, the correction shows the
   reasoning, and an error carried from an earlier answer costs only once. A partly right

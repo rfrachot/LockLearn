@@ -221,6 +221,11 @@ export class LockLearnLearnView extends LitElement {
       const available = this.tracks();
       if (!available.some((track) => track.track_id === this.trackId)) {
         this.trackId = available[0]?.track_id ?? "";
+        // The end of a session of another Track has no place here.
+        if (!this.isRunning()) {
+          this.session = undefined;
+          this.resetQuestionUi();
+        }
       }
       if (changed.has("profile")) {
         this.session = undefined;
@@ -1018,6 +1023,7 @@ export class LockLearnLearnView extends LitElement {
   }
 
   private renderTrackChoice() {
+    if (this.tracks().length < 2) return nothing;
     return html`
       <label class="field">
         <span>${this.t("learn.track")}</span>

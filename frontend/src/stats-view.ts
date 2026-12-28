@@ -52,6 +52,9 @@ export class LockLearnStatsView extends LitElement {
 
   @state() private stats?: StatsResponse;
   @state() private difficulties: DifficultyRecord[] = [];
+  /** The Track chosen for every screen; empty for all. */
+  @property() course = "";
+
   @state() private tracks: TrackRecord[] = [];
   @state() private selectedTrackId = "";
   @state() private loading = false;
@@ -214,6 +217,7 @@ export class LockLearnStatsView extends LitElement {
   ];
 
   protected willUpdate(changed: Map<PropertyKey, unknown>): void {
+    if (changed.has("course")) this.selectedTrackId = this.course;
     if (!changed.has("profile")) return;
     const previous = changed.get("profile") as VisibleProfile | undefined;
     if (previous?.profile_id === this.profile?.profile_id) return;
@@ -221,7 +225,7 @@ export class LockLearnStatsView extends LitElement {
     this.stats = undefined;
     this.difficulties = [];
     this.tracks = [];
-    this.selectedTrackId = "";
+    this.selectedTrackId = this.course;
     this.mnemonicEdits = {};
     this.errorMessage = "";
     this.notice = "";
@@ -232,7 +236,7 @@ export class LockLearnStatsView extends LitElement {
   protected updated(changed: Map<PropertyKey, unknown>): void {
     // Home Assistant replaces `hass` at every state change: only its arrival matters.
     const connected = changed.has("hass") && changed.get("hass") === undefined;
-    if (connected || changed.has("profile")) void this.load();
+    if (connected || changed.has("profile") || changed.has("course")) void this.load();
   }
 
   private locale(): UiLanguage {
@@ -370,7 +374,7 @@ export class LockLearnStatsView extends LitElement {
       <section class="stack" aria-busy=${this.loading ? "true" : "false"}>
         <header>
           <h1>${this.t("stats.title")}</h1>
-          ${this.tracks.length < 2
+          ${this.tracks.length < 2 || this.course !== ""
             ? nothing
             : html`<label class="field">
                 <span>${this.t("stats.track")}</span>

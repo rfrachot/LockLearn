@@ -101,8 +101,11 @@ export class LockLearnExamView extends LitElement {
       this.history = [];
       if (this.hass && this.profile) void this.loadHistory(this.profile.profile_id);
     }
-    if (changes.has("dashboard") && !this.trackId) {
-      this.trackId = this.dashboard?.tracks[0]?.track_id ?? "";
+    if (changes.has("dashboard")) {
+      const tracks = this.dashboard?.tracks ?? [];
+      if (!tracks.some((track) => track.track_id === this.trackId)) {
+        this.trackId = tracks[0]?.track_id ?? "";
+      }
     }
   }
 
@@ -247,7 +250,7 @@ export class LockLearnExamView extends LitElement {
         <div class="setup">
           <h2>${this.t("exam.setupTitle")}</h2>
           <p>${this.t("exam.rules")}</p>
-          <label class="field">
+          ${tracks.length < 2 ? nothing : html`<label class="field">
             <span>${this.t("learn.track")}</span>
             <select
               .value=${this.trackId}
@@ -262,7 +265,7 @@ export class LockLearnExamView extends LitElement {
                 </option>`,
               )}
             </select>
-          </label>
+          </label>`}
           <label class="field">
             <span>${this.t("exam.count")}</span>
             <select
