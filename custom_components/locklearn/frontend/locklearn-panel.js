@@ -30,12 +30,12 @@ const ei = (s) => new Ss(typeof s == "string" ? s : s + "", void 0, Xt), k = (s,
     const i = document.createElement("style"), a = ot.litNonce;
     a !== void 0 && i.setAttribute("nonce", a), i.textContent = t.cssText, s.appendChild(i);
   }
-}, zi = Zt ? (s) => s : (s) => s instanceof CSSStyleSheet ? ((e) => {
+}, Ui = Zt ? (s) => s : (s) => s instanceof CSSStyleSheet ? ((e) => {
   let t = "";
   for (const i of e.cssRules) t += i.cssText;
   return ei(t);
 })(s) : s;
-const { is: fa, defineProperty: va, getOwnPropertyDescriptor: ba, getOwnPropertyNames: ya, getOwnPropertySymbols: wa, getPrototypeOf: $a } = Object, $t = globalThis, Ei = $t.trustedTypes, ka = Ei ? Ei.emptyScript : "", _a = $t.reactiveElementPolyfillSupport, Oe = (s, e) => s, dt = { toAttribute(s, e) {
+const { is: fa, defineProperty: va, getOwnPropertyDescriptor: ba, getOwnPropertyNames: ya, getOwnPropertySymbols: wa, getPrototypeOf: $a } = Object, $t = globalThis, Ei = $t.trustedTypes, ka = Ei ? Ei.emptyScript : "", _a = $t.reactiveElementPolyfillSupport, Ie = (s, e) => s, dt = { toAttribute(s, e) {
   switch (e) {
     case Boolean:
       s = s ? ka : null;
@@ -63,7 +63,7 @@ const { is: fa, defineProperty: va, getOwnPropertyDescriptor: ba, getOwnProperty
       }
   }
   return t;
-} }, ti = (s, e) => !fa(s, e), Pi = { attribute: !0, type: String, converter: dt, reflect: !1, useDefault: !1, hasChanged: ti };
+} }, ti = (s, e) => !fa(s, e), zi = { attribute: !0, type: String, converter: dt, reflect: !1, useDefault: !1, hasChanged: ti };
 Symbol.metadata ??= /* @__PURE__ */ Symbol("metadata"), $t.litPropertyMetadata ??= /* @__PURE__ */ new WeakMap();
 let Ce = class extends HTMLElement {
   static addInitializer(e) {
@@ -72,7 +72,7 @@ let Ce = class extends HTMLElement {
   static get observedAttributes() {
     return this.finalize(), this._$Eh && [...this._$Eh.keys()];
   }
-  static createProperty(e, t = Pi) {
+  static createProperty(e, t = zi) {
     if (t.state && (t.attribute = !1), this._$Ei(), this.prototype.hasOwnProperty(e) && ((t = Object.create(t)).wrapped = !0), this.elementProperties.set(e, t), !t.noAccessor) {
       const i = /* @__PURE__ */ Symbol(), a = this.getPropertyDescriptor(e, i, t);
       a !== void 0 && va(this.prototype, e, a);
@@ -90,16 +90,16 @@ let Ce = class extends HTMLElement {
     }, configurable: !0, enumerable: !0 };
   }
   static getPropertyOptions(e) {
-    return this.elementProperties.get(e) ?? Pi;
+    return this.elementProperties.get(e) ?? zi;
   }
   static _$Ei() {
-    if (this.hasOwnProperty(Oe("elementProperties"))) return;
+    if (this.hasOwnProperty(Ie("elementProperties"))) return;
     const e = $a(this);
     e.finalize(), e.l !== void 0 && (this.l = [...e.l]), this.elementProperties = new Map(e.elementProperties);
   }
   static finalize() {
-    if (this.hasOwnProperty(Oe("finalized"))) return;
-    if (this.finalized = !0, this._$Ei(), this.hasOwnProperty(Oe("properties"))) {
+    if (this.hasOwnProperty(Ie("finalized"))) return;
+    if (this.finalized = !0, this._$Ei(), this.hasOwnProperty(Ie("properties"))) {
       const t = this.properties, i = [...ya(t), ...wa(t)];
       for (const a of i) this.createProperty(a, t[a]);
     }
@@ -119,8 +119,8 @@ let Ce = class extends HTMLElement {
     const t = [];
     if (Array.isArray(e)) {
       const i = new Set(e.flat(1 / 0).reverse());
-      for (const a of i) t.unshift(zi(a));
-    } else e !== void 0 && t.push(zi(e));
+      for (const a of i) t.unshift(Ui(a));
+    } else e !== void 0 && t.push(Ui(e));
     return t;
   }
   static _$Eu(e, t) {
@@ -246,48 +246,48 @@ let Ce = class extends HTMLElement {
   firstUpdated(e) {
   }
 };
-Ce.elementStyles = [], Ce.shadowRootOptions = { mode: "open" }, Ce[Oe("elementProperties")] = /* @__PURE__ */ new Map(), Ce[Oe("finalized")] = /* @__PURE__ */ new Map(), _a?.({ ReactiveElement: Ce }), ($t.reactiveElementVersions ??= []).push("2.1.2");
-const ii = globalThis, Mi = (s) => s, ht = ii.trustedTypes, Ri = ht ? ht.createPolicy("lit-html", { createHTML: (s) => s }) : void 0, Ts = "$lit$", ce = `lit$${Math.random().toFixed(9).slice(2)}$`, qs = "?" + ce, xa = `<${qs}>`, ye = document, je = () => ye.createComment(""), He = (s) => s === null || typeof s != "object" && typeof s != "function", si = Array.isArray, Sa = (s) => si(s) || typeof s?.[Symbol.iterator] == "function", Tt = `[ 	
-\f\r]`, Ne = /<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g, Ni = /-->/g, Li = />/g, pe = RegExp(`>|${Tt}(?:([^\\s"'>=/]+)(${Tt}*=${Tt}*(?:[^ 	
-\f\r"'\`<>=]|("|')|))|$)`, "g"), Ii = /'/g, Di = /"/g, As = /^(?:script|style|textarea|title)$/i, Cs = (s) => (e, ...t) => ({ _$litType$: s, strings: e, values: t }), n = Cs(1), P = Cs(2), ze = /* @__PURE__ */ Symbol.for("lit-noChange"), l = /* @__PURE__ */ Symbol.for("lit-nothing"), Oi = /* @__PURE__ */ new WeakMap(), be = ye.createTreeWalker(ye, 129);
-function zs(s, e) {
+Ce.elementStyles = [], Ce.shadowRootOptions = { mode: "open" }, Ce[Ie("elementProperties")] = /* @__PURE__ */ new Map(), Ce[Ie("finalized")] = /* @__PURE__ */ new Map(), _a?.({ ReactiveElement: Ce }), ($t.reactiveElementVersions ??= []).push("2.1.2");
+const ii = globalThis, Pi = (s) => s, ht = ii.trustedTypes, Mi = ht ? ht.createPolicy("lit-html", { createHTML: (s) => s }) : void 0, Ts = "$lit$", ce = `lit$${Math.random().toFixed(9).slice(2)}$`, qs = "?" + ce, xa = `<${qs}>`, ye = document, Oe = () => ye.createComment(""), Be = (s) => s === null || typeof s != "object" && typeof s != "function", si = Array.isArray, Sa = (s) => si(s) || typeof s?.[Symbol.iterator] == "function", Tt = `[ 	
+\f\r]`, Re = /<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g, Ri = /-->/g, Di = />/g, pe = RegExp(`>|${Tt}(?:([^\\s"'>=/]+)(${Tt}*=${Tt}*(?:[^ 	
+\f\r"'\`<>=]|("|')|))|$)`, "g"), Ni = /'/g, Li = /"/g, As = /^(?:script|style|textarea|title)$/i, Cs = (s) => (e, ...t) => ({ _$litType$: s, strings: e, values: t }), n = Cs(1), z = Cs(2), Ue = /* @__PURE__ */ Symbol.for("lit-noChange"), l = /* @__PURE__ */ Symbol.for("lit-nothing"), Ii = /* @__PURE__ */ new WeakMap(), be = ye.createTreeWalker(ye, 129);
+function Us(s, e) {
   if (!si(s) || !s.hasOwnProperty("raw")) throw Error("invalid template strings array");
-  return Ri !== void 0 ? Ri.createHTML(e) : e;
+  return Mi !== void 0 ? Mi.createHTML(e) : e;
 }
 const Ta = (s, e) => {
   const t = s.length - 1, i = [];
-  let a, r = e === 2 ? "<svg>" : e === 3 ? "<math>" : "", o = Ne;
+  let a, r = e === 2 ? "<svg>" : e === 3 ? "<math>" : "", o = Re;
   for (let d = 0; d < t; d++) {
     const h = s[d];
     let u, g, m = -1, f = 0;
-    for (; f < h.length && (o.lastIndex = f, g = o.exec(h), g !== null); ) f = o.lastIndex, o === Ne ? g[1] === "!--" ? o = Ni : g[1] !== void 0 ? o = Li : g[2] !== void 0 ? (As.test(g[2]) && (a = RegExp("</" + g[2], "g")), o = pe) : g[3] !== void 0 && (o = pe) : o === pe ? g[0] === ">" ? (o = a ?? Ne, m = -1) : g[1] === void 0 ? m = -2 : (m = o.lastIndex - g[2].length, u = g[1], o = g[3] === void 0 ? pe : g[3] === '"' ? Di : Ii) : o === Di || o === Ii ? o = pe : o === Ni || o === Li ? o = Ne : (o = pe, a = void 0);
+    for (; f < h.length && (o.lastIndex = f, g = o.exec(h), g !== null); ) f = o.lastIndex, o === Re ? g[1] === "!--" ? o = Ri : g[1] !== void 0 ? o = Di : g[2] !== void 0 ? (As.test(g[2]) && (a = RegExp("</" + g[2], "g")), o = pe) : g[3] !== void 0 && (o = pe) : o === pe ? g[0] === ">" ? (o = a ?? Re, m = -1) : g[1] === void 0 ? m = -2 : (m = o.lastIndex - g[2].length, u = g[1], o = g[3] === void 0 ? pe : g[3] === '"' ? Li : Ni) : o === Li || o === Ni ? o = pe : o === Ri || o === Di ? o = Re : (o = pe, a = void 0);
     const C = o === pe && s[d + 1].startsWith("/>") ? " " : "";
-    r += o === Ne ? h + xa : m >= 0 ? (i.push(u), h.slice(0, m) + Ts + h.slice(m) + ce + C) : h + ce + (m === -2 ? d : C);
+    r += o === Re ? h + xa : m >= 0 ? (i.push(u), h.slice(0, m) + Ts + h.slice(m) + ce + C) : h + ce + (m === -2 ? d : C);
   }
-  return [zs(s, r + (s[t] || "<?>") + (e === 2 ? "</svg>" : e === 3 ? "</math>" : "")), i];
+  return [Us(s, r + (s[t] || "<?>") + (e === 2 ? "</svg>" : e === 3 ? "</math>" : "")), i];
 };
-class Fe {
+class je {
   constructor({ strings: e, _$litType$: t }, i) {
     let a;
     this.parts = [];
     let r = 0, o = 0;
     const d = e.length - 1, h = this.parts, [u, g] = Ta(e, t);
-    if (this.el = Fe.createElement(u, i), be.currentNode = this.el.content, t === 2 || t === 3) {
+    if (this.el = je.createElement(u, i), be.currentNode = this.el.content, t === 2 || t === 3) {
       const m = this.el.content.firstChild;
       m.replaceWith(...m.childNodes);
     }
     for (; (a = be.nextNode()) !== null && h.length < d; ) {
       if (a.nodeType === 1) {
         if (a.hasAttributes()) for (const m of a.getAttributeNames()) if (m.endsWith(Ts)) {
-          const f = g[o++], C = a.getAttribute(m).split(ce), L = /([.?@])?(.*)/.exec(f);
-          h.push({ type: 1, index: r, name: L[2], strings: C, ctor: L[1] === "." ? Aa : L[1] === "?" ? Ca : L[1] === "@" ? za : kt }), a.removeAttribute(m);
+          const f = g[o++], C = a.getAttribute(m).split(ce), D = /([.?@])?(.*)/.exec(f);
+          h.push({ type: 1, index: r, name: D[2], strings: C, ctor: D[1] === "." ? Aa : D[1] === "?" ? Ca : D[1] === "@" ? Ua : kt }), a.removeAttribute(m);
         } else m.startsWith(ce) && (h.push({ type: 6, index: r }), a.removeAttribute(m));
         if (As.test(a.tagName)) {
           const m = a.textContent.split(ce), f = m.length - 1;
           if (f > 0) {
             a.textContent = ht ? ht.emptyScript : "";
-            for (let C = 0; C < f; C++) a.append(m[C], je()), be.nextNode(), h.push({ type: 2, index: ++r });
-            a.append(m[f], je());
+            for (let C = 0; C < f; C++) a.append(m[C], Oe()), be.nextNode(), h.push({ type: 2, index: ++r });
+            a.append(m[f], Oe());
           }
         }
       } else if (a.nodeType === 8) if (a.data === qs) h.push({ type: 2, index: r });
@@ -304,9 +304,9 @@ class Fe {
   }
 }
 function Ee(s, e, t = s, i) {
-  if (e === ze) return e;
+  if (e === Ue) return e;
   let a = i !== void 0 ? t._$Co?.[i] : t._$Cl;
-  const r = He(e) ? void 0 : e._$litDirective$;
+  const r = Be(e) ? void 0 : e._$litDirective$;
   return a?.constructor !== r && (a?._$AO?.(!1), r === void 0 ? a = void 0 : (a = new r(s), a._$AT(s, t, i)), i !== void 0 ? (t._$Co ??= [])[i] = a : t._$Cl = a), a !== void 0 && (e = Ee(s, a._$AS(s, e.values), a, i)), e;
 }
 class qa {
@@ -356,7 +356,7 @@ class Ye {
     return this._$AB;
   }
   _$AI(e, t = this) {
-    e = Ee(this, e, t), He(e) ? e === l || e == null || e === "" ? (this._$AH !== l && this._$AR(), this._$AH = l) : e !== this._$AH && e !== ze && this._(e) : e._$litType$ !== void 0 ? this.$(e) : e.nodeType !== void 0 ? this.T(e) : Sa(e) ? this.k(e) : this._(e);
+    e = Ee(this, e, t), Be(e) ? e === l || e == null || e === "" ? (this._$AH !== l && this._$AR(), this._$AH = l) : e !== this._$AH && e !== Ue && this._(e) : e._$litType$ !== void 0 ? this.$(e) : e.nodeType !== void 0 ? this.T(e) : Sa(e) ? this.k(e) : this._(e);
   }
   O(e) {
     return this._$AA.parentNode.insertBefore(e, this._$AB);
@@ -365,10 +365,10 @@ class Ye {
     this._$AH !== e && (this._$AR(), this._$AH = this.O(e));
   }
   _(e) {
-    this._$AH !== l && He(this._$AH) ? this._$AA.nextSibling.data = e : this.T(ye.createTextNode(e)), this._$AH = e;
+    this._$AH !== l && Be(this._$AH) ? this._$AA.nextSibling.data = e : this.T(ye.createTextNode(e)), this._$AH = e;
   }
   $(e) {
-    const { values: t, _$litType$: i } = e, a = typeof i == "number" ? this._$AC(e) : (i.el === void 0 && (i.el = Fe.createElement(zs(i.h, i.h[0]), this.options)), i);
+    const { values: t, _$litType$: i } = e, a = typeof i == "number" ? this._$AC(e) : (i.el === void 0 && (i.el = je.createElement(Us(i.h, i.h[0]), this.options)), i);
     if (this._$AH?._$AD === a) this._$AH.p(t);
     else {
       const r = new qa(a, this), o = r.u(this.options);
@@ -376,20 +376,20 @@ class Ye {
     }
   }
   _$AC(e) {
-    let t = Oi.get(e.strings);
-    return t === void 0 && Oi.set(e.strings, t = new Fe(e)), t;
+    let t = Ii.get(e.strings);
+    return t === void 0 && Ii.set(e.strings, t = new je(e)), t;
   }
   k(e) {
     si(this._$AH) || (this._$AH = [], this._$AR());
     const t = this._$AH;
     let i, a = 0;
-    for (const r of e) a === t.length ? t.push(i = new Ye(this.O(je()), this.O(je()), this, this.options)) : i = t[a], i._$AI(r), a++;
+    for (const r of e) a === t.length ? t.push(i = new Ye(this.O(Oe()), this.O(Oe()), this, this.options)) : i = t[a], i._$AI(r), a++;
     a < t.length && (this._$AR(i && i._$AB.nextSibling, a), t.length = a);
   }
   _$AR(e = this._$AA.nextSibling, t) {
     for (this._$AP?.(!1, !0, t); e !== this._$AB; ) {
-      const i = Mi(e).nextSibling;
-      Mi(e).remove(), e = i;
+      const i = Pi(e).nextSibling;
+      Pi(e).remove(), e = i;
     }
   }
   setConnected(e) {
@@ -409,11 +409,11 @@ class kt {
   _$AI(e, t = this, i, a) {
     const r = this.strings;
     let o = !1;
-    if (r === void 0) e = Ee(this, e, t, 0), o = !He(e) || e !== this._$AH && e !== ze, o && (this._$AH = e);
+    if (r === void 0) e = Ee(this, e, t, 0), o = !Be(e) || e !== this._$AH && e !== Ue, o && (this._$AH = e);
     else {
       const d = e;
       let h, u;
-      for (e = r[0], h = 0; h < r.length - 1; h++) u = Ee(this, d[i + h], t, h), u === ze && (u = this._$AH[h]), o ||= !He(u) || u !== this._$AH[h], u === l ? e = l : e !== l && (e += (u ?? "") + r[h + 1]), this._$AH[h] = u;
+      for (e = r[0], h = 0; h < r.length - 1; h++) u = Ee(this, d[i + h], t, h), u === Ue && (u = this._$AH[h]), o ||= !Be(u) || u !== this._$AH[h], u === l ? e = l : e !== l && (e += (u ?? "") + r[h + 1]), this._$AH[h] = u;
     }
     o && !a && this.j(e);
   }
@@ -437,12 +437,12 @@ class Ca extends kt {
     this.element.toggleAttribute(this.name, !!e && e !== l);
   }
 }
-class za extends kt {
+class Ua extends kt {
   constructor(e, t, i, a, r) {
     super(e, t, i, a, r), this.type = 5;
   }
   _$AI(e, t = this) {
-    if ((e = Ee(this, e, t, 0) ?? l) === ze) return;
+    if ((e = Ee(this, e, t, 0) ?? l) === Ue) return;
     const i = this._$AH, a = e === l && i !== l || e.capture !== i.capture || e.once !== i.once || e.passive !== i.passive, r = e !== l && (i === l || a);
     a && this.element.removeEventListener(this.name, this, i), r && this.element.addEventListener(this.name, this, e), this._$AH = e;
   }
@@ -461,14 +461,14 @@ class Ea {
     Ee(this, e);
   }
 }
-const Pa = ii.litHtmlPolyfillSupport;
-Pa?.(Fe, Ye), (ii.litHtmlVersions ??= []).push("3.3.3");
-const Ma = (s, e, t) => {
+const za = ii.litHtmlPolyfillSupport;
+za?.(je, Ye), (ii.litHtmlVersions ??= []).push("3.3.3");
+const Pa = (s, e, t) => {
   const i = t?.renderBefore ?? e;
   let a = i._$litPart$;
   if (a === void 0) {
     const r = t?.renderBefore ?? null;
-    i._$litPart$ = a = new Ye(e.insertBefore(je(), r), r, void 0, t ?? {});
+    i._$litPart$ = a = new Ye(e.insertBefore(Oe(), r), r, void 0, t ?? {});
   }
   return a._$AI(s), a;
 };
@@ -483,7 +483,7 @@ let w = class extends Ce {
   }
   update(e) {
     const t = this.render();
-    this.hasUpdated || (this.renderOptions.isConnected = this.isConnected), super.update(e), this._$Do = Ma(t, this.renderRoot, this.renderOptions);
+    this.hasUpdated || (this.renderOptions.isConnected = this.isConnected), super.update(e), this._$Do = Pa(t, this.renderRoot, this.renderOptions);
   }
   connectedCallback() {
     super.connectedCallback(), this._$Do?.setConnected(!0);
@@ -492,19 +492,19 @@ let w = class extends Ce {
     super.disconnectedCallback(), this._$Do?.setConnected(!1);
   }
   render() {
-    return ze;
+    return Ue;
   }
 };
 w._$litElement$ = !0, w.finalized = !0, ai.litElementHydrateSupport?.({ LitElement: w });
-const Ra = ai.litElementPolyfillSupport;
-Ra?.({ LitElement: w });
+const Ma = ai.litElementPolyfillSupport;
+Ma?.({ LitElement: w });
 (ai.litElementVersions ??= []).push("4.2.2");
 const le = (s) => (e, t) => {
   t !== void 0 ? t.addInitializer(() => {
     customElements.define(s, e);
   }) : customElements.define(s, e);
 };
-const Na = { attribute: !0, type: String, converter: dt, reflect: !1, hasChanged: ti }, La = (s = Na, e, t) => {
+const Ra = { attribute: !0, type: String, converter: dt, reflect: !1, hasChanged: ti }, Da = (s = Ra, e, t) => {
   const { kind: i, metadata: a } = t;
   let r = globalThis.litPropertyMetadata.get(a);
   if (r === void 0 && globalThis.litPropertyMetadata.set(a, r = /* @__PURE__ */ new Map()), i === "setter" && ((s = Object.create(s)).wrapped = !0), r.set(t.name, s), i === "accessor") {
@@ -526,7 +526,7 @@ const Na = { attribute: !0, type: String, converter: dt, reflect: !1, hasChanged
   throw Error("Unsupported decorator location: " + i);
 };
 function p(s) {
-  return (e, t) => typeof t == "object" ? La(s, e, t) : ((i, a, r) => {
+  return (e, t) => typeof t == "object" ? Da(s, e, t) : ((i, a, r) => {
     const o = a.hasOwnProperty(r);
     return a.constructor.createProperty(r, i), o ? Object.getOwnPropertyDescriptor(a, r) : void 0;
   })(s, e, t);
@@ -534,11 +534,11 @@ function p(s) {
 function c(s) {
   return p({ ...s, state: !0, attribute: !1 });
 }
-const Ia = (s, e, t) => (t.configurable = !0, t.enumerable = !0, Reflect.decorate && typeof e != "object" && Object.defineProperty(s, e, t), t);
-function Me(s, e) {
+const Na = (s, e, t) => (t.configurable = !0, t.enumerable = !0, Reflect.decorate && typeof e != "object" && Object.defineProperty(s, e, t), t);
+function Pe(s, e) {
   return (t, i, a) => {
     const r = (o) => o.renderRoot?.querySelector(s) ?? null;
-    return Ia(t, i, { get() {
+    return Na(t, i, { get() {
       return r(this);
     } });
   };
@@ -560,42 +560,50 @@ const Es = {
       unicodeRange: "U+30A1-30FE"
     },
     {
-      file: "klee-one-kanji-1.32ccec9de6.woff2",
-      unicodeRange: "U+4EBA, U+4ECA, U+5148, U+5165, U+51FA, U+53E3, U+5927, U+5B66, U+5C71, U+5DDD, U+65E5, U+660E, U+6628, U+6708, U+6728, U+672C, U+6821, U+6C34, U+706B, U+751F"
+      file: "klee-one-kanji-1.e3d2049a33.woff2",
+      unicodeRange: "U+4E00, U+4E03, U+4E07-4E0B, U+4E16, U+4E21, U+4E26, U+4E2D, U+4E57, U+4E5D, U+4E73, U+4E7E, U+4E80, U+4E8B-4E8C, U+4E94-4E95, U+4EBA, U+4ECA, U+4ED5, U+4ED8, U+4F11, U+4F1A, U+4F38, U+4F4F, U+4F53, U+4F55, U+4F5C, U+4F7F, U+4F9B, U+4FBF, U+4FE1, U+501F, U+5098, U+50B7, U+50CD, U+5143-5144, U+5148, U+514E, U+5165, U+516B-516D, U+5175, U+5186, U+5199, U+51AC, U+51B7, U+51FA, U+5206-5207, U+521D, U+5229, U+524D, U+5272, U+529B, U+52A9, U+52C9, U+52D5, U+52DD, U+5305, U+5317, U+533B, U+5341, U+5343, U+534A, U+5353, U+5357-5358, U+5375, U+53BB, U+53CB, U+53D6, U+53E3-53E4, U+53F0, U+53F2-53F3, U+53F7, U+540C-540D, U+5439, U+5442, U+5473, U+547C, U+54E1, U+5507, U+554F, U+5589, U+55AB, U+565B, U+56DB, U+56DE, U+56F3, U+56FD, U+5712, U+571F, U+5730, U+57CE, U+5834, U+5869, U+58C1, U+58CA, U+58EB, U+58F2, U+5909, U+590F, U+5915-5916, U+591A, U+591C, U+5922, U+5927, U+5929-592B, U+5973, U+597D, U+59B9, U+59BB, U+59C9, U+59CB, U+5A18, U+5A5A, U+5ACC, U+5B09, U+5B50, U+5B57, U+5B66, U+5B88-5B89, U+5BA4, U+5BB6, U+5BBF, U+5BD2, U+5BDD, U+5BDF, U+5C01, U+5C0F, U+5C11, U+5C40, U+5C4B, U+5C71, U+5CF6, U+5DDD, U+5DE3, U+5DE5-5DE6, U+5E03, U+5E2B, U+5E2F-5E30, U+5E3D, U+5E74, U+5E79, U+5E8A, U+5E97, U+5EA7, U+5EAB, U+5EAD, U+5EFA, U+5F01, U+5F15, U+5F1F, U+5F31, U+5F37, U+5F53, U+5F62, U+5F85, U+5F8C, U+5FC3, U+5FD8-5FD9, U+6012, U+601D, U+6025, U+606F, U+60AA, U+60B2, U+60D1, U+6238, U+623B, U+6249, U+624B, U+6255, U+6298, U+62BC, U+62FE, U+6301, U+6307, U+6368, U+6383, U+6398, U+639B, U+63A2, U+63CF"
+    },
+    {
+      file: "klee-one-kanji-2.4ee7fc2939.woff2",
+      unicodeRange: "U+63FA, U+643A, U+64AE, U+6551, U+6559, U+6563, U+6570, U+6599, U+65AD, U+65B0, U+65B9, U+65C5, U+65CF, U+65E5, U+660E, U+6613, U+661F-6620, U+6625, U+6628, U+663C, U+6642, U+6669, U+6691, U+6696-6697, U+66C7, U+66DC, U+66F2, U+66F8, U+66FF-6700, U+6708-6709, U+670D, U+671D, U+6728, U+672A-672C, U+673A, U+6751, U+6765, U+6771, U+677F, U+6797, U+679C-679D, U+6821, U+6839, U+685C, U+68DA, U+68EE, U+6905, U+690D, U+697D, U+6A2A, U+6A4B, U+6A5F, U+6B4C, U+6B63, U+6B69, U+6B6F, U+6B74, U+6BB5, U+6BCD-6BCE, U+6BDB, U+6C17, U+6C34, U+6C5A, U+6C60, U+6C88, U+6CC9, U+6CE3, U+6CE8, U+6CF3, U+6D17, U+6D45, U+6D5C, U+6D77, U+6D88, U+6DBC, U+6DF1, U+6DF7, U+6E21, U+6E29, U+6E2F, U+6ED1, U+6F22, U+6FE1, U+6FEF, U+706B, U+718A, U+71B1, U+71C3, U+7236, U+7247, U+725B, U+7269, U+72AC, U+72D0, U+72FC, U+732B, U+733F, U+7384, U+738B, U+7403, U+7406, U+74F6, U+7518, U+751F, U+7537, U+753A-753B, U+754C, U+7551, U+75B2, U+75C5, U+75DB, U+767B, U+767D-767E, U+76BF, U+76D7, U+76EE, U+7709, U+770B, U+771F-7720, U+773C, U+7740, U+77E5, U+77ED, U+77F3, U+7802, U+7834, U+78E8, U+793E, U+7948, U+7956, U+795E, U+796D, U+79C1, U+79CB, U+79D1, U+7A2E, U+7A7A, U+7A93, U+7ACB, U+7ADC, U+7AF9, U+7B11, U+7B1B, U+7B26, U+7B46, U+7B4B, U+7B52, U+7B54, U+7BB1, U+7BB8, U+7C21, U+7C73, U+7CD6, U+7CF8, U+7D05, U+7D19, U+7D30, U+7D42, U+7D50, U+7D75, U+7DBA, U+7DD1-7DD2, U+7DDA, U+7DF4, U+7F6E, U+7F8A, U+7F8E, U+7FBD, U+7FD2, U+8003, U+8005, U+8033, U+805E, U+8089, U+8098, U+80A9, U+80B2, U+80C3, U+80CC, U+811A, U+8131, U+8133, U+8155, U+8170, U+8179, U+819D, U+81D3, U+81EA"
+    },
+    {
+      file: "klee-one-kanji-3.f32a191a34.woff2",
+      unicodeRange: "U+820C, U+8239, U+826F, U+8272, U+82B1, U+82E5-82E6, U+8336, U+8349, U+83D3, U+83DC, U+843D, U+8449, U+8535, U+85AC, U+864E, U+866B, U+8679, U+86C7, U+86D9, U+8702, U+8776, U+884C, U+8853, U+888B, U+897F, U+898B, U+899A, U+89AA, U+89D2, U+89E6, U+8A00, U+8A08, U+8A66, U+8A71, U+8A95, U+8A9E, U+8AAD, U+8AB0, U+8B66, U+8B77, U+8C46, U+8C5A, U+8C61, U+8C9D, U+8CA1, U+8CB0, U+8CB7-8CB8, U+8CEA, U+8D64, U+8D70, U+8D77, U+8DB3, U+8E0A, U+8E74, U+8ECA, U+8EE2, U+8EFD, U+8F2A, U+8F9B, U+8F9E, U+8FB2, U+8FBA, U+8FD1, U+8FD4, U+8FF7, U+8FFD, U+9001, U+9003, U+901F, U+9031, U+9045, U+904A-904B, U+904E, U+9053-9055, U+9060, U+9078, U+90AA, U+90E8, U+90F5, U+9152, U+9162, U+9178, U+91CD-91CE, U+91D1, U+91E3, U+9244, U+925B, U+9280, U+934B, U+9375, U+93E1, U+9577, U+9589, U+958B, U+9593, U+95A2, U+9632, U+964D, U+9662, U+9664, U+968E, U+96A3, U+96E3, U+96E8, U+96EA, U+96F2, U+96F7, U+96FB, U+9752, U+9759, U+9762, U+9774, U+9784, U+97F3, U+9808, U+982C-982D, U+984C, U+9854, U+98A8, U+98DB, U+98DF, U+98EF, U+98F2, U+9928, U+9996, U+99AC, U+99C5, U+9A13, U+9AA8, U+9AD8, U+9AEA, U+9B5A, U+9CE5, U+9D8F, U+9E7F, U+9E97, U+9EBA, U+9EC4, U+9ED2, U+9F13, U+9F20, U+9F3B"
     }
   ]
-}, Da = "LockLearn Display", Ps = [
+}, La = "LockLearn Display", zs = [
   {
     lang: "ja",
     family: "LockLearn Japanese",
     slices: Es.ja,
     fallback: '"Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "YuGothic", "Noto Sans CJK JP", "Noto Sans JP", Meiryo, sans-serif'
   }
-], Oa = ei(
-  Ps.map(
+], Ia = ei(
+  zs.map(
     ({ lang: s, family: e, fallback: t }) => `.content-block:lang(${s}) { font-family: "${e}", ${t}; }`
   ).join(`
 `)
 );
-function Ua(s, e) {
+function Fa(s, e) {
   return new URL(`fonts/${s}`, e).href;
 }
-const Ui = /* @__PURE__ */ new WeakSet();
-function ja(s = document, e = import.meta.url) {
-  if (typeof FontFace > "u" || Ui.has(s.fonts)) return;
-  Ui.add(s.fonts);
+const Fi = /* @__PURE__ */ new WeakSet();
+function Oa(s = document, e = import.meta.url) {
+  if (typeof FontFace > "u" || Fi.has(s.fonts)) return;
+  Fi.add(s.fonts);
   const t = (i, a, r) => s.fonts.add(
-    new FontFace(i, `url("${Ua(a.file, e)}") format("woff2")`, {
+    new FontFace(i, `url("${Fa(a.file, e)}") format("woff2")`, {
       display: "swap",
       unicodeRange: a.unicodeRange,
       weight: r
     })
   );
-  for (const i of Es.display) t(Da, i, "300 900");
-  for (const { family: i, slices: a } of Ps)
+  for (const i of Es.display) t(La, i, "300 900");
+  for (const { family: i, slices: a } of zs)
     for (const r of a) t(i, r, "400");
 }
-const Ms = k`
+const Ps = k`
   .content-block {
     min-width: 0;
     max-width: 100%;
@@ -604,7 +612,7 @@ const Ms = k`
     line-height: 1.55;
   }
 
-  ${Oa}
+  ${Ia}
 
   .content-block:lang(ja) {
     font-size: max(1.125rem, 1em);
@@ -659,7 +667,7 @@ const Ms = k`
     order: 2;
   }
 `;
-function Ha(s, e) {
+function Ba(s, e) {
   const t = s.ruby_segments;
   if (!Array.isArray(t) || t.length === 0) return null;
   const i = [];
@@ -673,12 +681,12 @@ function Ha(s, e) {
   }
   return i.map((a) => a.text).join("") !== e ? null : i;
 }
-function Fa(s) {
+function ja(s) {
   return n`${s.map(
     (e) => e.reading === null ? e.text : n`<ruby>${e.text}<rp>(</rp><rt>${e.reading}</rt><rp>)</rp></ruby>`
   )}`;
 }
-function Rs(s, e = 0) {
+function Ms(s, e = 0) {
   if (e > 16 || typeof s != "object" || s === null) return l;
   const t = s;
   if ((t.type === "text" || t.type === "inline_code") && typeof t.text == "string")
@@ -687,21 +695,21 @@ function Rs(s, e = 0) {
   if (t.type === "ruby" && typeof t.text == "string" && t.text !== "" && typeof t.reading == "string" && t.reading !== "")
     return n`<ruby>${t.text}<rp>(</rp><rt>${t.reading}</rt><rp>)</rp></ruby>`;
   if ((t.type === "paragraph" || t.type === "emphasis" || t.type === "strong") && Array.isArray(t.children)) {
-    const i = t.children.map((a) => Rs(a, e + 1));
+    const i = t.children.map((a) => Ms(a, e + 1));
     return t.type === "paragraph" ? n`<p>${i}</p>` : t.type === "emphasis" ? n`<em>${i}</em>` : n`<strong>${i}</strong>`;
   }
   return l;
 }
-function Wa(s) {
+function Ha(s) {
   const e = s.payload.text;
   if (typeof e == "string" && e !== "") {
-    const t = Ha(s.payload, e);
-    return t === null ? e : Fa(t);
+    const t = Ba(s.payload, e);
+    return t === null ? e : ja(t);
   }
-  return s.kind === "rich_text" && s.payload.type === "document" && Array.isArray(s.payload.children) ? n`${s.payload.children.map((t) => Rs(t, 1))}` : l;
+  return s.kind === "rich_text" && s.payload.type === "document" && Array.isArray(s.payload.children) ? n`${s.payload.children.map((t) => Ms(t, 1))}` : l;
 }
 function ve(s, e = !1) {
-  const t = Wa(s);
+  const t = Ha(s);
   return t === l ? l : n`
     <div
       class="content-block ${e ? "primary-content" : ""}"
@@ -711,7 +719,7 @@ function ve(s, e = !1) {
     </div>
   `;
 }
-const ji = ["en", "fr"], ut = {
+const Oi = ["en", "fr"], ut = {
   en: {
     "app.title": "LockLearn",
     "state.loading": "Loading LockLearn…",
@@ -2351,20 +2359,20 @@ const ji = ["en", "fr"], ut = {
 };
 function _t(s) {
   const e = s.trim().toLowerCase().replaceAll("_", "-");
-  if (ji.includes(e))
+  if (Oi.includes(e))
     return e;
   const t = e.split("-", 1)[0];
-  return ji.includes(t) ? t : "en";
+  return Oi.includes(t) ? t : "en";
 }
 function ee(s) {
   return _t(
     s?.locale?.language ?? s?.language ?? globalThis.navigator?.language ?? "en"
   );
 }
-function H(s, e) {
+function B(s, e) {
   return ut[s][e] ?? ut.en[e];
 }
-const Ba = (s) => (...e) => ({ _$litDirective$: s, values: e });
+const Wa = (s) => (...e) => ({ _$litDirective$: s, values: e });
 let Ka = class {
   constructor(e) {
   }
@@ -2382,7 +2390,7 @@ let Ka = class {
   }
 };
 const Va = {}, Ga = (s, e = Va) => s._$AH = e;
-const I = Ba(class extends Ka {
+const N = Wa(class extends Ka {
   constructor() {
     super(...arguments), this.key = l;
   }
@@ -2393,7 +2401,7 @@ const I = Ba(class extends Ka {
     return e !== this.key && (Ga(s), this.key = e), t;
   }
 }), de = 3;
-class Ns extends Error {
+class Rs extends Error {
   constructor(e, t, i) {
     super(
       `LockLearn frontend protocol ${e} does not match backend protocol ${t}`
@@ -2405,14 +2413,14 @@ async function Qa(s) {
     type: "locklearn/bootstrap"
   });
   if (e.frontend_protocol !== de)
-    throw new Ns(
+    throw new Rs(
       de,
       e.frontend_protocol,
       e.backend_version
     );
   return e;
 }
-async function Hi(s) {
+async function Bi(s) {
   const e = [];
   let t = null;
   do {
@@ -2447,7 +2455,7 @@ async function Ya(s, e, t, i) {
     timezone: i
   });
 }
-async function Fi(s, e, t) {
+async function ji(s, e, t) {
   return s.callWS({
     type: "locklearn/profiles/update",
     profile_id: e,
@@ -2475,7 +2483,7 @@ async function Xa(s, e, t, i) {
     replace: i
   });
 }
-async function Wi(s, e, t, i) {
+async function Hi(s, e, t, i) {
   await s.callWS({
     type: "locklearn/profiles/delete",
     profile_id: e,
@@ -2495,7 +2503,7 @@ async function tr(s, e) {
     profile_id: e
   });
 }
-async function Bi(s, e, t, i) {
+async function Wi(s, e, t, i) {
   await s.callWS({
     type: "locklearn/profiles/share",
     profile_id: e,
@@ -2511,7 +2519,7 @@ async function ir(s, e, t) {
     remove: !0
   });
 }
-async function Ls(s, e) {
+async function Ds(s, e) {
   return Ze(s, "locklearn/tracks/list", {
     profile_id: e
   });
@@ -2689,7 +2697,7 @@ async function xr(s, e, t) {
     pack_version_id: t
   });
 }
-function Is(s, e, t) {
+function Ns(s, e, t) {
   return {
     type: s,
     track_id: e,
@@ -2698,12 +2706,12 @@ function Is(s, e, t) {
 }
 async function Sr(s, e, t) {
   return s.callWS(
-    Is("locklearn/tracks/plan_preview", e, t)
+    Ns("locklearn/tracks/plan_preview", e, t)
   );
 }
 async function Vi(s, e, t) {
   return s.callWS(
-    Is("locklearn/tracks/plan_set", e, t)
+    Ns("locklearn/tracks/plan_set", e, t)
   );
 }
 async function Tr(s, e) {
@@ -2721,7 +2729,7 @@ async function we(s, e, t, i, a = {}) {
     settings: a
   });
 }
-async function We(s, e, t, i, a = "mixed", r, o) {
+async function He(s, e, t, i, a = "mixed", r, o) {
   return s.callWS({
     type: "locklearn/session/start_v04",
     profile_id: e,
@@ -2797,14 +2805,14 @@ async function pt(s, e, t, i, a = !1) {
     }
   });
 }
-async function zr(s, e, t, i) {
+async function Ur(s, e, t, i) {
   return s.callWS({
     type: "locklearn/calibration/followup/status",
     profile_id: e,
     track_id: t
   });
 }
-async function Ds(s, e, t, i) {
+async function Ls(s, e, t, i) {
   return s.callWS({
     type: "locklearn/calibration/followup/start",
     profile_id: e,
@@ -2837,7 +2845,7 @@ async function ni(s, e) {
 async function oi(s, e) {
   return ni(s, await G(s, e));
 }
-async function Os(s, e, t, i, a) {
+async function Is(s, e, t, i, a) {
   return s.callWS({
     type: "locklearn/progress/set_user_state",
     profile_id: e,
@@ -2855,7 +2863,7 @@ async function Er(s, e, t, i, a) {
     mode: a
   });
 }
-async function Us(s, e, t, i) {
+async function Fs(s, e, t, i) {
   return s.callWS({
     type: "locklearn/cards/learn_instead",
     profile_id: e,
@@ -2863,7 +2871,7 @@ async function Us(s, e, t, i) {
     card_key: i
   });
 }
-async function js(s, e, t, i) {
+async function Os(s, e, t, i) {
   return s.callWS({
     type: "locklearn/reminders/ready/status",
     profile_id: e,
@@ -2871,7 +2879,7 @@ async function js(s, e, t, i) {
     mode: i
   });
 }
-async function Hs(s, e, t, i) {
+async function Bs(s, e, t, i) {
   return s.callWS({
     type: "locklearn/reminders/ready/arm",
     profile_id: e,
@@ -2879,7 +2887,7 @@ async function Hs(s, e, t, i) {
     mode: i
   });
 }
-async function Fs(s, e, t, i) {
+async function js(s, e, t, i) {
   return s.callWS({
     type: "locklearn/reminders/ready/cancel",
     profile_id: e,
@@ -2887,7 +2895,7 @@ async function Fs(s, e, t, i) {
     mode: i
   });
 }
-async function Ws(s, e, t, i, a) {
+async function Hs(s, e, t, i, a) {
   return s.callWS({
     type: "locklearn/content/report_question",
     profile_id: e,
@@ -2900,7 +2908,7 @@ async function Ws(s, e, t, i, a) {
     ...a === void 0 || a.trim() === "" ? {} : { message: a.trim() }
   });
 }
-async function Bs(s, e, t, i) {
+async function Ws(s, e, t, i) {
   return s.callWS({
     type: "locklearn/annotations/create",
     profile_id: e,
@@ -2908,7 +2916,7 @@ async function Bs(s, e, t, i) {
     note: i.trim()
   });
 }
-async function Pr(s, e, t, i) {
+async function zr(s, e, t, i) {
   return s.callWS({
     type: "locklearn/annotations/update",
     profile_id: e,
@@ -2916,7 +2924,7 @@ async function Pr(s, e, t, i) {
     note: i.trim()
   });
 }
-async function Mr(s, e, t, i) {
+async function Pr(s, e, t, i) {
   return s.callWS({
     type: "locklearn/leeches/reactivate",
     profile_id: e,
@@ -2924,7 +2932,7 @@ async function Mr(s, e, t, i) {
     card_key: i
   });
 }
-async function Rr(s, e, t, i = 20) {
+async function Mr(s, e, t, i = 20) {
   return s.callWS({
     type: "locklearn/session/start",
     profile_id: e,
@@ -2937,7 +2945,7 @@ async function Rr(s, e, t, i = 20) {
     }
   });
 }
-async function Nr(s, e, t, i) {
+async function Rr(s, e, t, i) {
   return s.callWS({
     type: "locklearn/exam/start",
     profile_id: e,
@@ -2953,7 +2961,7 @@ async function Nr(s, e, t, i) {
     ...i.optionCount === void 0 ? {} : { option_count: i.optionCount }
   });
 }
-async function Lr(s, e, t, i) {
+async function Dr(s, e, t, i) {
   return s.callWS({
     type: "locklearn/exam/answer",
     session_id: e.id,
@@ -2962,7 +2970,7 @@ async function Lr(s, e, t, i) {
     selected_answer_id: i
   });
 }
-async function Ir(s, e) {
+async function Nr(s, e) {
   return s.callWS({
     type: "locklearn/exam/finish",
     session_id: e.id,
@@ -2975,14 +2983,14 @@ async function Gi(s, e) {
     session_id: e
   });
 }
-async function Dr(s, e) {
+async function Lr(s, e) {
   return s.callWS({
     type: "locklearn/exam/history",
     profile_id: e,
     limit: 20
   });
 }
-async function Or(s, e, t) {
+async function Ir(s, e, t) {
   return s.callWS({
     type: "locklearn/session/pause",
     session_id: e.id,
@@ -2990,12 +2998,12 @@ async function Or(s, e, t) {
     paused: t
   });
 }
-var Ur = Object.defineProperty, jr = Object.getOwnPropertyDescriptor, te = (s, e, t, i) => {
-  for (var a = i > 1 ? void 0 : i ? jr(e, t) : e, r = s.length - 1, o; r >= 0; r--)
+var Fr = Object.defineProperty, Or = Object.getOwnPropertyDescriptor, te = (s, e, t, i) => {
+  for (var a = i > 1 ? void 0 : i ? Or(e, t) : e, r = s.length - 1, o; r >= 0; r--)
     (o = s[r]) && (a = (i ? o(e, t, a) : o(a)) || a);
-  return i && a && Ur(e, t, a), a;
+  return i && a && Fr(e, t, a), a;
 };
-let W = class extends w {
+let H = class extends w {
   constructor() {
     super(...arguments), this.profileId = "", this.trackId = "", this.filter = "current_waiting_context", this.mode = "learn", this.language = "en", this.timeZone = "UTC", this.cards = [], this.loading = !0, this.errorMessage = "";
   }
@@ -3006,7 +3014,7 @@ let W = class extends w {
     (s.has("profileId") || s.has("trackId") || s.has("filter") || s.has("mode")) && this.refresh();
   }
   tr(s) {
-    return H(this.language, s);
+    return B(this.language, s);
   }
   filterCopy() {
     const s = this.language === "fr", i = {
@@ -3068,7 +3076,7 @@ let W = class extends w {
     if (this.hass !== void 0) {
       this.loading = !0, this.errorMessage = "";
       try {
-        s.action === "learn_instead" ? await Us(this.hass, this.profileId, this.trackId, s.card_key) : s.action === "reactivate" && await Os(this.hass, this.profileId, this.trackId, s.card_key, "active"), await this.refresh(), this.dispatchEvent(new CustomEvent("locklearn-concerned-cards-changed", {
+        s.action === "learn_instead" ? await Fs(this.hass, this.profileId, this.trackId, s.card_key) : s.action === "reactivate" && await Is(this.hass, this.profileId, this.trackId, s.card_key, "active"), await this.refresh(), this.dispatchEvent(new CustomEvent("locklearn-concerned-cards-changed", {
           bubbles: !0,
           composed: !0
         }));
@@ -3116,8 +3124,8 @@ let W = class extends w {
     `;
   }
 };
-W.styles = [
-  Ms,
+H.styles = [
+  Ps,
   Je,
   k`
       :host {
@@ -3214,38 +3222,38 @@ W.styles = [
 ];
 te([
   p({ attribute: !1 })
-], W.prototype, "hass", 2);
+], H.prototype, "hass", 2);
 te([
   p()
-], W.prototype, "profileId", 2);
+], H.prototype, "profileId", 2);
 te([
   p()
-], W.prototype, "trackId", 2);
+], H.prototype, "trackId", 2);
 te([
   p()
-], W.prototype, "filter", 2);
+], H.prototype, "filter", 2);
 te([
   p()
-], W.prototype, "mode", 2);
+], H.prototype, "mode", 2);
 te([
   p()
-], W.prototype, "language", 2);
+], H.prototype, "language", 2);
 te([
   p()
-], W.prototype, "timeZone", 2);
+], H.prototype, "timeZone", 2);
 te([
   c()
-], W.prototype, "cards", 2);
+], H.prototype, "cards", 2);
 te([
   c()
-], W.prototype, "loading", 2);
+], H.prototype, "loading", 2);
 te([
   c()
-], W.prototype, "errorMessage", 2);
-W = te([
+], H.prototype, "errorMessage", 2);
+H = te([
   le("locklearn-concerned-cards")
-], W);
-const Hr = 64, Fr = 2048, Wr = 4e-3, Br = 1500, Kr = -1, Vr = 2;
+], H);
+const Br = 64, jr = 2048, Hr = 4e-3, Wr = 1500, Kr = -1, Vr = 2;
 function Gr(s) {
   return s === "pen" || s === "touch" ? s : "mouse";
 }
@@ -3267,7 +3275,7 @@ class Yr {
     return this.activePointerId;
   }
   accepts(e) {
-    return this.activePointerId !== void 0 ? e.kind === "pen" && this.activeKind === "touch" : !(e.kind === "touch" && e.time - this.lastPenTime < Br);
+    return this.activePointerId !== void 0 ? e.kind === "pen" && this.activeKind === "touch" : !(e.kind === "touch" && e.time - this.lastPenTime < Wr);
   }
   begin(e) {
     return this.accepts(e) ? (this.activePointerId = e.pointerId, this.activeKind = e.kind, e.kind === "pen" && (this.lastPenTime = e.time), !0) : !1;
@@ -3301,7 +3309,7 @@ class Jr {
   add(e) {
     if (!Number.isFinite(e.x) || !Number.isFinite(e.y)) return !1;
     const t = this.points[this.points.length - 1];
-    return t !== void 0 && Math.hypot(e.x - t.x, e.y - t.y) < Wr ? !1 : (this.points.length >= Fr && this.thin(), this.points.push({
+    return t !== void 0 && Math.hypot(e.x - t.x, e.y - t.y) < Hr ? !1 : (this.points.length >= jr && this.thin(), this.points.push({
       x: e.x,
       y: e.y,
       pressure: Ks(e.pressure)
@@ -3379,11 +3387,11 @@ function Xi(s, e) {
 }
 function on(s) {
   const e = Vs(s), t = Gs(s, 49), i = (u) => {
-    const g = e <= 0 ? 0 : Math.min(1, u / e) * (t.length - 1), m = Math.min(t.length - 2, Math.floor(g)), f = t[m], C = t[m + 1], L = Math.hypot(C[0] - f[0], C[1] - f[1]) || 1, st = g - m;
+    const g = e <= 0 ? 0 : Math.min(1, u / e) * (t.length - 1), m = Math.min(t.length - 2, Math.floor(g)), f = t[m], C = t[m + 1], D = Math.hypot(C[0] - f[0], C[1] - f[1]) || 1, st = g - m;
     return {
       point: [f[0] + (C[0] - f[0]) * st, f[1] + (C[1] - f[1]) * st],
-      ux: (C[0] - f[0]) / L,
-      uy: (C[1] - f[1]) / L
+      ux: (C[0] - f[0]) / D,
+      uy: (C[1] - f[1]) / D
     };
   }, a = (u, g, m, f = mt) => [
     u[0] + g * f,
@@ -3445,10 +3453,10 @@ function dn(s) {
   const e = es.get(s);
   if (e !== void 0) return e;
   const t = Xr(s), i = cn(t), a = t.map((r, o) => {
-    const d = Gs(r, 12), h = d[0], u = d[2] ?? d[d.length - 1], g = Math.hypot(u[0] - h[0], u[1] - h[1]) || 1, m = (u[0] - h[0]) / g, f = (u[1] - h[1]) / g, C = [h[0] + m * 0.085, h[1] + f * 0.085], L = [h[0] + m * 0.04, h[1] + f * 0.04], st = [
+    const d = Gs(r, 12), h = d[0], u = d[2] ?? d[d.length - 1], g = Math.hypot(u[0] - h[0], u[1] - h[1]) || 1, m = (u[0] - h[0]) / g, f = (u[1] - h[1]) / g, C = [h[0] + m * 0.085, h[1] + f * 0.085], D = [h[0] + m * 0.04, h[1] + f * 0.04], st = [
       C,
-      [L[0] - f * 0.024, L[1] + m * 0.024],
-      [L[0] + f * 0.024, L[1] - m * 0.024]
+      [D[0] - f * 0.024, D[1] + m * 0.024],
+      [D[0] + f * 0.024, D[1] - m * 0.024]
     ].map((Ai) => `${Math.round(Ai[0] * 1e3)},${Math.round(Ai[1] * 1e3)}`).join(" ");
     return {
       index: o,
@@ -3476,7 +3484,7 @@ function ts(s) {
   }
   return t.sort((i, a) => i - a), { drawn: e, missing: t };
 }
-const Ht = {
+const Bt = {
   en: {
     surface: "Drawing area",
     undo: "Undo last stroke",
@@ -3525,7 +3533,7 @@ var hn = Object.defineProperty, un = Object.getOwnPropertyDescriptor, K = (s, e,
     (o = s[r]) && (a = (i ? o(e, t, a) : o(a)) || a);
   return i && a && hn(e, t, a), a;
 };
-let D = class extends w {
+let L = class extends w {
   constructor() {
     super(...arguments), this.guide = "outline", this.nextStroke = -1, this.disabled = !1, this.leftHanded = !1, this.language = "en", this.defects = [], this.strokeCount = 0, this.playing = !1, this.strokes = [], this.recorder = new Jr(), this.gate = new Yr(), this.activeKind = "mouse";
   }
@@ -3559,7 +3567,7 @@ let D = class extends w {
     s.has("defects") && this.redraw();
   }
   get labels() {
-    return Ht[this.language] ?? Ht.en;
+    return Bt[this.language] ?? Bt.en;
   }
   afterEdit() {
     this.strokeCount = this.strokes.length, this.redraw(), this.dispatchEvent(
@@ -3582,7 +3590,7 @@ let D = class extends w {
     };
   }
   onPointerDown(s) {
-    if (s.pointerType === "pen" && this.gate.notePen(s.timeStamp), this.disabled || this.strokes.length >= Hr || s.pointerType === "mouse" && s.button !== 0) return;
+    if (s.pointerType === "pen" && this.gate.notePen(s.timeStamp), this.disabled || this.strokes.length >= Br || s.pointerType === "mouse" && s.button !== 0) return;
     this.activeRect = this.pad?.getBoundingClientRect();
     const e = this.sample(s), t = this.gate.active;
     if (this.gate.begin(e)) {
@@ -3685,24 +3693,24 @@ let D = class extends w {
   renderGuide(s) {
     if (this.guide === "none") return l;
     const e = s[this.nextStroke];
-    return P`
-      ${s.map((t) => P`<polyline class="ghost" points=${t.points} />`)}
+    return z`
+      ${s.map((t) => z`<polyline class="ghost" points=${t.points} />`)}
       ${this.playing ? s.map(
-      (t) => P`<polyline class="play" pathLength="1" style="--i:${t.index}"
+      (t) => z`<polyline class="play" pathLength="1" style="--i:${t.index}"
                   points=${t.points} />`
     ) : l}
-      ${e === void 0 ? l : P`<polyline class="hint" points=${e.points} />`}
+      ${e === void 0 ? l : z`<polyline class="hint" points=${e.points} />`}
     `;
   }
   /** Guide marks drawn above the ink, so that the strokes drawn do not hide them. */
   renderGuideMarks(s) {
     if (this.guide === "none") return l;
     const e = s[this.nextStroke];
-    return P`
-      ${e === void 0 ? l : P`<circle class="start" cx=${e.start[0]} cy=${e.start[1]} r="30" />
+    return z`
+      ${e === void 0 ? l : z`<circle class="start" cx=${e.start[0]} cy=${e.start[1]} r="30" />
               <polygon class="arrow" points=${e.arrow} />`}
       ${this.guide === "numbers" ? s.map(
-      (t) => P`<text class="number" x=${t.label[0]} y=${t.label[1]}>${t.index + 1}</text>`
+      (t) => z`<text class="number" x=${t.label[0]} y=${t.label[1]}>${t.index + 1}</text>`
     ) : l}
     `;
   }
@@ -3711,14 +3719,14 @@ let D = class extends w {
     const e = ts(this.defects), t = [...e.drawn.values()].filter(
       (i) => i.modelIndex !== null && s[i.modelIndex] !== void 0
     );
-    return P`
+    return z`
       <g transform=${this.modelTransform}>
         ${t.map(
-      (i) => P`<polyline class="model ${i.severity}"
+      (i) => z`<polyline class="model ${i.severity}"
               points=${s[i.modelIndex ?? 0].points} />`
     )}
         ${e.missing.filter((i) => s[i] !== void 0).map(
-      (i) => P`<polyline class="model missing" points=${s[i].points} />`
+      (i) => z`<polyline class="model missing" points=${s[i].points} />`
     )}
       </g>
     `;
@@ -3785,7 +3793,7 @@ let D = class extends w {
     `;
   }
 };
-D.styles = k`
+L.styles = k`
     :host {
       --_ink: var(--ll-draw-ink, var(--ll-glyph, #1c1b19));
       --_surface: var(--ll-draw-surface, var(--ll-raised, #ffffff));
@@ -3953,43 +3961,43 @@ D.styles = k`
   `;
 K([
   p({ attribute: !1 })
-], D.prototype, "model", 2);
+], L.prototype, "model", 2);
 K([
   p()
-], D.prototype, "guide", 2);
+], L.prototype, "guide", 2);
 K([
   p({ type: Number, attribute: "next-stroke" })
-], D.prototype, "nextStroke", 2);
+], L.prototype, "nextStroke", 2);
 K([
   p({ type: Boolean, reflect: !0 })
-], D.prototype, "disabled", 2);
+], L.prototype, "disabled", 2);
 K([
   p({ type: Boolean, reflect: !0, attribute: "left-handed" })
-], D.prototype, "leftHanded", 2);
+], L.prototype, "leftHanded", 2);
 K([
   p()
-], D.prototype, "language", 2);
+], L.prototype, "language", 2);
 K([
   p({ attribute: !1 })
-], D.prototype, "defects", 2);
+], L.prototype, "defects", 2);
 K([
   p({ attribute: !1 })
-], D.prototype, "alignment", 2);
+], L.prototype, "alignment", 2);
 K([
   c()
-], D.prototype, "strokeCount", 2);
+], L.prototype, "strokeCount", 2);
 K([
   c()
-], D.prototype, "playing", 2);
+], L.prototype, "playing", 2);
 K([
-  Me("canvas")
-], D.prototype, "canvas", 2);
+  Pe("canvas")
+], L.prototype, "canvas", 2);
 K([
-  Me(".pad")
-], D.prototype, "pad", 2);
-D = K([
+  Pe(".pad")
+], L.prototype, "pad", 2);
+L = K([
   le("locklearn-draw-surface")
-], D);
+], L);
 var pn = Object.defineProperty, mn = Object.getOwnPropertyDescriptor, T = (s, e, t, i) => {
   for (var a = i > 1 ? void 0 : i ? mn(e, t) : e, r = s.length - 1, o; r >= 0; r--)
     (o = s[r]) && (a = (i ? o(e, t, a) : o(a)) || a);
@@ -4354,7 +4362,7 @@ T([
   p()
 ], _e.prototype, "closeLabel", 2);
 T([
-  Me("dialog")
+  Pe("dialog")
 ], _e.prototype, "dialog", 2);
 _e = T([
   le("ll-sheet")
@@ -4481,21 +4489,21 @@ function re(s) {
   </svg>`;
 }
 const ne = {
-  home: re(P`<path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/>`),
+  home: re(z`<path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/>`),
   learn: re(
-    P`<path d="M12 7v13M12 7c-2-2-5-2.5-8-2.5V17c3 0 6 .5 8 3 2-2.5 5-3 8-3V4.5C17 4.5 14 5 12 7z"/>`
+    z`<path d="M12 7v13M12 7c-2-2-5-2.5-8-2.5V17c3 0 6 .5 8 3 2-2.5 5-3 8-3V4.5C17 4.5 14 5 12 7z"/>`
   ),
   review: re(
-    P`<rect x="4" y="8" width="12" height="12" rx="2.5"/><path d="M8.5 4.5H17A2.5 2.5 0 0 1 19.5 7v8.5M7.5 14l2 2 3.5-4"/>`
+    z`<rect x="4" y="8" width="12" height="12" rx="2.5"/><path d="M8.5 4.5H17A2.5 2.5 0 0 1 19.5 7v8.5M7.5 14l2 2 3.5-4"/>`
   ),
-  play: re(P`<path d="M8 5.5v13l10.5-6.5z"/>`),
-  progress: re(P`<path d="M5 20v-6M12 20V4M19 20v-9"/>`),
+  play: re(z`<path d="M8 5.5v13l10.5-6.5z"/>`),
+  progress: re(z`<path d="M5 20v-6M12 20V4M19 20v-9"/>`),
   manage: re(
-    P`<path d="M4 8h8M18 8h2M4 16h2M12 16h8"/><circle cx="15" cy="8" r="2.5"/><circle cx="9" cy="16" r="2.5"/>`
+    z`<path d="M4 8h8M18 8h2M4 16h2M12 16h8"/><circle cx="15" cy="8" r="2.5"/><circle cx="9" cy="16" r="2.5"/>`
   ),
-  close: re(P`<path d="M6 6l12 12M18 6 6 18"/>`),
-  check: re(P`<path d="M5 12.5l4.5 4.5L19 7.5"/>`),
-  menu: re(P`<path d="M4 7h16M4 12h16M4 17h16"/>`)
+  close: re(z`<path d="M6 6l12 12M18 6 6 18"/>`),
+  check: re(z`<path d="M5 12.5l4.5 4.5L19 7.5"/>`),
+  menu: re(z`<path d="M4 7h16M4 12h16M4 17h16"/>`)
 }, vn = "3.6.1", bn = { ambulance: ["救急車"], ant: ["蟻"], apple: ["林檎"], arm: ["腕"], art_class: ["美術"], "ask_,_to": ["質問"], aubergine: ["茄子"], back: ["背中"], bad: ["悪い"], "bathe_,_to": ["お風呂に入る"], beach: ["浜辺"], bee_honey: ["蜂"], behind: ["後ろ"], bell: ["鐘"], beside_next_to: ["隣"], between: ["間"], "bite_,_to": ["噛む"], blackboard: ["黒板"], "blow_,_to": ["吹く"], body_outline: ["体"], bonfire: ["焚き火"], bookcase: ["本棚"], brain: ["脳"], branch: ["枝"], "break_,_to": ["割る"], break_2: ["折る"], breakfast_1: ["朝食"], bright_room: ["明るい"], "bring_,_to": ["運ぶ"], broad_beans: ["豆"], broken: ["壊れる"], broken_bone: ["骨折"], "brush_teeth_,_to": ["歯磨き", "歯を磨く", "磨く"], "build_,_to": ["建てる"], burn: ["燃える"], "burn_2_,_to": ["火傷"], busy: ["忙しい"], butterfly: ["蝶"], calculator: ["電卓"], "call_out_,_to": ["呼ぶ"], carpenter_1a: ["大工"], carrot: ["人参"], ceiling: ["天井"], "change_,_to": ["変わる"], "change_clothes_,_to": ["着替える"], "chase_,_to": ["追う", "追いかける"], cheek: ["頬"], chestnuts: ["栗"], chicken: ["鶏肉"], chimney: ["煙突"], chin: ["顎"], church: ["教会"], cigarette: ["煙草"], "clap_hands_,_to": ["拍手"], class_room: ["教室"], clean_room: ["綺麗"], "climb_tree_,_to": ["登る"], "close_door_,_to": ["閉める"], cloudy: ["曇り", "曇る"], coat: ["上着"], "come_,_to": ["来る"], correct: ["正しい"], "count_,_to": ["数える"], crab: ["蟹"], cucumber: ["胡瓜"], cut: ["傷"], "cut_with_scissors_,_to": ["切る"], daughter: ["娘"], deep: ["深い"], deer: ["鹿"], "deliver_,_to": ["配達"], dentist_1a: ["歯医者"], desk: ["机"], "dig_,_to": ["掘る"], dinner_hot: ["夕食"], dirty: ["汚い"], dove: ["鳩"], "draw_,_to": ["描く"], drawer: ["引き出し"], "dream_,_to": ["夢"], "drink_3_,_to": ["飲む"], "drive_,_to": ["運転", "運転する"], drum: ["太鼓"], dry: ["乾く"], duck: ["鴨"], east: ["東"], "eat_,_to": ["食べる"], elbow: ["肘"], envelope: ["封筒"], "escape_,_to": ["逃げる"], eyebrow: ["眉"], "fall_off_,_to": ["落ちる"], "fall_over_,_to": ["転ぶ"], farmer_1a: ["農家"], fast_2: ["速い"], feather: ["羽"], features_facial: ["顔"], field: ["畑"], "find_,_to": ["探す"], finger: ["指"], fire_engine: ["消防車"], first: ["最初"], "fish_,_to": ["釣り", "釣る"], flame: ["炎"], floor: ["床"], flute: ["笛"], "fold_clothes_,_to": ["畳む"], fox: ["狐"], fridge: ["冷蔵庫"], frog: ["蛙"], front_door: ["戸", "扉"], future: ["未来"], geography: ["地理"], "get_off_bus_,_to": ["降りる"], "get_on_bus_,_to": ["乗る"], "give_,_to": ["渡す"], gloves: ["手袋"], "go_,_to": ["行く"], "go_in_,_to": ["入る"], "go_out_2_,_to": ["出る"], gold_bar: ["金"], good: ["良い"], grandfather: ["祖父"], grandmother: ["祖母"], grapes: ["葡萄"], ground: ["地面"], "grow_,_to": ["育つ"], half: ["半分"], "hang_coat_,_to": ["掛ける"], head: ["頭"], headache: ["頭痛"], "hear_,_to": ["聞く"], heart: ["心臓"], heavy: ["重い"], hello: ["挨拶"], "help_,_to": ["助ける"], high: ["高い"], "hike_,_to": ["山登り", "登山"], hip: ["腰"], history_class: ["歴史"], "hold_,_to": ["持つ"], honey: ["蜂蜜"], "hoover_,_to": ["掃除", "掃除する"], horns: ["角"], hot: ["熱い"], "hug_,_to": ["抱く"], husband: ["夫"], in: ["中"], in_front: ["前"], "jump_,_to": ["跳ぶ"], "kick_ball_1_,_to": ["蹴る"], knee: ["膝"], "knit_,_to": ["編む"], large: ["大きい"], last: ["最後"], leg: ["脚"], light: ["軽い"], lips_1: ["唇"], little: ["小さい"], long: ["長い"], long_hair: ["髪"], lost: ["迷う"], lunch_1: ["昼食"], "make_,_to": ["作る"], maths_class: ["数学"], "meet_,_to": ["会う"], mirror_1: ["鏡"], mistake_no_wrong: ["間違い", "間違える"], mouse: ["鼠"], muscles: ["筋肉"], nail: ["釘"], neck: ["首"], nest: ["巣"], noodles: ["麺"], north: ["北"], now: ["今"], nurse_1a: ["看護師"], office_block: ["建物"], old_object: ["古い"], old_person_1: ["お年寄り", "老人"], one_hour: ["時間", "一時間"], onion: ["玉葱"], "open_,_to": ["開ける"], operation: ["手術"], outside: ["外"], owl: ["梟"], parachute: ["落下傘"], parents: ["両親"], past: ["過去"], petal: ["花びら"], "pick_,_to": ["選ぶ"], "pick_up_,_to": ["拾う"], plane_landing: ["着陸"], plane_take_off: ["離陸"], planets: ["惑星"], "plant_,_to": ["植える"], "play_,_to": ["遊ぶ"], pond: ["池"], "post_letter_,_to": ["送る"], "pour_,_to": ["注ぐ"], prawn: ["海老"], "pray_,_to": ["祈る"], "protect_,_to": ["守る"], "pull_2_,_to": ["引く"], pumpkin: ["南瓜"], "push_,_to": ["押す"], "put_,_to": ["置く"], "put_in_,_to": ["入れる"], "put_on_cap_,_to": ["被る"], "put_on_coat_,_to": ["着る"], "queue_,_to": ["並ぶ"], "read_,_to": ["読む"], "receive_,_to": ["貰う"], "relax_,_to": ["休む"], "return_,_to": ["戻る"], ring: ["指輪"], room: ["部屋"], roots: ["根"], rose: ["薔薇"], same: ["同じ"], saucepan: ["鍋"], saw: ["鋸"], science_class: ["科学"], seeds: ["種"], "sew_,_to": ["縫う"], "shake_,_to": ["揺れる"], "shake_hands_,_to": ["握手"], shallow: ["浅い"], "share_,_to": ["分ける"], short_2: ["短い"], shoulder: ["肩"], "shout_,_to": ["叫ぶ"], "sing_,_to": ["歌う"], singer_1a: ["歌手"], "sink_,_to": ["沈む"], "sit_,_to": ["座る"], "sleep_male_,_to": ["寝る", "眠る"], "slide_,_to": ["滑る"], sneeze_cold: ["風邪"], soldier_1a: ["兵士"], son: ["息子"], sour: ["酸っぱい"], south: ["南"], spider: ["蜘蛛"], "spin_,_to": ["回る"], stairs: ["階段"], "stand_,_to": ["立つ"], "steal_,_to": ["盗む"], stick: ["棒"], "stir_,_to": ["混ぜる"], stomach: ["胃"], stomach_1: ["お腹", "腹"], stomach_ache: ["腹痛"], strawberry: ["苺"], "stretch_,_to": ["伸ばす"], "stroke_,_to": ["撫でる"], strong: ["強い"], "study_,_to": ["勉強", "勉強する"], sugar_white: ["砂糖"], surprised_man: ["驚く"], swan: ["白鳥"], "take_,_to": ["取る"], "take_out_,_to": ["出す"], "take_picture_,_to": ["撮る", "写真を撮る"], "talk_2_,_to": ["話す"], "talk_4_,_to": ["会話"], "taste_,_to": ["味"], taxi_driver_1a: ["運転手"], tea: ["紅茶"], teapot: ["急須"], "tear_,_to": ["破る"], "telephone_2_,_to": ["電話する"], theme_park: ["遊園地"], thick: ["太い"], thin_2: ["細い"], throat: ["喉"], "throw_away_,_to": ["捨てる"], "tidy_up_,_to": ["片付ける"], "tie_,_to": ["結ぶ"], today: ["今日"], toilets: ["お手洗い"], tomorrow: ["明日"], tongue: ["舌"], toothache: ["虫歯"], "touch_,_to": ["触る"], traffic_lights: ["信号"], tree_trunk: ["幹"], "turn_,_to": ["曲がる"], "undress_,_to": ["脱ぐ"], vacuum_cleaner_1: ["掃除機"], vase: ["花瓶"], vinegar: ["酢"], "visit_,_to": ["帰る"], "wake_up_,_to": ["起きる"], wall: ["壁"], "wash_clothes_,_to": ["洗濯", "洗濯する"], "wash_face_,_to": ["顔を洗う"], "wash_hands_,_to": ["洗う", "手を洗う"], "wash_up_,_to": ["皿洗い"], washing_machine: ["洗濯機"], watch: ["腕時計"], watermelon: ["西瓜"], west: ["西"], wet: ["濡れる"], what: ["何"], who: ["誰"], wife: ["妻"], window: ["窓"], wing: ["翼"], winner: ["勝つ"], wolf: ["狼"], wool: ["毛糸"], "work_,_to": ["働く"], "wrap_,_to": ["包む"], yesterday: ["昨日"], young: ["若い"], yucky: ["不味い"], yummy: ["美味しい"], zebra_crossing: ["横断歩道"] }, Qs = {
   release: vn,
   words: bn
@@ -4543,7 +4551,7 @@ function ie(s, e = {}) {
     s
   );
 }
-function F(s, e) {
+function j(s, e) {
   return `${s}${e === "fr" ? " :" : ":"}`;
 }
 function y(s, e) {
@@ -4557,10 +4565,10 @@ function kn(s) {
   const e = Ys(s);
   e !== void 0 && (new Image().src = e);
 }
-function Be(s) {
+function We(s) {
   return s === void 0 ? l : n`<div class="picture" aria-hidden="true">${ci(s)}</div>`;
 }
-function Ft(s, e, t) {
+function jt(s, e, t) {
   if (!e) return "";
   try {
     return new Intl.DisplayNames([t], { type: s, fallback: "none" }).of(e) ?? "";
@@ -4581,7 +4589,7 @@ function Js(s, e, t, i, a = Date.now()) {
   return r.getTime() > a && o <= 90 ? `${u} · ${t} ${o} min` : u;
 }
 function xt(s, e) {
-  const t = (i) => Ft("language", i, e) || i;
+  const t = (i) => jt("language", i, e) || i;
   return `${s.name} · ${t(s.source_language)} → ${t(s.target_language)}`;
 }
 function di(s) {
@@ -4634,7 +4642,7 @@ function ui() {
     ${Array.from({ length: 8 }, (s, e) => n`<i style="--turn: ${e * 45}deg"></i>`)}
   </span>`;
 }
-function Pe(s) {
+function ze(s) {
   return n`<fieldset class="choice-group" ?disabled=${s.disabled ?? !1}>
     <legend>${s.legend}</legend>
     <div class="choice-list">
@@ -4690,7 +4698,7 @@ function Zs(s) {
     </ul>`;
 }
 const se = k`
-  ${Ms}
+  ${Ps}
   ${Je}
 
   :host {
@@ -5321,7 +5329,7 @@ var Sn = Object.defineProperty, Y = (s, e, t, i) => {
 };
 const gi = class gi extends w {
   constructor() {
-    super(...arguments), this.profileId = "", this.character = "", this.mode = "guided", this.accepted = 0, this.drawn = 0, this.refused = [], this.busy = !1, this.errorMessage = "", this.queue = Promise.resolve(), this.generation = 0, this.t = (e, t) => ie(H(this.locale(), e), t);
+    super(...arguments), this.profileId = "", this.character = "", this.mode = "guided", this.accepted = 0, this.drawn = 0, this.refused = [], this.busy = !1, this.errorMessage = "", this.queue = Promise.resolve(), this.generation = 0, this.t = (e, t) => ie(B(this.locale(), e), t);
   }
   willUpdate(e) {
     ["character", "mode", "profileId"].some((t) => e.has(t)) && this.restart();
@@ -5403,10 +5411,10 @@ const gi = class gi extends w {
     }
   }
   describeDefect(e, t = !0) {
-    const i = Ht[this.locale()], a = (e.severity === "minor" ? i.minorDefects[e.kind] : void 0) ?? i.defects[e.kind];
+    const i = Bt[this.locale()], a = (e.severity === "minor" ? i.minorDefects[e.kind] : void 0) ?? i.defects[e.kind];
     if (!t) return a;
     const r = e.drawn_index === null, o = (r ? e.model_index : e.drawn_index) ?? 0, d = this.t(r ? "draw.expectedStroke" : "draw.stroke", { n: o + 1 });
-    return `${F(d, this.locale())} ${a.toLocaleLowerCase(this.locale())}`;
+    return `${j(d, this.locale())} ${a.toLocaleLowerCase(this.locale())}`;
   }
   render() {
     const e = this.mode === "guided", t = this.result !== void 0;
@@ -5514,44 +5522,44 @@ gi.styles = [
       }
     `
 ];
-let O = gi;
+let I = gi;
 Y([
   p({ attribute: !1 })
-], O.prototype, "hass");
+], I.prototype, "hass");
 Y([
   p()
-], O.prototype, "profileId");
+], I.prototype, "profileId");
 Y([
   p()
-], O.prototype, "character");
+], I.prototype, "character");
 Y([
   p()
-], O.prototype, "mode");
+], I.prototype, "mode");
 Y([
   c()
-], O.prototype, "model");
+], I.prototype, "model");
 Y([
   c()
-], O.prototype, "accepted");
+], I.prototype, "accepted");
 Y([
   c()
-], O.prototype, "drawn");
+], I.prototype, "drawn");
 Y([
   c()
-], O.prototype, "refused");
+], I.prototype, "refused");
 Y([
   c()
-], O.prototype, "result");
+], I.prototype, "result");
 Y([
   c()
-], O.prototype, "busy");
+], I.prototype, "busy");
 Y([
   c()
-], O.prototype, "errorMessage");
+], I.prototype, "errorMessage");
 Y([
-  Me("locklearn-draw-surface")
-], O.prototype, "surface");
-globalThis.customElements !== void 0 && customElements.get("locklearn-draw-practice") === void 0 && customElements.define("locklearn-draw-practice", O);
+  Pe("locklearn-draw-surface")
+], I.prototype, "surface");
+globalThis.customElements !== void 0 && customElements.get("locklearn-draw-practice") === void 0 && customElements.define("locklearn-draw-practice", I);
 const is = 10;
 function Ke(s, e = Math.random) {
   const t = [...s];
@@ -5649,16 +5657,16 @@ const Cn = [
   "packs",
   "sources",
   "settings"
-], zn = "home", At = "/locklearn", Wt = "/locklearn_app";
+], Un = "home", At = "/locklearn", Ht = "/locklearn_app";
 function ea(s) {
-  return s === Wt || s.startsWith(`${Wt}/`);
+  return s === Ht || s.startsWith(`${Ht}/`);
 }
 function Ct(s) {
   const t = s.replace(/^\/+|\/+$/g, "").split("/").filter(Boolean), i = t[0] === "locklearn" || ea(`/${t[0]}`) ? t[1] : t[0];
-  return Cn.includes(i) ? i : zn;
+  return Cn.includes(i) ? i : Un;
 }
 function ta(s, e = globalThis.location?.pathname ?? At) {
-  return ea(e) ? `${Wt}/${s === "home" ? "" : s}` : s === "home" ? At : `${At}/${s}`;
+  return ea(e) ? `${Ht}/${s === "home" ? "" : s}` : s === "home" ? At : `${At}/${s}`;
 }
 function Q(s) {
   const e = ta(s);
@@ -5671,7 +5679,7 @@ function lt(s) {
 function En(s) {
   return s?.payload.selection?.progress_state === "new";
 }
-function Pn(s) {
+function zn(s) {
   const e = s?.payload.available_at_utc;
   if (typeof e != "string") return null;
   const t = Date.parse(e);
@@ -5680,7 +5688,7 @@ function Pn(s) {
 function as(s) {
   return s !== void 0 && s.role !== "viewer";
 }
-function zt(s) {
+function Ut(s) {
   if (s === void 0) return null;
   let e;
   for (const t of s.blockers) {
@@ -5690,20 +5698,20 @@ function zt(s) {
   }
   return e?.raw ?? null;
 }
-function Mn(s) {
+function Pn(s) {
   return s === void 0 ? 0 : s.blockers.filter((e) => e.code === "scheduled_step").reduce((e, t) => e + t.count, 0);
 }
-const Rn = 3, Nn = 5;
-function Ln(s) {
+const Mn = 3, Rn = 5;
+function Dn(s) {
   if (typeof s != "object" || s === null) return !1;
   const e = s;
   return e.kind === "learning" && e.action === "known_already";
 }
-function In(s) {
+function Nn(s) {
   let e = 0, t = 0;
   for (const [i, a] of s.entries()) {
-    if (Ln(a.answer)) {
-      if (e += 1, t += 1, t >= Rn || e >= Nn)
+    if (Dn(a.answer)) {
+      if (e += 1, t += 1, t >= Mn || e >= Rn)
         return i;
       continue;
     }
@@ -5711,22 +5719,22 @@ function In(s) {
   }
   return null;
 }
-function Dn(s) {
-  return s.length === 0 ? !1 : In(s) === s.length - 1;
+function Ln(s) {
+  return s.length === 0 ? !1 : Nn(s) === s.length - 1;
 }
-var On = Object.defineProperty, b = (s, e, t, i) => {
+var In = Object.defineProperty, b = (s, e, t, i) => {
   for (var a = void 0, r = s.length - 1, o; r >= 0; r--)
     (o = s[r]) && (a = o(e, t, a) || a);
-  return a && On(e, t, a), a;
+  return a && In(e, t, a), a;
 };
-function Le() {
+function De() {
   return globalThis.performance?.now() ?? Date.now();
 }
 const fi = class fi extends w {
   constructor() {
-    super(...arguments), this.trackId = "", this.loading = !1, this.errorMessage = "", this.notice = "", this.revealed = !1, this.hintUsed = !1, this.pendingIdk = !1, this.mnemonic = "", this.reportMessage = "", this.forceEarlyCurrent = !1, this.submissionSlow = !1, this.knownNoticeVisible = !1, this.levelTest = !1, this.calibrationSetup = !1, this.calibrationSize = 20, this.hasNotificationTarget = !1, this.knownBulkGuardVisible = !1, this.announced = !1, this.questionStartedAt = Le(), this.questionId = null, this.refreshOnReturn = () => {
+    super(...arguments), this.trackId = "", this.loading = !1, this.errorMessage = "", this.notice = "", this.revealed = !1, this.hintUsed = !1, this.pendingIdk = !1, this.mnemonic = "", this.reportMessage = "", this.forceEarlyCurrent = !1, this.submissionSlow = !1, this.knownNoticeVisible = !1, this.levelTest = !1, this.calibrationSetup = !1, this.calibrationSize = 20, this.hasNotificationTarget = !1, this.knownBulkGuardVisible = !1, this.announced = !1, this.questionStartedAt = De(), this.questionId = null, this.refreshOnReturn = () => {
       document.visibilityState === "visible" && this.refreshAvailability();
-    }, this.writing = "", this.t = (e, t) => ie(H(this.locale(), e), t);
+    }, this.writing = "", this.t = (e, t) => ie(B(this.locale(), e), t);
   }
   connectedCallback() {
     super.connectedCallback(), globalThis.addEventListener("focus", this.refreshOnReturn), globalThis.addEventListener("online", this.refreshOnReturn), globalThis.addEventListener("pageshow", this.refreshOnReturn), document.addEventListener("visibilitychange", this.refreshOnReturn);
@@ -5777,15 +5785,15 @@ const fi = class fi extends w {
     t instanceof HTMLSelectElement && (this.trackId = t.value, this.session = void 0, this.errorMessage = "", this.notice = "", this.resetQuestionUi(), this.refreshAvailability());
   }
   resetQuestionUi() {
-    this.clearAvailabilityTimer(), this.waitingUntil = void 0, this.revealed = !1, this.hintUsed = !1, this.pendingIdk = !1, this.pendingIdkLatency = void 0, this.mnemonic = "", this.reportMessage = "", this.notice = "", this.forceEarlyCurrent = !1, this.questionStartedAt = Le(), this.questionId = this.session?.current_question?.question_id ?? null;
+    this.clearAvailabilityTimer(), this.waitingUntil = void 0, this.revealed = !1, this.hintUsed = !1, this.pendingIdk = !1, this.pendingIdkLatency = void 0, this.mnemonic = "", this.reportMessage = "", this.notice = "", this.forceEarlyCurrent = !1, this.questionStartedAt = De(), this.questionId = this.session?.current_question?.question_id ?? null;
   }
   clearAvailabilityTimer() {
     this.availabilityTimer !== void 0 && (globalThis.clearTimeout(this.availabilityTimer), this.availabilityTimer = void 0);
   }
   scheduleCurrentQuestionAvailability() {
-    const e = Pn(this.session?.current_question);
+    const e = zn(this.session?.current_question);
     e === null || e <= Date.now() || (this.waitingUntil = new Date(e).toISOString(), this.availabilityTimer = globalThis.setTimeout(() => {
-      this.availabilityTimer = void 0, this.waitingUntil = void 0, this.questionStartedAt = Le();
+      this.availabilityTimer = void 0, this.waitingUntil = void 0, this.questionStartedAt = De();
     }, e - Date.now()));
   }
   applySession(e) {
@@ -5803,18 +5811,18 @@ const fi = class fi extends w {
         this.profile.profile_id,
         this.trackId,
         "learn"
-      ), this.readyAlternative = this.availability.available_now === 0 ? await Xs(this.hass, this.dashboard, this.trackId, "learn") : void 0, this.reminder = await js(
+      ), this.readyAlternative = this.availability.available_now === 0 ? await Xs(this.hass, this.dashboard, this.trackId, "learn") : void 0, this.reminder = await Os(
         this.hass,
         this.profile.profile_id,
         this.trackId,
         "learn"
-      ), this.hasNotificationTarget = (await ri(this.hass, this.profile.profile_id)).some((i) => i.enabled), this.calibrationFollowup = await zr(
+      ), this.hasNotificationTarget = (await ri(this.hass, this.profile.profile_id)).some((i) => i.enabled), this.calibrationFollowup = await Ur(
         this.hass,
         this.profile.profile_id,
         this.trackId
       ), this.nextDueTimer !== void 0 && globalThis.clearTimeout(this.nextDueTimer);
       const t = [
-        zt(this.availability),
+        Ut(this.availability),
         this.availability.next_available_at_utc
       ].filter((i) => i !== null).map((i) => Date.parse(i)).filter((i) => !Number.isNaN(i) && i > Date.now()).sort((i, a) => i - a)[0];
       if (t !== void 0) {
@@ -5840,7 +5848,7 @@ const fi = class fi extends w {
         )), await this.refreshAvailability();
         return;
       }
-      const t = await We(
+      const t = await He(
         this.hass,
         this.profile.profile_id,
         e.trackId
@@ -5860,10 +5868,10 @@ const fi = class fi extends w {
     return Js(e, this.locale(), this.t("learn.inAbout"), this.profile?.timezone);
   }
   continueCurrentEarly() {
-    this.clearAvailabilityTimer(), this.waitingUntil = void 0, this.forceEarlyCurrent = !0, this.questionStartedAt = Le();
+    this.clearAvailabilityTimer(), this.waitingUntil = void 0, this.forceEarlyCurrent = !0, this.questionStartedAt = De();
   }
   elapsedMs() {
-    return Math.max(0, Math.round(Le() - this.questionStartedAt));
+    return Math.max(0, Math.round(De() - this.questionStartedAt));
   }
   beginSubmissionWatch() {
     this.submissionSlow = !1, this.submissionTimer !== void 0 && globalThis.clearTimeout(this.submissionTimer), this.submissionTimer = globalThis.setTimeout(() => {
@@ -5908,7 +5916,7 @@ const fi = class fi extends w {
     if (!(this.hass === void 0 || this.profile === void 0 || this.trackId === "")) {
       this.loading = !0, this.errorMessage = "";
       try {
-        this.reminder = await Hs(this.hass, this.profile.profile_id, this.trackId, "learn"), this.notice = this.t("learn.reminderArmed");
+        this.reminder = await Bs(this.hass, this.profile.profile_id, this.trackId, "learn"), this.notice = this.t("learn.reminderArmed");
       } catch (e) {
         this.errorMessage = e instanceof Error ? e.message : String(e);
       } finally {
@@ -5920,7 +5928,7 @@ const fi = class fi extends w {
     if (!(this.hass === void 0 || this.profile === void 0 || this.trackId === "")) {
       this.loading = !0;
       try {
-        this.reminder = await Fs(this.hass, this.profile.profile_id, this.trackId, "learn"), this.notice = this.t("learn.reminderCancelled");
+        this.reminder = await js(this.hass, this.profile.profile_id, this.trackId, "learn"), this.notice = this.t("learn.reminderCancelled");
       } finally {
         this.loading = !1;
       }
@@ -5958,7 +5966,7 @@ const fi = class fi extends w {
     return `locklearn:known-bulk-guard:${e}`;
   }
   maybeShowKnownBulkGuard() {
-    if (this.session === void 0 || !Dn(this.session.answers)) return;
+    if (this.session === void 0 || !Ln(this.session.answers)) return;
     const e = this.bulkGuardStorageKey(this.session.id);
     globalThis.localStorage?.getItem(e) !== "shown" && (globalThis.localStorage?.setItem(e, "shown"), this.knownBulkGuardVisible = !0);
   }
@@ -5981,7 +5989,7 @@ const fi = class fi extends w {
     if (!(this.hass === void 0 || this.profile === void 0 || this.session === void 0 || this.session.track_id === null || this.lastKnownCardKey === void 0)) {
       this.loading = !0;
       try {
-        await Us(this.hass, this.profile.profile_id, this.session.track_id, this.lastKnownCardKey), this.lastKnownCardKey = void 0, this.knownNoticeVisible = !1, this.knownUndoTimer !== void 0 && globalThis.clearTimeout(this.knownUndoTimer), this.knownUndoTimer = void 0, this.notice = this.t("learn.knownUndone"), await this.refreshAvailability();
+        await Fs(this.hass, this.profile.profile_id, this.session.track_id, this.lastKnownCardKey), this.lastKnownCardKey = void 0, this.knownNoticeVisible = !1, this.knownUndoTimer !== void 0 && globalThis.clearTimeout(this.knownUndoTimer), this.knownUndoTimer = void 0, this.notice = this.t("learn.knownUndone"), await this.refreshAvailability();
       } catch (e) {
         this.errorMessage = e instanceof Error ? e.message : String(e);
       } finally {
@@ -6092,7 +6100,7 @@ const fi = class fi extends w {
     if (!(this.hass === void 0 || this.profile === void 0 || this.session === void 0 || t === null || t === void 0 || this.session.track_id === null)) {
       this.loading = !0, this.errorMessage = "";
       try {
-        await Os(
+        await Is(
           this.hass,
           this.profile.profile_id,
           this.session.track_id,
@@ -6118,7 +6126,7 @@ const fi = class fi extends w {
     if (!(this.hass === void 0 || this.profile === void 0 || this.session?.track_id === null || this.session === void 0 || e === null || e === void 0)) {
       this.loading = !0, this.errorMessage = "";
       try {
-        await Ws(
+        await Hs(
           this.hass,
           this.profile.profile_id,
           this.session.track_id,
@@ -6137,7 +6145,7 @@ const fi = class fi extends w {
     if (!(this.hass === void 0 || this.profile === void 0 || e === null || e === void 0 || this.mnemonic.trim() === "")) {
       this.loading = !0, this.errorMessage = "";
       try {
-        await Bs(
+        await Ws(
           this.hass,
           this.profile.profile_id,
           e.card_key,
@@ -6151,7 +6159,7 @@ const fi = class fi extends w {
     }
   }
   renderReminderAction() {
-    return zt(this.availability) === null ? l : this.hasNotificationTarget ? this.reminder?.active ? n`<ll-button
+    return Ut(this.availability) === null ? l : this.hasNotificationTarget ? this.reminder?.active ? n`<ll-button
           variant="quiet"
           @click=${() => {
       this.cancelReminder();
@@ -6171,10 +6179,10 @@ const fi = class fi extends w {
   }
   /** Returns the one useful date: the next recall, else the next available card. */
   renderNextStep() {
-    const e = zt(this.availability), t = this.availability?.next_available_at_utc ?? null, i = e ?? t;
+    const e = Ut(this.availability), t = this.availability?.next_available_at_utc ?? null, i = e ?? t;
     if (i === null) return l;
     const a = e !== null ? "learn.nextRecall" : this.availability?.next_available_reason === "new_quota" ? "learn.quotaReset" : "learn.nextAvailable";
-    return n`<p class="muted">${F(this.t(a), this.locale())} <strong>${this.dueLabel(i)}</strong></p>`;
+    return n`<p class="muted">${j(this.t(a), this.locale())} <strong>${this.dueLabel(i)}</strong></p>`;
   }
   renderContinueEarly(e) {
     const t = this.availability;
@@ -6291,7 +6299,7 @@ const fi = class fi extends w {
         <h2 id="calibration-title">${this.t("learn.calibrationTitle")}</h2>
         <p>${this.t("learn.calibrationHelp")}</p>
         ${this.renderTrackChoice()}
-        ${Pe({
+        ${ze({
       name: "calibration-size",
       legend: this.t("learn.calibrationSize"),
       choices: ["20", "30", "40"].map((e) => ({ value: e, label: e })),
@@ -6354,7 +6362,7 @@ const fi = class fi extends w {
                       <dt>${this.t("learn.startedCards")}</dt>
                       <dd>${e.introduced_cards}</dd>
                       <dt>${this.t("learn.waitingCards")}</dt>
-                      <dd>${Mn(e)}</dd>
+                      <dd>${Pn(e)}</dd>
                       <dt>${this.t("learn.newQuotaRemaining")}</dt>
                       <dd>${e.remaining_new_quota}</dd>
                     </dl>
@@ -6408,7 +6416,7 @@ const fi = class fi extends w {
     if (!(this.hass === void 0 || this.profile === void 0 || this.calibrationFollowup?.source_session_id === null || this.calibrationFollowup?.source_session_id === void 0)) {
       this.loading = !0, this.errorMessage = "";
       try {
-        const e = await Ds(
+        const e = await Ls(
           this.hass,
           this.profile.profile_id,
           this.trackId,
@@ -6439,7 +6447,7 @@ const fi = class fi extends w {
       onLeave: () => this.leave(),
       disabled: this.loading
     })}
-      ${I(
+      ${N(
       e.question_id,
       this.waitingUntil !== void 0 ? this.renderWaiting(this.waitingUntil) : En(e) ? this.renderIntroduction(e) : this.renderRetrieval(e)
     )}
@@ -6514,7 +6522,7 @@ const fi = class fi extends w {
       <ll-card lit class="enter">
         <article class="question">
           <div class="chips"><ll-chip tone="active">${this.t("learn.introduction")}</ll-chip></div>
-          ${Be(this.cardPicture(t))}
+          ${We(this.cardPicture(t))}
           <div class="content">
             ${t.introduction_blocks.map(
       (a, r) => ve(a, r === 0)
@@ -6560,7 +6568,7 @@ const fi = class fi extends w {
     >
       <summary>${this.t("draw.learnToWrite")}</summary>
       ${this.writing === "" ? l : n`<div class="details-body">
-            ${i.length === 1 ? l : Pe({
+            ${i.length === 1 ? l : ze({
       name: "writing",
       legend: this.t("draw.which"),
       choices: i.map((r) => ({ value: r, label: r })),
@@ -6596,7 +6604,7 @@ const fi = class fi extends w {
                 </div>
               ` : l}
           ${this.revealed ? n`
-                ${Be(this.cardPicture(t))}
+                ${We(this.cardPicture(t))}
                 <div class="content answer" role="status">
                   <h3>${this.t("learn.answer")}</h3>
                   ${t.answer.blocks.map((a) => ve(a, !0))}
@@ -6822,7 +6830,7 @@ b([
   c()
 ], v.prototype, "writing");
 globalThis.customElements !== void 0 && customElements.get("locklearn-learn-view") === void 0 && customElements.define("locklearn-learn-view", v);
-const Un = "_locklearn_orientation", jn = /* @__PURE__ */ new Set([
+const Fn = "_locklearn_orientation", On = /* @__PURE__ */ new Set([
   "scheduler.default_learning_count",
   "scheduler.default_quiz_count"
 ]);
@@ -6833,7 +6841,7 @@ function ct(s, e) {
     return i !== void 0 && t.only_if.answers.includes(i);
   });
 }
-function Hn(s, e, t) {
+function Bn(s, e, t) {
   const i = ct(s, e);
   return t === null ? i : i.filter(
     (a) => a.id === t || a.only_if?.question === t
@@ -6845,10 +6853,10 @@ function vt(s, e) {
 }
 function Et(s, e) {
   return s.filter(
-    (t) => t.because === e && !jn.has(t.key)
+    (t) => t.because === e && !On.has(t.key)
   );
 }
-function Bt(s, e) {
+function Wt(s, e) {
   const t = /* @__PURE__ */ new Date(`${s}T12:00:00Z`);
   return Number.isNaN(t.getTime()) ? s : new Intl.DateTimeFormat(e, { dateStyle: "long", timeZone: "UTC" }).format(t);
 }
@@ -6857,7 +6865,7 @@ function rs(s) {
   const { start: e, end: t } = s;
   return typeof e == "string" && typeof t == "string" ? { start: e, end: t } : null;
 }
-function Fn(s, e, t, i) {
+function jn(s, e, t, i) {
   const a = (o, d) => t(e === 1 ? o : d).replace("{n}", String(e)), r = (o, d) => d === null ? t("orientation.effect.none") : t(o).replace("{start}", d.start).replace("{end}", d.end);
   if (e == null)
     return t(
@@ -6882,7 +6890,7 @@ function Fn(s, e, t, i) {
     case "learning_preferences.exam_date":
       return t("orientation.effect.examDate").replace(
         "{date}",
-        Bt(String(e), i)
+        Wt(String(e), i)
       );
     default: {
       const o = `orientation.effect.${s.split(".").at(-1)}.${String(e)}`;
@@ -6894,20 +6902,20 @@ function ia(s) {
   const e = s?.settings?.learning_preferences, t = typeof e == "object" && e !== null ? e.quiz_format : void 0;
   return t === "mcq" || t === "free_text" ? t : "mixed";
 }
-function Wn(s) {
-  return s?.role === "owner" && s.settings !== void 0 && !(Un in s.settings);
+function Hn(s) {
+  return s?.role === "owner" && s.settings !== void 0 && !(Fn in s.settings);
 }
-function Ue(s) {
+function Fe(s) {
   return s != null && ["quiz", "calibration"].includes(s.session_type) && ["active", "paused"].includes(s.status) && // Prepared without any card: there is nothing to go back to.
   s.question_count > 0;
 }
 function bt(s) {
   return s !== void 0 && s.role !== "viewer";
 }
-function Bn(s) {
+function Wn(s) {
   return s?.payload.quiz;
 }
-function Pt(s) {
+function zt(s) {
   return s?.format === "mcq" || s?.format === "cloze_mcq";
 }
 function ns(s) {
@@ -6927,14 +6935,14 @@ var Vn = Object.defineProperty, q = (s, e, t, i) => {
     (o = s[r]) && (a = o(e, t, a) || a);
   return a && Vn(e, t, a), a;
 };
-function Mt() {
+function Pt() {
   return globalThis.performance?.now() ?? Date.now();
 }
 const vi = class vi extends w {
   constructor() {
-    super(...arguments), this.trackId = "", this.format = "mixed", this.focusChoice = "all", this.loading = !1, this.errorMessage = "", this.notice = "", this.streak = 0, this.freeText = "", this.hintUsed = !1, this.submissionSlow = !1, this.hasNotificationTarget = !1, this.announced = !1, this.questionStartedAt = Mt(), this.questionId = null, this.formatSource = "", this.refreshOnReturn = () => {
+    super(...arguments), this.trackId = "", this.format = "mixed", this.focusChoice = "all", this.loading = !1, this.errorMessage = "", this.notice = "", this.streak = 0, this.freeText = "", this.hintUsed = !1, this.submissionSlow = !1, this.hasNotificationTarget = !1, this.announced = !1, this.questionStartedAt = Pt(), this.questionId = null, this.formatSource = "", this.refreshOnReturn = () => {
       document.visibilityState === "visible" && this.refreshAvailability();
-    }, this.t = (e, t) => ie(H(this.locale(), e), t);
+    }, this.t = (e, t) => ie(B(this.locale(), e), t);
   }
   connectedCallback() {
     super.connectedCallback(), globalThis.addEventListener("focus", this.refreshOnReturn), globalThis.addEventListener("online", this.refreshOnReturn), globalThis.addEventListener("pageshow", this.refreshOnReturn), document.addEventListener("visibilitychange", this.refreshOnReturn);
@@ -6985,7 +6993,7 @@ const vi = class vi extends w {
     t instanceof HTMLSelectElement && (this.trackId = t.value, this.focusChoice = "all", this.session = void 0, this.errorMessage = "", this.resetQuestionUi(), this.refreshAvailability());
   }
   resetQuestionUi() {
-    this.feedback = void 0, this.pendingAnswer = void 0, this.pendingSession = void 0, this.freeText = "", this.hintUsed = !1, this.notice = "", this.questionStartedAt = Mt(), this.questionId = this.session?.current_question?.question_id ?? null;
+    this.feedback = void 0, this.pendingAnswer = void 0, this.pendingSession = void 0, this.freeText = "", this.hintUsed = !1, this.notice = "", this.questionStartedAt = Pt(), this.questionId = this.session?.current_question?.question_id ?? null;
   }
   /** One answer counts once, even when it is checked again or confirmed later. */
   countAnswer() {
@@ -7008,7 +7016,7 @@ const vi = class vi extends w {
         this.profile.profile_id,
         this.trackId,
         "quiz"
-      ), this.focusChoice !== "all" && (this.availability.focus_counts?.[this.focusChoice] ?? 0) === 0 && (this.focusChoice = "all"), this.readyAlternative = this.availability.available_now === 0 ? await Xs(this.hass, this.dashboard, this.trackId, "quiz") : void 0, this.reminder = await js(
+      ), this.focusChoice !== "all" && (this.availability.focus_counts?.[this.focusChoice] ?? 0) === 0 && (this.focusChoice = "all"), this.readyAlternative = this.availability.available_now === 0 ? await Xs(this.hass, this.dashboard, this.trackId, "quiz") : void 0, this.reminder = await Os(
         this.hass,
         this.profile.profile_id,
         this.trackId,
@@ -7031,7 +7039,7 @@ const vi = class vi extends w {
     this.loading = !0, this.errorMessage = "";
     try {
       if (e.mode === "quiz") {
-        this.trackId = e.trackId, this.session = void 0, this.resetQuestionUi(), this.applySession(await We(
+        this.trackId = e.trackId, this.session = void 0, this.resetQuestionUi(), this.applySession(await He(
           this.hass,
           this.profile.profile_id,
           e.trackId,
@@ -7060,7 +7068,7 @@ const vi = class vi extends w {
     return Js(e, this.locale(), this.t("quiz.inAbout"), this.profile?.timezone);
   }
   elapsedMs() {
-    return Math.max(0, Math.round(Mt() - this.questionStartedAt));
+    return Math.max(0, Math.round(Pt() - this.questionStartedAt));
   }
   beginSubmissionWatch() {
     this.submissionSlow = !1, this.submissionTimer !== void 0 && globalThis.clearTimeout(this.submissionTimer), this.submissionTimer = globalThis.setTimeout(() => {
@@ -7106,7 +7114,7 @@ const vi = class vi extends w {
     if (!(this.hass === void 0 || this.profile === void 0 || this.trackId === "")) {
       this.loading = !0, this.errorMessage = "";
       try {
-        this.reminder = await Hs(this.hass, this.profile.profile_id, this.trackId, "quiz"), this.notice = this.t("quiz.reminderArmed");
+        this.reminder = await Bs(this.hass, this.profile.profile_id, this.trackId, "quiz"), this.notice = this.t("quiz.reminderArmed");
       } catch (e) {
         this.errorMessage = e instanceof Error ? e.message : String(e);
       } finally {
@@ -7118,7 +7126,7 @@ const vi = class vi extends w {
     if (!(this.hass === void 0 || this.profile === void 0 || this.trackId === "")) {
       this.loading = !0;
       try {
-        this.reminder = await Fs(this.hass, this.profile.profile_id, this.trackId, "quiz"), this.notice = this.t("quiz.reminderCancelled");
+        this.reminder = await js(this.hass, this.profile.profile_id, this.trackId, "quiz"), this.notice = this.t("quiz.reminderCancelled");
       } finally {
         this.loading = !1;
       }
@@ -7129,7 +7137,7 @@ const vi = class vi extends w {
       this.loading = !0, this.errorMessage = "";
       try {
         this.applySession(
-          await We(
+          await He(
             this.hass,
             this.profile.profile_id,
             this.trackId,
@@ -7147,7 +7155,7 @@ const vi = class vi extends w {
   }
   async resume() {
     const e = this.selectedTrack()?.last_session;
-    if (!(this.hass === void 0 || !Ue(e))) {
+    if (!(this.hass === void 0 || !Fe(e))) {
       this.loading = !0, this.errorMessage = "";
       try {
         this.applySession(await G(this.hass, e.session_id)), await this.refreshAvailability();
@@ -7161,7 +7169,7 @@ const vi = class vi extends w {
   /** Ends the unfinished session for good; the answers already given are kept. */
   async stop() {
     const e = this.selectedTrack()?.last_session;
-    if (!(this.hass === void 0 || !Ue(e))) {
+    if (!(this.hass === void 0 || !Fe(e))) {
       this.loading = !0, this.errorMessage = "";
       try {
         await oi(this.hass, e.session_id), this.endedSessionId = e.session_id, this.notice = this.t("session.stopped"), this.dispatchEvent(
@@ -7267,7 +7275,7 @@ const vi = class vi extends w {
     if (!(this.hass === void 0 || this.profile === void 0 || this.session?.track_id === null || this.session?.track_id === void 0)) {
       this.loading = !0, this.errorMessage = "";
       try {
-        const e = await Ds(
+        const e = await Ls(
           this.hass,
           this.profile.profile_id,
           this.session.track_id,
@@ -7332,7 +7340,7 @@ const vi = class vi extends w {
     if (!(this.hass === void 0 || this.profile === void 0 || this.session === void 0 || this.session.track_id === null || e === null || e === void 0)) {
       this.loading = !0, this.errorMessage = "";
       try {
-        await Ws(
+        await Hs(
           this.hass,
           this.profile.profile_id,
           this.session.track_id,
@@ -7416,7 +7424,7 @@ const vi = class vi extends w {
     ` : n`<ll-card><p>${this.t("quiz.readOnly")}</p></ll-card>`;
   }
   renderSetup() {
-    const e = this.availability, t = this.selectedTrack()?.last_session, i = this.session === void 0 && Ue(t) && t.session_id !== this.endedSessionId, a = i && t?.session_type === "calibration", r = e?.available_now ?? 0, o = !i && (e === void 0 || r > 0), d = e?.introduced_cards ?? 0, h = i ? this.t(a ? "quiz.resumeCalibrationTitle" : "quiz.resumeTitle") : r > 0 ? this.t(r === 1 ? "home.reviewOne" : "home.review", { n: r }) : e === void 0 ? this.t("quiz.title") : this.t("quiz.notReadyTitle");
+    const e = this.availability, t = this.selectedTrack()?.last_session, i = this.session === void 0 && Fe(t) && t.session_id !== this.endedSessionId, a = i && t?.session_type === "calibration", r = e?.available_now ?? 0, o = !i && (e === void 0 || r > 0), d = e?.introduced_cards ?? 0, h = i ? this.t(a ? "quiz.resumeCalibrationTitle" : "quiz.resumeTitle") : r > 0 ? this.t(r === 1 ? "home.reviewOne" : "home.review", { n: r }) : e === void 0 ? this.t("quiz.title") : this.t("quiz.notReadyTitle");
     return n`
       <h1>${this.t("quiz.title")}</h1>
       <ll-card lit>
@@ -7435,11 +7443,11 @@ const vi = class vi extends w {
           </label>
           <h2>${h}</h2>
           ${i || r > 0 || e === void 0 ? l : d === 0 ? n`<p>${this.t("quiz.learnFirst")}</p>` : e.next_available_at_utc === null ? l : n`<p class="muted">
-                    ${F(this.t("quiz.nextCard"), this.locale())}
+                    ${j(this.t("quiz.nextCard"), this.locale())}
                     <strong>${this.dueLabel(e.next_available_at_utc)}</strong>
                   </p>`}
           ${o ? this.renderFocusChoice() : l}
-          ${o ? Pe({
+          ${o ? ze({
       name: "quiz-format",
       legend: this.t("quiz.format"),
       choices: [
@@ -7514,7 +7522,7 @@ const vi = class vi extends w {
   /** Targeted review: only filters that have something to show can be chosen. */
   renderFocusChoice() {
     const e = this.availability?.focus_counts;
-    return e === void 0 || (this.availability?.available_now ?? 0) === 0 ? l : Pe({
+    return e === void 0 || (this.availability?.available_now ?? 0) === 0 ? l : ze({
       name: "quiz-focus",
       legend: this.t("quiz.focus"),
       choices: [
@@ -7540,7 +7548,7 @@ const vi = class vi extends w {
     if (this.session === void 0 || this.session.question_count === 0) return l;
     if (this.session.current_question === null || this.session.status === "completed")
       return this.renderCompleted(this.session);
-    const e = this.session.current_question, t = Bn(e);
+    const e = this.session.current_question, t = Wn(e);
     return n`
       ${St({
       // An answered question counts at once, before "Continue".
@@ -7550,7 +7558,7 @@ const vi = class vi extends w {
       onLeave: () => this.leave(),
       disabled: this.loading
     })}
-      ${t === void 0 ? n`<ll-card><p>${this.t("quiz.invalidQuestion")}</p></ll-card>` : I(e.question_id, this.renderQuestion(t))}
+      ${t === void 0 ? n`<ll-card><p>${this.t("quiz.invalidQuestion")}</p></ll-card>` : N(e.question_id, this.renderQuestion(t))}
     `;
   }
   renderCompleted(e) {
@@ -7605,12 +7613,12 @@ const vi = class vi extends w {
         <article class="question">
           <h2 class="ask">
             ${this.t(i, {
-      script: Ft("script", a, o),
-      language: Ft("language", r, o)
+      script: jt("script", a, o),
+      language: jt("language", r, o)
     })}
           </h2>
           ${e.context_hint ? n`<p class="muted">
-                ${F(this.t("quiz.context"), this.locale())}
+                ${j(this.t("quiz.context"), this.locale())}
                 ${y(e.context_hint, e.context_language)}
               </p>` : l}
           <div class="prompt">${y(e.prompt_text, e.prompt_language)}</div>
@@ -7618,7 +7626,7 @@ const vi = class vi extends w {
                 ${e.hint_blocks.map((d) => ve(d))}
                 <p class="muted">${this.t("quiz.hintUsed")}</p>
               </div>` : l}
-          ${Pt(e) ? t === void 0 ? this.renderAnswerChoices(e) : this.renderAnsweredOptions(e, t) : t === void 0 ? this.renderTextInput(e) : l}
+          ${zt(e) ? t === void 0 ? this.renderAnswerChoices(e) : this.renderAnsweredOptions(e, t) : t === void 0 ? this.renderTextInput(e) : l}
           ${t === void 0 ? l : this.renderFeedback(e, t)}
           <div class="actions">
             ${t === void 0 && e.hint_blocks.length > 0 && !this.hintUsed ? n`<ll-button variant="quiet" @click=${this.showHint} ?disabled=${this.loading}
@@ -7726,7 +7734,7 @@ const vi = class vi extends w {
     this.loading || this.freeText.trim() === "" || this.evaluateFreeText({ submitted_text: this.freeText });
   }
   renderFeedback(e, t) {
-    const i = Pt(e) ? void 0 : t.selected_answer ?? t.submitted_text, a = t.result === "correct" ? "ok" : t.result === "wrong" ? "ko" : "";
+    const i = zt(e) ? void 0 : t.selected_answer ?? t.submitted_text, a = t.result === "correct" ? "ok" : t.result === "wrong" ? "ko" : "";
     return n`
       <div class="verdict" role="status" aria-live="polite">
         <h3 class=${a}>
@@ -7734,7 +7742,7 @@ const vi = class vi extends w {
           ${this.feedbackLabel(t.result)}
           ${this.streak >= 3 ? n`<span class="streak">${this.t("play.streak", { n: this.streak })}</span>` : l}
         </h3>
-        ${Be(
+        ${We(
       Xe(
         { text: e.prompt_text, language: e.prompt_language },
         { text: t.correct_answer, language: e.answer_language },
@@ -7745,10 +7753,10 @@ const vi = class vi extends w {
       )
     )}
         ${i ? n`<p>
-              ${F(this.t("quiz.yourAnswer"), this.locale())} ${y(i, e.answer_language)}
+              ${j(this.t("quiz.yourAnswer"), this.locale())} ${y(i, e.answer_language)}
             </p>` : l}
-        ${!Pt(e) && t.reveal_correct_answer && t.correct_answer ? n`<p>
-              ${F(this.t("quiz.correctAnswer"), this.locale())}
+        ${!zt(e) && t.reveal_correct_answer && t.correct_answer ? n`<p>
+              ${j(this.t("quiz.correctAnswer"), this.locale())}
               <strong>${y(t.correct_answer, e.answer_language)}</strong>
             </p>` : l}
         ${t.contrastive_feedback ? n`<p>${this.t("quiz.contrastive")}</p>` : l}
@@ -7895,7 +7903,7 @@ var Gn = Object.defineProperty, ae = (s, e, t, i) => {
 };
 const bi = class bi extends w {
   constructor() {
-    super(...arguments), this.trackId = "", this.mode = "guided", this.run = [], this.position = 0, this.grades = /* @__PURE__ */ new Map(), this.errorMessage = "", this.generation = 0, this.announced = !1, this.t = (e, t) => ie(H(this.locale(), e), t);
+    super(...arguments), this.trackId = "", this.mode = "guided", this.run = [], this.position = 0, this.grades = /* @__PURE__ */ new Map(), this.errorMessage = "", this.generation = 0, this.announced = !1, this.t = (e, t) => ie(B(this.locale(), e), t);
   }
   willUpdate(e) {
     const t = e.get("profile"), i = e.has("profile") && t?.profile_id !== this.profile?.profile_id, a = this.dashboard?.tracks ?? [];
@@ -7965,7 +7973,7 @@ const bi = class bi extends w {
             ${this.trackId === "" ? this.t("dashboard.noTracks") : this.characters === void 0 ? this.t("common.loading") : t.length === 0 ? this.t("draw.nothing") : this.t("draw.ready")}
           </h2>
           ${this.errorMessage ? n`<p class="error" role="alert">${this.errorMessage}</p>` : l}
-          ${t.length === 0 ? l : n`${Pe({
+          ${t.length === 0 ? l : n`${ze({
       name: "draw-mode",
       legend: this.t("draw.mode"),
       choices: [
@@ -8020,7 +8028,7 @@ const bi = class bi extends w {
       leaveLabel: this.t("session.leave"),
       onLeave: () => this.run = []
     })}
-      ${I(
+      ${N(
       e.character,
       n`<ll-card lit class="enter">
           <div class="question">
@@ -8053,7 +8061,7 @@ const bi = class bi extends w {
         ${this.t(this.mode === "memory" ? "draw.askMemory" : "draw.askGuided")}
         ${a === null ? l : n`<ll-chip>${this.t(`draw.script.${a}`)}</ll-chip>`}
       </h2>
-      ${Be(
+      ${We(
       // The picture says the word on screen, not another word with this character.
       Xe({ text: i?.text ?? e.character, language: e.language })
     )}
@@ -8142,39 +8150,39 @@ bi.styles = [
       }
     `
 ];
-let B = bi;
+let W = bi;
 ae([
   p({ attribute: !1 })
-], B.prototype, "hass");
+], W.prototype, "hass");
 ae([
   p({ attribute: !1 })
-], B.prototype, "profile");
+], W.prototype, "profile");
 ae([
   p({ attribute: !1 })
-], B.prototype, "dashboard");
+], W.prototype, "dashboard");
 ae([
   c()
-], B.prototype, "trackId");
+], W.prototype, "trackId");
 ae([
   c()
-], B.prototype, "characters");
+], W.prototype, "characters");
 ae([
   c()
-], B.prototype, "mode");
+], W.prototype, "mode");
 ae([
   c()
-], B.prototype, "run");
+], W.prototype, "run");
 ae([
   c()
-], B.prototype, "position");
+], W.prototype, "position");
 ae([
   c()
-], B.prototype, "grades");
+], W.prototype, "grades");
 ae([
   c()
-], B.prototype, "errorMessage");
-globalThis.customElements !== void 0 && customElements.get("locklearn-draw-view") === void 0 && customElements.define("locklearn-draw-view", B);
-var Qn = Object.defineProperty, R = (s, e, t, i) => {
+], W.prototype, "errorMessage");
+globalThis.customElements !== void 0 && customElements.get("locklearn-draw-view") === void 0 && customElements.define("locklearn-draw-view", W);
+var Qn = Object.defineProperty, M = (s, e, t, i) => {
   for (var a = void 0, r = s.length - 1, o; r >= 0; r--)
     (o = s[r]) && (a = o(e, t, a) || a);
   return a && Qn(e, t, a), a;
@@ -8185,7 +8193,7 @@ function me(s) {
 }
 const yi = class yi extends w {
   constructor() {
-    super(...arguments), this.trackId = "", this.count = 20, this.contentTypes = [], this.direction = "any", this.packId = "", this.level = "", this.tags = "", this.shuffle = !0, this.optionCount = 4, this.history = [], this.busy = !1, this.error = "", this.announced = !1, this.t = (e, t) => ie(H(this.locale(), e), t);
+    super(...arguments), this.trackId = "", this.count = 20, this.contentTypes = [], this.direction = "any", this.packId = "", this.level = "", this.tags = "", this.shuffle = !0, this.optionCount = 4, this.history = [], this.busy = !1, this.error = "", this.announced = !1, this.t = (e, t) => ie(B(this.locale(), e), t);
   }
   /** True while a question is on screen: the menu steps aside. */
   isRunning() {
@@ -8207,7 +8215,7 @@ const yi = class yi extends w {
   }
   async loadHistory(e) {
     try {
-      const t = await Dr(this.hass, e);
+      const t = await Lr(this.hass, e);
       this.profile?.profile_id === e && (this.history = t.items);
     } catch {
     }
@@ -8226,7 +8234,7 @@ const yi = class yi extends w {
   }
   begin() {
     this.perform(async () => {
-      !this.hass || !this.profile || !this.trackId || (this.session = await Nr(this.hass, this.profile.profile_id, this.trackId, {
+      !this.hass || !this.profile || !this.trackId || (this.session = await Rr(this.hass, this.profile.profile_id, this.trackId, {
         requestedCards: this.count,
         contentTypes: this.contentTypes.length ? this.contentTypes : void 0,
         direction: this.direction,
@@ -8240,7 +8248,7 @@ const yi = class yi extends w {
   }
   pause() {
     this.perform(async () => {
-      !this.hass || !this.session || this.session.status !== "active" || (this.session = await Or(this.hass, this.session, !0));
+      !this.hass || !this.session || this.session.status !== "active" || (this.session = await Ir(this.hass, this.session, !0));
     });
   }
   resume() {
@@ -8268,7 +8276,7 @@ const yi = class yi extends w {
   }
   answer(e) {
     this.perform(async () => {
-      !this.hass || !this.session?.current_question || (this.session = await Lr(
+      !this.hass || !this.session?.current_question || (this.session = await Dr(
         this.hass,
         this.session,
         this.session.current_question.question_id,
@@ -8279,7 +8287,7 @@ const yi = class yi extends w {
   finish() {
     this.perform(async () => {
       if (!this.hass || !this.session) return;
-      const e = await Ir(this.hass, this.session);
+      const e = await Nr(this.hass, this.session);
       this.session = e.session, this.result = e.result, await this.loadHistory(this.profile?.profile_id ?? "");
     });
   }
@@ -8484,13 +8492,13 @@ const yi = class yi extends w {
       onLeave: () => this.back(),
       disabled: this.busy
     })}
-      ${I(
+      ${N(
       t.question_id,
       n`<ll-card lit class="enter">
         <article class="question">
           <h2 class="ask">${this.t(sa(i).key)}</h2>
           ${i.context_hint ? n`<p class="muted">
-                ${F(this.t("quiz.context"), this.locale())} ${y(i.context_hint, i.context_language)}
+                ${j(this.t("quiz.context"), this.locale())} ${y(i.context_hint, i.context_language)}
               </p>` : l}
           <div class="prompt">${y(i.prompt_text, i.prompt_language)}</div>
           <div class="options" role="group" aria-label=${this.t("quiz.answers")}>
@@ -8543,11 +8551,11 @@ const yi = class yi extends w {
                         ${y(i.context, i.context_language)}
                       </p>` : l}
                   <p>
-                    ${F(this.t("quiz.yourAnswer"), this.locale())}
+                    ${j(this.t("quiz.yourAnswer"), this.locale())}
                     ${i.given === null ? this.t("quiz.idk") : y(i.given, i.given_language)}
                   </p>
                   <p>
-                    ${F(this.t("quiz.correctAnswer"), this.locale())}
+                    ${j(this.t("quiz.correctAnswer"), this.locale())}
                     <strong>${y(i.correct, i.correct_language)}</strong>
                   </p>
                 </div>
@@ -8582,55 +8590,55 @@ yi.styles = [
     `
 ];
 let E = yi;
-R([
+M([
   p({ attribute: !1 })
 ], E.prototype, "hass");
-R([
+M([
   p({ attribute: !1 })
 ], E.prototype, "profile");
-R([
+M([
   p({ attribute: !1 })
 ], E.prototype, "dashboard");
-R([
+M([
   c()
 ], E.prototype, "trackId");
-R([
+M([
   c()
 ], E.prototype, "count");
-R([
+M([
   c()
 ], E.prototype, "contentTypes");
-R([
+M([
   c()
 ], E.prototype, "direction");
-R([
+M([
   c()
 ], E.prototype, "packId");
-R([
+M([
   c()
 ], E.prototype, "level");
-R([
+M([
   c()
 ], E.prototype, "tags");
-R([
+M([
   c()
 ], E.prototype, "shuffle");
-R([
+M([
   c()
 ], E.prototype, "optionCount");
-R([
+M([
   c()
 ], E.prototype, "session");
-R([
+M([
   c()
 ], E.prototype, "result");
-R([
+M([
   c()
 ], E.prototype, "history");
-R([
+M([
   c()
 ], E.prototype, "busy");
-R([
+M([
   c()
 ], E.prototype, "error");
 customElements.define("locklearn-exam-view", E);
@@ -8692,7 +8700,7 @@ function os(s) {
 function ls(s) {
   return s.replace(/[ァ-ヶ]/g, (e) => String.fromCharCode(e.charCodeAt(0) - 96));
 }
-const cs = ["karuta", "pictures", "twins", "typing"], ds = 3, Rt = 20, Xn = 3, hs = {
+const cs = ["karuta", "pictures", "twins", "typing"], ds = 3, Mt = 20, Xn = 3, hs = {
   karuta: 4,
   pictures: 4,
   twins: 2,
@@ -8824,19 +8832,19 @@ function Vt(s, e) {
   }).format(a);
   return i > 0 ? `${i}:${r}` : `${r} s`;
 }
-function Nt(s, e, t, i = Math.random) {
+function Rt(s, e, t, i = Math.random) {
   const a = s.length > 1 ? s.filter((d) => d.id !== t) : s, r = a.map((d) => 1 + 3 * Math.min(2, e.get(d.id) ?? 0));
   let o = i() * r.reduce((d, h) => d + h, 0);
   return a.find((d, h) => (o -= r[h]) < 0) ?? a[a.length - 1];
 }
-var ao = Object.defineProperty, M = (s, e, t, i) => {
+var ao = Object.defineProperty, P = (s, e, t, i) => {
   for (var a = void 0, r = s.length - 1, o; r >= 0; r--)
     (o = s[r]) && (a = o(e, t, a) || a);
   return a && ao(e, t, a), a;
 };
 const ro = 12, no = 6, oo = 450, lo = 2200, co = 1500, wi = class wi extends w {
   constructor() {
-    super(...arguments), this.items = [], this.game = "karuta", this.pace = "calm", this.child = !1, this.duel = !1, this.score = 0, this.lights = ds, this.choices = [], this.taken = /* @__PURE__ */ new Set(), this.streak = 0, this.deal = 0, this.typed = "", this.question = 0, this.points = [0, 0], this.misses = /* @__PURE__ */ new Map(), this.spent = 0, this.askedAt = 0, this.frame = 0, this.t = (e, t) => ie(H(this.locale(), e), t), this.runClock = () => {
+    super(...arguments), this.items = [], this.game = "karuta", this.pace = "calm", this.child = !1, this.duel = !1, this.score = 0, this.lights = ds, this.choices = [], this.taken = /* @__PURE__ */ new Set(), this.streak = 0, this.deal = 0, this.typed = "", this.question = 0, this.points = [0, 0], this.misses = /* @__PURE__ */ new Map(), this.spent = 0, this.askedAt = 0, this.frame = 0, this.t = (e, t) => ie(B(this.locale(), e), t), this.runClock = () => {
       if (this.outcome === void 0) {
         if (this.clock !== null) {
           const e = this.spent + performance.now() - this.askedAt;
@@ -8862,7 +8870,7 @@ const ro = 12, no = 6, oo = 450, lo = 2200, co = 1500, wi = class wi extends w {
           score: this.score,
           missed: e,
           ...this.duel ? { duel: this.points } : {},
-          ...this.sprint && this.score >= Rt ? { time: this.spent / 1e3 } : {}
+          ...this.sprint && this.score >= Mt ? { time: this.spent / 1e3 } : {}
         },
         bubbles: !0,
         composed: !0
@@ -8886,9 +8894,9 @@ const ro = 12, no = 6, oo = 450, lo = 2200, co = 1500, wi = class wi extends w {
     this.outcome = void 0, this.typed = "", this.question += 1;
     const e = this.asked?.id;
     if (this.game === "twins") {
-      const t = Kt(this.items), i = t.filter((d) => !d.some((h) => h.id === e)), a = i.length > 0 ? i : t, r = Nt([...new Set(a.flat())], this.misses, void 0), o = Ke(a.filter((d) => d.includes(r)))[0];
+      const t = Kt(this.items), i = t.filter((d) => !d.some((h) => h.id === e)), a = i.length > 0 ? i : t, r = Rt([...new Set(a.flat())], this.misses, void 0), o = Ke(a.filter((d) => d.includes(r)))[0];
       this.asked = r, this.choices = Ke(o);
-    } else this.onMat ? (this.left().length === 0 && (this.deal += 1, this.taken = /* @__PURE__ */ new Set(), this.choices = aa(this.items, this.child || this.duel ? no : ro)), this.asked = Nt(this.left(), this.misses, void 0)) : (this.asked = Nt(this.items, this.misses, e), this.updateComplete.then(() => this.field?.focus()));
+    } else this.onMat ? (this.left().length === 0 && (this.deal += 1, this.taken = /* @__PURE__ */ new Set(), this.choices = aa(this.items, this.child || this.duel ? no : ro)), this.asked = Rt(this.left(), this.misses, void 0)) : (this.asked = Rt(this.items, this.misses, e), this.updateComplete.then(() => this.field?.focus()));
     this.askedAt = performance.now(), this.sprint && (cancelAnimationFrame(this.frame), this.frame = requestAnimationFrame(this.runClock)), this.startTimer();
   }
   left() {
@@ -8921,7 +8929,7 @@ const ro = 12, no = 6, oo = 450, lo = 2200, co = 1500, wi = class wi extends w {
       this.timer = setTimeout(
         () => {
           this.onMat && (e || this.duel || this.pace !== "calm") && (this.taken = /* @__PURE__ */ new Set([...this.taken, a.id]));
-          const r = this.timed && this.lights === 0 || this.sprint && this.score >= Rt, o = this.duel && this.left().length === 0;
+          const r = this.timed && this.lights === 0 || this.sprint && this.score >= Mt, o = this.duel && this.left().length === 0;
           r || o ? this.end() : this.ask();
         },
         e ? oo : this.pace === "calm" || this.duel ? lo : co
@@ -8940,10 +8948,10 @@ const ro = 12, no = 6, oo = 450, lo = 2200, co = 1500, wi = class wi extends w {
               <ll-button variant="quiet" @click=${() => this.end()}>${this.t("play.stop")}</ll-button>
             </div>` : n`<div class="top">
               <span role="status" aria-label=${this.t("play.score", { n: this.score })}
-                >${I(
+                >${N(
       this.score,
       n`<span class="score ${this.score > 0 ? "bump" : ""}"
-                    >${this.sprint ? `${this.score} / ${Rt}` : this.score}</span
+                    >${this.sprint ? `${this.score} / ${Mt}` : this.score}</span
                   >`
     )}</span
               >
@@ -8951,7 +8959,7 @@ const ro = 12, no = 6, oo = 450, lo = 2200, co = 1500, wi = class wi extends w {
               ${this.sprint ? n`<span class="clock" aria-hidden="true"></span>` : l}
               <ll-button variant="quiet" @click=${() => this.end()}>${this.t("play.stop")}</ll-button>
             </div>
-            ${this.timed ? I(
+            ${this.timed ? N(
       this.question,
       n`<div class="time ${t === void 0 ? "" : "stopped"}" aria-hidden="true">
                     <i style="--seconds: ${gs(this.game, this.score, this.child)}s"></i>
@@ -8977,7 +8985,7 @@ const ro = 12, no = 6, oo = 450, lo = 2200, co = 1500, wi = class wi extends w {
   renderCall(e) {
     const t = Se(e.sign.text);
     return n`<div class="call" aria-live="polite">
-      ${I(this.question, n`<strong class=${this.game === "pictures" ? "image" : ""}>${this.game === "pictures" ? ci(e.clue.text) : y(e.clue.text, e.clue.language)}</strong>`)}
+      ${N(this.question, n`<strong class=${this.game === "pictures" ? "image" : ""}>${this.game === "pictures" ? ci(e.clue.text) : y(e.clue.text, e.clue.language)}</strong>`)}
       ${this.game === "pictures" || t === null || t === "Hani" ? l : n`<ll-chip>${this.t(`draw.script.${t}`)}</ll-chip>`}
     </div>`;
   }
@@ -9007,7 +9015,7 @@ const ro = 12, no = 6, oo = 450, lo = 2200, co = 1500, wi = class wi extends w {
     const i = this.outcome;
     return this.choices.map((a, r) => {
       const o = this.taken.has(a.id), d = t === void 0 || i?.player === t, h = o ? "away" : i === void 0 ? "" : a.id === e.id ? i.right ? "good" : "show" : a.id === i.chosen && d ? "bad" : "";
-      return I(
+      return N(
         `${a.id}-${this.game === "twins" ? this.question : this.deal}`,
         n`<button
           class="sign ${h} ${[...a.sign.text].length > 2 ? "long" : ""}"
@@ -9023,7 +9031,7 @@ const ro = 12, no = 6, oo = 450, lo = 2200, co = 1500, wi = class wi extends w {
   }
   renderTyping(e) {
     const t = this.outcome;
-    return n`${I(
+    return n`${N(
       this.question,
       n`<div
           class="falling enter ${t?.right ? "good" : ""} ${[...e.sign.text].length > 2 ? "long" : ""}"
@@ -9296,62 +9304,62 @@ wi.styles = [
       }
     `
 ];
-let z = wi;
-M([
+let U = wi;
+P([
   p({ attribute: !1 })
-], z.prototype, "hass");
-M([
+], U.prototype, "hass");
+P([
   p({ attribute: !1 })
-], z.prototype, "items");
-M([
+], U.prototype, "items");
+P([
   p()
-], z.prototype, "game");
-M([
+], U.prototype, "game");
+P([
   p()
-], z.prototype, "pace");
-M([
+], U.prototype, "pace");
+P([
   p({ type: Boolean })
-], z.prototype, "child");
-M([
+], U.prototype, "child");
+P([
   p({ type: Boolean })
-], z.prototype, "duel");
-M([
+], U.prototype, "duel");
+P([
   c()
-], z.prototype, "score");
-M([
+], U.prototype, "score");
+P([
   c()
-], z.prototype, "lights");
-M([
+], U.prototype, "lights");
+P([
   c()
-], z.prototype, "asked");
-M([
+], U.prototype, "asked");
+P([
   c()
-], z.prototype, "choices");
-M([
+], U.prototype, "choices");
+P([
   c()
-], z.prototype, "taken");
-M([
+], U.prototype, "taken");
+P([
   c()
-], z.prototype, "streak");
-M([
+], U.prototype, "streak");
+P([
   c()
-], z.prototype, "outcome");
-M([
+], U.prototype, "outcome");
+P([
   c()
-], z.prototype, "typed");
-M([
+], U.prototype, "typed");
+P([
   c()
-], z.prototype, "question");
-M([
+], U.prototype, "question");
+P([
   c()
-], z.prototype, "points");
-M([
-  Me("input")
-], z.prototype, "field");
-M([
-  Me(".clock")
-], z.prototype, "clock");
-globalThis.customElements !== void 0 && customElements.get("locklearn-game-board") === void 0 && customElements.define("locklearn-game-board", z);
+], U.prototype, "points");
+P([
+  Pe("input")
+], U.prototype, "field");
+P([
+  Pe(".clock")
+], U.prototype, "clock");
+globalThis.customElements !== void 0 && customElements.get("locklearn-game-board") === void 0 && customElements.define("locklearn-game-board", U);
 var ho = Object.defineProperty, tt = (s, e, t, i) => {
   for (var a = void 0, r = s.length - 1, o; r >= 0; r--)
     (o = s[r]) && (a = o(e, t, a) || a);
@@ -9359,7 +9367,7 @@ var ho = Object.defineProperty, tt = (s, e, t, i) => {
 };
 const $i = class $i extends w {
   constructor() {
-    super(...arguments), this.items = [], this.left = [], this.shown = !1, this.step = 0, this.t = (e, t) => ie(H(ee(this.hass), e), t);
+    super(...arguments), this.items = [], this.left = [], this.shown = !1, this.step = 0, this.t = (e, t) => ie(B(ee(this.hass), e), t);
   }
   willUpdate(e) {
     e.has("items") && (this.left = Ke(this.items), this.shown = !1, this.step += 1);
@@ -9383,7 +9391,7 @@ const $i = class $i extends w {
             <ll-button variant="primary" @click=${this.close}>${this.t("replay.back")}</ll-button>
           </div>
         </div>
-      </ll-card>` : n`${I(
+      </ll-card>` : n`${N(
       this.step,
       n`<ll-card class="enter" lit>
         <div class="setup">
@@ -9392,7 +9400,7 @@ const $i = class $i extends w {
             <strong class=${[...e.sign.text].length > 2 ? "long" : ""}
               >${y(e.sign.text, e.sign.language)}</strong
             >
-            ${this.shown ? Be(Xe(e.sign, e.clue)) : l}
+            ${this.shown ? We(Xe(e.sign, e.clue)) : l}
             <p>
               ${this.shown ? n`<span>${y(e.clue.text, e.clue.language)}</span>` : l}
             </p>
@@ -9476,7 +9484,7 @@ var uo = Object.defineProperty, J = (s, e, t, i) => {
 };
 const po = 5, ki = class ki extends w {
   constructor() {
-    super(...arguments), this.trackId = "", this.pace = "timed", this.due = 0, this.busy = !1, this.errorMessage = "", this.generation = 0, this.announced = !1, this.t = (e, t) => ie(H(this.locale(), e), t);
+    super(...arguments), this.trackId = "", this.pace = "timed", this.due = 0, this.busy = !1, this.errorMessage = "", this.generation = 0, this.announced = !1, this.t = (e, t) => ie(B(this.locale(), e), t);
   }
   willUpdate(e) {
     const t = e.get("profile"), i = e.has("profile") && t?.profile_id !== this.profile?.profile_id;
@@ -9580,7 +9588,7 @@ const po = 5, ki = class ki extends w {
     if (!(this.hass === void 0 || this.profile === void 0 || this.busy)) {
       this.busy = !0, this.errorMessage = "";
       try {
-        const t = await We(
+        const t = await He(
           this.hass,
           this.profile.profile_id,
           this.trackId,
@@ -9619,7 +9627,7 @@ const po = 5, ki = class ki extends w {
         ></locklearn-replay-cards>
       </section>` : this.run === void 0 ? this.renderHub() : this.result !== void 0 ? this.renderResult(this.run, this.result) : n`<section>
       <h1>${this.t(`play.${this.run.game}.name`)}</h1>
-      ${I(
+      ${N(
       this.run.number,
       n`<locklearn-game-board
           .hass=${this.hass}
@@ -9663,7 +9671,7 @@ const po = 5, ki = class ki extends w {
                   >
                 </div>
               </div>
-            </ll-card>` : Pe({
+            </ll-card>` : ze({
       name: "pace",
       legend: this.t("play.pace"),
       choices: [
@@ -9823,44 +9831,44 @@ ki.styles = [
       }
     `
 ];
-let U = ki;
+let F = ki;
 J([
   p({ attribute: !1 })
-], U.prototype, "hass");
+], F.prototype, "hass");
 J([
   p({ attribute: !1 })
-], U.prototype, "profile");
+], F.prototype, "profile");
 J([
   p({ attribute: !1 })
-], U.prototype, "dashboard");
+], F.prototype, "dashboard");
 J([
   c()
-], U.prototype, "trackId");
+], F.prototype, "trackId");
 J([
   c()
-], U.prototype, "items");
+], F.prototype, "items");
 J([
   c()
-], U.prototype, "pace");
+], F.prototype, "pace");
 J([
   c()
-], U.prototype, "run");
+], F.prototype, "run");
 J([
   c()
-], U.prototype, "result");
+], F.prototype, "result");
 J([
   c()
-], U.prototype, "replay");
+], F.prototype, "replay");
 J([
   c()
-], U.prototype, "due");
+], F.prototype, "due");
 J([
   c()
-], U.prototype, "busy");
+], F.prototype, "busy");
 J([
   c()
-], U.prototype, "errorMessage");
-globalThis.customElements !== void 0 && customElements.get("locklearn-play-view") === void 0 && customElements.define("locklearn-play-view", U);
+], F.prototype, "errorMessage");
+globalThis.customElements !== void 0 && customElements.get("locklearn-play-view") === void 0 && customElements.define("locklearn-play-view", F);
 const oa = k`
   ${se}
 
@@ -10089,17 +10097,17 @@ function ge(s, e, t) {
   const i = Number.parseInt(String(s ?? ""), 10);
   return Number.isFinite(i) && i >= t ? i : e;
 }
-function Lt(s, e) {
+function Dt(s, e) {
   const t = String(s ?? "").trim();
   if (t === "") return null;
   const i = Number.parseInt(t, 10);
   return Number.isFinite(i) && i >= e ? i : null;
 }
-function It(s, e, t, i) {
+function Nt(s, e, t, i) {
   const a = Number.parseFloat(String(s ?? ""));
   return Number.isFinite(a) && a >= t && a <= i ? a : e;
 }
-function Ie(s) {
+function Ne(s) {
   if (s instanceof Error && s.message) return s.message;
   if (typeof s == "string") return s;
   if (typeof s == "object" && s !== null) {
@@ -10150,7 +10158,7 @@ const _i = class _i extends w {
     return ee(this.hass);
   }
   t(e, t = {}) {
-    return ie(H(this.locale(), e), t);
+    return ie(B(this.locale(), e), t);
   }
   roleName(e) {
     return e === "owner" ? this.t("manage.roleOwner") : this.t(e === "editor" ? "manage.roleEditor" : "manage.roleViewer");
@@ -10174,7 +10182,7 @@ const _i = class _i extends w {
     this.loading = !0, this.errorMessage = "";
     try {
       const [o, d, h, u, g, m] = await Promise.all([
-        Ls(t, i),
+        Ds(t, i),
         yr(t),
         this.canEditTrack() ? ri(t, i) : [],
         a ? sr(t, i) : [],
@@ -10184,7 +10192,7 @@ const _i = class _i extends w {
       if (e !== this.loadGeneration) return;
       this.tracks = o, this.packs = d, this.notificationTargets = h, this.notificationCandidates = u, this.members = g, this.shareTargets = m, d.some((f) => f.pack_version_id === this.createTrackPackId) || (this.createTrackPackId = d[0]?.pack_version_id ?? "", this.createTrackSource = "");
     } catch (o) {
-      e === this.loadGeneration && (this.errorMessage = Ie(o));
+      e === this.loadGeneration && (this.errorMessage = Ne(o));
     } finally {
       e === this.loadGeneration && (this.loading = !1);
     }
@@ -10247,7 +10255,7 @@ const _i = class _i extends w {
     try {
       await t(), this.clearScopeDirty(e), this.saveFeedback = { ...this.saveFeedback, [e]: "saved" }, await this.load(), this.notice = i, this.dispatchEvent(new CustomEvent("locklearn-refresh", { bubbles: !0, composed: !0 }));
     } catch (a) {
-      this.saveFeedback = { ...this.saveFeedback, [e]: "error" }, this.errorMessage = Ie(a);
+      this.saveFeedback = { ...this.saveFeedback, [e]: "error" }, this.errorMessage = Ne(a);
     } finally {
       this.loading = !1, this.submittingScope = void 0;
     }
@@ -10255,12 +10263,12 @@ const _i = class _i extends w {
   async saveTrackDetails(e, t) {
     if (this.hass === void 0 || !this.validateScope(t)) return !1;
     const i = new FormData(t), a = fe(e.settings, "scheduler"), r = e.content_weights ?? {}, o = i.getAll("notificationTarget").map(String), d = this.defaultReminderCounts(), h = (f, C) => {
-      const L = ge(i.get(C), Number(a[f] ?? d[f]), 0);
-      return a[f] === void 0 && L === d[f] ? {} : { [f]: L };
+      const D = ge(i.get(C), Number(a[f] ?? d[f]), 0);
+      return a[f] === void 0 && D === d[f] ? {} : { [f]: D };
     }, u = {};
     for (const f of Ve) {
       const C = i.get(`weight-${f}`);
-      C !== null && (u[f] = It(C, Qe(r, f), 0, 100));
+      C !== null && (u[f] = Nt(C, Qe(r, f), 0, 100));
     }
     const g = vo(r, u), m = this.scopeKey(e.track_id, "details");
     return await this.mutateScope(
@@ -10295,7 +10303,7 @@ const _i = class _i extends w {
     const t = this.profileSettingsScope(), i = new FormData(e), a = this.profile.settings ?? {}, r = fe(a, "scheduler");
     return await this.mutateScope(
       t,
-      () => Fi(this.hass, this.profile.profile_id, {
+      () => ji(this.hass, this.profile.profile_id, {
         settings_patch: {
           session_length_cards: ge(i.get("session"), 20, 1),
           max_new_per_day_cards: ge(i.get("new"), 8, 0),
@@ -10332,9 +10340,9 @@ const _i = class _i extends w {
             a.get("lockscreenVisibility") ?? "private"
           ),
           enabled: a.get("enabled") === "on",
-          minimum_gap_seconds: Lt(a.get("minimumGap"), 0),
-          maximum_notifications_per_hour: Lt(a.get("maxPerHour"), 1),
-          daily_push_budget: Lt(a.get("targetBudget"), 0)
+          minimum_gap_seconds: Dt(a.get("minimumGap"), 0),
+          maximum_notifications_per_hour: Dt(a.get("maxPerHour"), 1),
+          daily_push_budget: Dt(a.get("targetBudget"), 0)
         }
       ),
       this.t("manage.notificationTargetUpdated")
@@ -10373,7 +10381,7 @@ const _i = class _i extends w {
     try {
       await e(), await this.load(), this.notice = t, this.dispatchEvent(new CustomEvent("locklearn-refresh", { bubbles: !0, composed: !0 }));
     } catch (i) {
-      this.errorMessage = Ie(i);
+      this.errorMessage = Ne(i);
     } finally {
       this.loading = !1;
     }
@@ -10418,7 +10426,7 @@ const _i = class _i extends w {
       e.preventDefault();
       const t = new FormData(e.currentTarget);
       this.hass === void 0 || this.profile === void 0 || this.mutate(
-        () => Fi(this.hass, this.profile.profile_id, {
+        () => ji(this.hass, this.profile.profile_id, {
           name: String(t.get("name") ?? "").trim(),
           timezone: String(t.get("timezone") ?? "").trim(),
           status: String(t.get("status") ?? "active")
@@ -10498,20 +10506,20 @@ const _i = class _i extends w {
     );
   }
   async addMember(e, t) {
-    !e || this.hass === void 0 || this.profile === void 0 || await this.mutate(() => Bi(this.hass, this.profile.profile_id, e, t), this.t("manage.saved"));
+    !e || this.hass === void 0 || this.profile === void 0 || await this.mutate(() => Wi(this.hass, this.profile.profile_id, e, t), this.t("manage.saved"));
   }
   async removeMember(e) {
     this.hass === void 0 || this.profile === void 0 || globalThis.confirm?.(this.t("manage.confirmRemoveMember")) && await this.mutate(() => ir(this.hass, this.profile.profile_id, e), this.t("manage.saved"));
   }
   async changeMemberRole(e, t) {
     this.hass === void 0 || this.profile === void 0 || await this.mutate(
-      () => Bi(this.hass, this.profile.profile_id, e, t),
+      () => Wi(this.hass, this.profile.profile_id, e, t),
       this.t("manage.saved")
     );
   }
   async archiveProfile() {
     this.hass === void 0 || this.profile === void 0 || globalThis.confirm?.(this.t("manage.confirmArchiveProfile")) && await this.mutate(
-      () => Wi(this.hass, this.profile.profile_id, "archive"),
+      () => Hi(this.hass, this.profile.profile_id, "archive"),
       this.t("manage.archivedNotice")
     );
   }
@@ -10521,7 +10529,7 @@ const _i = class _i extends w {
       `${this.t("manage.confirmDeletePermanently")} ${e}`
     );
     t === e && await this.mutate(
-      () => Wi(
+      () => Hi(
         this.hass,
         this.profile.profile_id,
         "delete_permanently",
@@ -10618,7 +10626,7 @@ const _i = class _i extends w {
           </p>
         </div>
         ${this.canEditTrack() ? n`
-          ${I(`${r}:${this.formResetVersions[r] ?? 0}`, n`<form
+          ${N(`${r}:${this.formResetVersions[r] ?? 0}`, n`<form
             class="track-form"
             data-save-scope=${r}
             @input=${() => this.markScopeDirty(r)}
@@ -10715,7 +10723,7 @@ const _i = class _i extends w {
               <button class="danger" type="button" @click=${() => this.removeTrack(e.track_id, e.name)}>
                 ${this.t("manage.deleteTrack")}
               </button>
-              <p class="meta">${F(this.t("manage.packVersion"), this.locale())} ${e.pack_version_id ?? "—"}</p>
+              <p class="meta">${j(this.t("manage.packVersion"), this.locale())} ${e.pack_version_id ?? "—"}</p>
             </div>
           </details>
         ` : l}
@@ -10831,8 +10839,8 @@ const _i = class _i extends w {
       max_reviews_per_day_cards: ge(t.get("reviews"), 50, 1),
       max_notification_new_teasers: ge(t.get("teasers"), 2, 0),
       target_date: String(t.get("date") ?? "").trim() || null,
-      target_coverage: It(t.get("coverage"), 1, 0.01, 1),
-      target_retention: It(t.get("retention"), 0.9, 0.01, 1)
+      target_coverage: Nt(t.get("coverage"), 1, 0.01, 1),
+      target_retention: Nt(t.get("retention"), 0.9, 0.01, 1)
     };
   }
   renderPlan(e) {
@@ -10840,7 +10848,7 @@ const _i = class _i extends w {
     return n`
       <div class="stack">
         <p class="muted">${this.t("manage.planHelp")}</p>
-        ${I(`${i}:${this.formResetVersions[i] ?? 0}`, n`<form
+        ${N(`${i}:${this.formResetVersions[i] ?? 0}`, n`<form
           class="stack"
           data-save-scope=${i}
           @input=${() => this.markScopeDirty(i)}
@@ -10853,7 +10861,7 @@ const _i = class _i extends w {
       this.loading = !0, this.errorMessage = "", Sr(this.hass, e.track_id, h).then((u) => {
         this.forecasts = { ...this.forecasts, [e.track_id]: u }, this.forecastPlans = { ...this.forecastPlans, [e.track_id]: h };
       }).catch((u) => {
-        this.forecasts = { ...this.forecasts, [e.track_id]: void 0 }, this.errorMessage = `${this.t("manage.previewFailed")} ${Ie(u)}`;
+        this.forecasts = { ...this.forecasts, [e.track_id]: void 0 }, this.errorMessage = `${this.t("manage.previewFailed")} ${Ne(u)}`;
       }).finally(() => {
         this.loading = !1;
       });
@@ -11001,7 +11009,7 @@ const _i = class _i extends w {
         <h2>${this.t("manage.packUpdates")}</h2>
         ${e.length === 0 ? n`<p>${this.t("manage.noPackUpdates")}</p>` : n`
           <ul class="rows">${e.map(({ track: t, current: i, pack: a }) => n`<li>
-            <p>${F(t.name, this.locale())} ${a.name}, ${i.version} → ${a.version}</p>
+            <p>${j(t.name, this.locale())} ${a.name}, ${i.version} → ${a.version}</p>
             <button @click=${() => this.previewUpdate(t, a)}>${this.t("manage.preview")}</button>
           </li>`)}</ul>`}
         ${this.packDiff === void 0 ? l : n`
@@ -11023,7 +11031,7 @@ const _i = class _i extends w {
       try {
         this.packDiff = await _r(this.hass, e.track_id, t.pack_version_id), this.packDiffTrack = e.track_id, this.packDiffTarget = t.pack_version_id;
       } catch (i) {
-        this.errorMessage = Ie(i);
+        this.errorMessage = Ne(i);
       } finally {
         this.loading = !1;
       }
@@ -11083,7 +11091,7 @@ const _i = class _i extends w {
           <div class="target-grid">
             ${this.notificationTargets.map((t) => {
       const i = this.targetScope(t.target_id);
-      return I(`${i}:${this.formResetVersions[i] ?? 0}`, n`
+      return N(`${i}:${this.formResetVersions[i] ?? 0}`, n`
               <form
                 class="target-card"
                 data-save-scope=${i}
@@ -11200,7 +11208,7 @@ const _i = class _i extends w {
       <article class="card">
         <h2>${this.t("manage.profileSettings")}</h2>
         <p class="muted">${this.t("manage.settingsHelp")}</p>
-        ${I(`${o}:${this.formResetVersions[o] ?? 0}`, n`<form
+        ${N(`${o}:${this.formResetVersions[o] ?? 0}`, n`<form
           class="form-grid"
           data-save-scope=${o}
           @input=${() => this.markScopeDirty(o)}
@@ -11351,7 +11359,7 @@ const xo = {
     return ee(this.hass);
   }
   t(e) {
-    return H(this.locale(), e);
+    return B(this.locale(), e);
   }
   day(e) {
     const t = new Date(e ?? "");
@@ -11511,7 +11519,7 @@ const xo = {
         </p>
         ${t ? n`<div class="warning" role="status">
               ${e.error ? n`<div>${e.error}</div>` : l}
-              ${e.stale_sources.length > 0 ? n`<div>${F(this.t("datasets.stale"), this.locale())} ${e.stale_sources.join(", ")}</div>` : l}
+              ${e.stale_sources.length > 0 ? n`<div>${j(this.t("datasets.stale"), this.locale())} ${e.stale_sources.join(", ")}</div>` : l}
             </div>` : l}
         ${e.changelog ? n`<h3>${this.t("datasets.changelog")}</h3><p>${e.changelog}</p>` : l}
         ${i ? n`<p><a href=${i} target="_blank" rel="noopener noreferrer">${this.t("datasets.release")}</a></p>` : l}
@@ -11540,7 +11548,7 @@ const xo = {
                   <strong>${a.name}</strong> — ${a.provider}
                   <div class="meta">${a.attribution_template}</div>
                   <div class="meta">
-                    ${F(this.t("datasets.upstream"), this.locale())} ${a.upstream_version}
+                    ${j(this.t("datasets.upstream"), this.locale())} ${a.upstream_version}
                     ${a.upstream_date ? n` · ${a.upstream_date}` : l}
                     · ${a.provenance_records} ${this.t("datasets.records")}
                     ${a.modified_records > 0 ? n` · ${a.modified_records} ${this.t("datasets.modified")}` : l}
@@ -11777,7 +11785,7 @@ Te = it([
   le("ll-bars")
 ], Te);
 const mi = 14, Ao = 10;
-function Dt(s, e = "en") {
+function Lt(s, e = "en") {
   return s === null ? "—" : new Intl.NumberFormat(e, { style: "percent", maximumFractionDigits: 0 }).format(s);
 }
 function ca(s, e = mi) {
@@ -11816,7 +11824,7 @@ const Qt = [
   "relearning",
   "leech"
 ];
-function zo(s) {
+function Uo(s) {
   return Qt.reduce((e, t) => e + s[t], 0);
 }
 function vs(s) {
@@ -11825,12 +11833,12 @@ function vs(s) {
 function Eo(s) {
   return [...new Map(s.map((e) => [e.track_id, e])).values()];
 }
-var Po = Object.defineProperty, V = (s, e, t, i) => {
+var zo = Object.defineProperty, V = (s, e, t, i) => {
   for (var a = void 0, r = s.length - 1, o; r >= 0; r--)
     (o = s[r]) && (a = o(e, t, a) || a);
-  return a && Po(e, t, a), a;
+  return a && zo(e, t, a), a;
 };
-const Mo = {
+const Po = {
   new: "stats.stateNew",
   learning: "stats.stateLearning",
   review: "stats.stateReview",
@@ -11838,7 +11846,7 @@ const Mo = {
   leech: "stats.stateLeech"
 }, bs = 5, Si = class Si extends w {
   constructor() {
-    super(...arguments), this.difficulties = [], this.tracks = [], this.selectedTrackId = "", this.loading = !1, this.errorMessage = "", this.notice = "", this.mnemonicEdits = {}, this.busy = !1, this.allDifficulties = !1, this.allConfusions = !1, this.loadGeneration = 0, this.t = (e, t = {}) => ie(H(this.locale(), e), t);
+    super(...arguments), this.difficulties = [], this.tracks = [], this.selectedTrackId = "", this.loading = !1, this.errorMessage = "", this.notice = "", this.mnemonicEdits = {}, this.busy = !1, this.allDifficulties = !1, this.allConfusions = !1, this.loadGeneration = 0, this.t = (e, t = {}) => ie(B(this.locale(), e), t);
   }
   willUpdate(e) {
     !e.has("profile") || e.get("profile")?.profile_id === this.profile?.profile_id || (this.stats = void 0, this.difficulties = [], this.tracks = [], this.selectedTrackId = "", this.mnemonicEdits = {}, this.errorMessage = "", this.notice = "", this.allDifficulties = !1, this.allConfusions = !1);
@@ -11866,7 +11874,7 @@ const Mo = {
     const t = this.hass, i = this.profile.profile_id;
     this.loading = !0, this.errorMessage = "";
     try {
-      const a = (await Ls(t, i)).filter(
+      const a = (await Ds(t, i)).filter(
         (u) => u.status === "active"
       );
       if (e !== this.loadGeneration) return;
@@ -11907,12 +11915,12 @@ const Mo = {
     const t = (this.mnemonicEdits[e.card_key] ?? "").trim();
     return t ? this.act(async (i, a) => {
       const r = e.annotations[0];
-      r === void 0 ? await Bs(i, a, e.card_key, t) : await Pr(i, a, r.annotation_id, t), this.notice = this.t("stats.mnemonicSaved"), await this.load();
+      r === void 0 ? await Ws(i, a, e.card_key, t) : await zr(i, a, r.annotation_id, t), this.notice = this.t("stats.mnemonicSaved"), await this.load();
     }) : Promise.resolve();
   }
   startTargetedSession(e) {
     return this.act(async (t, i) => {
-      const a = await Rr(
+      const a = await Mr(
         t,
         i,
         e.track_id,
@@ -11929,7 +11937,7 @@ const Mo = {
   }
   reactivate(e) {
     return globalThis.confirm?.(this.t("stats.reactivateConfirm")) ?? !0 ? this.act(async (t, i) => {
-      await Mr(t, i, e.track_id, e.card_key), this.notice = this.t("stats.reactivated"), await this.load();
+      await Pr(t, i, e.track_id, e.card_key), this.notice = this.t("stats.reactivated"), await this.load();
     }) : Promise.resolve();
   }
   render() {
@@ -12025,7 +12033,7 @@ const Mo = {
     });
     return n`<ll-card>
       <div class="proof">
-        <p class="figure">${Dt(a, this.locale())}</p>
+        <p class="figure">${Lt(a, this.locale())}</p>
         <h2>${this.t("stats.verifiedAccuracy")}</h2>
         <p class="muted">${r}</p>
       </div>
@@ -12035,7 +12043,7 @@ const Mo = {
     </ll-card>`;
   }
   renderStates(e) {
-    const t = zo(e.states);
+    const t = Uo(e.states);
     return t === 0 ? n`<ll-card>
         <h2>${this.t("stats.states")}</h2>
         <p class="muted">${this.t("stats.noCards")}</p>
@@ -12050,7 +12058,7 @@ const Mo = {
         ${Qt.map(
       (i) => n`<li>
             <i style="--state: var(--ll-srs-${i})" aria-hidden="true"></i>
-            <span>${this.t(Mo[i])}</span>
+            <span>${this.t(Po[i])}</span>
             <b>${this.number(e.states[i])}</b>
           </li>`
     )}
@@ -12243,13 +12251,13 @@ const Mo = {
           ${a("stats.awaitingVerification", t.awaiting_verified_followup)}
           ${a(
       "stats.calibrationAccuracy",
-      Dt(t.later_verified_accuracy, this.locale())
+      Lt(t.later_verified_accuracy, this.locale())
     )}
         </dl>
         <h3>${this.t("stats.mastery")}</h3>
         <p class="muted">${this.t("stats.masteryExplain")}</p>
         <dl>
-          ${a("stats.mastery", Dt(e.mastery.value, this.locale()))}
+          ${a("stats.mastery", Lt(e.mastery.value, this.locale()))}
           ${i === null ? l : a(
       "stats.latestRetention",
       this.t(i.retained ? "stats.retained" : "stats.notRetained")
@@ -12408,50 +12416,50 @@ Si.styles = [
       }
     `
 ];
-let N = Si;
+let R = Si;
 V([
   p({ attribute: !1 })
-], N.prototype, "hass");
+], R.prototype, "hass");
 V([
   p({ attribute: !1 })
-], N.prototype, "profile");
+], R.prototype, "profile");
 V([
   c()
-], N.prototype, "stats");
+], R.prototype, "stats");
 V([
   c()
-], N.prototype, "difficulties");
+], R.prototype, "difficulties");
 V([
   c()
-], N.prototype, "tracks");
+], R.prototype, "tracks");
 V([
   c()
-], N.prototype, "selectedTrackId");
+], R.prototype, "selectedTrackId");
 V([
   c()
-], N.prototype, "loading");
+], R.prototype, "loading");
 V([
   c()
-], N.prototype, "errorMessage");
+], R.prototype, "errorMessage");
 V([
   c()
-], N.prototype, "notice");
+], R.prototype, "notice");
 V([
   c()
-], N.prototype, "mnemonicEdits");
+], R.prototype, "mnemonicEdits");
 V([
   c()
-], N.prototype, "busy");
+], R.prototype, "busy");
 V([
   c()
-], N.prototype, "allDifficulties");
+], R.prototype, "allDifficulties");
 V([
   c()
-], N.prototype, "allConfusions");
-globalThis.customElements !== void 0 && customElements.get("locklearn-stats-view") === void 0 && customElements.define("locklearn-stats-view", N);
-function Ro(s, e) {
+], R.prototype, "allConfusions");
+globalThis.customElements !== void 0 && customElements.get("locklearn-stats-view") === void 0 && customElements.define("locklearn-stats-view", R);
+function Mo(s, e) {
   const t = s.tracks.filter(
-    (a) => Ue(a.last_session) || lt(a.last_session)
+    (a) => Fe(a.last_session) || lt(a.last_session)
   ).sort(
     (a, r) => r.last_session.last_activity_at_utc.localeCompare(
       a.last_session.last_activity_at_utc
@@ -12462,7 +12470,7 @@ function Ro(s, e) {
       kind: "resume",
       track: t,
       sessionId: t.last_session.session_id,
-      mode: Ue(t.last_session) ? "quiz" : "learn"
+      mode: Fe(t.last_session) ? "quiz" : "learn"
     };
   for (const [a, r] of [["review", "quiz"], ["learn", "learn"]]) {
     const [o] = pi(
@@ -12472,7 +12480,7 @@ function Ro(s, e) {
   }
   return { kind: "none", nextAtUtc: e.flatMap((a) => [a.quiz.next_available_at_utc, a.learn.next_available_at_utc]).filter((a) => a !== null).sort((a, r) => Date.parse(a) - Date.parse(r))[0] ?? null };
 }
-function No(s) {
+function Ro(s) {
   const [e] = pi(
     s.filter((t) => t.learn.available_now > 0).map((t) => ({
       track: t.track,
@@ -12481,10 +12489,10 @@ function No(s) {
   );
   return e === void 0 ? null : { track: e.track, atMost: e.availableNow };
 }
-var Lo = Object.defineProperty, Re = (s, e, t, i) => {
+var Do = Object.defineProperty, Me = (s, e, t, i) => {
   for (var a = void 0, r = s.length - 1, o; r >= 0; r--)
     (o = s[r]) && (a = o(e, t, a) || a);
-  return a && Lo(e, t, a), a;
+  return a && Do(e, t, a), a;
 };
 const Ti = class Ti extends w {
   constructor() {
@@ -12509,7 +12517,7 @@ const Ti = class Ti extends w {
     return this.profile?.preset === "child";
   }
   t(e, t = {}) {
-    let i = H(this.locale(), vt(e, this.isChild()));
+    let i = B(this.locale(), vt(e, this.isChild()));
     for (const [a, r] of Object.entries(t))
       i = i.replace(`{${a}}`, () => String(r));
     return i;
@@ -12572,7 +12580,7 @@ const Ti = class Ti extends w {
       return;
     }
     this.open(
-      () => e.kind === "resume" ? G(this.hass, e.sessionId) : We(
+      () => e.kind === "resume" ? G(this.hass, e.sessionId) : He(
         this.hass,
         this.dashboard.profile.profile_id,
         e.track.track_id,
@@ -12622,7 +12630,7 @@ const Ti = class Ti extends w {
       return n`<p class="muted">${this.t("learn.readOnly")}</p>`;
     if (this.readiness === void 0)
       return n`<ll-card><p role="status">${this.t("home.checking")}</p></ll-card>`;
-    const t = Ro(e, this.readiness);
+    const t = Mo(e, this.readiness);
     if (t.kind === "none")
       return n`<ll-card>
         <div class="now">
@@ -12632,7 +12640,7 @@ const Ti = class Ti extends w {
           </p>
         </div>
       </ll-card>`;
-    const i = t.kind === "review" ? No(this.readiness) : null, a = t.kind === "resume" ? "home.resume" : t.count === 1 ? `home.${t.kind}One` : `home.${t.kind}`;
+    const i = t.kind === "review" ? Ro(this.readiness) : null, a = t.kind === "resume" ? "home.resume" : t.count === 1 ? `home.${t.kind}One` : `home.${t.kind}`;
     return n`<ll-card lit>
         <div class="now">
           <h2>${this.t(a, t.kind === "resume" ? {} : { n: t.count })}</h2>
@@ -12819,36 +12827,36 @@ Ti.styles = [
     `
 ];
 let oe = Ti;
-Re([
+Me([
   p({ attribute: !1 })
 ], oe.prototype, "hass");
-Re([
+Me([
   p({ attribute: !1 })
 ], oe.prototype, "profile");
-Re([
+Me([
   p({ attribute: !1 })
 ], oe.prototype, "dashboard");
-Re([
+Me([
   c()
 ], oe.prototype, "readiness");
-Re([
+Me([
   c()
 ], oe.prototype, "busy");
-Re([
+Me([
   c()
 ], oe.prototype, "errorMessage");
 globalThis.customElements !== void 0 && customElements.get("locklearn-home-view") === void 0 && customElements.define("locklearn-home-view", oe);
-var Io = Object.defineProperty, Z = (s, e, t, i) => {
+var No = Object.defineProperty, Z = (s, e, t, i) => {
   for (var a = void 0, r = s.length - 1, o; r >= 0; r--)
     (o = s[r]) && (a = o(e, t, a) || a);
-  return a && Io(e, t, a), a;
+  return a && No(e, t, a), a;
 };
-function Ot(s) {
+function It(s) {
   return typeof s == "object" && s !== null && "message" in s ? String(s.message) : String(s);
 }
 const qi = class qi extends w {
   constructor() {
-    super(...arguments), this.mode = "overview", this.answers = {}, this.step = 0, this.only = null, this.replace = /* @__PURE__ */ new Set(), this.busy = !1, this.errorMessage = "", this.notice = "", this.generation = 0, this.focusHeading = !1, this.t = (e) => H(this.locale(), e);
+    super(...arguments), this.mode = "overview", this.answers = {}, this.step = 0, this.only = null, this.replace = /* @__PURE__ */ new Set(), this.busy = !1, this.errorMessage = "", this.notice = "", this.generation = 0, this.focusHeading = !1, this.t = (e) => B(this.locale(), e);
   }
   locale() {
     return ee(this.hass);
@@ -12877,7 +12885,7 @@ const qi = class qi extends w {
       const t = await Ja(this.hass, this.profile.profile_id);
       e === this.generation && (this.data = t);
     } catch (t) {
-      e === this.generation && (this.errorMessage = Ot(t));
+      e === this.generation && (this.errorMessage = It(t));
     }
   }
   showOverview() {
@@ -12887,7 +12895,7 @@ const qi = class qi extends w {
     this.answers = { ...this.data?.stored?.answers }, this.only = e, this.step = 0, this.mode = "ask", this.notice = "", this.errorMessage = "", this.focusHeading = !0;
   }
   asked() {
-    return Hn(this.data?.questions ?? [], this.answers, this.only);
+    return Bn(this.data?.questions ?? [], this.answers, this.only);
   }
   setAnswer(e, t) {
     const i = { ...this.answers };
@@ -12916,7 +12924,7 @@ const qi = class qi extends w {
       if (e !== this.generation) return;
       this.preview = t, this.replace = /* @__PURE__ */ new Set(), this.mode = "review", this.focusHeading = !0;
     } catch (t) {
-      e === this.generation && (this.errorMessage = Ot(t));
+      e === this.generation && (this.errorMessage = It(t));
     } finally {
       this.busy = !1;
     }
@@ -12936,7 +12944,7 @@ const qi = class qi extends w {
       if (this.dispatchEvent(new CustomEvent("locklearn-refresh", { bubbles: !0, composed: !0 })), e !== this.generation) return;
       this.data = t, this.showOverview(), this.notice = this.t("orientation.applied"), this.focusHeading = !0;
     } catch (t) {
-      e === this.generation && (this.errorMessage = Ot(t));
+      e === this.generation && (this.errorMessage = It(t));
     } finally {
       this.busy = !1;
     }
@@ -12952,7 +12960,7 @@ const qi = class qi extends w {
   }
   answerText(e, t) {
     const i = t[e.id];
-    return i === void 0 ? this.t("orientation.skipped") : e.kind === "date" ? Bt(i, this.locale()) : this.wording(`orientation.a.${e.id}.${i}`);
+    return i === void 0 ? this.t("orientation.skipped") : e.kind === "date" ? Wt(i, this.locale()) : this.wording(`orientation.a.${e.id}.${i}`);
   }
   render() {
     return this.data === void 0 ? n`<section class="stack">
@@ -13042,7 +13050,7 @@ const qi = class qi extends w {
     return t === null ? l : n`<ll-card>
       <h2>${this.t("orientation.exam")}</h2>
       <p>
-        ${Bt(t.date, this.locale())} ·
+        ${Wt(t.date, this.locale())} ·
         ${t.days_remaining === 0 ? this.t("orientation.examPast") : this.t(t.days_remaining === 1 ? "orientation.examDay" : "orientation.examDays").replace("{n}", String(t.days_remaining))}
       </p>
       ${t.tracks.length === 0 ? l : n`<ul>
@@ -13182,7 +13190,7 @@ const qi = class qi extends w {
         </ll-card>`;
   }
   describe(e, t) {
-    return Fn(e.key, t, this.t, this.locale());
+    return jn(e.key, t, this.t, this.locale());
   }
 };
 qi.styles = [
@@ -13331,44 +13339,44 @@ qi.styles = [
       }
     `
 ];
-let j = qi;
+let O = qi;
 Z([
   p({ attribute: !1 })
-], j.prototype, "hass");
+], O.prototype, "hass");
 Z([
   p({ attribute: !1 })
-], j.prototype, "profile");
+], O.prototype, "profile");
 Z([
   c()
-], j.prototype, "data");
+], O.prototype, "data");
 Z([
   c()
-], j.prototype, "mode");
+], O.prototype, "mode");
 Z([
   c()
-], j.prototype, "answers");
+], O.prototype, "answers");
 Z([
   c()
-], j.prototype, "step");
+], O.prototype, "step");
 Z([
   c()
-], j.prototype, "only");
+], O.prototype, "only");
 Z([
   c()
-], j.prototype, "preview");
+], O.prototype, "preview");
 Z([
   c()
-], j.prototype, "replace");
+], O.prototype, "replace");
 Z([
   c()
-], j.prototype, "busy");
+], O.prototype, "busy");
 Z([
   c()
-], j.prototype, "errorMessage");
+], O.prototype, "errorMessage");
 Z([
   c()
-], j.prototype, "notice");
-globalThis.customElements !== void 0 && customElements.get("locklearn-orientation-view") === void 0 && customElements.define("locklearn-orientation-view", j);
+], O.prototype, "notice");
+globalThis.customElements !== void 0 && customElements.get("locklearn-orientation-view") === void 0 && customElements.define("locklearn-orientation-view", O);
 const da = [
   { route: "home", labelKey: "nav.home", icon: "home" },
   { route: "learn", labelKey: "nav.learn", icon: "learn" },
@@ -13385,14 +13393,14 @@ const da = [
   { route: "tracks", labelKey: "nav.tracks" },
   { route: "packs", labelKey: "nav.packs" },
   { route: "sources", labelKey: "nav.sources" }
-], Do = [
+], Lo = [
   { route: "settings", labelKey: "nav.settings" }
 ];
-function Oo(s) {
+function Io(s) {
   return s.length === 0 ? [] : da;
 }
 function ua(s) {
-  return s.length === 0 ? [] : s.some((e) => e.role === "owner") ? [...ys, ...Do] : ys;
+  return s.length === 0 ? [] : s.some((e) => e.role === "owner") ? [...ys, ...Lo] : ys;
 }
 function Yt(s) {
   return ha.some((e) => e.route === s) ? "quiz" : da.some((e) => e.route === s) ? s : null;
@@ -13404,14 +13412,14 @@ const pa = ["auto", "light", "dark"], Jt = "locklearn:color-scheme";
 function ma(s) {
   return pa.find((e) => e === s) ?? "auto";
 }
-function Uo() {
+function Fo() {
   try {
     return ma(globalThis.localStorage?.getItem(Jt));
   } catch {
     return "auto";
   }
 }
-function jo(s) {
+function Oo(s) {
   try {
     s === "auto" ? globalThis.localStorage?.removeItem(Jt) : globalThis.localStorage?.setItem(Jt, s);
   } catch {
@@ -13420,13 +13428,13 @@ function jo(s) {
 function ws(s, e) {
   e === "auto" ? delete s.dataset.scheme : s.dataset.scheme = e;
 }
-function Ho(s, e) {
+function Bo(s, e) {
   return e === void 0 || e.kioskMode === !0 ? !1 : s === !0 || e.dockedSidebar === "always_hidden";
 }
-function Fo(s) {
+function jo(s) {
   s.dispatchEvent(new CustomEvent("hass-toggle-menu", { bubbles: !0, composed: !0 }));
 }
-const De = {
+const Le = {
   ground: "#dfe9eb",
   surface: "#eff5f5",
   raised: "#ffffff",
@@ -13484,13 +13492,13 @@ const De = {
   "srs-relearning": "#e8705c",
   "srs-leech": "#b57be0"
 };
-function Ut(s, e) {
+function Ft(s, e) {
   const t = Object.entries(e).map(([i, a]) => `--ll-${i}: ${a};`);
   return ei(`color-scheme: ${s}; ${t.join(" ")}`);
 }
-const Wo = k`
+const Ho = k`
   :host {
-    ${Ut("light", De)}
+    ${Ft("light", Le)}
     --ll-font-ui: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif;
     --ll-font-display: "LockLearn Display", var(--ll-font-ui);
     --ll-text-hero: 2.125rem;
@@ -13521,12 +13529,12 @@ const Wo = k`
 
   @media (prefers-color-scheme: dark) {
     :host(:not([data-scheme="light"])) {
-      ${Ut("dark", $s)}
+      ${Ft("dark", $s)}
     }
   }
 
   :host([data-scheme="dark"]) {
-    ${Ut("dark", $s)}
+    ${Ft("dark", $s)}
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -13540,7 +13548,7 @@ const Wo = k`
     }
   }
 `;
-function Bo(s) {
+function Wo(s) {
   return {
     mine: s.filter((e) => e.role === "owner"),
     shared: s.filter((e) => e.role !== "owner")
@@ -13626,7 +13634,7 @@ const wt = class wt extends w {
   constructor() {
     super(...arguments), this.status = "loading", this.activeRoute = Ct(
       globalThis.location?.pathname ?? "/locklearn"
-    ), this.profiles = [], this.selectedProfileId = null, this.dashboardLoading = !1, this.dashboardError = "", this.errorMessage = "", this.managementDirty = !1, this.navigationSaving = !1, this.loadFailures = 0, this.diagnosticNotice = "", this.narrow = !1, this.wide = !1, this.manageOpen = !1, this.levelTest = !1, this.sessionActive = !1, this.schemePreference = Uo(), this.online = globalThis.navigator?.onLine ?? !0, this.settling = !1, this.settler = new Qo(), this.loadGeneration = 0, this.dashboardGeneration = 0, this.initialLoadStarted = !1, this.sizeObserver = typeof ResizeObserver > "u" ? void 0 : new ResizeObserver(([e]) => {
+    ), this.profiles = [], this.selectedProfileId = null, this.dashboardLoading = !1, this.dashboardError = "", this.errorMessage = "", this.managementDirty = !1, this.navigationSaving = !1, this.loadFailures = 0, this.diagnosticNotice = "", this.narrow = !1, this.wide = !1, this.manageOpen = !1, this.levelTest = !1, this.sessionActive = !1, this.schemePreference = Fo(), this.online = globalThis.navigator?.onLine ?? !0, this.settling = !1, this.settler = new Qo(), this.loadGeneration = 0, this.dashboardGeneration = 0, this.initialLoadStarted = !1, this.sizeObserver = typeof ResizeObserver > "u" ? void 0 : new ResizeObserver(([e]) => {
       this.wide = e.contentRect.width >= _s;
     }), this.handlePopState = () => {
       const e = Ct(globalThis.location?.pathname ?? "/locklearn"), t = nt(e, this.profiles) ? e : "home";
@@ -13638,7 +13646,7 @@ const wt = class wt extends w {
     }, this.handleBeforeUnload = (e) => {
       this.managementDirty && (e.preventDefault(), e.returnValue = "");
     }, this.selectScheme = (e) => {
-      this.schemePreference = ma(e.target.value), jo(this.schemePreference), ws(this, this.schemePreference);
+      this.schemePreference = ma(e.target.value), Oo(this.schemePreference), ws(this, this.schemePreference);
     }, this.handleConnectivity = () => {
       this.online = globalThis.navigator?.onLine ?? !0;
     }, this.openLevelTest = () => {
@@ -13646,7 +13654,7 @@ const wt = class wt extends w {
     };
   }
   connectedCallback() {
-    super.connectedCallback(), ja(), this.scrollRestoration = globalThis.history?.scrollRestoration, this.scrollRestoration !== void 0 && (globalThis.history.scrollRestoration = "manual"), this.wide = this.getBoundingClientRect().width >= _s, this.sizeObserver?.observe(this), ws(this, this.schemePreference), globalThis.addEventListener?.("popstate", this.handlePopState), globalThis.addEventListener?.("beforeunload", this.handleBeforeUnload), globalThis.addEventListener?.("online", this.handleConnectivity), globalThis.addEventListener?.("offline", this.handleConnectivity);
+    super.connectedCallback(), Oa(), this.scrollRestoration = globalThis.history?.scrollRestoration, this.scrollRestoration !== void 0 && (globalThis.history.scrollRestoration = "manual"), this.wide = this.getBoundingClientRect().width >= _s, this.sizeObserver?.observe(this), ws(this, this.schemePreference), globalThis.addEventListener?.("popstate", this.handlePopState), globalThis.addEventListener?.("beforeunload", this.handleBeforeUnload), globalThis.addEventListener?.("online", this.handleConnectivity), globalThis.addEventListener?.("offline", this.handleConnectivity);
   }
   disconnectedCallback() {
     this.scrollRestoration !== void 0 && (globalThis.history.scrollRestoration = this.scrollRestoration), globalThis.removeEventListener?.("popstate", this.handlePopState), globalThis.removeEventListener?.("beforeunload", this.handleBeforeUnload), globalThis.removeEventListener?.("online", this.handleConnectivity), globalThis.removeEventListener?.("offline", this.handleConnectivity), this.sizeObserver?.disconnect(), super.disconnectedCallback();
@@ -13666,7 +13674,7 @@ const wt = class wt extends w {
     return _t(e);
   }
   t(e) {
-    return H(this.locale(), e);
+    return B(this.locale(), e);
   }
   async load() {
     if (this.hass === void 0) return;
@@ -13674,7 +13682,7 @@ const wt = class wt extends w {
     this.status = "loading", this.errorMessage = "";
     try {
       const { bootstrapState: t, profiles: i } = await Zo((async () => {
-        const r = await Qa(this.hass), o = await Hi(this.hass);
+        const r = await Qa(this.hass), o = await Bi(this.hass);
         return { bootstrapState: r, profiles: o };
       })(), 1e4);
       if (e !== this.loadGeneration) return;
@@ -13683,7 +13691,7 @@ const wt = class wt extends w {
       this.activeRoute = nt(a, i) ? a : "home", this.status = "ready", this.loadFailures = 0, this.diagnosticNotice = "", this.loadDashboard();
     } catch (t) {
       if (e !== this.loadGeneration) return;
-      if (t instanceof Ns) {
+      if (t instanceof Rs) {
         this.bootstrapState = {
           frontend_protocol: t.backendProtocol,
           backend_version: t.backendVersion,
@@ -13745,7 +13753,7 @@ const wt = class wt extends w {
   /** An invitation, never a forced questionnaire (ADR-0062). */
   renderOrientationInvite() {
     const e = this.profiles.find((i) => i.profile_id === this.selectedProfileId);
-    if (e === void 0 || !Wn(e) || this.isInviteDismissed(e.profile_id))
+    if (e === void 0 || !Hn(e) || this.isInviteDismissed(e.profile_id))
       return l;
     const t = e.preset === "child";
     return n`<ll-card class="invite">
@@ -13805,7 +13813,7 @@ const wt = class wt extends w {
   async refreshManagement() {
     if (this.hass !== void 0)
       try {
-        const e = await Hi(this.hass), t = this.selectedProfileId;
+        const e = await Bi(this.hass), t = this.selectedProfileId;
         this.profiles = e, this.selectedProfileId = t !== null && e.some((i) => i.profile_id === t) ? t : this.bootstrapState === void 0 ? e[0]?.profile_id ?? null : ks(e, this.bootstrapState), nt(this.activeRoute, e) || (this.activeRoute = "home", Q("home")), await this.loadDashboard();
       } catch (e) {
         this.errorMessage = e instanceof Error ? e.message : String(e);
@@ -13894,7 +13902,7 @@ const wt = class wt extends w {
           </section>
         </main>
       `;
-    const t = Oo(this.profiles), i = t.length === 0 ? l : n`<ll-nav
+    const t = Io(this.profiles), i = t.length === 0 ? l : n`<ll-nav
           ?wide=${this.wide}
           .label=${this.t("nav.main")}
           .current=${Yt(this.activeRoute) ?? ""}
@@ -13908,10 +13916,10 @@ const wt = class wt extends w {
     return n`
       <div class="shell ${this.wide ? "wide" : "narrow"} ${this.sessionActive ? "in-session" : ""}">
         <header>
-          ${Ho(this.narrow, this.hass) ? n`<button
+          ${Bo(this.narrow, this.hass) ? n`<button
                 class="bar-button"
                 aria-label=${this.t("nav.haMenu")}
-                @click=${() => Fo(this)}
+                @click=${() => jo(this)}
               >
                 ${ne.menu}
               </button>` : l}
@@ -14075,7 +14083,7 @@ const wt = class wt extends w {
   }
   renderProfileSelect() {
     if (this.profiles.length === 0) return l;
-    const e = Bo(this.profiles), t = (i, a) => i.length === 0 ? l : n`<optgroup label=${a}>
+    const e = Wo(this.profiles), t = (i, a) => i.length === 0 ? l : n`<optgroup label=${a}>
             ${i.map(
       (r) => n`<option
                 value=${r.profile_id}
@@ -14141,7 +14149,7 @@ const wt = class wt extends w {
   }
 };
 wt.locklearnFrontendProtocol = de, wt.styles = k`
-    ${Wo}
+    ${Ho}
     ${Je}
     :host {
       display: block;
@@ -14515,9 +14523,9 @@ S([
 function Xo(s) {
   if (typeof document > "u" || document.getElementById(xs) !== null) return;
   const e = document.createElement("div");
-  e.id = xs, e.setAttribute("role", "alert"), e.style.cssText = `position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;padding:24px;background:${De.ground};color:${De.text};color-scheme:light;font-family:system-ui,sans-serif`;
+  e.id = xs, e.setAttribute("role", "alert"), e.style.cssText = `position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;padding:24px;background:${Le.ground};color:${Le.text};color-scheme:light;font-family:system-ui,sans-serif`;
   const t = document.createElement("div");
-  t.style.cssText = `max-width:680px;padding:24px;border:1px solid ${De.line};border-radius:18px;background:${De.surface}`;
+  t.style.cssText = `max-width:680px;padding:24px;border:1px solid ${Le.line};border-radius:18px;background:${Le.surface}`;
   const i = document.createElement("h1");
   i.textContent = "LockLearn was updated";
   const a = document.createElement("p");
@@ -14529,8 +14537,8 @@ function Xo(s) {
 }
 const el = customElements.get(
   "locklearn-panel"
-), jt = Ko(el);
-jt.kind === "define" ? customElements.define("locklearn-panel", $) : jt.kind === "reload" && Xo(jt.existingProtocol);
+), Ot = Ko(el);
+Ot.kind === "define" ? customElements.define("locklearn-panel", $) : Ot.kind === "reload" && Xo(Ot.existingProtocol);
 export {
   $ as LockLearnPanel
 };

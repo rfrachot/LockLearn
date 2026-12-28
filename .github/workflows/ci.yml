@@ -125,6 +125,7 @@ jobs:
           tests/datasets/test_resource_registry.py
           tests/datasets/test_dataset_package.py
           tests/datasets/test_japanese_starter.py
+          tests/datasets/test_japanese_vocabulary.py
           tests/datasets/test_assets.py
           tests/datasets/test_asset_pipeline.py
           tests/datasets/test_svg_security.py

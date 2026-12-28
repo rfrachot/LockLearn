@@ -1020,7 +1020,9 @@ class QuizSessionService:
                    JOIN content.terms AS term ON term.term_id = relation.term_id
                    WHERE rule.track_id = ? AND rule.enabled = 1
                      AND rule.card_key IS NOT NULL
-                     AND term.language_tag = answer.language_tag
+                     -- The unary plus keeps the planner on the word's own terms: through
+                     -- the language index it reads every word of the Pack per card.
+                     AND +term.language_tag = answer.language_tag
                      AND (
                          answer.script IS NULL OR term.script IS NULL
                          OR term.script = answer.script

@@ -39,6 +39,10 @@ def _use_core_without_home_assistant() -> None:
         sys.modules.setdefault(name, module)
 
 
+STARTER = "locklearn:pack:japanese-starter"
+VOCABULARY = "locklearn:pack:japanese-vocabulary"
+
+
 @dataclass(frozen=True)
 class Learner:
     file: str
@@ -49,6 +53,7 @@ class Learner:
     new_per_day: int
     pause_days: int = 0
     words_only: bool = False
+    pack: str = STARTER
     rounds: int = 1
 
 
@@ -60,6 +65,7 @@ LEARNERS = (
     Learner("5-enfant", "Test 5 · Enfant", "child", 14, 0.85, 3),
     Learner("6-difficultes", "Test 6 · Difficultés", "standard", 35, 0.5, 5),
     Learner("7-mots-images", "Test 7 · Mots et images", "standard", 14, 0.93, 6, words_only=True),
+    Learner("8-vocabulaire", "Test 8 · Vocabulaire", "standard", 25, 0.88, 12, pack=VOCABULARY),
 )
 
 
@@ -226,9 +232,6 @@ class Engine:
 
 
 async def _learn(engine: Engine, learner: Learner, end: datetime) -> str:
-    from custom_components.locklearn.datasets.manager import load_runtime_bundled_datasets
-
-    assert load_runtime_bundled_datasets()
     chance = random.Random(learner.file)
     start = end - timedelta(days=learner.days + learner.pause_days)
     with simulated_clock(start) as time:
@@ -247,7 +250,8 @@ async def _learn(engine: Engine, learner: Learner, end: datetime) -> str:
             lambda connection: (
                 str(
                     connection.execute(
-                        "SELECT pack_version_id FROM content.pack_versions"
+                        "SELECT pack_version_id FROM content.pack_versions WHERE pack_id = ?",
+                        (learner.pack,),
                     ).fetchone()[0]
                 ),
                 [
@@ -265,7 +269,7 @@ async def _learn(engine: Engine, learner: Learner, end: datetime) -> str:
             name="Japonais",
             pack_version_id=pack,
             source_language="ja",
-            target_language="ja-Latn",
+            target_language="fr" if learner.pack == VOCABULARY else "ja-Latn",
             explicit_card_keys=tuple(cards) if learner.words_only else None,
         )
         for day in range(learner.days):
@@ -278,7 +282,7 @@ async def _learn(engine: Engine, learner: Learner, end: datetime) -> str:
     return profile_id
 
 
-async def build(output: Path, only: str | None) -> None:
+async def build(output: Path, only: str | None, component: Path | None = None) -> None:
     from custom_components.locklearn.datasets.manager import (
         DatasetManager,
         load_runtime_bundled_datasets,
@@ -294,6 +298,7 @@ async def build(output: Path, only: str | None) -> None:
             connection, profile_id, include_reviews=True, include_sessions=True
         )
 
+    resources = None if component is None else component / "datasets" / "resources"
     output.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder:
         storage = SQLiteStorage(StoragePaths.from_config_dir(folder))
@@ -302,16 +307,24 @@ async def build(output: Path, only: str | None) -> None:
             datasets = DatasetManager(
                 storage=storage,
                 transport=None,  # type: ignore[arg-type]
-                definitions=load_runtime_dataset_definitions(),
-                trust_store=load_runtime_trust_store(),
+                definitions=load_runtime_dataset_definitions(resources),
+                trust_store=load_runtime_trust_store(resources),
                 policy=OfficialRegistryPolicy.from_runtime(),
             )
-            for bundled in load_runtime_bundled_datasets():
+            for bundled in load_runtime_bundled_datasets(resources):
                 await datasets.async_install_bundled(bundled)
+            packs = await storage._async_reader(
+                lambda connection: {
+                    str(row[0]) for row in connection.execute("SELECT pack_id FROM content.packs")
+                }
+            )
             engine = Engine(storage)
             end = datetime.now(UTC).replace(minute=0, second=0, microsecond=0)
             for learner in LEARNERS:
                 if only not in (None, learner.file):
+                    continue
+                if learner.pack not in packs:
+                    print(f"{learner.file}: skipped, {learner.pack} is not installed", flush=True)
                     continue
                 profile_id = await _learn(engine, learner, end)
                 payload = await storage._async_reader(partial(export, profile_id))
@@ -336,9 +349,14 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=Path("test-profiles"))
     parser.add_argument("--only", choices=[learner.file for learner in LEARNERS])
+    parser.add_argument(
+        "--component",
+        type=Path,
+        help="copy of the integration whose Packs are used, for a development Pack",
+    )
     arguments = parser.parse_args()
     _use_core_without_home_assistant()
-    asyncio.run(build(arguments.output, arguments.only))
+    asyncio.run(build(arguments.output, arguments.only, arguments.component))
 
 
 if __name__ == "__main__":

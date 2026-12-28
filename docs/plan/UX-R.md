@@ -357,7 +357,7 @@ First trial of the drawing and the games by the maintainer, on a phone:
   `scripts/build_test_profiles.py` plays seven learners with the real engine and writes
   ordinary exports, imported in Manage > Profiles;
 - the only content has 20 words and no verb: 16 show an emoji and 3 a pictogram. The
-  other pictograms wait for a vocabulary Pack, so for the production signing key;
+  vocabulary Pack of ADR-0067 (622 words, 142 verbs) shows the others;
 - screens open at their top (`scroll.ts`); the browser's own scroll restoration is off
   only while LockLearn is shown;
 - pictures for words and kanji: emoji (ADR-0065) and bundled pictograms (ADR-0066);
