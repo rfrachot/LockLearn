@@ -12,6 +12,7 @@ from decimal import Decimal
 from typing import Any
 
 from ..localization import canonicalize_language_tag
+from .balanced_field import BalancedTableField
 from .blocks import BlockError, BlockRules, check_blocks, check_inline
 from .expression import (
     MAX_MAGNITUDE,
@@ -139,6 +140,15 @@ class ExerciseModel:
     links: tuple[str, ...]
     assets: frozenset[str]
     placed: frozenset[str]
+
+    @property
+    def reference_keys(self) -> dict[str, frozenset[str]]:
+        """Return the reference tables needed, with the keys they must hold."""
+        needed: dict[str, frozenset[str]] = {}
+        for item in self.fields:
+            if isinstance(item, BalancedTableField):
+                needed[item.reference] = needed.get(item.reference, frozenset()) | item.fixed_keys
+        return needed
 
     def field(self, field_id: str) -> FieldBase:
         """Return one field."""

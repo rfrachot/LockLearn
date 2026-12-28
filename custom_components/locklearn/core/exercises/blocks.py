@@ -23,6 +23,19 @@ from .expression import (
 )
 
 MAX_BLOCK_DEPTH = 12
+_TEXT_KEYS = frozenset(
+    {
+        "text",
+        "alt",
+        "caption",
+        "title",
+        "label",
+        "detail",
+        "key_label",
+        "left_label",
+        "right_label",
+    }
+)
 TONES = frozenset({"info", "tip", "warning", "example", "definition"})
 _VALUE_FORMATS = {
     "number": ValueType.NUMBER,
@@ -128,8 +141,31 @@ def _check_block(raw: object, rules: BlockRules, where: str, depth: int) -> None
         _check_formula(node["children"], rules, where, depth + 1)
     elif kind == "diagram":
         _check_diagram(_keys(raw, where, {"layout", "nodes"}, {"caption"}), rules, where, depth)
+    elif kind == "two_sided":
+        _check_two_sided(raw, rules, where, depth)
     else:
         raise BlockError(f"{where}: unknown block {kind!r}")
+
+
+def _check_two_sided(raw: object, rules: BlockRules, where: str, depth: int) -> None:
+    """Check rows with an amount on one of two sides, shown as a list or as a T."""
+    labels = {"key_label", "left_label", "right_label"}
+    node = _keys(raw, where, {"layout", "rows", *labels}, {"title", "total"})
+    if node["layout"] not in ("list", "t"):
+        raise BlockError(f"{where}: the layout is list or t")
+    for name in (*sorted(labels), *(("title",) if "title" in node else ())):
+        rules.text(node[name], where)
+    rows = list(_list(node["rows"], where, most=rules.max_rows))
+    total = [node["total"]] if "total" in node else []
+    for row in (*rows, *total):
+        rules.node(where, depth + 1)
+        entry = _keys(row, where, {"label"}, {"key", "left", "right"})
+        rules.text(entry["label"], where)
+        if not isinstance(entry.get("key", ""), str) or len(entry.get("key", "")) > 40:
+            raise BlockError(f"{where}: a key is a short text")
+        for side in ("left", "right"):
+            if side in entry:
+                check_inline(entry[side], rules, where, depth + 1)
 
 
 def _check_table(node: dict[str, Any], rules: BlockRules, where: str, depth: int) -> None:
@@ -261,10 +297,12 @@ class BlockView:
             return self._value(node)
         shown: dict[str, Any] = {}
         for key, item in node.items():
-            if key in {"text", "alt", "caption", "title", "label", "detail"}:
+            if key in _TEXT_KEYS:
                 shown[key] = self.text(item)
             elif isinstance(item, list):
                 shown[key] = self._items(item)
+            elif isinstance(item, dict):
+                shown[key] = self._diagram_or_node(item)
             else:
                 shown[key] = item
         return shown
@@ -314,11 +352,9 @@ def plain_text(blocks: list[Any]) -> str:
                 visit(child)
         elif isinstance(item, dict):
             for key, child in item.items():
-                if key in {"text", "caption", "title", "label", "detail"} and isinstance(
-                    child, str
-                ):
+                if key in _TEXT_KEYS - {"alt"} and isinstance(child, str):
                     words.append(child)
-                elif isinstance(child, list):
+                elif isinstance(child, (list, dict)):
                     visit(child)
 
     visit(blocks)

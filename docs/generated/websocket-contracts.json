@@ -587,6 +587,23 @@
     },
     {
       "access": "profile-acl",
+      "command": "locklearn/exercise/reference",
+      "errors": [
+        "ERR_INVALID_REQUEST",
+        "ERR_NOT_FOUND"
+      ],
+      "handler": "ws_exercise_reference",
+      "optional_request_fields": [],
+      "protocol_version": 3,
+      "required_request_fields": [
+        "draw_id",
+        "field_id"
+      ],
+      "response": "Home Assistant WebSocket result envelope; payload is handler-defined",
+      "subscription": false
+    },
+    {
+      "access": "profile-acl",
       "command": "locklearn/exercise/replay",
       "errors": [
         "ERR_INVALID_REQUEST",

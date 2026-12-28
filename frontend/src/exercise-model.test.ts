@@ -25,6 +25,14 @@ describe("exercise answers", () => {
     expect(hasAnswer({ c: { "1": "2" } })).toBe(true);
   });
 
+  it("sends only what a balanced table holds", () => {
+    const empty = { key: "", left: " ", right: "" };
+    expect(withMarked({ t: [empty, { key: "20", left: "", right: "4" }] }, {})).toEqual({
+      t: [{ key: "20", right: "4" }],
+    });
+    expect(hasAnswer(withMarked({ t: [empty] }, {}))).toBe(false);
+  });
+
   it("keeps entries marked but not put together when both sides are there", () => {
     const first = { left: ["1"], right: ["1"] };
     const second = { left: ["2"], right: ["3"] };

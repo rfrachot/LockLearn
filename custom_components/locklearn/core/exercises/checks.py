@@ -8,6 +8,7 @@ from dataclasses import dataclass
 from decimal import Decimal
 from typing import Any
 
+from .balanced_field import BalancedTableField
 from .blocks import decimal_text
 from .draw import DrawError, ExerciseDraw, draw_exercise
 from .fields import FieldStatus
@@ -42,9 +43,19 @@ def fixed_seeds(count: int = CHECKED_SEEDS) -> tuple[str, ...]:
 
 
 def check_model(
-    model: ExerciseModel, *, exercise_id: str, seeds: int = CHECKED_SEEDS
+    model: ExerciseModel,
+    *,
+    exercise_id: str,
+    seeds: int = CHECKED_SEEDS,
+    references: Mapping[str, frozenset[str]] | None = None,
 ) -> CheckReport:
-    """Refuse a model as soon as one draw is faulty, and report the extreme values."""
+    """Refuse a model as soon as one draw is faulty, and report the extreme values.
+
+    ``references`` holds the keys of the reference tables of the Pack.
+    """
+    for table, keys in model.reference_keys.items():
+        if references is not None and (table not in references or keys - references[table]):
+            raise ExerciseCheckError(f"unknown reference table, or keys absent from it: {table}")
     language = model.default_language
     lowest: dict[str, Decimal] = {}
     highest: dict[str, Decimal] = {}
@@ -69,6 +80,8 @@ def check_model(
                 highest[name] = max(value, highest.get(name, value))
         _check_shown_values(model, draw, seed)
         _check_own_grading(model, draw, seed)
+        if references is not None:
+            _check_drawn_keys(model, draw, seed, references)
         for mistake in draw.mistakes:
             found[mistake["id"]] += 1
 
@@ -85,6 +98,17 @@ def check_model(
         different_draws=len(fingerprints),
         warnings=tuple(warnings),
     )
+
+
+def _check_drawn_keys(
+    model: ExerciseModel, draw: ExerciseDraw, seed: str, references: Mapping[str, frozenset[str]]
+) -> None:
+    for item in model.fields:
+        if isinstance(item, BalancedTableField):
+            for rows in draw.expected[item.field_id]["solutions"]:
+                for row in rows:
+                    if row["key"] not in references[item.reference]:
+                        raise ExerciseCheckError(f"seed {seed}: unknown key {row['key']}")
 
 
 def _value_nodes(raw: object) -> Iterator[Mapping[str, Any]]:

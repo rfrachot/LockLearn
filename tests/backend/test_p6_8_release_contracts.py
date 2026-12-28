@@ -80,6 +80,7 @@ PROFILE_GUARDED_COMMANDS = frozenset(
         "locklearn/calibration/followup/status",
         "locklearn/calibration/followup/start",
         "locklearn/exercise/replay",
+        "locklearn/exercise/reference",
     }
 )
 TRACK_GUARDED_COMMANDS = frozenset(

@@ -18,6 +18,7 @@ from custom_components.locklearn.core.exercise_draws import (  # noqa: E402
     question_view,
     solved_view,
 )
+from custom_components.locklearn.core.exercise_sessions import localized_reference  # noqa: E402
 from custom_components.locklearn.core.exercises import (  # noqa: E402
     ExerciseDraw,
     ExerciseModel,
@@ -64,6 +65,10 @@ def _slip(expected: dict[str, Any], kind: str) -> Any:
         return moved if moved != offered else moved[::-1]
     if kind == "reconcile":
         return expected["groups"][:1]
+    if kind == "balanced_table":
+        rows = [{"key": row["key"], row["side"]: row["amount"]} for row in expected["solutions"][0]]
+        # Another key of the same family, then one amount too high.
+        return [rows[0], {**rows[1], "key": "202"}, {**rows[2], "right": "99"}, *rows[3:]]
     explained = sorted(expected["messages"])
     others = [item["id"] for item in expected["items"] if item["id"] not in expected["right"]]
     return [(explained or others)[0]]
@@ -72,8 +77,9 @@ def _slip(expected: dict[str, Any], kind: str) -> Any:
 def build() -> dict[str, Any]:
     """Return every view of every exercise, in both languages."""
     fixture: dict[str, Any] = {}
-    for line in SOURCE.read_text(encoding="utf-8").splitlines():
-        record = json.loads(line)
+    records = [json.loads(line) for line in SOURCE.read_text(encoding="utf-8").splitlines()]
+    tables = {item["id"]: item["payload"] for item in records if item["kind"] == "reference_table"}
+    for record in records:
         if record["kind"] != "exercise":
             continue
         model = parse_model(record["payload"]["model"])
@@ -99,6 +105,10 @@ def build() -> dict[str, Any]:
                 ),
                 "question": question_view(draw, draw_id="draw-question", title=title),
                 "hinted": question_view(draw, draw_id="draw-question", title=title, hints_used=1),
+                "references": {
+                    name: localized_reference(tables[name], language, model.default_language)
+                    for name in model.reference_keys
+                },
                 "right": right,
                 "wrong": wrong,
                 "correct": _correction(model, draw, title, right),

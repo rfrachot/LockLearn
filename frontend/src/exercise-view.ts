@@ -20,10 +20,12 @@ import {
   type FieldResult,
   type SolvedExercise,
 } from "./exercise-model";
+import type { ReferenceTable } from "./balance-model";
 import { translate, type TranslationKey, type UiLanguage } from "./i18n";
 import { ICONS } from "./icons";
 import {
   answerExercise,
+  getExerciseReference,
   getSession,
   revealExerciseHint,
   type HomeAssistantLike,
@@ -54,6 +56,7 @@ export class LockLearnExercise extends LitElement {
   @state() private answers: Record<string, unknown> = {};
   @state() private marked: Record<string, AnswerGroup> = {};
   @state() private unread: string[] = [];
+  @state() private references: Record<string, ReferenceTable> = {};
   @state() private correction?: ExerciseCorrection;
   @state() private next?: SessionState;
   @state() private loading = false;
@@ -164,6 +167,23 @@ export class LockLearnExercise extends LitElement {
     this.errorMessage = "";
     this.slow = false;
     this.startedAt = performance.now();
+    void this.loadReferences();
+  }
+
+  /** Labels help to fill the table. Without them it can still be filled. */
+  private async loadReferences(): Promise<void> {
+    const exercise = this.shown();
+    if (this.hass === undefined || exercise === undefined) return;
+    for (const field of exercise.fields) {
+      const id = field.reference;
+      if (id === undefined || this.references[id] !== undefined) continue;
+      try {
+        const table = await getExerciseReference(this.hass, exercise.draw_id, field.id);
+        this.references = { ...this.references, [id]: table };
+      } catch {
+        // Not allowed, or no connection.
+      }
+    }
   }
 
   protected updated(): void {
@@ -184,6 +204,7 @@ export class LockLearnExercise extends LitElement {
       answers: this.answers,
       marked: this.marked,
       unread: this.unread,
+      references: this.references,
       disabled: this.loading,
       setAnswer: (id, value) => this.setAnswer(id, value),
       setMarked: (id, value) => {
@@ -462,7 +483,7 @@ export class LockLearnExercise extends LitElement {
               <span lang=${this.language}
                 >${labelled(this.t("quiz.yourAnswer"), this.language)}</span
               >
-              ${renderAnswer(field, result.given, ctx, right ? undefined : expected)}
+              ${renderAnswer(field, result.given, ctx, right ? undefined : expected, result.details)}
             </div>`}
         ${right
           ? nothing
@@ -470,8 +491,19 @@ export class LockLearnExercise extends LitElement {
               <span lang=${this.language}
                 >${labelled(this.t("exercise.expected"), this.language)}</span
               >
-              <div class="given">${renderAnswer(field, expected, ctx)}</div>
+              <div class="given">${renderAnswer(field, expected, ctx, undefined, result.details)}</div>
             </div>`}
+        ${result.details?.turned === true
+          ? html`<p lang=${this.language}>
+              ${this.t("balance.turned", {
+                left: field.left_label ?? "",
+                right: field.right_label ?? "",
+              })}
+            </p>`
+          : nothing}
+        ${result.details?.balanced === false
+          ? html`<p lang=${this.language}>${this.t("balance.uneven")}</p>`
+          : nothing}
         ${result.message === null ? nothing : html`<p>${result.message}</p>`}
       </div>
     </li>`;

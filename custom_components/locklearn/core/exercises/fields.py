@@ -83,6 +83,16 @@ class FieldBase:
         """Return the trees whose names must stay out of the statement."""
         return ()
 
+    def formulas(self) -> tuple[Expression, ...]:
+        """Return the trees an earlier error could change."""
+        return ()
+
+    def carried(
+        self, evaluator: Evaluator, expected: Mapping[str, Any]
+    ) -> Mapping[str, Any] | None:
+        """Return what is expected with other values, for a field that follows errors."""
+        return None
+
     @property
     def can_be_placed(self) -> bool:
         """Tell whether the statement may hold this field."""
@@ -161,6 +171,16 @@ class NumberField(FieldBase):
 
     def expressions(self) -> tuple[Expression, ...]:
         return (self.formula,)
+
+    def formulas(self) -> tuple[Expression, ...]:
+        return (self.formula,)
+
+    def carried(
+        self, evaluator: Evaluator, expected: Mapping[str, Any]
+    ) -> Mapping[str, Any] | None:
+        value = round_places(evaluator.number(self.formula), self.places)
+        # A zero says nothing about the method.
+        return None if value == 0 else {**expected, "value": decimal_text(value)}
 
     def expect(self, evaluator: Evaluator, view: BlockView, shuffler: Shuffler) -> dict[str, Any]:
         value = evaluator.number(self.formula)

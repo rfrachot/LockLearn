@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import re
 
+from .balanced_field import BalancedTableField
 from .expression import ExpressionChecker, ExpressionError, parse_decimal, parse_text
 from .fields import FieldBase, NumberField
 from .item_fields import (
@@ -26,6 +27,7 @@ FIELD_TYPES: dict[str, type[FieldBase]] = {
         OrderField,
         SpotErrorField,
         ReconcileField,
+        BalancedTableField,
     )
 }
 

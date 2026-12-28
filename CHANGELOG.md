@@ -13,6 +13,9 @@ All notable changes will be documented here.
 - Add other kinds of answers to exercises: a table or a sentence to complete, one or
   several choices, pairs to match, items to put in order, a line to find that is wrong,
   and two lists to reconcile. Part of an answer earns part of the points.
+- Add balanced tables to exercises: rows with an amount on one of two sides, in any order,
+  with both totals as one types and a search of the keys by number or by name. Several
+  answers can be right, and the correction reads each row.
 - Accept Packs without a language pair: a Track then has one language, that of its
   content. Notion cards ask and answer in it (ADR-0073).
 - Show the pictures of a Pack in Learn, with a description. Only a user who studies the

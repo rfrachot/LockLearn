@@ -42,6 +42,9 @@ export interface ExerciseField {
   right?: FieldItem[];
   left_label?: string;
   right_label?: string;
+  key_label?: string;
+  /** Table where the keys of a balanced table are looked up. */
+  reference?: string;
 }
 
 export type FieldStatus =
@@ -60,6 +63,15 @@ export interface FieldResult {
   weight: number;
   given: unknown;
   message: string | null;
+  details?: BalanceDetails;
+}
+
+/** How each row of a balanced table was read. */
+export interface BalanceDetails {
+  solution: number;
+  rows: ("right" | "amount" | "key" | "extra")[];
+  balanced: boolean;
+  turned: boolean;
 }
 
 export interface ExerciseQuestion {

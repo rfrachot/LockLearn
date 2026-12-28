@@ -133,7 +133,38 @@ async def ws_exercise_replay(
     connection.send_result(msg["id"], result)
 
 
-COMMANDS = (ws_exercise_answer, ws_exercise_hint, ws_exercise_replay)
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "locklearn/exercise/reference",
+        vol.Required("draw_id"): str,
+        vol.Required("field_id"): str,
+    }
+)
+@websocket_api.async_response
+async def ws_exercise_reference(
+    hass: HomeAssistant, connection: ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """Return the table where the keys of an answer are looked up."""
+    runtime = _require_runtime(hass, connection, msg["id"])
+    if runtime is None:
+        return
+    profile_id = await runtime.exercise_sessions.async_owner(msg["draw_id"])
+    if profile_id is None:
+        connection.send_error(msg["id"], ERR_NOT_FOUND, "Exercise not found")
+        return
+    if not await _require_profile_permission(
+        runtime, connection, msg["id"], profile_id, ProfilePermission.READ
+    ):
+        return
+    try:
+        result = await runtime.exercise_sessions.async_reference(msg["draw_id"], msg["field_id"])
+    except ExerciseError as err:
+        connection.send_error(msg["id"], ERR_INVALID_REQUEST, str(err))
+        return
+    connection.send_result(msg["id"], result)
+
+
+COMMANDS = (ws_exercise_answer, ws_exercise_hint, ws_exercise_replay, ws_exercise_reference)
 
 
 def async_register_exercise_commands(hass: HomeAssistant) -> None:

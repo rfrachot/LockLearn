@@ -125,6 +125,88 @@ function renderTable(node: CourseNode, options: BlockOptions, depth: number): Re
   </div>`;
 }
 
+export interface TwoSidedRow {
+  key?: string;
+  label: string;
+  left?: unknown;
+  right?: unknown;
+  /** How a row of an answer was read: a sign before it, words after it. */
+  sign?: Rendered;
+  mark?: Rendered;
+}
+
+export interface TwoSidedTable {
+  title?: string;
+  key_label: string;
+  left_label: string;
+  right_label: string;
+  rows: TwoSidedRow[];
+  total?: TwoSidedRow;
+}
+
+/** Rows with an amount on one of two sides: one after the other. */
+export function renderTwoSidedList(table: TwoSidedTable, options: BlockOptions): Rendered {
+  const row = (item: TwoSidedRow) => html`<tr>
+    <td>
+      ${item.sign ?? nothing}${text(item.key) === "" ? nothing : html`<strong class="value">${text(item.key)}</strong> `}${text(
+        item.label,
+      )}
+      ${item.mark ?? nothing}
+    </td>
+    <td class="number">${renderInline(item.left, options)}</td>
+    <td class="number">${renderInline(item.right, options)}</td>
+  </tr>`;
+  return html`<div class="table two-sided" tabindex="0" role="region" aria-label=${table.title || nothing}>
+    <table>
+      ${text(table.title) === "" ? nothing : html`<caption>${text(table.title)}</caption>`}
+      <thead>
+        <tr>
+          <th scope="col">${text(table.key_label)}</th>
+          <th scope="col">${text(table.left_label)}</th>
+          <th scope="col">${text(table.right_label)}</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${table.rows.map(row)}
+      </tbody>
+      ${table.total === undefined ? nothing : html`<tfoot>${row(table.total)}</tfoot>`}
+    </table>
+  </div>`;
+}
+
+/** The same rows, each side in its own column of a T. */
+function renderTwoSidedT(table: TwoSidedTable, options: BlockOptions): Rendered {
+  const side = (name: "left" | "right") => html`<div>
+    <strong>${text(table[`${name}_label`])}</strong>
+    <ul>
+      ${table.rows
+        .filter((item) => Array.isArray(item[name]))
+        .map(
+          (item) => html`<li>
+            <span>${text(item.key)} ${text(item.label)}</span>
+            <span>${renderInline(item[name], options)}</span>
+          </li>`,
+        )}
+    </ul>
+    ${table.total === undefined
+      ? nothing
+      : html`<div class="sum">
+          <span>${text(table.total.label)}</span>
+          <span>${renderInline(table.total[name], options)}</span>
+        </div>`}
+  </div>`;
+  return html`<figure class="t-shape">
+    ${text(table.title) === "" ? nothing : html`<figcaption>${text(table.title)}</figcaption>`}
+    <div class="arms">${side("left")}${side("right")}</div>
+  </figure>`;
+}
+
+function renderTwoSided(node: CourseNode, options: BlockOptions): Rendered {
+  if (!Array.isArray(node.rows)) return nothing;
+  const table = node as unknown as TwoSidedTable;
+  return node.layout === "t" ? renderTwoSidedT(table, options) : renderTwoSidedList(table, options);
+}
+
 function isNumberCell(cell: unknown): boolean {
   const items = nodes(cell);
   return items.length === 1 && items[0].type === "value" && items[0].format === "number";
@@ -164,6 +246,8 @@ function renderBlock(node: CourseNode, options: BlockOptions, depth: number): Re
     }
     case "table":
       return renderTable(node, options, depth);
+    case "two_sided":
+      return renderTwoSided(node, options);
     case "callout":
       return html`<aside class="callout ${text(node.tone)}">
         ${text(node.title) === "" ? nothing : html`<strong>${text(node.title)}</strong>`}
@@ -312,6 +396,58 @@ export const courseBlockStyles = css`
 
   .course .callout.warning {
     border-inline-start-color: var(--ll-ko);
+  }
+
+  .course .two-sided td:first-child {
+    width: 60%;
+  }
+
+  .course tfoot td {
+    border-top-width: 2px;
+    font-weight: 700;
+  }
+
+  .course .t-shape figcaption {
+    padding-block-end: 6px;
+    border-bottom: 2px solid var(--ll-text);
+    color: var(--ll-text);
+    font-weight: 700;
+    text-align: center;
+  }
+
+  .course .arms {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .course .arms > div {
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    gap: 6px;
+    padding: 8px 10px;
+  }
+
+  .course .arms > div + div {
+    border-inline-start: 2px solid var(--ll-text);
+  }
+
+  .course .arms ul {
+    align-content: start;
+    padding: 0;
+    list-style: none;
+  }
+
+  .course .arms li,
+  .course .arms .sum {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    column-gap: var(--ll-space-2);
+  }
+
+  .course .arms .sum {
+    border-top: 1px solid var(--ll-line);
+    font-weight: 700;
   }
 
   .course .formula {

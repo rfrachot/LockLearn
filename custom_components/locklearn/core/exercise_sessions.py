@@ -18,6 +18,8 @@ from .exercises import (
     draw_exercise,
     grade_exercise,
 )
+from .exercises.balanced_field import BalancedTableField
+from .exercises.blocks import BlockView
 from .exercises.draw import load_draw
 from .exercises.fields import FieldStatus
 from .exercises.grading import PARTIAL_CREDIT_VERSION
@@ -30,6 +32,17 @@ from .signals import SignalMode, SignalPolicy
 
 MAX_ANSWER_CHARS = 20_000
 _SESSION_TYPES = frozenset({"learn", "quiz"})
+
+
+def localized_reference(
+    table: Mapping[str, Any], language: str, default_language: str
+) -> dict[str, Any]:
+    """Keep one language of a reference table."""
+    view = BlockView(language, default_language)
+    return {
+        "title": view.text(table["title"]),
+        "entries": [{**entry, "label": view.text(entry["label"])} for entry in table["entries"]],
+    }
 
 
 def _grading(grade: ExerciseGrade, *, language: str) -> dict[str, Any]:
@@ -176,6 +189,23 @@ class ExerciseSessionService:
         """Return the Profile of a draw, for the access check."""
         stored = await self._storage.repositories.exercise_draws.async_get(draw_id)
         return None if stored is None else str(stored["profile_id"])
+
+    async def async_reference(self, draw_id: str, field_id: str) -> dict[str, Any]:
+        """Return the table where the keys of one field are looked up."""
+        stored = await self._storage.repositories.exercise_draws.async_get(draw_id)
+        if stored is None:
+            raise ExerciseError("this exercise is unknown")
+        exercise = await self._draws.async_load(str(stored["learning_item_id"]))
+        for item in exercise.model.fields:
+            if item.field_id == field_id and isinstance(item, BalancedTableField):
+                table = await self._storage.repositories.exercise_draws.async_reference(
+                    item.reference
+                )
+                if table is not None:
+                    return localized_reference(
+                        table, exercise.language, exercise.model.default_language
+                    )
+        raise ExerciseError("this answer has no reference table")
 
     async def async_correction(self, draw_id: str) -> dict[str, Any]:
         """Return an answered question, as it was asked and corrected that day."""

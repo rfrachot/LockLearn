@@ -50,6 +50,8 @@ async function useExercise(page: Page, views: Views, language: Lang, start: "lea
             return show(views.question, "learning");
           case "locklearn/session/get":
             return structuredClone(state);
+          case "locklearn/exercise/reference":
+            return Object.values(views.references)[0];
           case "locklearn/exercise/hint": {
             const progress = start === "learn" ? "learning" : "review";
             return show(views.hinted, progress);
@@ -60,10 +62,23 @@ async function useExercise(page: Page, views: Views, language: Lang, start: "lea
             const unread = numbers
               .map((field) => field.id)
               .filter((id) => /[a-z]/i.test(String(answers[id] ?? "")));
+            for (const field of views.question.fields as { id: string; type: string }[]) {
+              const rows = field.type === "balanced_table" ? answers[field.id] : undefined;
+              if (Array.isArray(rows) && rows.some((row) => !row.key)) unread.push(field.id);
+            }
             if (unread.length > 0) {
               return { session: state, recorded: false, unrecognized_fields: unread };
             }
-            const same = (other: unknown) => JSON.stringify(answers) === JSON.stringify(other);
+            const sorted = (value: unknown): unknown =>
+              Array.isArray(value)
+                ? value.map(sorted)
+                : typeof value === "object" && value !== null
+                  ? Object.entries(value)
+                      .sort(([a], [b]) => (a < b ? -1 : 1))
+                      .map(([key, item]) => [key, sorted(item)])
+                  : value;
+            const same = (other: unknown) =>
+              JSON.stringify(sorted(answers)) === JSON.stringify(sorted(other));
             const wrong = Object.keys(views.wrong).length > 0 && same(views.wrong);
             const correction =
               Object.keys(answers).length === 0 ? views.unknown : wrong ? views.mistaken : views.correct;
@@ -249,6 +264,22 @@ async function fill(exercise: Locator, field: Field, answer: unknown): Promise<v
         ).toBeFocused();
       }
     }
+  } else if (field.type === "balanced_table") {
+    // The whole table from the keyboard: Enter goes on, and adds the rows that are missing.
+    const { keyboard } = exercise.page();
+    const rows = answer as { key: string; left?: string; right?: string }[];
+    await control.locator("#cell-0-key").focus();
+    for (const [index, row] of rows.entries()) {
+      await expect(control.locator(`#cell-${index}-key`)).toBeFocused();
+      await keyboard.type(row.key);
+      await expect(control.getByRole("option").first()).toContainText(row.key);
+      await keyboard.press("Enter");
+      await expect(control.locator(`#cell-${index}-left`)).toBeFocused();
+      if (row.left === undefined) await keyboard.press("Enter");
+      await keyboard.type(row.left ?? row.right ?? "");
+      if (index + 1 < rows.length) await keyboard.press("Enter");
+    }
+    await expect(control.locator(".line")).toHaveCount(rows.length);
   } else if (field.type === "reconcile") {
     for (const group of answer as Group[]) {
       for (const [index, side] of (["left", "right"] as const).entries()) {
@@ -268,6 +299,7 @@ async function fill(exercise: Locator, field: Field, answer: unknown): Promise<v
 }
 
 const KINDS = [
+  "mass-balance",
   "order-table",
   "average-speed",
   "which-unit",
@@ -305,6 +337,9 @@ for (const [language, width] of [
         await page.screenshot({ path: info.outputPath(`${kind}-${name}.png`), fullPage: true });
         await exercise.getByRole("button", { name: names.check }).click();
         await expect(exercise.locator(".verdict h3")).toBeVisible();
+        const slips = exercise.locator(".result.bad, .result.rest");
+        if (name === "right") await expect(slips).toHaveCount(0);
+        else if (kind === "mass-balance") await expect(slips).toHaveCount(1);
         const [message] = (await sent(page, "locklearn/exercise/answer")).slice(-1);
         const given = message.answers as Record<string, unknown>;
         for (const field of fields) {
@@ -321,3 +356,44 @@ for (const [language, width] of [
     });
   }
 }
+
+test("a balanced table finds keys by name and says which rows are not whole", async ({
+  page,
+}, info) => {
+  const views = data["mass-balance"].en as unknown as Views;
+  const exercise = await open(page, "en", views);
+  await exercise.getByRole("button", { name: NAMES.en.other }).click();
+  const table = exercise.locator("ll-balance-table");
+  const key = table.getByRole("combobox").first();
+  await key.fill("hing");
+  await expect(table.getByRole("option")).toHaveCount(1);
+  await page.keyboard.press("Enter");
+  await expect(key).toHaveValue("202");
+  await expect(table.locator("#label-0")).toHaveText("Hinges");
+
+  // A key only begun is kept as typed, unless one is chosen.
+  await key.fill("10");
+  await key.fill("1");
+  await page.screenshot({ path: info.outputPath("search.png"), fullPage: true });
+  await page.keyboard.press("Enter");
+  await expect(key).toHaveValue("1");
+  await key.fill("1");
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("Enter");
+  await expect(key).toHaveValue("101");
+
+  await table.locator("#cell-0-left").fill("0.1");
+  await table.locator("#cell-1-right").fill("0.3");
+  await expect(table.getByRole("status")).toContainText("0.2 kg");
+  await table.getByRole("button", { name: "Add a row" }).click();
+  await expect(table.locator("#cell-2-key")).toBeFocused();
+  await table.getByRole("button", { name: "Remove row 3" }).click();
+  await expect(table.locator(".line")).toHaveCount(2);
+
+  await exercise.getByRole("button", { name: NAMES.en.check }).click();
+  await expect(table.locator("#cell-1-key")).toHaveAttribute("aria-invalid", "true");
+  await expect(table.locator("#cell-1-key")).toBeFocused();
+  await expect(table.locator("#cell-0-key")).toHaveAttribute("aria-invalid", "false");
+  await page.screenshot({ path: info.outputPath("unread.png"), fullPage: true });
+});

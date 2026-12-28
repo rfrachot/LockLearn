@@ -702,6 +702,19 @@ class ContentGenerationValidator:
             }
             if model.assets - known:
                 raise ContentValidationError(f"exercise {item_id} shows an unknown image")
+            for table_id, keys in model.reference_keys.items():
+                entries = {
+                    str(row[0])
+                    for row in connection.execute(
+                        """SELECT entry.entry_key FROM reference_entries AS entry
+                           JOIN reference_tables AS source USING (reference_table_id)
+                           JOIN learning_items AS item ON item.dataset_id = source.dataset_id
+                           WHERE entry.reference_table_id = ? AND item.learning_item_id = ?""",
+                        (table_id, item_id),
+                    )
+                }
+                if not entries or keys - entries:
+                    raise ContentValidationError(f"exercise {item_id} needs an unknown key")
         orphan = connection.execute(
             """SELECT item.learning_item_id FROM learning_items AS item
                LEFT JOIN exercise_models AS model USING (learning_item_id)

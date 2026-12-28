@@ -9,7 +9,7 @@ from enum import StrEnum
 from typing import Any
 
 from .draw import ExerciseDraw
-from .expression import EvaluationError, Evaluator, references, round_places
+from .expression import EvaluationError, Evaluator, references
 from .fields import FieldBase, FieldStatus, Judgement, NumberField
 from .model import ExerciseModel
 
@@ -112,10 +112,18 @@ def grade_exercise(
         judgement = judged[item.field_id]
         status, earned = judgement.status, judgement.earned
         message, mistake_id = judgement.message, None
-        if status is FieldStatus.WRONG:
-            if follow_errors and _is_carried(model, draw, item, model.fields[:index], judged):
-                status, earned = FieldStatus.CARRIED, item.weight
-            else:
+        if status in {FieldStatus.WRONG, FieldStatus.PARTIAL, FieldStatus.KNOWN_MISTAKE}:
+            if follow_errors and _is_carried(
+                model,
+                draw,
+                item,
+                model.fields[:index],
+                judged,
+                answer=answers.get(item.field_id),
+                language=language,
+            ):
+                status, earned, message = FieldStatus.CARRIED, item.weight, None
+            elif status is FieldStatus.WRONG:
                 mistake = _known_mistake(draw, item, judgement)
                 if mistake is not None:
                     status = FieldStatus.KNOWN_MISTAKE
@@ -172,9 +180,13 @@ def _is_carried(
     item: FieldBase,
     earlier: tuple[FieldBase, ...],
     judged: Mapping[str, Judgement],
+    *,
+    answer: object,
+    language: str,
 ) -> bool:
     """Tell whether the answer is right for someone who made the earlier errors."""
-    if not isinstance(item, NumberField):
+    formulas = item.formulas()
+    if not formulas:
         return False
     # Results written by the learner, by the name of the step they stand for. An empty or
     # zero result carries nothing, otherwise zeros everywhere would earn points.
@@ -197,8 +209,8 @@ def _is_carried(
         model.languages,
     )
     touched = set(replaced)
-    own = references(item.formula)
-    if own & set(replaced) and set(item.formula) == {"ref"}:
+    own = frozenset().union(*(references(formula) for formula in formulas))
+    if isinstance(item, NumberField) and set(item.formula) == {"ref"} and own & set(replaced):
         return False
     try:
         for name, expression in model.steps:
@@ -210,12 +222,12 @@ def _is_carried(
                 touched.add(name)
         if not own & touched:
             return False
-        value = round_places(evaluator.number(item.formula), item.places)
+        expected = item.carried(evaluator, draw.expected[item.field_id])
     except EvaluationError:
         return False
-    given = Decimal(judged[item.field_id].given["value"])
-    # A zero says nothing about the method either.
-    return given != 0 and abs(given - value) <= item.tolerance
+    if expected is None:
+        return False
+    return item.judge(expected, answer, language=language).status is FieldStatus.CORRECT
 
 
 def _known_mistake(

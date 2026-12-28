@@ -919,6 +919,7 @@
     ],
     "title": "How fast on average"
    },
+   "references": {},
    "right": {
     "slower": [
      "3",
@@ -2070,6 +2071,7 @@
     ],
     "title": "À quelle vitesse en moyenne"
    },
+   "references": {},
    "right": {
     "slower": [
      "3",
@@ -3172,6 +3174,7 @@
     ],
     "title": "Bags on the scale"
    },
+   "references": {},
    "right": {
     "weights": [
      {
@@ -4281,6 +4284,7 @@
     ],
     "title": "Des sacs sur la balance"
    },
+   "references": {},
    "right": {
     "weights": [
      {
@@ -5367,6 +5371,7 @@
     ],
     "title": "The mass of a block"
    },
+   "references": {},
    "right": {
     "mass": "91.2",
     "volume": "456"
@@ -6440,6 +6445,7 @@
     ],
     "title": "La masse d’un bloc"
    },
+   "references": {},
    "right": {
     "mass": "91.2",
     "volume": "456"
@@ -7381,6 +7387,7 @@
     ],
     "title": "A purchase with a discount"
    },
+   "references": {},
    "right": {
     "discount": "103.50",
     "gross": "690.00",
@@ -8280,6 +8287,7 @@
     ],
     "title": "Un achat avec remise"
    },
+   "references": {},
    "right": {
     "discount": "103.50",
     "gross": "690.00",
@@ -9352,6 +9360,7 @@
     ],
     "title": "Find the slip"
    },
+   "references": {},
    "right": {
     "slip": [
      "2"
@@ -10451,6 +10460,7 @@
     ],
     "title": "Trouver l’erreur"
    },
+   "references": {},
    "right": {
     "slip": [
      "2"
@@ -10668,6 +10678,3198 @@
      "3"
     ],
     "surface": "40"
+   }
+  }
+ },
+ "mass-balance": {
+  "en": {
+   "correct": {
+    "answered_at_utc": "2026-12-28T09:00:00+00:00",
+    "answers": {
+     "balance": {
+      "solutions": [
+       [
+        {
+         "amount": "69.5",
+         "key": "101",
+         "side": "left"
+        },
+        {
+         "amount": "1.0",
+         "key": "201",
+         "side": "left"
+        },
+        {
+         "amount": "63.5",
+         "key": "301",
+         "side": "right"
+        },
+        {
+         "amount": "7.0",
+         "key": "401",
+         "side": "right"
+        }
+       ],
+       [
+        {
+         "amount": "69.5",
+         "key": "101",
+         "side": "left"
+        },
+        {
+         "amount": "1.0",
+         "key": "201",
+         "side": "left"
+        },
+        {
+         "amount": "63.5",
+         "key": "301",
+         "side": "right"
+        },
+        {
+         "amount": "7.0",
+         "key": "40",
+         "side": "right"
+        }
+       ]
+      ],
+      "type": "rows"
+     },
+     "sawdust": {
+      "places": 1,
+      "type": "number",
+      "unit": "kg",
+      "value": "7.0"
+     }
+    },
+    "draw_id": "draw-question",
+    "fields": [
+     {
+      "id": "sawdust",
+      "label": "Mass of the sawdust",
+      "places": 1,
+      "type": "number",
+      "unit": "kg"
+     },
+     {
+      "id": "balance",
+      "key_label": "Material",
+      "label": "Balance of the day",
+      "left_label": "Comes in",
+      "places": 1,
+      "reference": "materials",
+      "right_label": "Goes out",
+      "type": "balanced_table",
+      "unit": "kg"
+     }
+    ],
+    "grading": {
+     "fields": [
+      {
+       "earned": 1.0,
+       "given": {
+        "places": 1,
+        "type": "number",
+        "unit": "kg",
+        "value": "7.0"
+       },
+       "id": "sawdust",
+       "message": null,
+       "status": "correct",
+       "weight": 1.0
+      },
+      {
+       "details": {
+        "balanced": true,
+        "rows": [
+         "right",
+         "right",
+         "right",
+         "right"
+        ],
+        "solution": 0,
+        "turned": false
+       },
+       "earned": 3.0,
+       "given": {
+        "rows": [
+         {
+          "amount": "69.5",
+          "key": "101",
+          "side": "left"
+         },
+         {
+          "amount": "1.0",
+          "key": "201",
+          "side": "left"
+         },
+         {
+          "amount": "63.5",
+          "key": "301",
+          "side": "right"
+         },
+         {
+          "amount": "7.0",
+          "key": "401",
+          "side": "right"
+         }
+        ],
+        "type": "rows"
+       },
+       "id": "balance",
+       "message": null,
+       "status": "correct",
+       "weight": 3.0
+      }
+     ],
+     "result": "correct",
+     "score": 1.0,
+     "verdict": "success"
+    },
+    "hint_count": 1,
+    "hints": [
+     {
+      "children": [
+       {
+        "text": "Add up what comes in, then take away the tables.",
+        "type": "text"
+       }
+      ],
+      "type": "paragraph"
+     }
+    ],
+    "hints_used": 0,
+    "kind": "correction",
+    "language": "en",
+    "solution": [
+     {
+      "key_label": "Material",
+      "layout": "list",
+      "left_label": "Comes in",
+      "right_label": "Goes out",
+      "rows": [
+       {
+        "key": "101",
+        "label": "Oak",
+        "left": [
+         {
+          "format": "number",
+          "places": 1,
+          "type": "value",
+          "unit": "kg",
+          "value": "69.5"
+         }
+        ],
+        "type": "node"
+       },
+       {
+        "key": "201",
+        "label": "Screws",
+        "left": [
+         {
+          "format": "number",
+          "places": 1,
+          "type": "value",
+          "unit": "kg",
+          "value": "1.0"
+         }
+        ],
+        "type": "node"
+       },
+       {
+        "key": "301",
+        "label": "Tables",
+        "right": [
+         {
+          "format": "number",
+          "places": 1,
+          "type": "value",
+          "unit": "kg",
+          "value": "63.5"
+         }
+        ],
+        "type": "node"
+       },
+       {
+        "key": "401",
+        "label": "Sawdust",
+        "right": [
+         {
+          "format": "number",
+          "places": 1,
+          "type": "value",
+          "unit": "kg",
+          "value": "7.0"
+         }
+        ],
+        "type": "node"
+       }
+      ],
+      "title": "Balance of the day",
+      "total": {
+       "label": "Total",
+       "left": [
+        {
+         "format": "number",
+         "places": 1,
+         "type": "value",
+         "unit": "kg",
+         "value": "70.5"
+        }
+       ],
+       "right": [
+        {
+         "format": "number",
+         "places": 1,
+         "type": "value",
+         "unit": "kg",
+         "value": "70.5"
+        }
+       ],
+       "type": "node"
+      },
+      "type": "two_sided"
+     },
+     {
+      "key_label": "Material",
+      "layout": "t",
+      "left_label": "Comes in",
+      "right_label": "Goes out",
+      "rows": [
+       {
+        "key": "101",
+        "label": "Oak",
+        "left": [
+         {
+          "format": "number",
+          "places": 1,
+          "type": "value",
+          "unit": "kg",
+          "value": "69.5"
+         }
+        ],
+        "type": "node"
+       },
+       {
+        "key": "201",
+        "label": "Screws",
+        "left": [
+         {
+          "format": "number",
+          "places": 1,
+          "type": "value",
+          "unit": "kg",
+          "value": "1.0"
+         }
+        ],
+        "type": "node"
+       },
+       {
+        "label": "Used",
+        "right": [
+         {
+          "format": "number",
+          "places": 1,
+          "type": "value",
+          "unit": "kg",
+          "value": "70.5"
+         }
+        ],
+        "type": "node"
+       }
+      ],
+      "title": "Wood and metal",
+      "type": "two_sided"
+     }
+    ],
+    "statement": [
+     {
+      "children": [
+       {
+        "text": "A workshop takes ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 1,
+        "type": "value",
+        "unit": "kg",
+        "value": "69.5"
+       },
+       {
+        "text": " of oak and ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 1,
+        "type": "value",
+        "unit": "kg",
+        "value": "1.0"
+       },
+       {
+        "text": " of screws. The finished tables weigh ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 1,
+        "type": "value",
+        "unit": "kg",
+        "value": "63.5"
+       },
+       {
+        "text": ". The rest is sawdust.",
+        "type": "text"
+       }
+      ],
+      "type": "paragraph"
+     },
+     {
+      "children": [
+       {
+        "text": "Nothing disappears: what comes in weighs as much as what goes out.",
+        "type": "text"
+       }
+      ],
+      "type": "paragraph"
+     }
+    ],
+    "title": "What comes in, what goes out"
+   },
+   "example": {
+    "answers": {
+     "balance": {
+      "solutions": [
+       [
+        {
+         "amount": "76.5",
+         "key": "101",
+         "side": "left"
+        },
+        {
+         "amount": "2.5",
+         "key": "201",
+         "side": "left"
+        },
+        {
+         "amount": "69.1",
+         "key": "301",
+         "side": "right"
+        },
+        {
+         "amount": "9.9",
+         "key": "401",
+         "side": "right"
+        }
+       ],
+       [
+        {
+         "amount": "76.5",
+         "key": "101",
+         "side": "left"
+        },
+        {
+         "amount": "2.5",
+         "key": "201",
+         "side": "left"
+        },
+        {
+         "amount": "69.1",
+         "key": "301",
+         "side": "right"
+        },
+        {
+         "amount": "9.9",
+         "key": "40",
+         "side": "right"
+        }
+       ]
+      ],
+      "type": "rows"
+     },
+     "sawdust": {
+      "places": 1,
+      "type": "number",
+      "unit": "kg",
+      "value": "9.9"
+     }
+    },
+    "draw_id": "draw-example",
+    "fields": [
+     {
+      "id": "sawdust",
+      "label": "Mass of the sawdust",
+      "places": 1,
+      "type": "number",
+      "unit": "kg"
+     },
+     {
+      "id": "balance",
+      "key_label": "Material",
+      "label": "Balance of the day",
+      "left_label": "Comes in",
+      "places": 1,
+      "reference": "materials",
+      "right_label": "Goes out",
+      "type": "balanced_table",
+      "unit": "kg"
+     }
+    ],
+    "hint_count": 1,
+    "hints": [
+     {
+      "children": [
+       {
+        "text": "Add up what comes in, then take away the tables.",
+        "type": "text"
+       }
+      ],
+      "type": "paragraph"
+     }
+    ],
+    "kind": "example",
+    "language": "en",
+    "solution": [
+     {
+      "key_label": "Material",
+      "layout": "list",
+      "left_label": "Comes in",
+      "right_label": "Goes out",
+      "rows": [
+       {
+        "key": "101",
+        "label": "Oak",
+        "left": [
+         {
+          "format": "number",
+          "places": 1,
+          "type": "value",
+          "unit": "kg",
+          "value": "76.5"
+         }
+        ],
+        "type": "node"
+       },
+       {
+        "key": "201",
+        "label": "Screws",
+        "left": [
+         {
+          "format": "number",
+          "places": 1,
+          "type": "value",
+          "unit": "kg",
+          "value": "2.5"
+         }
+        ],
+        "type": "node"
+       },
+       {
+        "key": "301",
+        "label": "Tables",
+        "right": [
+         {
+          "format": "number",
+          "places": 1,
+          "type": "value",
+          "unit": "kg",
+          "value": "69.1"
+         }
+        ],
+        "type": "node"
+       },
+       {
+        "key": "401",
+        "label": "Sawdust",
+        "right": [
+         {
+          "format": "number",
+          "places": 1,
+          "type": "value",
+          "unit": "kg",
+          "value": "9.9"
+         }
+        ],
+        "type": "node"
+       }
+      ],
+      "title": "Balance of the day",
+      "total": {
+       "label": "Total",
+       "left": [
+        {
+         "format": "number",
+         "places": 1,
+         "type": "value",
+         "unit": "kg",
+         "value": "79.0"
+        }
+       ],
+       "right": [
+        {
+         "format": "number",
+         "places": 1,
+         "type": "value",
+         "unit": "kg",
+         "value": "79.0"
+        }
+       ],
+       "type": "node"
+      },
+      "type": "two_sided"
+     },
+     {
+      "key_label": "Material",
+      "layout": "t",
+      "left_label": "Comes in",
+      "right_label": "Goes out",
+      "rows": [
+       {
+        "key": "101",
+        "label": "Oak",
+        "left": [
+         {
+          "format": "number",
+          "places": 1,
+          "type": "value",
+          "unit": "kg",
+          "value": "76.5"
+         }
+        ],
+        "type": "node"
+       },
+       {
+        "key": "201",
+        "label": "Screws",
+        "left": [
+         {
+          "format": "number",
+          "places": 1,
+          "type": "value",
+          "unit": "kg",
+          "value": "2.5"
+         }
+        ],
+        "type": "node"
+       },
+       {
+        "label": "Used",
+        "right": [
+         {
+          "format": "number",
+          "places": 1,
+          "type": "value",
+          "unit": "kg",
+          "value": "79.0"
+         }
+        ],
+        "type": "node"
+       }
+      ],
+      "title": "Wood and metal",
+      "type": "two_sided"
+     }
+    ],
+    "statement": [
+     {
+      "children": [
+       {
+        "text": "A workshop takes ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 1,
+        "type": "value",
+        "unit": "kg",
+        "value": "76.5"
+       },
+       {
+        "text": " of oak and ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 1,
+        "type": "value",
+        "unit": "kg",
+        "value": "2.5"
+       },
+       {
+        "text": " of screws. The finished tables weigh ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 1,
+        "type": "value",
+        "unit": "kg",
+        "value": "69.1"
+       },
+       {
+        "text": ". The rest is sawdust.",
+        "type": "text"
+       }
+      ],
+      "type": "paragraph"
+     },
+     {
+      "children": [
+       {
+        "text": "Nothing disappears: what comes in weighs as much as what goes out.",
+        "type": "text"
+       }
+      ],
+      "type": "paragraph"
+     }
+    ],
+    "title": "What comes in, what goes out"
+   },
+   "hinted": {
+    "draw_id": "draw-question",
+    "fields": [
+     {
+      "id": "sawdust",
+      "label": "Mass of the sawdust",
+      "places": 1,
+      "type": "number",
+      "unit": "kg"
+     },
+     {
+      "id": "balance",
+      "key_label": "Material",
+      "label": "Balance of the day",
+      "left_label": "Comes in",
+      "places": 1,
+      "reference": "materials",
+      "right_label": "Goes out",
+      "type": "balanced_table",
+      "unit": "kg"
+     }
+    ],
+    "hint_count": 1,
+    "hints": [
+     {
+      "children": [
+       {
+        "text": "Add up what comes in, then take away the tables.",
+        "type": "text"
+       }
+      ],
+      "type": "paragraph"
+     }
+    ],
+    "kind": "question",
+    "language": "en",
+    "statement": [
+     {
+      "children": [
+       {
+        "text": "A workshop takes ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 1,
+        "type": "value",
+        "unit": "kg",
+        "value": "69.5"
+       },
+       {
+        "text": " of oak and ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 1,
+        "type": "value",
+        "unit": "kg",
+        "value": "1.0"
+       },
+       {
+        "text": " of screws. The finished tables weigh ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 1,
+        "type": "value",
+        "unit": "kg",
+        "value": "63.5"
+       },
+       {
+        "text": ". The rest is sawdust.",
+        "type": "text"
+       }
+      ],
+      "type": "paragraph"
+     },
+     {
+      "children": [
+       {
+        "text": "Nothing disappears: what comes in weighs as much as what goes out.",
+        "type": "text"
+       }
+      ],
+      "type": "paragraph"
+     }
+    ],
+    "title": "What comes in, what goes out"
+   },
+   "mistaken": {
+    "answered_at_utc": "2026-12-28T09:00:00+00:00",
+    "answers": {
+     "balance": {
+      "solutions": [
+       [
+        {
+         "amount": "69.5",
+         "key": "101",
+         "side": "left"
+        },
+        {
+         "amount": "1.0",
+         "key": "201",
+         "side": "left"
+        },
+        {
+         "amount": "63.5",
+         "key": "301",
+         "side": "right"
+        },
+        {
+         "amount": "7.0",
+         "key": "401",
+         "side": "right"
+        }
+       ],
+       [
+        {
+         "amount": "69.5",
+         "key": "101",
+         "side": "left"
+        },
+        {
+         "amount": "1.0",
+         "key": "201",
+         "side": "left"
+        },
+        {
+         "amount": "63.5",
+         "key": "301",
+         "side": "right"
+        },
+        {
+         "amount": "7.0",
+         "key": "40",
+         "side": "right"
+        }
+       ]
+      ],
+      "type": "rows"
+     },
+     "sawdust": {
+      "places": 1,
+      "type": "number",
+      "unit": "kg",
+      "value": "7.0"
+     }
+    },
+    "draw_id": "draw-question",
+    "fields": [
+     {
+      "id": "sawdust",
+      "label": "Mass of the sawdust",
+      "places": 1,
+      "type": "number",
+      "unit": "kg"
+     },
+     {
+      "id": "balance",
+      "key_label": "Material",
+      "label": "Balance of the day",
+      "left_label": "Comes in",
+      "places": 1,
+      "reference": "materials",
+      "right_label": "Goes out",
+      "type": "balanced_table",
+      "unit": "kg"
+     }
+    ],
+    "grading": {
+     "fields": [
+      {
+       "earned": 1.0,
+       "given": {
+        "places": 1,
+        "type": "number",
+        "unit": "kg",
+        "value": "7.0"
+       },
+       "id": "sawdust",
+       "message": null,
+       "status": "correct",
+       "weight": 1.0
+      },
+      {
+       "details": {
+        "balanced": false,
+        "rows": [
+         "right",
+         "key",
+         "amount",
+         "right"
+        ],
+        "solution": 0,
+        "turned": false
+       },
+       "earned": 1.6666666666666667,
+       "given": {
+        "rows": [
+         {
+          "amount": "69.5",
+          "key": "101",
+          "side": "left"
+         },
+         {
+          "amount": "1.0",
+          "key": "202",
+          "side": "left"
+         },
+         {
+          "amount": "99",
+          "key": "301",
+          "side": "right"
+         },
+         {
+          "amount": "7.0",
+          "key": "401",
+          "side": "right"
+         }
+        ],
+        "type": "rows"
+       },
+       "id": "balance",
+       "message": null,
+       "status": "partial",
+       "weight": 3.0
+      }
+     ],
+     "result": "partial",
+     "score": 0.6666666666666666,
+     "verdict": "relearn"
+    },
+    "hint_count": 1,
+    "hints": [
+     {
+      "children": [
+       {
+        "text": "Add up what comes in, then take away the tables.",
+        "type": "text"
+       }
+      ],
+      "type": "paragraph"
+     }
+    ],
+    "hints_used": 0,
+    "kind": "correction",
+    "language": "en",
+    "solution": [
+     {
+      "key_label": "Material",
+      "layout": "list",
+      "left_label": "Comes in",
+      "right_label": "Goes out",
+      "rows": [
+       {
+        "key": "101",
+        "label": "Oak",
+        "left": [
+         {
+          "format": "number",
+          "places": 1,
+          "type": "value",
+          "unit": "kg",
+          "value": "69.5"
+         }
+        ],
+        "type": "node"
+       },
+       {
+        "key": "201",
+        "label": "Screws",
+        "left": [
+         {
+          "format": "number",
+          "places": 1,
+          "type": "value",
+          "unit": "kg",
+          "value": "1.0"
+         }
+        ],
+        "type": "node"
+       },
+       {
+        "key": "301",
+        "label": "Tables",
+        "right": [
+         {
+          "format": "number",
+          "places": 1,
+          "type": "value",
+          "unit": "kg",
+          "value": "63.5"
+         }
+        ],
+        "type": "node"
+       },
+       {
+        "key": "401",
+        "label": "Sawdust",
+        "right": [
+         {
+          "format": "number",
+          "places": 1,
+          "type": "value",
+          "unit": "kg",
+          "value": "7.0"
+         }
+        ],
+        "type": "node"
+       }
+      ],
+      "title": "Balance of the day",
+      "total": {
+       "label": "Total",
+       "left": [
+        {
+         "format": "number",
+         "places": 1,
+         "type": "value",
+         "unit": "kg",
+         "value": "70.5"
+        }
+       ],
+       "right": [
+        {
+         "format": "number",
+         "places": 1,
+         "type": "value",
+         "unit": "kg",
+         "value": "70.5"
+        }
+       ],
+       "type": "node"
+      },
+      "type": "two_sided"
+     },
+     {
+      "key_label": "Material",
+      "layout": "t",
+      "left_label": "Comes in",
+      "right_label": "Goes out",
+      "rows": [
+       {
+        "key": "101",
+        "label": "Oak",
+        "left": [
+         {
+          "format": "number",
+          "places": 1,
+          "type": "value",
+          "unit": "kg",
+          "value": "69.5"
+         }
+        ],
+        "type": "node"
+       },
+       {
+        "key": "201",
+        "label": "Screws",
+        "left": [
+         {
+          "format": "number",
+          "places": 1,
+          "type": "value",
+          "unit": "kg",
+          "value": "1.0"
+         }
+        ],
+        "type": "node"
+       },
+       {
+        "label": "Used",
+        "right": [
+         {
+          "format": "number",
+          "places": 1,
+          "type": "value",
+          "unit": "kg",
+          "value": "70.5"
+         }
+        ],
+        "type": "node"
+       }
+      ],
+      "title": "Wood and metal",
+      "type": "two_sided"
+     }
+    ],
+    "statement": [
+     {
+      "children": [
+       {
+        "text": "A workshop takes ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 1,
+        "type": "value",
+        "unit": "kg",
+        "value": "69.5"
+       },
+       {
+        "text": " of oak and ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 1,
+        "type": "value",
+        "unit": "kg",
+        "value": "1.0"
+       },
+       {
+        "text": " of screws. The finished tables weigh ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 1,
+        "type": "value",
+        "unit": "kg",
+        "value": "63.5"
+       },
+       {
+        "text": ". The rest is sawdust.",
+        "type": "text"
+       }
+      ],
+      "type": "paragraph"
+     },
+     {
+      "children": [
+       {
+        "text": "Nothing disappears: what comes in weighs as much as what goes out.",
+        "type": "text"
+       }
+      ],
+      "type": "paragraph"
+     }
+    ],
+    "title": "What comes in, what goes out"
+   },
+   "question": {
+    "draw_id": "draw-question",
+    "fields": [
+     {
+      "id": "sawdust",
+      "label": "Mass of the sawdust",
+      "places": 1,
+      "type": "number",
+      "unit": "kg"
+     },
+     {
+      "id": "balance",
+      "key_label": "Material",
+      "label": "Balance of the day",
+      "left_label": "Comes in",
+      "places": 1,
+      "reference": "materials",
+      "right_label": "Goes out",
+      "type": "balanced_table",
+      "unit": "kg"
+     }
+    ],
+    "hint_count": 1,
+    "hints": [],
+    "kind": "question",
+    "language": "en",
+    "statement": [
+     {
+      "children": [
+       {
+        "text": "A workshop takes ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 1,
+        "type": "value",
+        "unit": "kg",
+        "value": "69.5"
+       },
+       {
+        "text": " of oak and ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 1,
+        "type": "value",
+        "unit": "kg",
+        "value": "1.0"
+       },
+       {
+        "text": " of screws. The finished tables weigh ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 1,
+        "type": "value",
+        "unit": "kg",
+        "value": "63.5"
+       },
+       {
+        "text": ". The rest is sawdust.",
+        "type": "text"
+       }
+      ],
+      "type": "paragraph"
+     },
+     {
+      "children": [
+       {
+        "text": "Nothing disappears: what comes in weighs as much as what goes out.",
+        "type": "text"
+       }
+      ],
+      "type": "paragraph"
+     }
+    ],
+    "title": "What comes in, what goes out"
+   },
+   "references": {
+    "materials": {
+     "entries": [
+      {
+       "key": "10",
+       "label": "Wood"
+      },
+      {
+       "key": "101",
+       "label": "Oak",
+       "parent": "10"
+      },
+      {
+       "key": "1011",
+       "label": "Oak boards",
+       "parent": "101"
+      },
+      {
+       "key": "102",
+       "label": "Pine",
+       "parent": "10"
+      },
+      {
+       "key": "20",
+       "label": "Metal"
+      },
+      {
+       "key": "201",
+       "label": "Screws",
+       "parent": "20"
+      },
+      {
+       "key": "202",
+       "label": "Hinges",
+       "parent": "20"
+      },
+      {
+       "key": "30",
+       "label": "Finished pieces"
+      },
+      {
+       "key": "301",
+       "label": "Tables",
+       "parent": "30"
+      },
+      {
+       "key": "302",
+       "label": "Stools",
+       "parent": "30"
+      },
+      {
+       "key": "40",
+       "label": "Losses"
+      },
+      {
+       "key": "401",
+       "label": "Sawdust",
+       "parent": "40"
+      },
+      {
+       "key": "402",
+       "label": "Offcuts",
+       "parent": "40"
+      }
+     ],
+     "title": "Materials of the workshop"
+    }
+   },
+   "right": {
+    "balance": [
+     {
+      "key": "101",
+      "left": "69.5"
+     },
+     {
+      "key": "201",
+      "left": "1.0"
+     },
+     {
+      "key": "301",
+      "right": "63.5"
+     },
+     {
+      "key": "401",
+      "right": "7.0"
+     }
+    ],
+    "sawdust": "7.0"
+   },
+   "unknown": {
+    "answered_at_utc": "2026-12-28T09:00:00+00:00",
+    "answers": {
+     "balance": {
+      "solutions": [
+       [
+        {
+         "amount": "69.5",
+         "key": "101",
+         "side": "left"
+        },
+        {
+         "amount": "1.0",
+         "key": "201",
+         "side": "left"
+        },
+        {
+         "amount": "63.5",
+         "key": "301",
+         "side": "right"
+        },
+        {
+         "amount": "7.0",
+         "key": "401",
+         "side": "right"
+        }
+       ],
+       [
+        {
+         "amount": "69.5",
+         "key": "101",
+         "side": "left"
+        },
+        {
+         "amount": "1.0",
+         "key": "201",
+         "side": "left"
+        },
+        {
+         "amount": "63.5",
+         "key": "301",
+         "side": "right"
+        },
+        {
+         "amount": "7.0",
+         "key": "40",
+         "side": "right"
+        }
+       ]
+      ],
+      "type": "rows"
+     },
+     "sawdust": {
+      "places": 1,
+      "type": "number",
+      "unit": "kg",
+      "value": "7.0"
+     }
+    },
+    "draw_id": "draw-question",
+    "fields": [
+     {
+      "id": "sawdust",
+      "label": "Mass of the sawdust",
+      "places": 1,
+      "type": "number",
+      "unit": "kg"
+     },
+     {
+      "id": "balance",
+      "key_label": "Material",
+      "label": "Balance of the day",
+      "left_label": "Comes in",
+      "places": 1,
+      "reference": "materials",
+      "right_label": "Goes out",
+      "type": "balanced_table",
+      "unit": "kg"
+     }
+    ],
+    "grading": {
+     "fields": [
+      {
+       "earned": 0.0,
+       "given": null,
+       "id": "sawdust",
+       "message": null,
+       "status": "blank",
+       "weight": 1.0
+      },
+      {
+       "earned": 0.0,
+       "given": null,
+       "id": "balance",
+       "message": null,
+       "status": "blank",
+       "weight": 3.0
+      }
+     ],
+     "result": "idk",
+     "score": 0.0,
+     "verdict": "idk"
+    },
+    "hint_count": 1,
+    "hints": [
+     {
+      "children": [
+       {
+        "text": "Add up what comes in, then take away the tables.",
+        "type": "text"
+       }
+      ],
+      "type": "paragraph"
+     }
+    ],
+    "hints_used": 0,
+    "kind": "correction",
+    "language": "en",
+    "solution": [
+     {
+      "key_label": "Material",
+      "layout": "list",
+      "left_label": "Comes in",
+      "right_label": "Goes out",
+      "rows": [
+       {
+        "key": "101",
+        "label": "Oak",
+        "left": [
+         {
+          "format": "number",
+          "places": 1,
+          "type": "value",
+          "unit": "kg",
+          "value": "69.5"
+         }
+        ],
+        "type": "node"
+       },
+       {
+        "key": "201",
+        "label": "Screws",
+        "left": [
+         {
+          "format": "number",
+          "places": 1,
+          "type": "value",
+          "unit": "kg",
+          "value": "1.0"
+         }
+        ],
+        "type": "node"
+       },
+       {
+        "key": "301",
+        "label": "Tables",
+        "right": [
+         {
+          "format": "number",
+          "places": 1,
+          "type": "value",
+          "unit": "kg",
+          "value": "63.5"
+         }
+        ],
+        "type": "node"
+       },
+       {
+        "key": "401",
+        "label": "Sawdust",
+        "right": [
+         {
+          "format": "number",
+          "places": 1,
+          "type": "value",
+          "unit": "kg",
+          "value": "7.0"
+         }
+        ],
+        "type": "node"
+       }
+      ],
+      "title": "Balance of the day",
+      "total": {
+       "label": "Total",
+       "left": [
+        {
+         "format": "number",
+         "places": 1,
+         "type": "value",
+         "unit": "kg",
+         "value": "70.5"
+        }
+       ],
+       "right": [
+        {
+         "format": "number",
+         "places": 1,
+         "type": "value",
+         "unit": "kg",
+         "value": "70.5"
+        }
+       ],
+       "type": "node"
+      },
+      "type": "two_sided"
+     },
+     {
+      "key_label": "Material",
+      "layout": "t",
+      "left_label": "Comes in",
+      "right_label": "Goes out",
+      "rows": [
+       {
+        "key": "101",
+        "label": "Oak",
+        "left": [
+         {
+          "format": "number",
+          "places": 1,
+          "type": "value",
+          "unit": "kg",
+          "value": "69.5"
+         }
+        ],
+        "type": "node"
+       },
+       {
+        "key": "201",
+        "label": "Screws",
+        "left": [
+         {
+          "format": "number",
+          "places": 1,
+          "type": "value",
+          "unit": "kg",
+          "value": "1.0"
+         }
+        ],
+        "type": "node"
+       },
+       {
+        "label": "Used",
+        "right": [
+         {
+          "format": "number",
+          "places": 1,
+          "type": "value",
+          "unit": "kg",
+          "value": "70.5"
+         }
+        ],
+        "type": "node"
+       }
+      ],
+      "title": "Wood and metal",
+      "type": "two_sided"
+     }
+    ],
+    "statement": [
+     {
+      "children": [
+       {
+        "text": "A workshop takes ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 1,
+        "type": "value",
+        "unit": "kg",
+        "value": "69.5"
+       },
+       {
+        "text": " of oak and ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 1,
+        "type": "value",
+        "unit": "kg",
+        "value": "1.0"
+       },
+       {
+        "text": " of screws. The finished tables weigh ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 1,
+        "type": "value",
+        "unit": "kg",
+        "value": "63.5"
+       },
+       {
+        "text": ". The rest is sawdust.",
+        "type": "text"
+       }
+      ],
+      "type": "paragraph"
+     },
+     {
+      "children": [
+       {
+        "text": "Nothing disappears: what comes in weighs as much as what goes out.",
+        "type": "text"
+       }
+      ],
+      "type": "paragraph"
+     }
+    ],
+    "title": "What comes in, what goes out"
+   },
+   "wrong": {
+    "balance": [
+     {
+      "key": "101",
+      "left": "69.5"
+     },
+     {
+      "key": "202",
+      "left": "1.0"
+     },
+     {
+      "key": "301",
+      "right": "99"
+     },
+     {
+      "key": "401",
+      "right": "7.0"
+     }
+    ],
+    "sawdust": "7.0"
+   }
+  },
+  "fr": {
+   "correct": {
+    "answered_at_utc": "2026-12-28T09:00:00+00:00",
+    "answers": {
+     "balance": {
+      "solutions": [
+       [
+        {
+         "amount": "69.5",
+         "key": "101",
+         "side": "left"
+        },
+        {
+         "amount": "1.0",
+         "key": "201",
+         "side": "left"
+        },
+        {
+         "amount": "63.5",
+         "key": "301",
+         "side": "right"
+        },
+        {
+         "amount": "7.0",
+         "key": "401",
+         "side": "right"
+        }
+       ],
+       [
+        {
+         "amount": "69.5",
+         "key": "101",
+         "side": "left"
+        },
+        {
+         "amount": "1.0",
+         "key": "201",
+         "side": "left"
+        },
+        {
+         "amount": "63.5",
+         "key": "301",
+         "side": "right"
+        },
+        {
+         "amount": "7.0",
+         "key": "40",
+         "side": "right"
+        }
+       ]
+      ],
+      "type": "rows"
+     },
+     "sawdust": {
+      "places": 1,
+      "type": "number",
+      "unit": "kg",
+      "value": "7.0"
+     }
+    },
+    "draw_id": "draw-question",
+    "fields": [
+     {
+      "id": "sawdust",
+      "label": "Masse de la sciure",
+      "places": 1,
+      "type": "number",
+      "unit": "kg"
+     },
+     {
+      "id": "balance",
+      "key_label": "Matière",
+      "label": "Bilan de la journée",
+      "left_label": "Entre",
+      "places": 1,
+      "reference": "materials",
+      "right_label": "Sort",
+      "type": "balanced_table",
+      "unit": "kg"
+     }
+    ],
+    "grading": {
+     "fields": [
+      {
+       "earned": 1.0,
+       "given": {
+        "places": 1,
+        "type": "number",
+        "unit": "kg",
+        "value": "7.0"
+       },
+       "id": "sawdust",
+       "message": null,
+       "status": "correct",
+       "weight": 1.0
+      },
+      {
+       "details": {
+        "balanced": true,
+        "rows": [
+         "right",
+         "right",
+         "right",
+         "right"
+        ],
+        "solution": 0,
+        "turned": false
+       },
+       "earned": 3.0,
+       "given": {
+        "rows": [
+         {
+          "amount": "69.5",
+          "key": "101",
+          "side": "left"
+         },
+         {
+          "amount": "1.0",
+          "key": "201",
+          "side": "left"
+         },
+         {
+          "amount": "63.5",
+          "key": "301",
+          "side": "right"
+         },
+         {
+          "amount": "7.0",
+          "key": "401",
+          "side": "right"
+         }
+        ],
+        "type": "rows"
+       },
+       "id": "balance",
+       "message": null,
+       "status": "correct",
+       "weight": 3.0
+      }
+     ],
+     "result": "correct",
+     "score": 1.0,
+     "verdict": "success"
+    },
+    "hint_count": 1,
+    "hints": [
+     {
+      "children": [
+       {
+        "text": "Additionnez ce qui entre, puis retirez les tables.",
+        "type": "text"
+       }
+      ],
+      "type": "paragraph"
+     }
+    ],
+    "hints_used": 0,
+    "kind": "correction",
+    "language": "fr",
+    "solution": [
+     {
+      "key_label": "Matière",
+      "layout": "list",
+      "left_label": "Entre",
+      "right_label": "Sort",
+      "rows": [
+       {
+        "key": "101",
+        "label": "Chêne",
+        "left": [
+         {
+          "format": "number",
+          "places": 1,
+          "type": "value",
+          "unit": "kg",
+          "value": "69.5"
+         }
+        ],
+        "type": "node"
+       },
+       {
+        "key": "201",
+        "label": "Vis",
+        "left": [
+         {
+          "format": "number",
+          "places": 1,
+          "type": "value",
+          "unit": "kg",
+          "value": "1.0"
+         }
+        ],
+        "type": "node"
+       },
+       {
+        "key": "301",
+        "label": "Tables",
+        "right": [
+         {
+          "format": "number",
+          "places": 1,
+          "type": "value",
+          "unit": "kg",
+          "value": "63.5"
+         }
+        ],
+        "type": "node"
+       },
+       {
+        "key": "401",
+        "label": "Sciure",
+        "right": [
+         {
+          "format": "number",
+          "places": 1,
+          "type": "value",
+          "unit": "kg",
+          "value": "7.0"
+         }
+        ],
+        "type": "node"
+       }
+      ],
+      "title": "Bilan de la journée",
+      "total": {
+       "label": "Total",
+       "left": [
+        {
+         "format": "number",
+         "places": 1,
+         "type": "value",
+         "unit": "kg",
+         "value": "70.5"
+        }
+       ],
+       "right": [
+        {
+         "format": "number",
+         "places": 1,
+         "type": "value",
+         "unit": "kg",
+         "value": "70.5"
+        }
+       ],
+       "type": "node"
+      },
+      "type": "two_sided"
+     },
+     {
+      "key_label": "Matière",
+      "layout": "t",
+      "left_label": "Entre",
+      "right_label": "Sort",
+      "rows": [
+       {
+        "key": "101",
+        "label": "Chêne",
+        "left": [
+         {
+          "format": "number",
+          "places": 1,
+          "type": "value",
+          "unit": "kg",
+          "value": "69.5"
+         }
+        ],
+        "type": "node"
+       },
+       {
+        "key": "201",
+        "label": "Vis",
+        "left": [
+         {
+          "format": "number",
+          "places": 1,
+          "type": "value",
+          "unit": "kg",
+          "value": "1.0"
+         }
+        ],
+        "type": "node"
+       },
+       {
+        "label": "Utilisés",
+        "right": [
+         {
+          "format": "number",
+          "places": 1,
+          "type": "value",
+          "unit": "kg",
+          "value": "70.5"
+         }
+        ],
+        "type": "node"
+       }
+      ],
+      "title": "Bois et métal",
+      "type": "two_sided"
+     }
+    ],
+    "statement": [
+     {
+      "children": [
+       {
+        "text": "Un atelier prend ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 1,
+        "type": "value",
+        "unit": "kg",
+        "value": "69.5"
+       },
+       {
+        "text": " de chêne et ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 1,
+        "type": "value",
+        "unit": "kg",
+        "value": "1.0"
+       },
+       {
+        "text": " de vis. Les tables finies pèsent ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 1,
+        "type": "value",
+        "unit": "kg",
+        "value": "63.5"
+       },
+       {
+        "text": ". Le reste est de la sciure.",
+        "type": "text"
+       }
+      ],
+      "type": "paragraph"
+     },
+     {
+      "children": [
+       {
+        "text": "Rien ne disparaît : ce qui entre pèse autant que ce qui sort.",
+        "type": "text"
+       }
+      ],
+      "type": "paragraph"
+     }
+    ],
+    "title": "Ce qui entre, ce qui sort"
+   },
+   "example": {
+    "answers": {
+     "balance": {
+      "solutions": [
+       [
+        {
+         "amount": "76.5",
+         "key": "101",
+         "side": "left"
+        },
+        {
+         "amount": "2.5",
+         "key": "201",
+         "side": "left"
+        },
+        {
+         "amount": "69.1",
+         "key": "301",
+         "side": "right"
+        },
+        {
+         "amount": "9.9",
+         "key": "401",
+         "side": "right"
+        }
+       ],
+       [
+        {
+         "amount": "76.5",
+         "key": "101",
+         "side": "left"
+        },
+        {
+         "amount": "2.5",
+         "key": "201",
+         "side": "left"
+        },
+        {
+         "amount": "69.1",
+         "key": "301",
+         "side": "right"
+        },
+        {
+         "amount": "9.9",
+         "key": "40",
+         "side": "right"
+        }
+       ]
+      ],
+      "type": "rows"
+     },
+     "sawdust": {
+      "places": 1,
+      "type": "number",
+      "unit": "kg",
+      "value": "9.9"
+     }
+    },
+    "draw_id": "draw-example",
+    "fields": [
+     {
+      "id": "sawdust",
+      "label": "Masse de la sciure",
+      "places": 1,
+      "type": "number",
+      "unit": "kg"
+     },
+     {
+      "id": "balance",
+      "key_label": "Matière",
+      "label": "Bilan de la journée",
+      "left_label": "Entre",
+      "places": 1,
+      "reference": "materials",
+      "right_label": "Sort",
+      "type": "balanced_table",
+      "unit": "kg"
+     }
+    ],
+    "hint_count": 1,
+    "hints": [
+     {
+      "children": [
+       {
+        "text": "Additionnez ce qui entre, puis retirez les tables.",
+        "type": "text"
+       }
+      ],
+      "type": "paragraph"
+     }
+    ],
+    "kind": "example",
+    "language": "fr",
+    "solution": [
+     {
+      "key_label": "Matière",
+      "layout": "list",
+      "left_label": "Entre",
+      "right_label": "Sort",
+      "rows": [
+       {
+        "key": "101",
+        "label": "Chêne",
+        "left": [
+         {
+          "format": "number",
+          "places": 1,
+          "type": "value",
+          "unit": "kg",
+          "value": "76.5"
+         }
+        ],
+        "type": "node"
+       },
+       {
+        "key": "201",
+        "label": "Vis",
+        "left": [
+         {
+          "format": "number",
+          "places": 1,
+          "type": "value",
+          "unit": "kg",
+          "value": "2.5"
+         }
+        ],
+        "type": "node"
+       },
+       {
+        "key": "301",
+        "label": "Tables",
+        "right": [
+         {
+          "format": "number",
+          "places": 1,
+          "type": "value",
+          "unit": "kg",
+          "value": "69.1"
+         }
+        ],
+        "type": "node"
+       },
+       {
+        "key": "401",
+        "label": "Sciure",
+        "right": [
+         {
+          "format": "number",
+          "places": 1,
+          "type": "value",
+          "unit": "kg",
+          "value": "9.9"
+         }
+        ],
+        "type": "node"
+       }
+      ],
+      "title": "Bilan de la journée",
+      "total": {
+       "label": "Total",
+       "left": [
+        {
+         "format": "number",
+         "places": 1,
+         "type": "value",
+         "unit": "kg",
+         "value": "79.0"
+        }
+       ],
+       "right": [
+        {
+         "format": "number",
+         "places": 1,
+         "type": "value",
+         "unit": "kg",
+         "value": "79.0"
+        }
+       ],
+       "type": "node"
+      },
+      "type": "two_sided"
+     },
+     {
+      "key_label": "Matière",
+      "layout": "t",
+      "left_label": "Entre",
+      "right_label": "Sort",
+      "rows": [
+       {
+        "key": "101",
+        "label": "Chêne",
+        "left": [
+         {
+          "format": "number",
+          "places": 1,
+          "type": "value",
+          "unit": "kg",
+          "value": "76.5"
+         }
+        ],
+        "type": "node"
+       },
+       {
+        "key": "201",
+        "label": "Vis",
+        "left": [
+         {
+          "format": "number",
+          "places": 1,
+          "type": "value",
+          "unit": "kg",
+          "value": "2.5"
+         }
+        ],
+        "type": "node"
+       },
+       {
+        "label": "Utilisés",
+        "right": [
+         {
+          "format": "number",
+          "places": 1,
+          "type": "value",
+          "unit": "kg",
+          "value": "79.0"
+         }
+        ],
+        "type": "node"
+       }
+      ],
+      "title": "Bois et métal",
+      "type": "two_sided"
+     }
+    ],
+    "statement": [
+     {
+      "children": [
+       {
+        "text": "Un atelier prend ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 1,
+        "type": "value",
+        "unit": "kg",
+        "value": "76.5"
+       },
+       {
+        "text": " de chêne et ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 1,
+        "type": "value",
+        "unit": "kg",
+        "value": "2.5"
+       },
+       {
+        "text": " de vis. Les tables finies pèsent ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 1,
+        "type": "value",
+        "unit": "kg",
+        "value": "69.1"
+       },
+       {
+        "text": ". Le reste est de la sciure.",
+        "type": "text"
+       }
+      ],
+      "type": "paragraph"
+     },
+     {
+      "children": [
+       {
+        "text": "Rien ne disparaît : ce qui entre pèse autant que ce qui sort.",
+        "type": "text"
+       }
+      ],
+      "type": "paragraph"
+     }
+    ],
+    "title": "Ce qui entre, ce qui sort"
+   },
+   "hinted": {
+    "draw_id": "draw-question",
+    "fields": [
+     {
+      "id": "sawdust",
+      "label": "Masse de la sciure",
+      "places": 1,
+      "type": "number",
+      "unit": "kg"
+     },
+     {
+      "id": "balance",
+      "key_label": "Matière",
+      "label": "Bilan de la journée",
+      "left_label": "Entre",
+      "places": 1,
+      "reference": "materials",
+      "right_label": "Sort",
+      "type": "balanced_table",
+      "unit": "kg"
+     }
+    ],
+    "hint_count": 1,
+    "hints": [
+     {
+      "children": [
+       {
+        "text": "Additionnez ce qui entre, puis retirez les tables.",
+        "type": "text"
+       }
+      ],
+      "type": "paragraph"
+     }
+    ],
+    "kind": "question",
+    "language": "fr",
+    "statement": [
+     {
+      "children": [
+       {
+        "text": "Un atelier prend ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 1,
+        "type": "value",
+        "unit": "kg",
+        "value": "69.5"
+       },
+       {
+        "text": " de chêne et ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 1,
+        "type": "value",
+        "unit": "kg",
+        "value": "1.0"
+       },
+       {
+        "text": " de vis. Les tables finies pèsent ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 1,
+        "type": "value",
+        "unit": "kg",
+        "value": "63.5"
+       },
+       {
+        "text": ". Le reste est de la sciure.",
+        "type": "text"
+       }
+      ],
+      "type": "paragraph"
+     },
+     {
+      "children": [
+       {
+        "text": "Rien ne disparaît : ce qui entre pèse autant que ce qui sort.",
+        "type": "text"
+       }
+      ],
+      "type": "paragraph"
+     }
+    ],
+    "title": "Ce qui entre, ce qui sort"
+   },
+   "mistaken": {
+    "answered_at_utc": "2026-12-28T09:00:00+00:00",
+    "answers": {
+     "balance": {
+      "solutions": [
+       [
+        {
+         "amount": "69.5",
+         "key": "101",
+         "side": "left"
+        },
+        {
+         "amount": "1.0",
+         "key": "201",
+         "side": "left"
+        },
+        {
+         "amount": "63.5",
+         "key": "301",
+         "side": "right"
+        },
+        {
+         "amount": "7.0",
+         "key": "401",
+         "side": "right"
+        }
+       ],
+       [
+        {
+         "amount": "69.5",
+         "key": "101",
+         "side": "left"
+        },
+        {
+         "amount": "1.0",
+         "key": "201",
+         "side": "left"
+        },
+        {
+         "amount": "63.5",
+         "key": "301",
+         "side": "right"
+        },
+        {
+         "amount": "7.0",
+         "key": "40",
+         "side": "right"
+        }
+       ]
+      ],
+      "type": "rows"
+     },
+     "sawdust": {
+      "places": 1,
+      "type": "number",
+      "unit": "kg",
+      "value": "7.0"
+     }
+    },
+    "draw_id": "draw-question",
+    "fields": [
+     {
+      "id": "sawdust",
+      "label": "Masse de la sciure",
+      "places": 1,
+      "type": "number",
+      "unit": "kg"
+     },
+     {
+      "id": "balance",
+      "key_label": "Matière",
+      "label": "Bilan de la journée",
+      "left_label": "Entre",
+      "places": 1,
+      "reference": "materials",
+      "right_label": "Sort",
+      "type": "balanced_table",
+      "unit": "kg"
+     }
+    ],
+    "grading": {
+     "fields": [
+      {
+       "earned": 1.0,
+       "given": {
+        "places": 1,
+        "type": "number",
+        "unit": "kg",
+        "value": "7.0"
+       },
+       "id": "sawdust",
+       "message": null,
+       "status": "correct",
+       "weight": 1.0
+      },
+      {
+       "details": {
+        "balanced": false,
+        "rows": [
+         "right",
+         "key",
+         "amount",
+         "right"
+        ],
+        "solution": 0,
+        "turned": false
+       },
+       "earned": 1.6666666666666667,
+       "given": {
+        "rows": [
+         {
+          "amount": "69.5",
+          "key": "101",
+          "side": "left"
+         },
+         {
+          "amount": "1.0",
+          "key": "202",
+          "side": "left"
+         },
+         {
+          "amount": "99",
+          "key": "301",
+          "side": "right"
+         },
+         {
+          "amount": "7.0",
+          "key": "401",
+          "side": "right"
+         }
+        ],
+        "type": "rows"
+       },
+       "id": "balance",
+       "message": null,
+       "status": "partial",
+       "weight": 3.0
+      }
+     ],
+     "result": "partial",
+     "score": 0.6666666666666666,
+     "verdict": "relearn"
+    },
+    "hint_count": 1,
+    "hints": [
+     {
+      "children": [
+       {
+        "text": "Additionnez ce qui entre, puis retirez les tables.",
+        "type": "text"
+       }
+      ],
+      "type": "paragraph"
+     }
+    ],
+    "hints_used": 0,
+    "kind": "correction",
+    "language": "fr",
+    "solution": [
+     {
+      "key_label": "Matière",
+      "layout": "list",
+      "left_label": "Entre",
+      "right_label": "Sort",
+      "rows": [
+       {
+        "key": "101",
+        "label": "Chêne",
+        "left": [
+         {
+          "format": "number",
+          "places": 1,
+          "type": "value",
+          "unit": "kg",
+          "value": "69.5"
+         }
+        ],
+        "type": "node"
+       },
+       {
+        "key": "201",
+        "label": "Vis",
+        "left": [
+         {
+          "format": "number",
+          "places": 1,
+          "type": "value",
+          "unit": "kg",
+          "value": "1.0"
+         }
+        ],
+        "type": "node"
+       },
+       {
+        "key": "301",
+        "label": "Tables",
+        "right": [
+         {
+          "format": "number",
+          "places": 1,
+          "type": "value",
+          "unit": "kg",
+          "value": "63.5"
+         }
+        ],
+        "type": "node"
+       },
+       {
+        "key": "401",
+        "label": "Sciure",
+        "right": [
+         {
+          "format": "number",
+          "places": 1,
+          "type": "value",
+          "unit": "kg",
+          "value": "7.0"
+         }
+        ],
+        "type": "node"
+       }
+      ],
+      "title": "Bilan de la journée",
+      "total": {
+       "label": "Total",
+       "left": [
+        {
+         "format": "number",
+         "places": 1,
+         "type": "value",
+         "unit": "kg",
+         "value": "70.5"
+        }
+       ],
+       "right": [
+        {
+         "format": "number",
+         "places": 1,
+         "type": "value",
+         "unit": "kg",
+         "value": "70.5"
+        }
+       ],
+       "type": "node"
+      },
+      "type": "two_sided"
+     },
+     {
+      "key_label": "Matière",
+      "layout": "t",
+      "left_label": "Entre",
+      "right_label": "Sort",
+      "rows": [
+       {
+        "key": "101",
+        "label": "Chêne",
+        "left": [
+         {
+          "format": "number",
+          "places": 1,
+          "type": "value",
+          "unit": "kg",
+          "value": "69.5"
+         }
+        ],
+        "type": "node"
+       },
+       {
+        "key": "201",
+        "label": "Vis",
+        "left": [
+         {
+          "format": "number",
+          "places": 1,
+          "type": "value",
+          "unit": "kg",
+          "value": "1.0"
+         }
+        ],
+        "type": "node"
+       },
+       {
+        "label": "Utilisés",
+        "right": [
+         {
+          "format": "number",
+          "places": 1,
+          "type": "value",
+          "unit": "kg",
+          "value": "70.5"
+         }
+        ],
+        "type": "node"
+       }
+      ],
+      "title": "Bois et métal",
+      "type": "two_sided"
+     }
+    ],
+    "statement": [
+     {
+      "children": [
+       {
+        "text": "Un atelier prend ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 1,
+        "type": "value",
+        "unit": "kg",
+        "value": "69.5"
+       },
+       {
+        "text": " de chêne et ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 1,
+        "type": "value",
+        "unit": "kg",
+        "value": "1.0"
+       },
+       {
+        "text": " de vis. Les tables finies pèsent ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 1,
+        "type": "value",
+        "unit": "kg",
+        "value": "63.5"
+       },
+       {
+        "text": ". Le reste est de la sciure.",
+        "type": "text"
+       }
+      ],
+      "type": "paragraph"
+     },
+     {
+      "children": [
+       {
+        "text": "Rien ne disparaît : ce qui entre pèse autant que ce qui sort.",
+        "type": "text"
+       }
+      ],
+      "type": "paragraph"
+     }
+    ],
+    "title": "Ce qui entre, ce qui sort"
+   },
+   "question": {
+    "draw_id": "draw-question",
+    "fields": [
+     {
+      "id": "sawdust",
+      "label": "Masse de la sciure",
+      "places": 1,
+      "type": "number",
+      "unit": "kg"
+     },
+     {
+      "id": "balance",
+      "key_label": "Matière",
+      "label": "Bilan de la journée",
+      "left_label": "Entre",
+      "places": 1,
+      "reference": "materials",
+      "right_label": "Sort",
+      "type": "balanced_table",
+      "unit": "kg"
+     }
+    ],
+    "hint_count": 1,
+    "hints": [],
+    "kind": "question",
+    "language": "fr",
+    "statement": [
+     {
+      "children": [
+       {
+        "text": "Un atelier prend ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 1,
+        "type": "value",
+        "unit": "kg",
+        "value": "69.5"
+       },
+       {
+        "text": " de chêne et ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 1,
+        "type": "value",
+        "unit": "kg",
+        "value": "1.0"
+       },
+       {
+        "text": " de vis. Les tables finies pèsent ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 1,
+        "type": "value",
+        "unit": "kg",
+        "value": "63.5"
+       },
+       {
+        "text": ". Le reste est de la sciure.",
+        "type": "text"
+       }
+      ],
+      "type": "paragraph"
+     },
+     {
+      "children": [
+       {
+        "text": "Rien ne disparaît : ce qui entre pèse autant que ce qui sort.",
+        "type": "text"
+       }
+      ],
+      "type": "paragraph"
+     }
+    ],
+    "title": "Ce qui entre, ce qui sort"
+   },
+   "references": {
+    "materials": {
+     "entries": [
+      {
+       "key": "10",
+       "label": "Bois"
+      },
+      {
+       "key": "101",
+       "label": "Chêne",
+       "parent": "10"
+      },
+      {
+       "key": "1011",
+       "label": "Planches de chêne",
+       "parent": "101"
+      },
+      {
+       "key": "102",
+       "label": "Pin",
+       "parent": "10"
+      },
+      {
+       "key": "20",
+       "label": "Métal"
+      },
+      {
+       "key": "201",
+       "label": "Vis",
+       "parent": "20"
+      },
+      {
+       "key": "202",
+       "label": "Charnières",
+       "parent": "20"
+      },
+      {
+       "key": "30",
+       "label": "Pièces finies"
+      },
+      {
+       "key": "301",
+       "label": "Tables",
+       "parent": "30"
+      },
+      {
+       "key": "302",
+       "label": "Tabourets",
+       "parent": "30"
+      },
+      {
+       "key": "40",
+       "label": "Pertes"
+      },
+      {
+       "key": "401",
+       "label": "Sciure",
+       "parent": "40"
+      },
+      {
+       "key": "402",
+       "label": "Chutes",
+       "parent": "40"
+      }
+     ],
+     "title": "Matières de l’atelier"
+    }
+   },
+   "right": {
+    "balance": [
+     {
+      "key": "101",
+      "left": "69.5"
+     },
+     {
+      "key": "201",
+      "left": "1.0"
+     },
+     {
+      "key": "301",
+      "right": "63.5"
+     },
+     {
+      "key": "401",
+      "right": "7.0"
+     }
+    ],
+    "sawdust": "7.0"
+   },
+   "unknown": {
+    "answered_at_utc": "2026-12-28T09:00:00+00:00",
+    "answers": {
+     "balance": {
+      "solutions": [
+       [
+        {
+         "amount": "69.5",
+         "key": "101",
+         "side": "left"
+        },
+        {
+         "amount": "1.0",
+         "key": "201",
+         "side": "left"
+        },
+        {
+         "amount": "63.5",
+         "key": "301",
+         "side": "right"
+        },
+        {
+         "amount": "7.0",
+         "key": "401",
+         "side": "right"
+        }
+       ],
+       [
+        {
+         "amount": "69.5",
+         "key": "101",
+         "side": "left"
+        },
+        {
+         "amount": "1.0",
+         "key": "201",
+         "side": "left"
+        },
+        {
+         "amount": "63.5",
+         "key": "301",
+         "side": "right"
+        },
+        {
+         "amount": "7.0",
+         "key": "40",
+         "side": "right"
+        }
+       ]
+      ],
+      "type": "rows"
+     },
+     "sawdust": {
+      "places": 1,
+      "type": "number",
+      "unit": "kg",
+      "value": "7.0"
+     }
+    },
+    "draw_id": "draw-question",
+    "fields": [
+     {
+      "id": "sawdust",
+      "label": "Masse de la sciure",
+      "places": 1,
+      "type": "number",
+      "unit": "kg"
+     },
+     {
+      "id": "balance",
+      "key_label": "Matière",
+      "label": "Bilan de la journée",
+      "left_label": "Entre",
+      "places": 1,
+      "reference": "materials",
+      "right_label": "Sort",
+      "type": "balanced_table",
+      "unit": "kg"
+     }
+    ],
+    "grading": {
+     "fields": [
+      {
+       "earned": 0.0,
+       "given": null,
+       "id": "sawdust",
+       "message": null,
+       "status": "blank",
+       "weight": 1.0
+      },
+      {
+       "earned": 0.0,
+       "given": null,
+       "id": "balance",
+       "message": null,
+       "status": "blank",
+       "weight": 3.0
+      }
+     ],
+     "result": "idk",
+     "score": 0.0,
+     "verdict": "idk"
+    },
+    "hint_count": 1,
+    "hints": [
+     {
+      "children": [
+       {
+        "text": "Additionnez ce qui entre, puis retirez les tables.",
+        "type": "text"
+       }
+      ],
+      "type": "paragraph"
+     }
+    ],
+    "hints_used": 0,
+    "kind": "correction",
+    "language": "fr",
+    "solution": [
+     {
+      "key_label": "Matière",
+      "layout": "list",
+      "left_label": "Entre",
+      "right_label": "Sort",
+      "rows": [
+       {
+        "key": "101",
+        "label": "Chêne",
+        "left": [
+         {
+          "format": "number",
+          "places": 1,
+          "type": "value",
+          "unit": "kg",
+          "value": "69.5"
+         }
+        ],
+        "type": "node"
+       },
+       {
+        "key": "201",
+        "label": "Vis",
+        "left": [
+         {
+          "format": "number",
+          "places": 1,
+          "type": "value",
+          "unit": "kg",
+          "value": "1.0"
+         }
+        ],
+        "type": "node"
+       },
+       {
+        "key": "301",
+        "label": "Tables",
+        "right": [
+         {
+          "format": "number",
+          "places": 1,
+          "type": "value",
+          "unit": "kg",
+          "value": "63.5"
+         }
+        ],
+        "type": "node"
+       },
+       {
+        "key": "401",
+        "label": "Sciure",
+        "right": [
+         {
+          "format": "number",
+          "places": 1,
+          "type": "value",
+          "unit": "kg",
+          "value": "7.0"
+         }
+        ],
+        "type": "node"
+       }
+      ],
+      "title": "Bilan de la journée",
+      "total": {
+       "label": "Total",
+       "left": [
+        {
+         "format": "number",
+         "places": 1,
+         "type": "value",
+         "unit": "kg",
+         "value": "70.5"
+        }
+       ],
+       "right": [
+        {
+         "format": "number",
+         "places": 1,
+         "type": "value",
+         "unit": "kg",
+         "value": "70.5"
+        }
+       ],
+       "type": "node"
+      },
+      "type": "two_sided"
+     },
+     {
+      "key_label": "Matière",
+      "layout": "t",
+      "left_label": "Entre",
+      "right_label": "Sort",
+      "rows": [
+       {
+        "key": "101",
+        "label": "Chêne",
+        "left": [
+         {
+          "format": "number",
+          "places": 1,
+          "type": "value",
+          "unit": "kg",
+          "value": "69.5"
+         }
+        ],
+        "type": "node"
+       },
+       {
+        "key": "201",
+        "label": "Vis",
+        "left": [
+         {
+          "format": "number",
+          "places": 1,
+          "type": "value",
+          "unit": "kg",
+          "value": "1.0"
+         }
+        ],
+        "type": "node"
+       },
+       {
+        "label": "Utilisés",
+        "right": [
+         {
+          "format": "number",
+          "places": 1,
+          "type": "value",
+          "unit": "kg",
+          "value": "70.5"
+         }
+        ],
+        "type": "node"
+       }
+      ],
+      "title": "Bois et métal",
+      "type": "two_sided"
+     }
+    ],
+    "statement": [
+     {
+      "children": [
+       {
+        "text": "Un atelier prend ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 1,
+        "type": "value",
+        "unit": "kg",
+        "value": "69.5"
+       },
+       {
+        "text": " de chêne et ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 1,
+        "type": "value",
+        "unit": "kg",
+        "value": "1.0"
+       },
+       {
+        "text": " de vis. Les tables finies pèsent ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 1,
+        "type": "value",
+        "unit": "kg",
+        "value": "63.5"
+       },
+       {
+        "text": ". Le reste est de la sciure.",
+        "type": "text"
+       }
+      ],
+      "type": "paragraph"
+     },
+     {
+      "children": [
+       {
+        "text": "Rien ne disparaît : ce qui entre pèse autant que ce qui sort.",
+        "type": "text"
+       }
+      ],
+      "type": "paragraph"
+     }
+    ],
+    "title": "Ce qui entre, ce qui sort"
+   },
+   "wrong": {
+    "balance": [
+     {
+      "key": "101",
+      "left": "69.5"
+     },
+     {
+      "key": "202",
+      "left": "1.0"
+     },
+     {
+      "key": "301",
+      "right": "99"
+     },
+     {
+      "key": "401",
+      "right": "7.0"
+     }
+    ],
+    "sawdust": "7.0"
    }
   }
  },
@@ -11620,6 +14822,7 @@
     ],
     "title": "Two ways to sum up"
    },
+   "references": {},
    "right": {
     "mean": "12",
     "name": "median",
@@ -12817,6 +16020,7 @@
     ],
     "title": "Deux façons de résumer"
    },
+   "references": {},
    "right": {
     "mean": "12",
     "name": "médiane",
@@ -14411,6 +17615,7 @@
     ],
     "title": "An order to complete"
    },
+   "references": {},
    "right": {
     "a1": "76.00",
     "a2": "17.50",
@@ -16082,6 +19287,7 @@
     ],
     "title": "Une commande à compléter"
    },
+   "references": {},
    "right": {
     "a1": "76.00",
     "a2": "17.50",
@@ -17069,6 +20275,7 @@
     ],
     "title": "From shortest to longest"
    },
+   "references": {},
    "right": {
     "lengths": [
      "2",
@@ -17908,6 +21115,7 @@
     ],
     "title": "Du plus court au plus long"
    },
+   "references": {},
    "right": {
     "lengths": [
      "2",
@@ -18764,6 +21972,7 @@
     ],
     "title": "The right unit"
    },
+   "references": {},
    "right": {
     "units": {
      "1": "1",
@@ -19603,6 +22812,7 @@
     ],
     "title": "La bonne unité"
    },
+   "references": {},
    "right": {
     "units": {
      "1": "1",

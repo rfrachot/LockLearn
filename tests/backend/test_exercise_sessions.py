@@ -276,13 +276,19 @@ async def test_every_kind_of_answer_is_asked_graded_and_replayed(desk: Desk) -> 
         kinds.setdefault(exercise["title"], set()).update(
             field["type"] for field in exercise["fields"]
         )
+        for field in exercise["fields"]:
+            if field["type"] == "balanced_table":
+                table = await desk.send(
+                    "exercise/reference", draw_id=exercise["draw_id"], field_id=field["id"]
+                )
+                assert {"key": "101", "parent": "10", "label": "Chêne"} in table["entries"]
         _row, right = await desk.draw(state)
         graded = await desk.answer(state, right)
         correction = graded["correction"]
         assert correction["grading"]["result"] == "correct", exercise["title"]
         assert await desk.send("exercise/replay", draw_id=exercise["draw_id"]) == correction
         state = graded["session"]
-    assert len(kinds) == 9
+    assert len(kinds) == 10
     assert set().union(*kinds.values()) == set(FIELD_TYPES)
 
 
@@ -341,6 +347,8 @@ async def test_only_the_household_members_allowed_reach_a_draw(
     )
     await desk.answer(state, right)
     await stranger.send("exercise/replay", ok=False, draw_id=draw_id)
+    denied = await stranger.send("exercise/reference", ok=False, draw_id=draw_id, field_id="x")
+    assert denied["code"] != "invalid_request"
     await desk.send("exercise/replay", ok=False, draw_id="unknown")
 
 

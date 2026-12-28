@@ -62,8 +62,9 @@ One package, one branch, one merged change, with something usable at the end. Re
 
 ## EX.4 — Balanced table
 
-- [ ] Component, equivalent solutions, key rule, reference search by number or label.
-- [ ] Read-only list view and T view. Numeric keypad on phones, full keyboard use.
+- [x] Component, equivalent solutions, key rule, reference search by number or label.
+- [x] Read-only list view and T view. Numeric keypad on phones, full keyboard use.
+- **Usable at the end:** the exercise `mass-balance` of the demonstration Pack.
 
 ## EX.5 — Lessons and dated content
 

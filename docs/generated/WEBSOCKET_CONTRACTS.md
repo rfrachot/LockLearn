@@ -43,6 +43,7 @@ describes the additional LockLearn authorization boundary enforced by the backen
 | `locklearn/exam/start` | `ws_exam_start` | profile-acl | `profile_id`, `track_id` | `requested_cards`, `content_types`, `direction`, `pack_id`, `pack_version_id`, `levels`, `tags`, `shuffle`, `option_count` | `ERR_INVALID_REQUEST` |
 | `locklearn/exercise/answer` | `ws_exercise_answer` | session-via-profile-acl | `session_id`, `expected_version`, `question_id`, `answers`, `language` | `force_early`, `presentation_to_answer_ms` | `ERR_INVALID_REQUEST`, `ERR_NOT_FOUND`, `ERR_STALE_SESSION` |
 | `locklearn/exercise/hint` | `ws_exercise_hint` | session-via-profile-acl | `session_id`, `question_id` | — | `ERR_INVALID_REQUEST` |
+| `locklearn/exercise/reference` | `ws_exercise_reference` | profile-acl | `draw_id`, `field_id` | — | `ERR_INVALID_REQUEST`, `ERR_NOT_FOUND` |
 | `locklearn/exercise/replay` | `ws_exercise_replay` | profile-acl | `draw_id` | — | `ERR_INVALID_REQUEST`, `ERR_NOT_FOUND` |
 | `locklearn/leeches/reactivate` | `ws_leeches_reactivate` | profile-acl | `profile_id`, `track_id`, `card_key` | — | `ERR_INVALID_REQUEST` |
 | `locklearn/notifications/unrecorded_responses` | `ws_notification_unrecorded_responses` | profile-acl | `profile_id` | `lookback_hours`, `limit` | `ERR_INVALID_REQUEST` |

@@ -1,16 +1,19 @@
 import { css, html, nothing, type TemplateResult } from "lit";
 import { repeat } from "lit/directives/repeat.js";
 
-import { renderInline } from "./course-blocks";
+import "./balance-table";
+import { filledRows, labelOf, type BalanceRow, type ReferenceTable } from "./balance-model";
+import { renderInline, renderTwoSidedList, type TwoSidedRow } from "./course-blocks";
 import {
   contentText,
   formatDecimal,
   isNumberValue,
   type AnswerGroup,
+  type BalanceDetails,
   type ExerciseField,
   type FieldItem,
 } from "./exercise-model";
-import type { UiLanguage } from "./i18n";
+import type { TranslationKey, UiLanguage } from "./i18n";
 import { ICONS } from "./icons";
 import type { Translate } from "./session-ui";
 
@@ -25,6 +28,7 @@ export interface FieldContext {
   /** Entries marked in a reconciliation, not put together yet. */
   marked: Record<string, AnswerGroup>;
   unread: readonly string[];
+  references: Record<string, ReferenceTable>;
   disabled: boolean;
   setAnswer: (id: string, value: unknown) => void;
   setMarked: (id: string, value: AnswerGroup) => void;
@@ -187,12 +191,21 @@ function renderOrder(field: ExerciseField, ctx: FieldContext): TemplateResult {
 const NO_MARK: AnswerGroup = { left: [], right: [] };
 const SIDES = ["left", "right"] as const;
 
+const isRow = (item: unknown): item is BalanceRow =>
+  typeof item === "object" && item !== null && "key" in item;
+
 /** Adds the entries marked but not put together yet: they were meant to be. */
 export function withMarked(
   answers: Record<string, unknown>,
   marked: Record<string, AnswerGroup>,
 ): Record<string, unknown> {
   const all = { ...answers };
+  for (const [id, answer] of Object.entries(all)) {
+    // Empty rows of a balanced table say nothing.
+    if (Array.isArray(answer) && answer.length > 0 && isRow(answer[0])) {
+      all[id] = filledRows(answer as BalanceRow[]);
+    }
+  }
   for (const [id, group] of Object.entries(marked)) {
     if (group.left.length > 0 && group.right.length > 0) {
       all[id] = [...((all[id] as AnswerGroup[] | undefined) ?? []), group];
@@ -269,6 +282,19 @@ function renderReconcile(field: ExerciseField, ctx: FieldContext): TemplateResul
         </ul>`}`;
 }
 
+function renderBalance(field: ExerciseField, ctx: FieldContext): TemplateResult {
+  return html`<ll-balance-table
+    id=${`field-${field.id}`}
+    .field=${field}
+    .rows=${(ctx.answers[field.id] ?? []) as BalanceRow[]}
+    .entries=${ctx.references[field.reference ?? ""]?.entries ?? []}
+    .language=${ctx.locale}
+    .disabled=${ctx.disabled}
+    .unread=${ctx.unread.includes(field.id)}
+    @ll-rows=${(event: CustomEvent<BalanceRow[]>) => ctx.setAnswer(field.id, event.detail)}
+  ></ll-balance-table>`;
+}
+
 /** The control alone, for a sentence or a cell. */
 export function renderPlaced(field: ExerciseField, ctx: FieldContext): Rendered {
   if (field.type !== "choice") return renderTyped(field, ctx);
@@ -282,11 +308,16 @@ export function renderPlaced(field: ExerciseField, ctx: FieldContext): Rendered 
   });
 }
 
+const UNREAD: Partial<Record<string, TranslationKey>> = {
+  number: "exercise.unreadNumber",
+  balanced_table: "balance.unread",
+};
+
 export function renderUnread(field: ExerciseField, ctx: FieldContext): Rendered {
   if (!ctx.unread.includes(field.id)) return nothing;
   return html`<p class="unread" id=${`help-${field.id}`} role="alert" lang=${ctx.locale}>
     ${field.placed === true ? html`<strong>${field.label}</strong> ` : nothing}
-    ${ctx.t(field.type === "number" ? "exercise.unreadNumber" : "exercise.unread")}
+    ${ctx.t(UNREAD[field.type] ?? "exercise.unread")}
   </p>`;
 }
 
@@ -310,6 +341,8 @@ export function renderField(field: ExerciseField, ctx: FieldContext): Rendered {
         return renderOrder(field, ctx);
       case "reconcile":
         return renderReconcile(field, ctx);
+      case "balanced_table":
+        return renderBalance(field, ctx);
       default:
         return undefined;
     }
@@ -351,6 +384,56 @@ interface ShownAnswer {
   ids?: string[];
   pairs?: Record<string, string>;
   groups?: AnswerGroup[];
+  rows?: AnsweredRow[];
+  solutions?: AnsweredRow[][];
+}
+
+interface AnsweredRow {
+  key: string;
+  side: "left" | "right";
+  amount: string;
+}
+
+const ROW_MARKS = {
+  amount: "balance.mark.amount",
+  key: "balance.mark.key",
+  extra: "balance.mark.extra",
+} as const;
+
+function renderRows(
+  field: ExerciseField,
+  rows: readonly AnsweredRow[],
+  ctx: FieldContext,
+  details?: BalanceDetails,
+): Rendered {
+  const entries = ctx.references[field.reference ?? ""]?.entries ?? [];
+  const lines = rows.map((row, index): TwoSidedRow => {
+    const mark = details?.rows[index];
+    const places = Math.max(field.places ?? 0, row.amount.split(".")[1]?.length ?? 0);
+    return {
+      key: row.key,
+      label: labelOf(entries, row.key),
+      [row.side]: [
+        { type: "value", format: "number", places, value: row.amount, unit: field.unit },
+      ],
+      sign: mark === undefined ? nothing : html`${renderSign(mark === "right", ctx)} `,
+      mark:
+        mark === undefined || mark === "right"
+          ? nothing
+          : html`<small class="ko" lang=${ctx.locale}>${ctx.t(ROW_MARKS[mark])}</small>`,
+    };
+  });
+  return html`<div class="course">
+    ${renderTwoSidedList(
+      {
+        key_label: field.key_label ?? "",
+        left_label: field.left_label ?? "",
+        right_label: field.right_label ?? "",
+        rows: lines,
+      },
+      { locale: ctx.locale },
+    )}
+  </div>`;
 }
 
 /**
@@ -362,6 +445,7 @@ export function renderAnswer(
   value: unknown,
   ctx: FieldContext,
   expected?: unknown,
+  details?: BalanceDetails,
 ): Rendered {
   if (isNumberValue(value)) {
     return html`<span class="value"
@@ -372,6 +456,15 @@ export function renderAnswer(
   const answer = value as ShownAnswer;
   const right = expected as ShownAnswer | undefined;
   if (answer.type === "text") return answer.text ?? "";
+  if (answer.type === "rows") {
+    if (answer.rows !== undefined) return renderRows(field, answer.rows, ctx, details);
+    const solutions = answer.solutions ?? [];
+    const nearest = solutions[details?.solution ?? 0] ?? [];
+    return html`${renderRows(field, nearest, ctx)}
+    ${solutions.length > 1
+      ? html`<p class="muted" lang=${ctx.locale}>${ctx.t("balance.others")}</p>`
+      : nothing}`;
+  }
   if (answer.type === "pairs") {
     return html`<ul class="plain">
       ${(field.left ?? [])

@@ -1,3 +1,4 @@
+import type { ReferenceTable } from "./balance-model";
 import type { ExerciseCorrection, ExerciseQuestion } from "./exercise-model";
 import type {
   CharacterResultPayload,
@@ -1518,6 +1519,18 @@ export async function answerSession(
 export type ExerciseReply =
   | { session: SessionState; recorded: true; correction: ExerciseCorrection }
   | { session: SessionState; recorded: false; unrecognized_fields: string[] };
+
+export async function getExerciseReference(
+  hass: HomeAssistantLike,
+  drawId: string,
+  fieldId: string,
+): Promise<ReferenceTable> {
+  return hass.callWS<ReferenceTable>({
+    type: "locklearn/exercise/reference",
+    draw_id: drawId,
+    field_id: fieldId,
+  });
+}
 
 /** The backend grades: it alone knows the expected answers. */
 export async function answerExercise(

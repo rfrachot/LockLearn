@@ -153,6 +153,34 @@ class ExerciseDrawsRepository:
         result: dict[str, Any] | None = await self._storage._async_reader(read)
         return result
 
+    async def async_reference(self, table_id: str) -> dict[str, Any] | None:
+        """Return the title and the entries of a reference table, in every language."""
+
+        def read(connection: sqlite3.Connection) -> dict[str, Any] | None:
+            if not content_has_table(connection, "reference_tables"):
+                return None
+            row = connection.execute(
+                "SELECT title_json FROM content.reference_tables WHERE reference_table_id = ?",
+                (table_id,),
+            ).fetchone()
+            if row is None:
+                return None
+            return {
+                "title": json.loads(str(row[0])),
+                "entries": [
+                    {"key": str(key), "parent": parent, "label": json.loads(str(label))}
+                    for key, parent, label in connection.execute(
+                        """SELECT entry_key, parent_key, label_json
+                           FROM content.reference_entries
+                           WHERE reference_table_id = ? ORDER BY position""",
+                        (table_id,),
+                    )
+                ],
+            }
+
+        result: dict[str, Any] | None = await self._storage._async_reader(read)
+        return result
+
     async def async_recent_fingerprints(
         self, *, profile_id: str, card_key: str, limit: int
     ) -> frozenset[str]:

@@ -100,6 +100,123 @@ def _named(items: list[dict[str, Any]]) -> dict[str, str]:
     return names
 
 
+TABLE: dict[str, Any] = {
+    "type": "balanced_table",
+    "reference": "t",
+    "key_label": "Key",
+    "left_label": "In",
+    "right_label": "Out",
+    "places": 2,
+    "key_match": {"type": "prefix", "min_length": 2},
+    "aggregate": True,
+    "solutions": [
+        [
+            {"key": "101", "side": "left", "amount": {"num": "30"}},
+            {"key": "20", "side": "left", "amount": {"num": "6"}},
+            {"key": "30", "side": "right", "amount": {"num": "36"}},
+        ],
+        [
+            {"key": "50", "side": "left", "amount": {"num": "36"}},
+            {"key": "30", "side": "right", "amount": {"num": "36"}},
+            {"key": "60", "side": "right", "amount": {"num": "0"}},
+        ],
+    ],
+}
+
+
+def _rows(*rows: str) -> list[dict[str, str]]:
+    """Write ``"101 < 30"`` for the left side and ``"30 > 36"`` for the right one."""
+    read = []
+    for row in rows:
+        key, side, amount = row.split(" ", 2)
+        read.append({"key": key, "left" if side == "<" else "right": amount})
+    return read
+
+
+@pytest.mark.parametrize(
+    ("answer", "status", "score", "marks"),
+    [
+        (["101 < 30", "20 < 6", "30 > 36"], "correct", 1, ["right"] * 3),
+        # Any order, a detailed key, a parent, two rows for one, another typing.
+        (["30 > 36,00", "2011 < 6", "10 < 12.5", "101 < 17,5"], "correct", 1, ["right"] * 4),
+        (["30 > 36", "50 < 36"], "correct", 1, ["right"] * 2),
+        (["101 < 30", "20 < 5", "30 > 36"], "partial", 0.714, ["right", "amount", "right"]),
+        (["101 < 30", "77 < 6", "30 > 36"], "partial", 0.714, ["right", "key", "right"]),
+        (["101 < 30", "20 < 6"], "partial", 0.571, ["right"] * 2),
+        (
+            ["101 < 30", "20 < 6", "30 > 36", "80 < 1", "80 > 1"],
+            "partial",
+            0.429,
+            ["right"] * 3 + ["extra"] * 2,
+        ),
+        (["1 < 30", "2 < 6", "3 > 36"], "wrong", 0, ["key"] * 3),
+        (["101 > 30", "20 > 6", "30 < 36"], "wrong", 0, ["key"] * 3),
+    ],
+)
+def test_a_balanced_table_is_read_row_by_row(
+    answer: list[str], status: str, score: float, marks: list[str]
+) -> None:
+    model, draw, _shown = _open(TABLE)
+    assert _grade(model, draw, _rows(*answer))[:2] == (status, score)
+    [field] = grade_exercise(model, draw, {"f": _rows(*answer)}, language="en").fields
+    assert field.details is not None
+    assert field.details["rows"] == marks
+    assert field.details["turned"] is (answer[0] == "101 > 30")
+
+
+def test_an_incomplete_row_is_given_back_but_counts_in_an_exam() -> None:
+    model, draw, _shown = _open(TABLE)
+    for row in (
+        {"key": "30"},
+        {"left": "4"},
+        {"key": "30", "left": "4", "right": "4"},
+        {"key": "30", "right": "-36"},
+        {"key": "30", "right": "a lot"},
+        {"key": "30", "right": "36", "note": "x"},
+    ):
+        answer = [*_rows("101 < 30", "20 < 6"), {"key": "", "left": ""}, row]
+        grade = grade_exercise(model, draw, {"f": answer}, language="en")
+        assert grade.unrecognized == ("f",)
+        details = grade.fields[0].details
+        assert details is not None
+        assert details["unread"] == [3]
+        late = grade_exercise(model, draw, {"f": answer}, language="en", accept_unreadable=True)
+        assert late.verdict is Verdict.RELEARN
+    assert _grade(model, draw, [{"key": " ", "left": "", "right": ""}])[0] == "blank"
+
+
+def test_a_table_follows_an_earlier_error() -> None:
+    raw = _model(
+        {"type": "number", "expect": {"ref": "total"}, "places": 0},
+        variables={"n": {"type": "range", "min": "2", "max": "9", "step": "1"}},
+        steps=[{"id": "total", "expr": {"op": "mul", "args": [{"ref": "n"}, {"num": "3"}]}}],
+    )
+    solution = [
+        {"key": "1", "side": "left", "amount": {"ref": "total"}},
+        {"key": "2", "side": "right", "amount": {"ref": "total"}},
+    ]
+    table = {**TABLE, "id": "g", "label": "Table", "solutions": [solution]}
+    model = parse_model({**raw, "fields": [*raw["fields"], table]})
+    draw = draw_exercise(model, seed="0" * 32, exercise_id="t", language="en")
+    grade = grade_exercise(
+        model, draw, {"f": "100", "g": _rows("1 < 100", "2 > 100")}, language="en"
+    )
+    assert [item.status.value for item in grade.fields] == ["wrong", "carried"]
+
+
+def test_the_build_refuses_a_solution_that_does_not_balance_or_an_unknown_key() -> None:
+    raw = copy.deepcopy(TABLE)
+    model = parse_model(_model(raw))
+    keys = {"t": frozenset({"101", "20", "30", "50", "60"})}
+    check_model(model, exercise_id="t", seeds=5, references=keys)
+    for references in ({}, {"t": frozenset({"101"})}):
+        with pytest.raises(ExerciseCheckError, match="reference"):
+            check_model(model, exercise_id="t", seeds=5, references=references)
+    raw["solutions"][0][0]["amount"] = {"num": "31"}
+    with pytest.raises(ExerciseCheckError, match="balanced"):
+        check_model(parse_model(_model(raw)), exercise_id="t", seeds=5)
+
+
 ALL = {
     "choice": CHOICE,
     "multiple": MULTIPLE,
@@ -108,6 +225,7 @@ ALL = {
     "spot_error": SPOT,
     "reconcile": GROUPS,
     "text": WORD,
+    "table": TABLE,
 }
 
 
@@ -116,7 +234,17 @@ def test_the_question_holds_no_answer(field: dict[str, Any]) -> None:
     check_model(parse_model(_model(field)), exercise_id="t", seeds=50)
     _, _, shown = _open(field)
     raw = json.dumps(shown)
-    for word in ("correct", "wrong", "message", "pairs", "groups", "accept", "texts", "Blue is"):
+    for word in (
+        "correct",
+        "wrong",
+        "message",
+        "pairs",
+        "groups",
+        "accept",
+        "texts",
+        "solutions",
+        "Blue is",
+    ):
         assert word not in raw
     if field["type"] == "text":
         assert "diane" not in raw
@@ -272,7 +400,7 @@ def test_only_short_answers_stand_in_a_sentence() -> None:
     draw = draw_exercise(model, seed="0" * 32, exercise_id="t", language="en")
     assert draw.fields[0]["placed"] is True
     parse_model(_model(WORD, statement=_place("f")))
-    for field in (MULTIPLE, MATCH, ORDER, SPOT, GROUPS):
+    for field in (MULTIPLE, MATCH, ORDER, SPOT, GROUPS, TABLE):
         with pytest.raises(ExerciseModelError):
             parse_model(_model(field, statement=_place("f")))
 
@@ -302,6 +430,12 @@ FAULTY = {
     "too many items": _changed(ORDER, items=[_text(str(number)) for number in range(50)]),
     "entry in two groups": _changed(GROUPS, groups=[GROUPS["groups"][0]] * 2),
     "group of unknown entries": _changed(GROUPS, groups=[{"left": ["q"], "right": ["x"]}]),
+    "table with a strange side": _changed(
+        TABLE, solutions=[[{"key": "1", "side": "up", "amount": {"num": "1"}}] * 2]
+    ),
+    "table with a strange key": _changed(
+        TABLE, solutions=[[{"key": "<b>", "side": "left", "amount": {"num": "1"}}] * 2]
+    ),
     "accepts only punctuation": _changed(WORD, accept=["…"]),
 }
 

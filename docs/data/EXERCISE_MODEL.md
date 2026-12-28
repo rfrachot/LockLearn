@@ -104,8 +104,8 @@ missing a table key makes the draw invalid; it never raises to the caller.
 ## 4. Texts
 
 A text is a string, or an object with one string per language. Blocks are those of the
-lesson AST (ADR-0073): paragraph, list, table, callout, image, formula. A drawn value is
-a node, never a piece of text to substitute:
+lesson AST (ADR-0073): paragraph, list, table, two-sided table, callout, image, formula. A
+drawn value is a node, never a piece of text to substitute:
 
 ```json
 {"type": "value", "ref": "price", "format": "number", "places": 2, "unit": "€"}
@@ -114,6 +114,11 @@ a node, never a piece of text to substitute:
 The client receives the value and its format and writes it in the interface language.
 A statement may only show variables, situation values and steps that are not the answer of
 a field. The build refuses the others, and a value with more decimals than it shows.
+
+A `two_sided` block shows rows with an amount on the left or on the right, read-only:
+`layout` is `list` (one row after the other) or `t` (each side in its own column), then
+`key_label`, `left_label`, `right_label`, `rows` of `{label, key, left, right}`, and an
+optional `title` and `total`.
 
 ## 5. Fields
 
@@ -223,12 +228,22 @@ aggregate    true: several rows with the same key and side are added together
 ```
 
 - The order of rows is free. The solution that gives the best score is used.
-- With `prefix`, a longer key that starts with the expected one is accepted: the Pack
-  decides how far a subdivision may go.
-- A row is worth its key and side, then its amount. An extra row costs as much as a
-  right one gives, down to zero. Equal totals are one more criterion.
+- With `prefix`, a longer key that starts with the expected one is accepted, and so is a
+  shorter one that begins it, from `min_length` characters.
+- A row is worth one part for its key and side, one for its amount. A row too many takes
+  two parts back, down to zero; a wrong key written instead of the right one earns
+  nothing and takes nothing back. Equal totals are worth one more part, as soon as one row
+  is right.
+- An empty row is ignored. A row without a key, or without one amount above zero, stops the
+  answer: nothing is recorded and the row is shown.
+- A row of a solution whose amount is zero leaves the draw.
 - An unbalanced table can be submitted: seeing the difference is part of the exercise.
-- Every solution must balance on every draw. The build checks it.
+- Every solution must balance on every draw, and every fixed key must exist in the
+  reference table. The build checks both.
+
+The reference table is a record `reference_table` of the source, with a `title` and
+`entries` of `{key, label, parent}`. `locklearn/exercise/reference` sends it for a field of
+a draw of the user, to search a key by number or by label.
 
 ## 8. Checks at build time
 

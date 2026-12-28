@@ -7,11 +7,14 @@ The Pack brings every word. This recipe knows the record kinds, not the subject:
 - ``notion``: a question and its answer in each language, with an optional detail and
   picture. Each language gives its own item, so that a Track holds one language only;
 - ``exercise``: a ``title`` and a ``model`` whose values change at each question
-  (``docs/data/EXERCISE_MODEL.md``). The model is run on many draws before it is written.
+  (``docs/data/EXERCISE_MODEL.md``). The model is run on many draws before it is written;
+- ``reference_table``: a ``title`` and ``entries`` with a key, a label and maybe a parent,
+  to look a key up while filling a balanced table.
 """
 
 from __future__ import annotations
 
+import copy
 import json
 import sqlite3
 from collections.abc import Mapping
@@ -36,6 +39,8 @@ from datasets.adapters import NormalizedRecord
 from datasets.pipeline import BuildContext, DatasetBuildError
 
 _METADATA_FIELDS = {"pack_id", "version", "name", "languages", "attribution", "tags"}
+_REFERENCE_FIELDS = {"title", "entries"}
+MAX_REFERENCE_ENTRIES = 2000
 _EXERCISE_FIELDS = {"title", "model", "tags", "after"}
 _NOTION_FIELDS = {"ask", "answer", "detail", "image", "tags", "both_ways", "typed", "after"}
 
@@ -57,6 +62,7 @@ class PackDraft:
     position: int = 0
     item_ids: dict[tuple[str, str], str] = field(default_factory=dict)
     first_cards: dict[tuple[str, str], str] = field(default_factory=dict)
+    references: dict[str, frozenset[str]] = field(default_factory=dict)
 
     @property
     def namespace(self) -> str:
@@ -192,8 +198,12 @@ class AuthoredPackRecipe:
         draft = _start(connection, context, headers[0])
         writers = {"notion": _write_notion, "exercise": _write_exercise}
         links: list[NormalizedRecord] = []
+        # Exercises name the tables: these come first, wherever they are written.
         for record in records:
-            if record.kind == "pack_metadata":
+            if record.kind == "reference_table":
+                _write_reference(draft, record)
+        for record in records:
+            if record.kind in {"pack_metadata", "reference_table"}:
                 continue
             writer = writers.get(record.kind)
             if writer is None:
@@ -349,20 +359,79 @@ def _write_notion(draft: PackDraft, record: NormalizedRecord) -> None:
             )
 
 
+def _write_reference(draft: PackDraft, record: NormalizedRecord) -> None:
+    """Write one table of keys and labels."""
+    _only(record, _REFERENCE_FIELDS)
+    key = record.source_record_id
+    table_id = draft.stable_id("reference", key)
+    draft.connection.execute(
+        "INSERT INTO reference_tables(reference_table_id, dataset_id, title_json) VALUES (?, ?, ?)",
+        (table_id, draft.context.dataset_id, _json(_texts(draft, record, "title"))),
+    )
+    entries = record.payload.get("entries")
+    if not isinstance(entries, list) or not 1 <= len(entries) <= MAX_REFERENCE_ENTRIES:
+        raise DatasetBuildError(f"{key}: 1 to {MAX_REFERENCE_ENTRIES} entries")
+    known: set[str] = set()
+    for position, entry in enumerate(entries):
+        if not isinstance(entry, dict) or not {"key", "label"} <= set(entry) <= {
+            "key",
+            "label",
+            "parent",
+        }:
+            raise DatasetBuildError(f"{key}: an entry has a key, a label and maybe a parent")
+        name, parent = entry["key"], entry.get("parent")
+        if not isinstance(name, str) or not name or len(name) > 40 or name in known:
+            raise DatasetBuildError(f"{key}: missing, long or repeated key {name!r}")
+        if parent is not None and parent not in known:
+            raise DatasetBuildError(f"{key}: the parent of {name} comes before it")
+        known.add(name)
+        labels = _per_language(draft, record, entry["label"], "entry label")
+        draft.connection.execute(
+            """INSERT INTO reference_entries(
+                   reference_table_id, entry_key, parent_key, position, label_json, search_text
+               ) VALUES (?, ?, ?, ?, ?, ?)""",
+            (
+                table_id,
+                name,
+                parent,
+                position,
+                _json(labels),
+                " ".join([name, *labels.values()]).casefold(),
+            ),
+        )
+    draft.references[table_id] = frozenset(known)
+    draft.provenance(record, "reference_table", table_id)
+
+
+def _with_references(draft: PackDraft, raw: object) -> object:
+    """Replace the short names of reference tables by their ids."""
+    model = copy.deepcopy(raw)
+    if isinstance(model, dict) and isinstance(model.get("fields"), list):
+        for item in model["fields"]:
+            if isinstance(item, dict) and isinstance(item.get("reference"), str):
+                item["reference"] = draft.stable_id("reference", item["reference"])
+    return model
+
+
 def _write_exercise(draft: PackDraft, record: NormalizedRecord) -> None:
     """Write one item per language, all with the same model."""
     _only(record, _EXERCISE_FIELDS)
     key = record.source_record_id
     title = _texts(draft, record, "title")
     try:
-        model = parse_model(record.payload.get("model"))
+        raw_model = _with_references(draft, record.payload.get("model"))
+        model = parse_model(raw_model)
         if set(model.languages) != set(draft.languages):
             raise ExerciseModelError("the model and the Pack must have the same languages")
         for language in draft.languages:
-            check_model(model, exercise_id=draft.stable_id("exercise", key, language))
+            check_model(
+                model,
+                exercise_id=draft.stable_id("exercise", key, language),
+                references=draft.references,
+            )
     except (ExerciseModelError, ExerciseCheckError) as err:
         raise DatasetBuildError(f"{key}: {err}") from err
-    document = _json(record.payload["model"])
+    document = _json(raw_model)
     known = {
         str(row[0])
         for row in draft.connection.execute(
