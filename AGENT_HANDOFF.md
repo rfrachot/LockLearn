@@ -24,9 +24,11 @@ Earlier mission logs are in the Git history of this file (up to `2a105509`).
   merged. What remains of both is listed in
   `docs/plan/UX-R.md`: writing cards that count, practice events, long-session notice and child time limit.
 - UX-R.9 (standalone app, #43) is merged: the maintainer reported every device trial
-  as good on 2026-12-27. The test instance runs `f1a3a97` (#51,
-  import of Profiles) since 2026-12-28; the previous code (`516124e`) is kept next to
-  it in `/config/.locklearn-previous-feedback2-516124e`.
+  as good on 2026-12-27. The test instance runs `011eb34` (#52)
+  since 2026-12-28, plus the vocabulary Pack and the public development key
+  (ADR-0067); the previous code (`f1a3a97`) is kept next to it in
+  `/config/.locklearn-previous-vocabulary-f1a3a97`. Every later installation there
+  needs `scripts/add_development_dataset.py` first.
 - That version brings the replay of missed cards and celebrations (#48), emoji pictures
   and the Pictures game (ADR-0065, #49) and bundled pictograms (ADR-0066, #50). The
   maintainer tried it on 2026-12-28: replay and scrolling are good, the flying card,
