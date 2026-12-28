@@ -6,6 +6,7 @@ import json
 import sqlite3
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
+from datetime import datetime
 from typing import Any, Protocol, TypeVar
 
 from ..const import (
@@ -15,6 +16,7 @@ from ..const import (
     sql_texts,
 )
 from .exercise_draws import ExerciseDrawsRepository
+from .lessons import LessonsRepository, local_day, retired_items
 
 T = TypeVar("T")
 
@@ -28,6 +30,7 @@ class ContentReferenceError(StateRepositoryError):
 
 
 class RepositoryStorage(Protocol):
+    def now(self) -> datetime: ...
     async def _async_writer(self, operation: Callable[[sqlite3.Connection], T]) -> T: ...
     async def _async_reader(self, operation: Callable[[sqlite3.Connection], T]) -> T: ...
     async def async_validate_card_reference(
@@ -490,6 +493,7 @@ class ProfilesRepository:
                     "stats_daily",
                     "exam_attempts",
                     "exercise_draws",
+                    "lesson_progress",
                     "review_events",
                     "progress",
                     "sessions",
@@ -618,6 +622,26 @@ class ProfilesRepository:
                 raise
 
         return await self._storage._async_writer(write)
+
+
+def _retired_cards(connection: sqlite3.Connection, track_id: str, now: datetime) -> str:
+    """Return the cards of retired items as a JSON list, for SQL."""
+    owner = connection.execute(
+        "SELECT profile_id FROM tracks WHERE track_id = ?", (track_id,)
+    ).fetchone()
+    retired = (
+        frozenset()
+        if owner is None
+        else retired_items(connection, local_day(connection, str(owner[0]), now))
+    )
+    if not retired:
+        return "[]"
+    rows = connection.execute(
+        """SELECT card_key FROM content.card_definitions
+           WHERE learning_item_id IN (SELECT value FROM json_each(?))""",
+        (json.dumps(sorted(retired)),),
+    )
+    return json.dumps([str(row[0]) for row in rows])
 
 
 class TracksRepository:
@@ -977,6 +1001,7 @@ class TracksRepository:
                     "stats_daily",
                     "exam_attempts",
                     "exercise_draws",
+                    "lesson_progress",
                     "review_events",
                     "progress",
                     "sessions",
@@ -1221,11 +1246,13 @@ class TracksRepository:
         now_utc: str,
     ) -> dict[str, int]:
         def read(connection: sqlite3.Connection) -> dict[str, int]:
+            retired = _retired_cards(connection, track_id, datetime.fromisoformat(now_utc))
             selected = connection.execute(
                 """SELECT COUNT(DISTINCT card_key)
                    FROM track_card_rules
-                   WHERE track_id = ? AND enabled = 1 AND card_key IS NOT NULL""",
-                (track_id,),
+                   WHERE track_id = ? AND enabled = 1 AND card_key IS NOT NULL
+                     AND card_key NOT IN (SELECT value FROM json_each(?))""",
+                (track_id, retired),
             ).fetchone()
             introduced = connection.execute(
                 """SELECT COUNT(DISTINCT progress.card_key)
@@ -1234,8 +1261,9 @@ class TracksRepository:
                      ON rule.track_id = progress.track_id
                     AND rule.card_key = progress.card_key
                     AND rule.enabled = 1
-                   WHERE progress.track_id = ?""",
-                (track_id,),
+                   WHERE progress.track_id = ?
+                     AND progress.card_key NOT IN (SELECT value FROM json_each(?))""",
+                (track_id, retired),
             ).fetchone()
             due = connection.execute(
                 """SELECT COUNT(*)
@@ -1247,8 +1275,9 @@ class TracksRepository:
                    WHERE progress.track_id = ?
                      AND progress.state IN ('review', 'relearning')
                      AND progress.next_due_at_utc IS NOT NULL
-                     AND progress.next_due_at_utc <= ?""",
-                (track_id, now_utc),
+                     AND progress.next_due_at_utc <= ?
+                     AND progress.card_key NOT IN (SELECT value FROM json_each(?))""",
+                (track_id, now_utc, retired),
             ).fetchone()
             return {
                 "selected_cards": 0 if selected is None else int(selected[0]),
@@ -1405,7 +1434,11 @@ class TracksRepository:
         profile_id: str,
         track_id: str,
     ) -> tuple[dict[str, Any], ...]:
-        """Load P3.9/P3.10 candidate facts from the pinned active PackVersion."""
+        """Load P3.9/P3.10 candidate facts from the pinned active PackVersion.
+
+        A card whose content is retired is left out here, for every screen at once.
+        """
+        now = self._storage.now()
 
         def read(connection: sqlite3.Connection) -> tuple[dict[str, Any], ...]:
             pin = connection.execute(
@@ -1419,6 +1452,7 @@ class TracksRepository:
             if pin is None:
                 return ()
             pack_version_id = str(pin[0])
+            retired = retired_items(connection, local_day(connection, profile_id, now))
 
             rows = connection.execute(
                 """SELECT DISTINCT rule.card_key, card.learning_item_id,
@@ -1509,6 +1543,7 @@ class TracksRepository:
                     "confusable_group_ids": tuple(confusable_by_item.get(str(row[1]), ())),
                 }
                 for row in rows
+                if str(row[1]) not in retired
             )
 
         return await self._storage._async_reader(read)
@@ -1572,6 +1607,7 @@ class TracksRepository:
         card_key: str,
     ) -> dict[str, Any]:
         """Load deterministic P3.5 selection constraints for one candidate card."""
+        now = self._storage.now()
 
         def read(connection: sqlite3.Connection) -> dict[str, Any]:
             selected_row = connection.execute(
@@ -1581,12 +1617,14 @@ class TracksRepository:
                    LIMIT 1""",
                 (track_id, card_key),
             ).fetchone()
+            # A retired card can no longer be learned: it must not lock the next ones.
             prerequisite_rows = connection.execute(
                 """SELECT prerequisite_card_key
                    FROM content.pack_item_prerequisites
                    WHERE pack_version_id = ? AND learning_item_id = ?
+                     AND prerequisite_card_key NOT IN (SELECT value FROM json_each(?))
                    ORDER BY prerequisite_card_key""",
-                (pack_version_id, learning_item_id),
+                (pack_version_id, learning_item_id, _retired_cards(connection, track_id, now)),
             ).fetchall()
             unlock_rows = connection.execute(
                 """SELECT metric, minimum
@@ -5262,6 +5300,7 @@ class StateRepositories:
     scheduler: SchedulerRepository
     settings: SettingsRepository
     exercise_draws: ExerciseDrawsRepository
+    lessons: LessonsRepository
 
     @classmethod
     def for_storage(cls, storage: RepositoryStorage) -> StateRepositories:
@@ -5278,4 +5317,5 @@ class StateRepositories:
             scheduler=SchedulerRepository(storage),
             settings=SettingsRepository(storage),
             exercise_draws=ExerciseDrawsRepository(storage),
+            lessons=LessonsRepository(storage),
         )

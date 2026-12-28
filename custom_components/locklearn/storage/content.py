@@ -36,6 +36,12 @@ from ..core.exercises import (
     document_sha256,
     parse_model_json,
 )
+from ..core.lesson_documents import (
+    LESSON_DOCUMENT_FORMAT,
+    LessonError,
+    parse_section_json,
+    parse_validity,
+)
 from .schema import (
     CONTENT_REQUIRED_INDEXES,
     CONTENT_REQUIRED_INDEXES_V1,
@@ -60,7 +66,7 @@ _TABLES_WIDENED_IN_V3 = ("learning_items", "provenance_records")
 # with another format is refused: nothing unchecked reaches the catalog.
 _DOCUMENT_FORMATS: dict[str, frozenset[int]] = {
     "exercise_models": frozenset({EXERCISE_DOCUMENT_FORMAT}),
-    "lesson_sections": frozenset(),
+    "lesson_sections": frozenset({LESSON_DOCUMENT_FORMAT}),
     "case_studies": frozenset(),
     "exam_papers": frozenset(),
 }
@@ -724,6 +730,82 @@ class ContentGenerationValidator:
         ).fetchone()
         if orphan is not None:
             raise ContentValidationError(f"exercise and model do not match: {orphan[0]}")
+        ContentGenerationValidator._validate_lessons(connection)
+        ContentGenerationValidator._validate_periods(connection)
+
+    @staticmethod
+    def _validate_lessons(connection: sqlite3.Connection) -> None:
+        """Refuse a section that the panel could not draw."""
+        for section_id, dataset_id, document in connection.execute(
+            """SELECT section.section_id, pack.dataset_id, section.document_json
+               FROM lesson_sections AS section
+               JOIN lessons AS lesson USING (lesson_id)
+               JOIN pack_versions AS version USING (pack_version_id)
+               JOIN packs AS pack USING (pack_id)"""
+        ):
+            try:
+                section = parse_section_json(str(document))
+            except LessonError as err:
+                raise ContentValidationError(f"invalid section {section_id}: {err}") from err
+            known = {
+                str(row[0])
+                for row in connection.execute(
+                    "SELECT asset_id FROM assets_metadata WHERE dataset_id = ? AND kind = 'image'",
+                    (dataset_id,),
+                )
+            }
+            if section.assets - known:
+                raise ContentValidationError(f"section {section_id} shows an unknown image")
+        for table, column in (("lessons", "lesson_id"), ("lesson_sections", "section_id")):
+            for object_id, title in connection.execute(f"SELECT {column}, title_json FROM {table}"):
+                try:
+                    texts = json.loads(str(title))
+                except ValueError:
+                    texts = None
+                if (
+                    not isinstance(texts, dict)
+                    or not texts
+                    or not all(isinstance(text, str) and text for text in texts.values())
+                ):
+                    raise ContentValidationError(f"{object_id} has no title")
+
+    @staticmethod
+    def _validate_periods(connection: sqlite3.Connection) -> None:
+        """Refuse a period without meaning, or that names something unknown."""
+        targets = {
+            "learning_item": ("learning_items", "learning_item_id"),
+            "lesson": ("lessons", "lesson_id"),
+            "case_study": ("case_studies", "case_study_id"),
+            "exam_paper": ("exam_papers", "exam_paper_id"),
+        }
+        for row in connection.execute(
+            """SELECT object_type, object_id, valid_from, valid_until, edition, after_end,
+                      replacement_id
+               FROM content_validity"""
+        ).fetchall():
+            try:
+                validity = parse_validity(
+                    dict(
+                        zip(
+                            ("valid_from", "valid_until", "edition", "after_end", "replacement_id"),
+                            row[2:],
+                            strict=True,
+                        )
+                    )
+                )
+            except LessonError as err:
+                raise ContentValidationError(f"invalid period of {row[1]}: {err}") from err
+            table, column = targets[str(row[0])]
+            for object_id in (row[1], validity.replacement_id):
+                if object_id is not None and (
+                    connection.execute(
+                        f"SELECT 1 FROM {table} WHERE {column} = ?", (object_id,)
+                    ).fetchone()
+                    is None
+                ):
+                    raise ContentValidationError(f"the period of {row[1]} names an unknown object")
+            if validity.replacement_id == row[1]:
+                raise ContentValidationError(f"{row[1]} cannot replace itself")
 
     @staticmethod
     def _validate_assets(connection: sqlite3.Connection, *, schema_version: int) -> None:

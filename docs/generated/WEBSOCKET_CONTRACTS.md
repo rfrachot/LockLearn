@@ -46,6 +46,11 @@ describes the additional LockLearn authorization boundary enforced by the backen
 | `locklearn/exercise/reference` | `ws_exercise_reference` | profile-acl | `draw_id`, `field_id` | — | `ERR_INVALID_REQUEST`, `ERR_NOT_FOUND` |
 | `locklearn/exercise/replay` | `ws_exercise_replay` | profile-acl | `draw_id` | — | `ERR_INVALID_REQUEST`, `ERR_NOT_FOUND` |
 | `locklearn/leeches/reactivate` | `ws_leeches_reactivate` | profile-acl | `profile_id`, `track_id`, `card_key` | — | `ERR_INVALID_REQUEST` |
+| `locklearn/lesson/for_item` | `ws_lesson_for_item` | authenticated | `profile_id`, `track_id`, `learning_item_id` | — | — |
+| `locklearn/lesson/list` | `ws_lesson_list` | authenticated | `profile_id`, `track_id` | — | — |
+| `locklearn/lesson/progress` | `ws_lesson_progress` | authenticated | `profile_id`, `track_id`, `section_id`, `position` | `read` | — |
+| `locklearn/lesson/search` | `ws_lesson_search` | authenticated | `profile_id`, `track_id`, `query` | — | — |
+| `locklearn/lesson/section` | `ws_lesson_section` | authenticated | `profile_id`, `track_id`, `section_id` | — | — |
 | `locklearn/notifications/unrecorded_responses` | `ws_notification_unrecorded_responses` | profile-acl | `profile_id` | `lookback_hours`, `limit` | `ERR_INVALID_REQUEST` |
 | `locklearn/operations/cancel` | `ws_operation_cancel` | operation-owner-or-admin | `operation_id` | — | `ERR_FORBIDDEN`, `ERR_NOT_FOUND` |
 | `locklearn/operations/subscribe` | `ws_operation_subscribe` | operation-owner-or-admin | `operation_id` | — | `ERR_FORBIDDEN`, `ERR_NOT_FOUND` |

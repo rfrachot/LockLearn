@@ -1,0 +1,1526 @@
+{
+ "en": {
+  "for_block_mass": [
+   {
+    "lesson_title": "Measuring shapes and blocks",
+    "section_id": "measuring-shapes/volume-and-mass",
+    "title": "From the volume to the mass"
+   }
+  ],
+  "overview": {
+   "ended": [
+    {
+     "replacement": "Daily fee of the workshop",
+     "title": "Daily fee of the workshop in 2025",
+     "validity": {
+      "edition": "2025",
+      "status": "ended",
+      "valid_from": "2025-01-01",
+      "valid_until": "2025-12-31"
+     }
+    }
+   ],
+   "language": "en",
+   "lessons": [
+    {
+     "lesson_id": "measuring-shapes",
+     "sections": [
+      {
+       "level": 1,
+       "read": false,
+       "section_id": "measuring-shapes/outline",
+       "title": "The outline and the surface"
+      },
+      {
+       "level": 1,
+       "read": false,
+       "section_id": "measuring-shapes/volume-and-mass",
+       "title": "From the volume to the mass"
+      },
+      {
+       "level": 2,
+       "read": false,
+       "section_id": "measuring-shapes/units",
+       "title": "Choosing the unit"
+      }
+     ],
+     "title": "Measuring shapes and blocks",
+     "validity": null
+    },
+    {
+     "lesson_id": "workshop-balance",
+     "sections": [
+      {
+       "level": 1,
+       "read": false,
+       "section_id": "workshop-balance/equal-totals",
+       "title": "Two equal totals"
+      },
+      {
+       "level": 2,
+       "read": false,
+       "section_id": "workshop-balance/families",
+       "title": "Families of materials"
+      }
+     ],
+     "title": "What comes in, what goes out",
+     "validity": null
+    },
+    {
+     "lesson_id": "workshop-rules-2026",
+     "sections": [
+      {
+       "level": 1,
+       "read": false,
+       "section_id": "workshop-rules-2026/fee",
+       "title": "The daily fee"
+      }
+     ],
+     "title": "Rules of the shared workshop",
+     "validity": {
+      "edition": "2026",
+      "status": "current",
+      "valid_from": "2026-01-01",
+      "valid_until": "2027-12-31"
+     }
+    }
+   ],
+   "resume": null,
+   "track_id": "track-ja"
+  },
+  "query": "volume",
+  "results": [
+   {
+    "lesson_title": "Measuring shapes and blocks",
+    "section_id": "measuring-shapes/volume-and-mass",
+    "snippet": "… length, width, height Multiply this gives the volume Weigh by calculation volume times density Density The mass of one unit of volume. It depends on the materia …",
+    "title": "From the volume to the mass"
+   },
+   {
+    "lesson_title": "Measuring shapes and blocks",
+    "section_id": "measuring-shapes/units",
+    "snippet": "a length: metre a surface: square metre a volume: cubic metre To remember Count the measures you multiply: that number is the small exponent. 1 m3 = 1 000 L",
+    "title": "Choosing the unit"
+   }
+  ],
+  "sections": {
+   "measuring-shapes/outline": {
+    "blocks": [
+     {
+      "children": [
+       {
+        "text": "Two questions come up before each cut: ",
+        "type": "text"
+       },
+       {
+        "children": [
+         {
+          "text": "how long is the edge",
+          "type": "text"
+         }
+        ],
+        "type": "strong"
+       },
+       {
+        "text": ", and ",
+        "type": "text"
+       },
+       {
+        "children": [
+         {
+          "text": "how much does the board cover",
+          "type": "text"
+         }
+        ],
+        "type": "strong"
+       },
+       {
+        "text": ".",
+        "type": "text"
+       }
+      ],
+      "type": "paragraph"
+     },
+     {
+      "alt": "A rectangle with its outline drawn in a thick line",
+      "asset_id": "locklearn:asset:exercise-demo:perimeter",
+      "caption": "The perimeter follows the edge.",
+      "type": "image"
+     },
+     {
+      "children": [
+       {
+        "text": "The perimeter",
+        "type": "text"
+       }
+      ],
+      "level": 2,
+      "type": "heading"
+     },
+     {
+      "children": [
+       {
+        "text": "Go around the shape and add up every side.",
+        "type": "text"
+       }
+      ],
+      "type": "paragraph"
+     },
+     {
+      "children": [
+       {
+        "text": "perimeter = 2 × length + 2 × width",
+        "type": "text"
+       }
+      ],
+      "type": "formula"
+     },
+     {
+      "children": [
+       {
+        "text": "The area",
+        "type": "text"
+       }
+      ],
+      "level": 2,
+      "type": "heading"
+     },
+     {
+      "children": [
+       {
+        "text": "area = length × width",
+        "type": "text"
+       }
+      ],
+      "type": "formula"
+     },
+     {
+      "caption": "Two boards with the same outline",
+      "header": [
+       [
+        {
+         "text": "Board",
+         "type": "text"
+        }
+       ],
+       [
+        {
+         "text": "Perimeter",
+         "type": "text"
+        }
+       ],
+       [
+        {
+         "text": "Area",
+         "type": "text"
+        }
+       ]
+      ],
+      "rows": [
+       [
+        [
+         {
+          "text": "8 m × 2 m",
+          "type": "text"
+         }
+        ],
+        [
+         {
+          "text": "20 m",
+          "type": "text"
+         }
+        ],
+        [
+         {
+          "text": "16 m",
+          "type": "text"
+         },
+         {
+          "text": "²",
+          "type": "text"
+         }
+        ]
+       ],
+       [
+        [
+         {
+          "text": "5 m × 5 m",
+          "type": "text"
+         }
+        ],
+        [
+         {
+          "text": "20 m",
+          "type": "text"
+         }
+        ],
+        [
+         {
+          "text": "25 m²",
+          "type": "text"
+         }
+        ]
+       ]
+      ],
+      "type": "table"
+     },
+     {
+      "children": [
+       {
+        "children": [
+         {
+          "text": "The unit tells them apart: metres for the outline, square metres for the surface.",
+          "type": "text"
+         }
+        ],
+        "type": "paragraph"
+       }
+      ],
+      "title": "A common slip",
+      "tone": "warning",
+      "type": "callout"
+     }
+    ],
+    "cards": [
+     {
+      "card_key": "card-perimeter",
+      "content_type": "notion",
+      "next_due_at_utc": null,
+      "state": "new",
+      "title": "Perimeter"
+     },
+     {
+      "card_key": "card-area",
+      "content_type": "notion",
+      "next_due_at_utc": null,
+      "state": "new",
+      "title": "Area"
+     },
+     {
+      "card_key": "card-find-the-slip",
+      "content_type": "exercise",
+      "next_due_at_utc": null,
+      "state": "new",
+      "title": "Find the slip"
+     }
+    ],
+    "language": "en",
+    "lesson_title": "Measuring shapes and blocks",
+    "next": {
+     "section_id": "measuring-shapes/volume-and-mass",
+     "title": "From the volume to the mass"
+    },
+    "position": 0.0,
+    "previous": null,
+    "read": false,
+    "section_id": "measuring-shapes/outline",
+    "title": "The outline and the surface",
+    "track_id": "track-ja",
+    "validity": null
+   },
+   "measuring-shapes/units": {
+    "blocks": [
+     {
+      "items": [
+       [
+        {
+         "text": "a length: metre",
+         "type": "text"
+        }
+       ],
+       [
+        {
+         "text": "a surface: square metre",
+         "type": "text"
+        }
+       ],
+       [
+        {
+         "text": "a volume: cubic metre",
+         "type": "text"
+        }
+       ]
+      ],
+      "ordered": false,
+      "type": "list"
+     },
+     {
+      "children": [
+       {
+        "children": [
+         {
+          "text": "Count the measures you multiply: that number is the small exponent.",
+          "type": "text"
+         }
+        ],
+        "type": "paragraph"
+       }
+      ],
+      "title": "To remember",
+      "tone": "tip",
+      "type": "callout"
+     },
+     {
+      "children": [
+       {
+        "text": "1 ",
+        "type": "text"
+       },
+       {
+        "base": [
+         {
+          "text": "m",
+          "type": "text"
+         }
+        ],
+        "exponent": [
+         {
+          "text": "3",
+          "type": "text"
+         }
+        ],
+        "type": "power"
+       },
+       {
+        "text": " = 1 000 L",
+        "type": "text"
+       }
+      ],
+      "type": "formula"
+     }
+    ],
+    "cards": [
+     {
+      "card_key": "card-which-unit",
+      "content_type": "exercise",
+      "next_due_at_utc": null,
+      "state": "new",
+      "title": "The right unit"
+     }
+    ],
+    "language": "en",
+    "lesson_title": "Measuring shapes and blocks",
+    "next": {
+     "section_id": "workshop-balance/equal-totals",
+     "title": "Two equal totals"
+    },
+    "position": 0.0,
+    "previous": {
+     "section_id": "measuring-shapes/volume-and-mass",
+     "title": "From the volume to the mass"
+    },
+    "read": false,
+    "section_id": "measuring-shapes/units",
+    "title": "Choosing the unit",
+    "track_id": "track-ja",
+    "validity": null
+   },
+   "measuring-shapes/volume-and-mass": {
+    "blocks": [
+     {
+      "children": [
+       {
+        "text": "A block is measured in three steps.",
+        "type": "text"
+       }
+      ],
+      "type": "paragraph"
+     },
+     {
+      "caption": "Always in this order",
+      "layout": "steps",
+      "nodes": [
+       {
+        "detail": "length, width, height",
+        "label": "Measure",
+        "type": "node"
+       },
+       {
+        "detail": "this gives the volume",
+        "label": "Multiply",
+        "type": "node"
+       },
+       {
+        "detail": "volume times density",
+        "label": "Weigh by calculation",
+        "type": "node"
+       }
+      ],
+      "type": "diagram"
+     },
+     {
+      "children": [
+       {
+        "children": [
+         {
+          "text": "The mass of one unit of volume. It depends on the material only.",
+          "type": "text"
+         }
+        ],
+        "type": "paragraph"
+       }
+      ],
+      "title": "Density",
+      "tone": "definition",
+      "type": "callout"
+     },
+     {
+      "children": [
+       {
+        "text": "density = ",
+        "type": "text"
+       },
+       {
+        "bottom": [
+         {
+          "text": "volume",
+          "type": "text"
+         }
+        ],
+        "top": [
+         {
+          "text": "mass",
+          "type": "text"
+         }
+        ],
+        "type": "fraction"
+       }
+      ],
+      "type": "formula"
+     }
+    ],
+    "cards": [
+     {
+      "card_key": "card-volume",
+      "content_type": "notion",
+      "next_due_at_utc": null,
+      "state": "new",
+      "title": "Volume"
+     },
+     {
+      "card_key": "card-density",
+      "content_type": "notion",
+      "next_due_at_utc": null,
+      "state": "new",
+      "title": "Density"
+     },
+     {
+      "card_key": "card-which-unit",
+      "content_type": "exercise",
+      "next_due_at_utc": null,
+      "state": "new",
+      "title": "The right unit"
+     },
+     {
+      "card_key": "card-block-mass",
+      "content_type": "exercise",
+      "next_due_at_utc": null,
+      "state": "new",
+      "title": "The mass of a block"
+     }
+    ],
+    "language": "en",
+    "lesson_title": "Measuring shapes and blocks",
+    "next": {
+     "section_id": "measuring-shapes/units",
+     "title": "Choosing the unit"
+    },
+    "position": 0.0,
+    "previous": {
+     "section_id": "measuring-shapes/outline",
+     "title": "The outline and the surface"
+    },
+    "read": false,
+    "section_id": "measuring-shapes/volume-and-mass",
+    "title": "From the volume to the mass",
+    "track_id": "track-ja",
+    "validity": null
+   },
+   "workshop-balance/equal-totals": {
+    "blocks": [
+     {
+      "children": [
+       {
+        "text": "Nothing disappears in a workshop: the mass that comes in is the mass that goes out, dust included.",
+        "type": "text"
+       }
+      ],
+      "type": "paragraph"
+     },
+     {
+      "key_label": "Material",
+      "layout": "list",
+      "left_label": "Comes in",
+      "right_label": "Goes out",
+      "rows": [
+       {
+        "key": "102",
+        "label": "Pine",
+        "left": [
+         {
+          "text": "30 kg",
+          "type": "text"
+         }
+        ],
+        "type": "node"
+       },
+       {
+        "key": "302",
+        "label": "Stools",
+        "right": [
+         {
+          "text": "26 kg",
+          "type": "text"
+         }
+        ],
+        "type": "node"
+       },
+       {
+        "key": "402",
+        "label": "Offcuts",
+        "right": [
+         {
+          "text": "4 kg",
+          "type": "text"
+         }
+        ],
+        "type": "node"
+       }
+      ],
+      "title": "One day at the workshop",
+      "total": {
+       "label": "Total",
+       "left": [
+        {
+         "text": "30 kg",
+         "type": "text"
+        }
+       ],
+       "right": [
+        {
+         "text": "30 kg",
+         "type": "text"
+        }
+       ],
+       "type": "node"
+      },
+      "type": "two_sided"
+     },
+     {
+      "children": [
+       {
+        "children": [
+         {
+          "text": "If both totals differ, a material is missing or an amount is wrong.",
+          "type": "text"
+         }
+        ],
+        "type": "paragraph"
+       }
+      ],
+      "title": "Check yourself",
+      "tone": "example",
+      "type": "callout"
+     }
+    ],
+    "cards": [
+     {
+      "card_key": "card-mass-balance",
+      "content_type": "exercise",
+      "next_due_at_utc": null,
+      "state": "new",
+      "title": "What comes in, what goes out"
+     }
+    ],
+    "language": "en",
+    "lesson_title": "What comes in, what goes out",
+    "next": {
+     "section_id": "workshop-balance/families",
+     "title": "Families of materials"
+    },
+    "position": 0.0,
+    "previous": {
+     "section_id": "measuring-shapes/units",
+     "title": "Choosing the unit"
+    },
+    "read": false,
+    "section_id": "workshop-balance/equal-totals",
+    "title": "Two equal totals",
+    "track_id": "track-ja",
+    "validity": null
+   },
+   "workshop-balance/families": {
+    "blocks": [
+     {
+      "caption": "A longer number is more precise.",
+      "layout": "tree",
+      "nodes": [
+       {
+        "children": [
+         {
+          "children": [
+           {
+            "label": "1011 Oak boards",
+            "type": "node"
+           }
+          ],
+          "label": "101 Oak",
+          "type": "node"
+         },
+         {
+          "label": "102 Pine",
+          "type": "node"
+         }
+        ],
+        "label": "10 Wood",
+        "type": "node"
+       }
+      ],
+      "type": "diagram"
+     }
+    ],
+    "cards": [
+     {
+      "card_key": "card-mass-balance",
+      "content_type": "exercise",
+      "next_due_at_utc": null,
+      "state": "new",
+      "title": "What comes in, what goes out"
+     }
+    ],
+    "language": "en",
+    "lesson_title": "What comes in, what goes out",
+    "next": {
+     "section_id": "workshop-rules-2026/fee",
+     "title": "The daily fee"
+    },
+    "position": 0.0,
+    "previous": {
+     "section_id": "workshop-balance/equal-totals",
+     "title": "Two equal totals"
+    },
+    "read": false,
+    "section_id": "workshop-balance/families",
+    "title": "Families of materials",
+    "track_id": "track-ja",
+    "validity": null
+   },
+   "workshop-rules-2026/fee": {
+    "blocks": [
+     {
+      "children": [
+       {
+        "text": "A day costs €15. Members pay 20 % less.",
+        "type": "text"
+       }
+      ],
+      "type": "paragraph"
+     }
+    ],
+    "cards": [
+     {
+      "card_key": "card-daily-fee",
+      "content_type": "notion",
+      "next_due_at_utc": null,
+      "state": "new",
+      "title": "Daily fee of the workshop"
+     },
+     {
+      "card_key": "card-percentage",
+      "content_type": "notion",
+      "next_due_at_utc": null,
+      "state": "new",
+      "title": "Percentage"
+     },
+     {
+      "card_key": "card-discount",
+      "content_type": "exercise",
+      "next_due_at_utc": null,
+      "state": "new",
+      "title": "A purchase with a discount"
+     }
+    ],
+    "language": "en",
+    "lesson_title": "Rules of the shared workshop",
+    "next": null,
+    "position": 0.0,
+    "previous": {
+     "section_id": "workshop-balance/families",
+     "title": "Families of materials"
+    },
+    "read": false,
+    "section_id": "workshop-rules-2026/fee",
+    "title": "The daily fee",
+    "track_id": "track-ja",
+    "validity": {
+     "edition": "2026",
+     "status": "current",
+     "valid_from": "2026-01-01",
+     "valid_until": "2027-12-31"
+    }
+   }
+  }
+ },
+ "fr": {
+  "for_block_mass": [
+   {
+    "lesson_title": "Mesurer des formes et des blocs",
+    "section_id": "measuring-shapes/volume-and-mass",
+    "title": "Du volume à la masse"
+   }
+  ],
+  "overview": {
+   "ended": [
+    {
+     "replacement": "Tarif à la journée de l’atelier",
+     "title": "Tarif à la journée de l’atelier en 2025",
+     "validity": {
+      "edition": "2025",
+      "status": "ended",
+      "valid_from": "2025-01-01",
+      "valid_until": "2025-12-31"
+     }
+    }
+   ],
+   "language": "fr",
+   "lessons": [
+    {
+     "lesson_id": "measuring-shapes",
+     "sections": [
+      {
+       "level": 1,
+       "read": false,
+       "section_id": "measuring-shapes/outline",
+       "title": "Le contour et la surface"
+      },
+      {
+       "level": 1,
+       "read": false,
+       "section_id": "measuring-shapes/volume-and-mass",
+       "title": "Du volume à la masse"
+      },
+      {
+       "level": 2,
+       "read": false,
+       "section_id": "measuring-shapes/units",
+       "title": "Choisir l’unité"
+      }
+     ],
+     "title": "Mesurer des formes et des blocs",
+     "validity": null
+    },
+    {
+     "lesson_id": "workshop-balance",
+     "sections": [
+      {
+       "level": 1,
+       "read": false,
+       "section_id": "workshop-balance/equal-totals",
+       "title": "Deux totaux égaux"
+      },
+      {
+       "level": 2,
+       "read": false,
+       "section_id": "workshop-balance/families",
+       "title": "Les familles de matières"
+      }
+     ],
+     "title": "Ce qui entre, ce qui sort",
+     "validity": null
+    },
+    {
+     "lesson_id": "workshop-rules-2026",
+     "sections": [
+      {
+       "level": 1,
+       "read": false,
+       "section_id": "workshop-rules-2026/fee",
+       "title": "Le tarif à la journée"
+      }
+     ],
+     "title": "Règles de l’atelier partagé",
+     "validity": {
+      "edition": "2026",
+      "status": "current",
+      "valid_from": "2026-01-01",
+      "valid_until": "2027-12-31"
+     }
+    }
+   ],
+   "resume": null,
+   "track_id": "track-ja"
+  },
+  "query": "metre carre",
+  "results": [
+   {
+    "lesson_title": "Mesurer des formes et des blocs",
+    "section_id": "measuring-shapes/outline",
+    "snippet": "… du bord, et quelle place couvre la planche. Le périmètre suit le bord. Le périmètre Faites le tour de la forme et additionnez tous les côtés. périmètre = 2 × lo …",
+    "title": "Le contour et la surface"
+   },
+   {
+    "lesson_title": "Mesurer des formes et des blocs",
+    "section_id": "measuring-shapes/units",
+    "snippet": "une longueur : mètre une surface : mètre carré un volume : mètre cube À retenir Comptez les mesures multipliées : ce nombre est le petit exposant. 1 m3 = 1 000 …",
+    "title": "Choisir l’unité"
+   }
+  ],
+  "sections": {
+   "measuring-shapes/outline": {
+    "blocks": [
+     {
+      "children": [
+       {
+        "text": "Deux questions reviennent avant chaque découpe : ",
+        "type": "text"
+       },
+       {
+        "children": [
+         {
+          "text": "quelle est la longueur du bord",
+          "type": "text"
+         }
+        ],
+        "type": "strong"
+       },
+       {
+        "text": ", et ",
+        "type": "text"
+       },
+       {
+        "children": [
+         {
+          "text": "quelle place couvre la planche",
+          "type": "text"
+         }
+        ],
+        "type": "strong"
+       },
+       {
+        "text": ".",
+        "type": "text"
+       }
+      ],
+      "type": "paragraph"
+     },
+     {
+      "alt": "Un rectangle dont le contour est tracé en trait épais",
+      "asset_id": "locklearn:asset:exercise-demo:perimeter",
+      "caption": "Le périmètre suit le bord.",
+      "type": "image"
+     },
+     {
+      "children": [
+       {
+        "text": "Le périmètre",
+        "type": "text"
+       }
+      ],
+      "level": 2,
+      "type": "heading"
+     },
+     {
+      "children": [
+       {
+        "text": "Faites le tour de la forme et additionnez tous les côtés.",
+        "type": "text"
+       }
+      ],
+      "type": "paragraph"
+     },
+     {
+      "children": [
+       {
+        "text": "périmètre = 2 × longueur + 2 × largeur",
+        "type": "text"
+       }
+      ],
+      "type": "formula"
+     },
+     {
+      "children": [
+       {
+        "text": "L’aire",
+        "type": "text"
+       }
+      ],
+      "level": 2,
+      "type": "heading"
+     },
+     {
+      "children": [
+       {
+        "text": "aire = longueur × largeur",
+        "type": "text"
+       }
+      ],
+      "type": "formula"
+     },
+     {
+      "caption": "Deux planches de même contour",
+      "header": [
+       [
+        {
+         "text": "Planche",
+         "type": "text"
+        }
+       ],
+       [
+        {
+         "text": "Périmètre",
+         "type": "text"
+        }
+       ],
+       [
+        {
+         "text": "Aire",
+         "type": "text"
+        }
+       ]
+      ],
+      "rows": [
+       [
+        [
+         {
+          "text": "8 m × 2 m",
+          "type": "text"
+         }
+        ],
+        [
+         {
+          "text": "20 m",
+          "type": "text"
+         }
+        ],
+        [
+         {
+          "text": "16 m",
+          "type": "text"
+         },
+         {
+          "text": "²",
+          "type": "text"
+         }
+        ]
+       ],
+       [
+        [
+         {
+          "text": "5 m × 5 m",
+          "type": "text"
+         }
+        ],
+        [
+         {
+          "text": "20 m",
+          "type": "text"
+         }
+        ],
+        [
+         {
+          "text": "25 m²",
+          "type": "text"
+         }
+        ]
+       ]
+      ],
+      "type": "table"
+     },
+     {
+      "children": [
+       {
+        "children": [
+         {
+          "text": "L’unité les distingue : des mètres pour le contour, des mètres carrés pour la surface.",
+          "type": "text"
+         }
+        ],
+        "type": "paragraph"
+       }
+      ],
+      "title": "Une erreur fréquente",
+      "tone": "warning",
+      "type": "callout"
+     }
+    ],
+    "cards": [
+     {
+      "card_key": "card-perimeter",
+      "content_type": "notion",
+      "next_due_at_utc": null,
+      "state": "new",
+      "title": "Périmètre"
+     },
+     {
+      "card_key": "card-area",
+      "content_type": "notion",
+      "next_due_at_utc": null,
+      "state": "new",
+      "title": "Aire"
+     },
+     {
+      "card_key": "card-find-the-slip",
+      "content_type": "exercise",
+      "next_due_at_utc": null,
+      "state": "new",
+      "title": "Trouver l’erreur"
+     }
+    ],
+    "language": "fr",
+    "lesson_title": "Mesurer des formes et des blocs",
+    "next": {
+     "section_id": "measuring-shapes/volume-and-mass",
+     "title": "Du volume à la masse"
+    },
+    "position": 0.0,
+    "previous": null,
+    "read": false,
+    "section_id": "measuring-shapes/outline",
+    "title": "Le contour et la surface",
+    "track_id": "track-ja",
+    "validity": null
+   },
+   "measuring-shapes/units": {
+    "blocks": [
+     {
+      "items": [
+       [
+        {
+         "text": "une longueur : mètre",
+         "type": "text"
+        }
+       ],
+       [
+        {
+         "text": "une surface : mètre carré",
+         "type": "text"
+        }
+       ],
+       [
+        {
+         "text": "un volume : mètre cube",
+         "type": "text"
+        }
+       ]
+      ],
+      "ordered": false,
+      "type": "list"
+     },
+     {
+      "children": [
+       {
+        "children": [
+         {
+          "text": "Comptez les mesures multipliées : ce nombre est le petit exposant.",
+          "type": "text"
+         }
+        ],
+        "type": "paragraph"
+       }
+      ],
+      "title": "À retenir",
+      "tone": "tip",
+      "type": "callout"
+     },
+     {
+      "children": [
+       {
+        "text": "1 ",
+        "type": "text"
+       },
+       {
+        "base": [
+         {
+          "text": "m",
+          "type": "text"
+         }
+        ],
+        "exponent": [
+         {
+          "text": "3",
+          "type": "text"
+         }
+        ],
+        "type": "power"
+       },
+       {
+        "text": " = 1 000 L",
+        "type": "text"
+       }
+      ],
+      "type": "formula"
+     }
+    ],
+    "cards": [
+     {
+      "card_key": "card-which-unit",
+      "content_type": "exercise",
+      "next_due_at_utc": null,
+      "state": "new",
+      "title": "La bonne unité"
+     }
+    ],
+    "language": "fr",
+    "lesson_title": "Mesurer des formes et des blocs",
+    "next": {
+     "section_id": "workshop-balance/equal-totals",
+     "title": "Deux totaux égaux"
+    },
+    "position": 0.0,
+    "previous": {
+     "section_id": "measuring-shapes/volume-and-mass",
+     "title": "Du volume à la masse"
+    },
+    "read": false,
+    "section_id": "measuring-shapes/units",
+    "title": "Choisir l’unité",
+    "track_id": "track-ja",
+    "validity": null
+   },
+   "measuring-shapes/volume-and-mass": {
+    "blocks": [
+     {
+      "children": [
+       {
+        "text": "Un bloc se mesure en trois étapes.",
+        "type": "text"
+       }
+      ],
+      "type": "paragraph"
+     },
+     {
+      "caption": "Toujours dans cet ordre",
+      "layout": "steps",
+      "nodes": [
+       {
+        "detail": "longueur, largeur, hauteur",
+        "label": "Mesurer",
+        "type": "node"
+       },
+       {
+        "detail": "cela donne le volume",
+        "label": "Multiplier",
+        "type": "node"
+       },
+       {
+        "detail": "volume fois masse volumique",
+        "label": "Peser par le calcul",
+        "type": "node"
+       }
+      ],
+      "type": "diagram"
+     },
+     {
+      "children": [
+       {
+        "children": [
+         {
+          "text": "La masse d’une unité de volume. Elle ne dépend que de la matière.",
+          "type": "text"
+         }
+        ],
+        "type": "paragraph"
+       }
+      ],
+      "title": "Masse volumique",
+      "tone": "definition",
+      "type": "callout"
+     },
+     {
+      "children": [
+       {
+        "text": "masse volumique = ",
+        "type": "text"
+       },
+       {
+        "bottom": [
+         {
+          "text": "volume",
+          "type": "text"
+         }
+        ],
+        "top": [
+         {
+          "text": "masse",
+          "type": "text"
+         }
+        ],
+        "type": "fraction"
+       }
+      ],
+      "type": "formula"
+     }
+    ],
+    "cards": [
+     {
+      "card_key": "card-volume",
+      "content_type": "notion",
+      "next_due_at_utc": null,
+      "state": "new",
+      "title": "Volume"
+     },
+     {
+      "card_key": "card-density",
+      "content_type": "notion",
+      "next_due_at_utc": null,
+      "state": "new",
+      "title": "Masse volumique"
+     },
+     {
+      "card_key": "card-which-unit",
+      "content_type": "exercise",
+      "next_due_at_utc": null,
+      "state": "new",
+      "title": "La bonne unité"
+     },
+     {
+      "card_key": "card-block-mass",
+      "content_type": "exercise",
+      "next_due_at_utc": null,
+      "state": "new",
+      "title": "La masse d’un bloc"
+     }
+    ],
+    "language": "fr",
+    "lesson_title": "Mesurer des formes et des blocs",
+    "next": {
+     "section_id": "measuring-shapes/units",
+     "title": "Choisir l’unité"
+    },
+    "position": 0.0,
+    "previous": {
+     "section_id": "measuring-shapes/outline",
+     "title": "Le contour et la surface"
+    },
+    "read": false,
+    "section_id": "measuring-shapes/volume-and-mass",
+    "title": "Du volume à la masse",
+    "track_id": "track-ja",
+    "validity": null
+   },
+   "workshop-balance/equal-totals": {
+    "blocks": [
+     {
+      "children": [
+       {
+        "text": "Rien ne disparaît dans un atelier : la masse qui entre est celle qui sort, sciure comprise.",
+        "type": "text"
+       }
+      ],
+      "type": "paragraph"
+     },
+     {
+      "key_label": "Matière",
+      "layout": "list",
+      "left_label": "Entre",
+      "right_label": "Sort",
+      "rows": [
+       {
+        "key": "102",
+        "label": "Pin",
+        "left": [
+         {
+          "text": "30 kg",
+          "type": "text"
+         }
+        ],
+        "type": "node"
+       },
+       {
+        "key": "302",
+        "label": "Tabourets",
+        "right": [
+         {
+          "text": "26 kg",
+          "type": "text"
+         }
+        ],
+        "type": "node"
+       },
+       {
+        "key": "402",
+        "label": "Chutes",
+        "right": [
+         {
+          "text": "4 kg",
+          "type": "text"
+         }
+        ],
+        "type": "node"
+       }
+      ],
+      "title": "Une journée à l’atelier",
+      "total": {
+       "label": "Total",
+       "left": [
+        {
+         "text": "30 kg",
+         "type": "text"
+        }
+       ],
+       "right": [
+        {
+         "text": "30 kg",
+         "type": "text"
+        }
+       ],
+       "type": "node"
+      },
+      "type": "two_sided"
+     },
+     {
+      "children": [
+       {
+        "children": [
+         {
+          "text": "Si les deux totaux diffèrent, une matière manque ou un montant est faux.",
+          "type": "text"
+         }
+        ],
+        "type": "paragraph"
+       }
+      ],
+      "title": "Vérifiez",
+      "tone": "example",
+      "type": "callout"
+     }
+    ],
+    "cards": [
+     {
+      "card_key": "card-mass-balance",
+      "content_type": "exercise",
+      "next_due_at_utc": null,
+      "state": "new",
+      "title": "Ce qui entre, ce qui sort"
+     }
+    ],
+    "language": "fr",
+    "lesson_title": "Ce qui entre, ce qui sort",
+    "next": {
+     "section_id": "workshop-balance/families",
+     "title": "Les familles de matières"
+    },
+    "position": 0.0,
+    "previous": {
+     "section_id": "measuring-shapes/units",
+     "title": "Choisir l’unité"
+    },
+    "read": false,
+    "section_id": "workshop-balance/equal-totals",
+    "title": "Deux totaux égaux",
+    "track_id": "track-ja",
+    "validity": null
+   },
+   "workshop-balance/families": {
+    "blocks": [
+     {
+      "caption": "Un numéro plus long est plus précis.",
+      "layout": "tree",
+      "nodes": [
+       {
+        "children": [
+         {
+          "children": [
+           {
+            "label": "1011 Planches de chêne",
+            "type": "node"
+           }
+          ],
+          "label": "101 Chêne",
+          "type": "node"
+         },
+         {
+          "label": "102 Pin",
+          "type": "node"
+         }
+        ],
+        "label": "10 Bois",
+        "type": "node"
+       }
+      ],
+      "type": "diagram"
+     }
+    ],
+    "cards": [
+     {
+      "card_key": "card-mass-balance",
+      "content_type": "exercise",
+      "next_due_at_utc": null,
+      "state": "new",
+      "title": "Ce qui entre, ce qui sort"
+     }
+    ],
+    "language": "fr",
+    "lesson_title": "Ce qui entre, ce qui sort",
+    "next": {
+     "section_id": "workshop-rules-2026/fee",
+     "title": "Le tarif à la journée"
+    },
+    "position": 0.0,
+    "previous": {
+     "section_id": "workshop-balance/equal-totals",
+     "title": "Deux totaux égaux"
+    },
+    "read": false,
+    "section_id": "workshop-balance/families",
+    "title": "Les familles de matières",
+    "track_id": "track-ja",
+    "validity": null
+   },
+   "workshop-rules-2026/fee": {
+    "blocks": [
+     {
+      "children": [
+       {
+        "text": "La journée coûte 15 €. Les membres paient 20 % de moins.",
+        "type": "text"
+       }
+      ],
+      "type": "paragraph"
+     }
+    ],
+    "cards": [
+     {
+      "card_key": "card-daily-fee",
+      "content_type": "notion",
+      "next_due_at_utc": null,
+      "state": "new",
+      "title": "Tarif à la journée de l’atelier"
+     },
+     {
+      "card_key": "card-percentage",
+      "content_type": "notion",
+      "next_due_at_utc": null,
+      "state": "new",
+      "title": "Pourcentage"
+     },
+     {
+      "card_key": "card-discount",
+      "content_type": "exercise",
+      "next_due_at_utc": null,
+      "state": "new",
+      "title": "Un achat avec remise"
+     }
+    ],
+    "language": "fr",
+    "lesson_title": "Règles de l’atelier partagé",
+    "next": null,
+    "position": 0.0,
+    "previous": {
+     "section_id": "workshop-balance/families",
+     "title": "Les familles de matières"
+    },
+    "read": false,
+    "section_id": "workshop-rules-2026/fee",
+    "title": "Le tarif à la journée",
+    "track_id": "track-ja",
+    "validity": {
+     "edition": "2026",
+     "status": "current",
+     "valid_from": "2026-01-01",
+     "valid_until": "2027-12-31"
+    }
+   }
+  }
+ }
+}

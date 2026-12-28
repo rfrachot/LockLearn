@@ -28,7 +28,7 @@ One model belongs to one LearningItem of type `exercise`, which has one CardDefi
 | `mistakes` | no | typical errors and their message (section 6) |
 | `hints` | no | ordered blocks, each revealed on request |
 | `solution` | yes | blocks shown after the answer, with the drawn values |
-| `links` | no | lesson sections to go back to after a mistake |
+| `links` | no | lesson sections to go back to after a mistake (`LESSON_FORMAT.md`) |
 
 Unknown keys are refused. Every number is a **decimal string** (`"0.2"`), never a JSON
 number, so that no binary rounding can happen.

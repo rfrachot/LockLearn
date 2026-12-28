@@ -12,6 +12,7 @@ import uuid
 from collections.abc import Callable, Iterable
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
+from datetime import datetime
 from pathlib import Path
 from time import perf_counter
 from typing import Any, TypeVar
@@ -695,6 +696,26 @@ def _migrate_state_v6_to_v7(path: Path, schema: str) -> None:
     _run_transactional_state_migration(path, 6, 7, migrate)
 
 
+def _migrate_state_v7_to_v8(path: Path, schema: str) -> None:
+    """Add how far each Track has read its lessons (ADR-0073)."""
+    del schema
+
+    def migrate(connection: sqlite3.Connection) -> None:
+        connection.execute(
+            """CREATE TABLE IF NOT EXISTS lesson_progress (
+                track_id TEXT NOT NULL REFERENCES tracks(track_id) ON DELETE CASCADE,
+                section_id TEXT NOT NULL,
+                profile_id TEXT NOT NULL REFERENCES profiles(profile_id) ON DELETE CASCADE,
+                position REAL NOT NULL DEFAULT 0 CHECK (position BETWEEN 0 AND 1),
+                opened_at_utc TEXT NOT NULL,
+                read_at_utc TEXT,
+                PRIMARY KEY(track_id, section_id)
+            )"""
+        )
+
+    _run_transactional_state_migration(path, 7, 8, migrate)
+
+
 _STATE_MIGRATIONS: dict[int, StateMigration] = {
     1: _migrate_state_v1_to_v2,
     2: _migrate_state_v2_to_v3,
@@ -702,6 +723,7 @@ _STATE_MIGRATIONS: dict[int, StateMigration] = {
     4: _migrate_state_v4_to_v5,
     5: _migrate_state_v5_to_v6,
     6: _migrate_state_v6_to_v7,
+    7: _migrate_state_v7_to_v8,
 }
 
 
@@ -763,6 +785,10 @@ class SQLiteStorage:
         self._backup_active = False
         self._closed = False
         self.repositories = StateRepositories.for_storage(self)
+
+    def now(self) -> datetime:
+        """Return the time used for everything that is stored."""
+        return self._clock.now()
 
     @property
     def writer_thread_id(self) -> int | None:

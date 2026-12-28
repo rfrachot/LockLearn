@@ -1,6 +1,7 @@
 export const ROUTES = [
   "home",
   "learn",
+  "lessons",
   "quiz",
   "exam",
   "draw",

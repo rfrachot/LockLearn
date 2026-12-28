@@ -51,4 +51,8 @@ describe("permission-aware navigation", () => {
     expect(primaryRouteOf("exam")).toBe("quiz");
     expect(primaryRouteOf("tracks")).toBeNull();
   });
+
+  it("keeps the lessons under Learn", () => {
+    expect(primaryRouteOf("lessons")).toBe("learn");
+  });
 });

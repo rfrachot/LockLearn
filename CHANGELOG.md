@@ -16,6 +16,12 @@ All notable changes will be documented here.
 - Add balanced tables to exercises: rows with an amount on one of two sides, in any order,
   with both totals as one types and a search of the keys by number or by name. Several
   answers can be right, and the correction reads each row.
+- Add lessons under Learn, for Packs that have some: contents, search, reading that starts
+  again where it stopped, pictures to enlarge, and the cards of each section to practise.
+  After a mistake, the lesson that explains it opens over the session. Reading never
+  changes a review (ADR-0073).
+- Show the edition and the period of dated content. Content that is no longer valid is
+  marked, or no longer asked; its progress is kept and what replaces it is named.
 - Accept Packs without a language pair: a Track then has one language, that of its
   content. Notion cards ask and answer in it (ADR-0073).
 - Show the pictures of a Pack in Learn, with a description. Only a user who studies the

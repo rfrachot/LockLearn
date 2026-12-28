@@ -1,6 +1,7 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
 import data from "../exercise-data.json" with { type: "json" };
+import lessons from "../lesson-data.json" with { type: "json" };
 
 test.describe.configure({ mode: "parallel" });
 
@@ -12,7 +13,7 @@ const view = (page: Page, mode: "learn" | "quiz") => page.locator(`locklearn-${m
 /** Puts an exercise of the engine in front of the fake Home Assistant. */
 async function useExercise(page: Page, views: Views, language: Lang, start: "learn" | "quiz") {
   await page.evaluate(
-    ({ views, language, start }) => {
+    ({ views, language, start, lesson }) => {
       const hass = (window as unknown as {
         __LOCKLEARN_E2E_HASS__: {
           language: string;
@@ -50,6 +51,10 @@ async function useExercise(page: Page, views: Views, language: Lang, start: "lea
             return show(views.question, "learning");
           case "locklearn/session/get":
             return structuredClone(state);
+          case "locklearn/lesson/for_item":
+            return { sections: lesson.for_block_mass };
+          case "locklearn/lesson/section":
+            return (lesson.sections as Record<string, unknown>)[String(message.section_id)];
           case "locklearn/exercise/reference":
             return Object.values(views.references)[0];
           case "locklearn/exercise/hint": {
@@ -97,7 +102,7 @@ async function useExercise(page: Page, views: Views, language: Lang, start: "lea
       const panel = document.querySelector("locklearn-panel") as unknown as { hass: unknown };
       panel.hass = { ...hass };
     },
-    { views, language, start },
+    { views, language, start, lesson: lessons[language] },
   );
 }
 
@@ -194,7 +199,7 @@ for (const [language, width] of [
   });
 }
 
-test("a quiz asks an exercise and accepts that one does not know", async ({ page }) => {
+test("a quiz asks an exercise and accepts that one does not know", async ({ page }, info) => {
   await page.goto("/e2e/");
   await expect(page.getByRole("heading", { name: "E2E Profile" })).toBeVisible();
   await useExercise(page, data["block-mass"].en as unknown as Views, "en", "quiz");
@@ -209,6 +214,17 @@ test("a quiz asks an exercise and accepts that one does not know", async ({ page
   await expect(exercise.locator(".verdict h3")).toContainText("Not recalled");
   await expect(exercise.locator(".result")).toHaveCount(2);
   await expect(exercise.getByText("Solution")).toBeVisible();
+
+  // The lesson opens over the correction, which is still there afterwards.
+  const [section] = lessons.en.for_block_mass;
+  await exercise.getByRole("button", { name: section.title }).click();
+  const sheet = exercise.getByRole("dialog");
+  await expect(sheet.getByRole("heading", { name: section.title })).toBeVisible();
+  await expect(exercise.locator("locklearn-lesson-section .course > *").first()).toBeVisible();
+  await page.screenshot({ path: info.outputPath("lesson-over-quiz.png") });
+  await page.keyboard.press("Escape");
+  await expect(sheet).toHaveCount(0);
+  await expect(exercise.locator(".verdict h3")).toContainText("Not recalled");
   await exercise.getByRole("button", { name: "Report this question" }).click();
   const [report] = await sent(page, "locklearn/content/report_question");
   expect(report).toMatchObject({ draw_id: "draw-question" });

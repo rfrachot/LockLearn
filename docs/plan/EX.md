@@ -70,8 +70,9 @@ One package, one branch, one merged change, with something usable at the end. Re
 
 **ADR:** 0073.
 
-- [ ] Lesson AST and reader, image zoom, search, resume, links both ways.
-- [ ] State schema v8. Validity period, edition label, flag and retire.
+- [x] Lesson AST and reader, image zoom, search, resume, links both ways.
+- [x] State schema v8. Validity period, edition label, flag and retire.
+- [ ] Trial on a real Home Assistant, on a phone and a computer.
 
 ## EX.6 — Case studies
 

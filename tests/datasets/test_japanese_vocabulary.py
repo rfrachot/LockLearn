@@ -189,6 +189,9 @@ async def _assert_words_are_not_all_read_for_each_card(storage: SQLiteStorage) -
             return self._connection.execute(query, parameters)
 
     class RecordedStorage:
+        def now(self) -> datetime:
+            return storage.now()
+
         async def _async_reader(self, operation: Callable[[Any], Any]) -> Any:
             return await storage._async_reader(lambda connection: operation(Recorder(connection)))
 

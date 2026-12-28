@@ -85,8 +85,12 @@ Earlier mission logs are in the Git history of this file (up to `2a105509`).
   kind of answer except the balanced table. No schema change.
 - EX.4 is done on the local branch `feat/ex4-balanced-table`, stacked on EX.3: balanced
   table, reference search, list and T views. No schema change.
-- `frontend/e2e/exercise-data.json` comes from `scripts/generate_exercise_fixture.py`:
-  run it again after a change of the demonstration Pack or of the engine.
+- EX.5 is done on the local branch `feat/ex5-lessons`, stacked on EX.4: lessons and dated
+  content, state schema v8 (`lesson_progress`). An instance that ran it cannot go back to
+  older code. Next: EX.6, case studies.
+- `frontend/e2e/exercise-data.json` and `lesson-data.json` come from
+  `scripts/generate_exercise_fixture.py` and `scripts/generate_lesson_fixture.py`:
+  run both again after a change of the demonstration Pack or of the engine.
 - Private course material never enters this repository, tests and commits included. A
   local folder under `docs/` is excluded by `.git/info/exclude` only: never force-add it.
 

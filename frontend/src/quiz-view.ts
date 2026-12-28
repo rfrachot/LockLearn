@@ -4,6 +4,8 @@ import { keyed } from "lit/directives/keyed.js";
 
 import "./concerned-cards";
 import "./exercise-view";
+import { readValidity, validityText } from "./lesson-model";
+import "./lesson-section";
 import { exercisePayload, type ExerciseCorrection } from "./exercise-model";
 
 import { renderContentBlock } from "./content-renderer";
@@ -1194,6 +1196,8 @@ export class LockLearnQuizView extends LitElement {
     const feedback = this.feedback;
     const { key, script, language } = quizInstruction(payload);
     const locale = this.locale();
+    const validity = readValidity(this.session?.current_question?.payload.validity);
+    const period = validityText(validity, locale, this.t);
     return html`
       <ll-card lit class="enter">
         <article class="question">
@@ -1209,6 +1213,7 @@ export class LockLearnQuizView extends LitElement {
                 ${contentText(payload.context_hint, payload.context_language)}
               </p>`
             : nothing}
+          ${period === "" ? nothing : html`<p class="muted">${period}</p>`}
           <div class="prompt">${this.reading.text(payload.prompt_text, payload.prompt_language, payload.answer_language)}</div>
           ${this.hintUsed
             ? html`<div class="notice" role="status">
@@ -1394,6 +1399,15 @@ export class LockLearnQuizView extends LitElement {
               >`
             : nothing}
         </div>
+        ${this.pendingSession === undefined || feedback.result === "correct"
+          ? nothing
+          : html`<locklearn-lesson-links
+                  .hass=${this.hass}
+                  .profileId=${this.profile?.profile_id ?? ""}
+                  .trackId=${this.session?.track_id ?? ""}
+                  .itemId=${this.session?.current_question?.learning_item_id ?? ""}
+                  .language=${this.locale()}
+                ></locklearn-lesson-links>`}
       </div>
     `;
   }

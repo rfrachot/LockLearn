@@ -305,6 +305,16 @@ ON exercise_draws(profile_id, card_key, created_at_utc DESC);
 CREATE INDEX IF NOT EXISTS exercise_draws_session
 ON exercise_draws(session_id, question_id);
 
+CREATE TABLE IF NOT EXISTS lesson_progress (
+    track_id TEXT NOT NULL REFERENCES tracks(track_id) ON DELETE CASCADE,
+    section_id TEXT NOT NULL,
+    profile_id TEXT NOT NULL REFERENCES profiles(profile_id) ON DELETE CASCADE,
+    position REAL NOT NULL DEFAULT 0 CHECK (position BETWEEN 0 AND 1),
+    opened_at_utc TEXT NOT NULL,
+    read_at_utc TEXT,
+    PRIMARY KEY(track_id, section_id)
+);
+
 CREATE TABLE IF NOT EXISTS scheduler_config (
     profile_id TEXT PRIMARY KEY REFERENCES profiles(profile_id) ON DELETE CASCADE,
     version INTEGER NOT NULL CHECK (version >= 1),
@@ -483,6 +493,7 @@ STATE_REQUIRED_TABLES = frozenset(
         "session_answers",
         "exam_attempts",
         "exercise_draws",
+        "lesson_progress",
         "scheduler_config",
         "scheduled_slots",
         "notification_interactions",

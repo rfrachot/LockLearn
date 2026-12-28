@@ -342,20 +342,28 @@ def decimal_text(value: Decimal) -> str:
     return format(value, "f")
 
 
+_INLINE = frozenset(
+    {"text", "strong", "emphasis", "line_break", "value", "fraction", "power", "index"}
+)
+
+
 def plain_text(blocks: list[Any]) -> str:
     """Return the words of resolved blocks, for a search or a list."""
-    words: list[str] = []
 
-    def visit(item: object) -> None:
+    def read(item: object) -> str:
         if isinstance(item, list):
-            for child in item:
-                visit(child)
-        elif isinstance(item, dict):
-            for key, child in item.items():
-                if key in _TEXT_KEYS - {"alt"} and isinstance(child, str):
-                    words.append(child)
-                elif isinstance(child, (list, dict)):
-                    visit(child)
+            # Pieces of one sentence follow each other: they hold their own spaces.
+            inline = all(isinstance(child, dict) and child.get("type") in _INLINE for child in item)
+            return ("" if inline else " ").join(read(child) for child in item)
+        if not isinstance(item, dict):
+            return ""
+        if item.get("type") == "line_break":
+            return " "
+        return ("" if item.get("type") in {"power", "index"} else " ").join(
+            child if isinstance(child, str) else read(child)
+            for key, child in item.items()
+            if isinstance(child, (list, dict))
+            or (isinstance(child, str) and key in _TEXT_KEYS - {"alt"})
+        )
 
-    visit(blocks)
-    return " ".join(" ".join(words).split())
+    return " ".join(read(blocks).split())

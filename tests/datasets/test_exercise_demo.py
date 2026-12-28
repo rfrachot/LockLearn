@@ -26,8 +26,8 @@ from custom_components.locklearn.core.tracks import TrackService, TrackValidatio
 from custom_components.locklearn.storage import SQLiteStorage
 from custom_components.locklearn.storage import content as content_module
 from datasets.pipeline import DatasetBuildError
+from scripts import generate_exercise_fixture, generate_lesson_fixture
 from scripts.add_development_dataset import add_dataset
-from scripts.generate_exercise_fixture import TARGET, build
 
 from .authored_helpers import (
     COMPONENT,
@@ -43,7 +43,13 @@ from .authored_helpers import (
 )
 
 RECORDS = [json.loads(line) for line in DEMO_SOURCE.read_text(encoding="utf-8").splitlines()]
-NOTIONS = [record["payload"] for record in RECORDS if record["kind"] == "notion"]
+# A retired notion stays in the Pack and is no longer studied.
+NOTIONS = [
+    record["payload"]
+    for record in RECORDS
+    if record["kind"] == "notion"
+    and record["payload"].get("validity", {}).get("after_end") != "retire"
+]
 
 
 @pytest.fixture
@@ -131,7 +137,9 @@ async def test_a_quiz_offers_answers_of_the_same_language(installed: SQLiteStora
     quiz._storage = installed
     quiz._quiz = QuizEngine()
     catalog = await quiz._load_catalog(track_id)
-    french = {text for notion in NOTIONS for text in (notion["ask"]["fr"], notion["answer"]["fr"])}
+    # A retired notion is no longer asked, but its answer may still be a wrong choice.
+    notions = [record["payload"] for record in RECORDS if record["kind"] == "notion"]
+    french = {text for notion in notions for text in (notion["ask"]["fr"], notion["answer"]["fr"])}
     for index, meta in enumerate(catalog.values()):
         assert len(meta.answer_terms) == 1
         question = quiz._build_choice_question(
@@ -212,7 +220,9 @@ def test_a_faulty_notion_is_refused(
 
 
 def test_the_browser_tests_show_what_the_engine_sends() -> None:
-    assert json.loads(TARGET.read_text(encoding="utf-8")) == json.loads(json.dumps(build()))
+    for script in (generate_exercise_fixture, generate_lesson_fixture):
+        saved = json.loads(script.TARGET.read_text(encoding="utf-8"))
+        assert saved == json.loads(json.dumps(script.build()))
 
 
 def test_the_engine_knows_no_subject() -> None:
@@ -242,9 +252,12 @@ async def test_a_catalog_of_the_previous_schema_accepts_the_new_types(
 ) -> None:
     """The closed lists of a copied catalog are widened; the other Packs keep everything."""
     component, row = staged_component(tmp_path)
-    narrow = re.sub(
-        r",\s*'(notion|lesson)',[^)]*(?=\s*\))", "", content_module.CONTENT_SCHEMA, count=0
+    # Only the tables of schema v2: the later ones did not exist.
+    older, mark, newer = content_module.CONTENT_SCHEMA.partition(
+        "CREATE TABLE IF NOT EXISTS facet_terms"
     )
+    older = re.sub(r",\s*'(notion|lesson)',[^)]*(?=\s*\))", "", older)
+    narrow = f"{older}{mark}{newer}"
     assert "'exercise'" not in narrow.split("CREATE TABLE IF NOT EXISTS facets")[0]
     with monkeypatch.context() as previous:
         previous.setattr(content_module, "CONTENT_SCHEMA", narrow)

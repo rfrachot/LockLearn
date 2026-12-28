@@ -49,6 +49,7 @@ _ALLOWED_MEMBERS = frozenset(
         "reviews.json",
         "sessions.json",
         "draws.json",
+        "lessons.json",
     }
 )
 _REQUIRED_MEMBERS = frozenset(
@@ -615,6 +616,12 @@ def _export_profile_rows(
             else []
         )
 
+        lessons = _select_dicts(
+            connection,
+            "SELECT * FROM lesson_progress WHERE profile_id = ? ORDER BY track_id, section_id",
+            (profile_id,),
+        )
+
         sessions_document: dict[str, object] | None = None
         if include_sessions:
             sessions = _select_dicts(
@@ -679,6 +686,7 @@ def _export_profile_rows(
         "reviews": reviews if include_reviews else None,
         "sessions": sessions_document,
         "draws": draws,
+        "lessons": lessons,
     }
 
 
@@ -747,6 +755,8 @@ def _build_archive(payload: dict[str, Any]) -> bytes:
         members["sessions.json"] = _json_bytes(payload["sessions"])
     if payload["draws"]:
         members["draws.json"] = _json_bytes(payload["draws"])
+    if payload["lessons"]:
+        members["lessons.json"] = _json_bytes(payload["lessons"])
 
     manifest = {
         "schema_version": PROFILE_EXPORT_SCHEMA_VERSION,
@@ -1050,6 +1060,7 @@ def _validate_document(document: dict[str, Any]) -> None:
     _require_list(document, "stats")
     _optional_list(document, "reviews")
     _optional_list(document, "draws")
+    _optional_list(document, "lessons")
     sessions = document.get("sessions")
     if sessions is not None:
         obj = _require_object(sessions, "sessions")
@@ -1114,6 +1125,11 @@ _TRACK_COLUMNS = frozenset(
 )
 
 
+_LESSON_COLUMNS = frozenset(
+    {"track_id", "section_id", "profile_id", "position", "opened_at_utc", "read_at_utc"}
+)
+
+
 def _import_profile_rows(
     connection: sqlite3.Connection,
     document: dict[str, Any],
@@ -1129,6 +1145,7 @@ def _import_profile_rows(
     progress = _require_list(document, "progress")
     reviews = _optional_list(document, "reviews")
     draws = _optional_list(document, "draws")
+    lessons = _optional_list(document, "lessons")
     annotations = _require_list(document, "annotations")
     stats = _require_list(document, "stats")
     sessions_doc = document.get("sessions")
@@ -1428,6 +1445,12 @@ def _import_profile_rows(
             row["track_id"] = track_map[source_track]
             row["session_id"] = session_map.get(str(row.get("session_id", "")))
             _insert_row(connection, "exercise_draws", row, frozenset(draw_columns))
+
+        for raw in lessons:
+            source_track = str(raw.get("track_id", ""))
+            if source_track in track_map:
+                row = {**raw, "profile_id": new_profile_id, "track_id": track_map[source_track]}
+                _insert_row(connection, "lesson_progress", row, _LESSON_COLUMNS)
 
         connection.commit()
     except Exception:

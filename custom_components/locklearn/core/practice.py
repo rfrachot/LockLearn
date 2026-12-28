@@ -8,9 +8,11 @@ from __future__ import annotations
 import sqlite3
 import time
 from collections.abc import Callable, Hashable
+from datetime import datetime
 from typing import Any, Protocol
 
 from ..storage.catalog import own_term_clause
+from ..storage.lessons import local_day, retired_items
 from .strokes import StrokeLibrary
 
 MAX_DECK_CARDS = 3000
@@ -18,6 +20,7 @@ MAX_WORDS_PER_CHARACTER = 3
 
 
 class PracticeStorage(Protocol):
+    def now(self) -> datetime: ...
     async def _async_reader(self, operation: Callable[[sqlite3.Connection], Any]) -> Any: ...
 
 
@@ -48,6 +51,8 @@ class PracticeDeckService:
                           AND ({alias}.script IS NULL OR term.script IS NULL
                                OR term.script = {alias}.script)
                           AND {own_term_clause(connection, alias, "term")})"""
+
+        now = self._storage.now()
 
         def read(connection: sqlite3.Connection) -> tuple[dict[str, Any], ...]:
             rows = connection.execute(
@@ -88,6 +93,7 @@ class PracticeDeckService:
                     LIMIT ?""",
                 (track_id, profile_id, MAX_DECK_CARDS),
             ).fetchall()
+            retired = retired_items(connection, local_day(connection, profile_id, now))
             return tuple(
                 {
                     "card_key": str(row[0]),
@@ -99,7 +105,7 @@ class PracticeDeckService:
                     "confusable_group_ids": [] if row[10] is None else str(row[10]).split("|"),
                 }
                 for row in rows
-                if row[5] is not None and row[8] is not None
+                if row[5] is not None and row[8] is not None and str(row[1]) not in retired
             )
 
         result: tuple[dict[str, Any], ...] = await self._storage._async_reader(read)

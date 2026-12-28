@@ -202,7 +202,7 @@ def _parse(raw: object) -> ExerciseModel:
     version = raw["model_version"]
     if isinstance(version, bool) or not isinstance(version, int) or not 1 <= version <= 10**6:
         raise ExerciseModelError("model_version is a positive integer")
-    languages = _languages(raw["languages"])
+    languages = parse_languages(raw["languages"])
     if raw["default_language"] not in languages:
         raise ExerciseModelError("default_language is one of the languages")
 
@@ -307,7 +307,8 @@ def _check_contents(fields: tuple[FieldBase, ...], rules: BlockRules) -> None:
                 raise ExerciseModelError(f"{item.field_id}: an item gives another answer")
 
 
-def _languages(raw: object) -> tuple[str, ...]:
+def parse_languages(raw: object) -> tuple[str, ...]:
+    """Read the languages of an authored document."""
     if not isinstance(raw, list) or not 1 <= len(raw) <= 8:
         raise ExerciseModelError("languages is a list of 1 to 8 tags")
     for tag in raw:

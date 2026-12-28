@@ -2,9 +2,12 @@
 
 from __future__ import annotations
 
+import inspect
 import json
 import re
 from pathlib import Path
+
+from custom_components.locklearn.api import lessons as lessons_api
 
 ROOT = Path(__file__).resolve().parents[2]
 API_ROOT = ROOT / "custom_components" / "locklearn" / "api"
@@ -83,6 +86,14 @@ PROFILE_GUARDED_COMMANDS = frozenset(
         "locklearn/exercise/reference",
     }
 )
+# These go through one helper, which checks the Profile and then the Track.
+LESSON_COMMANDS = {
+    "locklearn/lesson/list": "READ",
+    "locklearn/lesson/section": "READ",
+    "locklearn/lesson/progress": "ANSWER",
+    "locklearn/lesson/search": "READ",
+    "locklearn/lesson/for_item": "READ",
+}
 TRACK_GUARDED_COMMANDS = frozenset(
     {
         "locklearn/tracks/update",
@@ -136,6 +147,7 @@ COMMAND_GROUPS = (
     TRACK_GUARDED_COMMANDS,
     SESSION_GUARDED_COMMANDS,
     ADMIN_GUARDED_COMMANDS,
+    frozenset(LESSON_COMMANDS),
     OPERATION_GUARDED_COMMANDS,
 )
 
@@ -174,6 +186,12 @@ def test_every_protected_websocket_command_has_the_expected_guard() -> None:
 
     for command in PROFILE_GUARDED_COMMANDS:
         assert "_require_profile_permission(" in blocks[command], command
+    lessons = inspect.getsource(lessons_api._reply)
+    assert lessons.index("_require_profile_permission(") < lessons.index("await action(")
+    assert 'str(track["profile_id"]) != profile_id' in lessons
+    for command, permission in LESSON_COMMANDS.items():
+        assert "await _reply(" in blocks[command], command
+        assert f"ProfilePermission.{permission}" in blocks[command], command
     for command in TRACK_GUARDED_COMMANDS:
         assert "_require_track_permission(" in blocks[command], command
     for command in SESSION_GUARDED_COMMANDS:

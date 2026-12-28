@@ -26,3 +26,6 @@ def auto_enable_custom_integrations(
 
     monkeypatch.setattr(StoragePaths, "from_config_dir", staticmethod(isolated_paths))
     yield
+
+
+from .exercise_desk import desk  # noqa: E402, F401

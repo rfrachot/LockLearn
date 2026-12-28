@@ -25,6 +25,7 @@ from .core.grading import FreeTextGrader
 from .core.integrity import IntegrityService
 from .core.learning import LearningStateMachine
 from .core.learning_sessions import LearningSessionService
+from .core.lessons import LessonService
 from .core.notification_selection import NotificationSelectionService
 from .core.operations import OperationRegistry
 from .core.orientation import OrientationService
@@ -78,6 +79,7 @@ class LockLearnRuntime:
     learning_sessions: LearningSessionService
     session_questions: SessionQuestionBuilder
     exercise_sessions: ExerciseSessionService
+    lessons: LessonService
     presentation: CardPresentationService
     operations: OperationRegistry
     profiles: ProfileService
@@ -355,9 +357,13 @@ class LockLearnRuntime:
                 sessions=sessions,
                 learning_sessions=learning_sessions,
                 session_questions=SessionQuestionBuilder(
-                    presentation, quiz_sessions, exercise_draws
+                    presentation,
+                    quiz_sessions,
+                    exercise_draws,
+                    periods=storage.repositories.lessons.async_item_validity,
                 ),
                 exercise_sessions=exercise_sessions,
+                lessons=LessonService(storage.repositories.lessons),
                 presentation=presentation,
                 operations=OperationRegistry(),
                 profiles=ProfileService(

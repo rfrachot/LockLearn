@@ -5,6 +5,8 @@ import { keyed } from "lit/directives/keyed.js";
 import "./concerned-cards";
 import "./draw-practice";
 import "./exercise-view";
+import { readValidity, validityText } from "./lesson-model";
+import "./lesson-section";
 import { exercisePayload } from "./exercise-model";
 import { scriptOf } from "./practice-model";
 
@@ -1346,6 +1348,11 @@ export class LockLearnLearnView extends LitElement {
     </ll-card>`;
   }
 
+  private renderValidity(question: SessionQuestion) {
+    const period = validityText(readValidity(question.payload.validity), this.locale(), this.t);
+    return period === "" ? nothing : html`<p class="muted">${period}</p>`;
+  }
+
   private renderIntroduction(question: SessionQuestion) {
     const presentation = question.payload.presentation;
     if (presentation === undefined) return nothing;
@@ -1358,6 +1365,7 @@ export class LockLearnLearnView extends LitElement {
       <ll-card lit class="enter">
         <article class="question">
           <div class="chips"><ll-chip tone="active">${this.t("learn.introduction")}</ll-chip></div>
+          ${this.renderValidity(question)}
           ${renderPicture(this.cardPicture(presentation))}
           <div class="content">
             ${presentation.introduction_blocks.map((block, index) =>
@@ -1430,6 +1438,7 @@ export class LockLearnLearnView extends LitElement {
     return html`
       <ll-card lit class="enter">
         <article class="question">
+          ${this.renderValidity(question)}
           ${this.revealed
             ? nothing
             : html`<p class="muted">${this.t("learn.answerMentally")}</p>`}
@@ -1501,6 +1510,15 @@ export class LockLearnLearnView extends LitElement {
                     >
                   `}
           </div>
+          ${this.revealed
+            ? html`<locklearn-lesson-links
+                .hass=${this.hass}
+                .profileId=${this.profile?.profile_id ?? ""}
+                .trackId=${this.session?.track_id ?? ""}
+                .itemId=${question.learning_item_id}
+                .language=${this.locale()}
+              ></locklearn-lesson-links>`
+            : nothing}
           ${this.renderCardOptions()}
         </article>
       </ll-card>

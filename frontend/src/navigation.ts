@@ -28,6 +28,12 @@ export const REVIEW_MODES: readonly NavigationItem[] = [
   { route: "draw", labelKey: "nav.draw" },
 ];
 
+/** Both under the "Learn" destination, shown when a Pack has lessons. */
+export const LEARN_MODES: readonly NavigationItem[] = [
+  { route: "learn", labelKey: "nav.cards" },
+  { route: "lessons", labelKey: "nav.lessons" },
+];
+
 const MANAGEMENT: readonly NavigationItem[] = [
   { route: "learning", labelKey: "nav.learning" },
   { route: "profiles", labelKey: "nav.profiles" },
@@ -56,6 +62,7 @@ export function managementNavigation(
 /** The highlighted destination, or null on a management route. */
 export function primaryRouteOf(route: RouteName): RouteName | null {
   if (REVIEW_MODES.some((mode) => mode.route === route)) return "quiz";
+  if (route === "lessons") return "learn";
   return PRIMARY.some((item) => item.route === route) ? route : null;
 }
 

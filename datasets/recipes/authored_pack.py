@@ -9,7 +9,13 @@ The Pack brings every word. This recipe knows the record kinds, not the subject:
 - ``exercise``: a ``title`` and a ``model`` whose values change at each question
   (``docs/data/EXERCISE_MODEL.md``). The model is run on many draws before it is written;
 - ``reference_table``: a ``title`` and ``entries`` with a key, a label and maybe a parent,
-  to look a key up while filling a balanced table.
+  to look a key up while filling a balanced table;
+- ``lesson``: a ``title`` and ``sections``, each with a ``key``, a ``title``, a ``level``,
+  its ``blocks`` and ``links`` to the records that practise it. An exercise can name
+  sections too, as ``lesson/section`` in the ``links`` of its model.
+
+A notion, an exercise or a lesson may have a ``validity``: ``valid_from``, ``valid_until``,
+``edition``, ``after_end`` (``flag`` or ``retire``) and ``replaced_by``, another record.
 """
 
 from __future__ import annotations
@@ -33,6 +39,13 @@ from custom_components.locklearn.core.exercises import (
     document_sha256,
     parse_model,
 )
+from custom_components.locklearn.core.lesson_documents import (
+    LESSON_DOCUMENT_FORMAT,
+    LessonError,
+    parse_section_json,
+    parse_validity,
+)
+from custom_components.locklearn.core.lessons import section_search_text
 from custom_components.locklearn.core.localization import canonicalize_language_tag
 from custom_components.locklearn.core.packs import derive_pack_version_id
 from datasets.adapters import NormalizedRecord
@@ -41,8 +54,22 @@ from datasets.pipeline import BuildContext, DatasetBuildError
 _METADATA_FIELDS = {"pack_id", "version", "name", "languages", "attribution", "tags"}
 _REFERENCE_FIELDS = {"title", "entries"}
 MAX_REFERENCE_ENTRIES = 2000
-_EXERCISE_FIELDS = {"title", "model", "tags", "after"}
-_NOTION_FIELDS = {"ask", "answer", "detail", "image", "tags", "both_ways", "typed", "after"}
+MAX_SECTIONS = 200
+_EXERCISE_FIELDS = {"title", "model", "tags", "after", "validity"}
+_LESSON_FIELDS = {"title", "sections", "validity"}
+_SECTION_FIELDS = {"key", "title", "level", "blocks", "links"}
+_VALIDITY_FIELDS = {"valid_from", "valid_until", "edition", "after_end", "replaced_by"}
+_NOTION_FIELDS = {
+    "ask",
+    "answer",
+    "detail",
+    "image",
+    "tags",
+    "both_ways",
+    "typed",
+    "after",
+    "validity",
+}
 
 
 @dataclass(slots=True)
@@ -63,6 +90,9 @@ class PackDraft:
     item_ids: dict[tuple[str, str], str] = field(default_factory=dict)
     first_cards: dict[tuple[str, str], str] = field(default_factory=dict)
     references: dict[str, frozenset[str]] = field(default_factory=dict)
+    sections: dict[str, str] = field(default_factory=dict)
+    lesson_ids: dict[str, str] = field(default_factory=dict)
+    exercise_links: dict[str, tuple[str, ...]] = field(default_factory=dict)
 
     @property
     def namespace(self) -> str:
@@ -196,7 +226,11 @@ class AuthoredPackRecipe:
         if len(headers) != 1:
             raise DatasetBuildError("an authored Pack needs one pack_metadata record")
         draft = _start(connection, context, headers[0])
-        writers = {"notion": _write_notion, "exercise": _write_exercise}
+        writers = {
+            "notion": _write_notion,
+            "exercise": _write_exercise,
+            "lesson": _write_lesson,
+        }
         links: list[NormalizedRecord] = []
         # Exercises name the tables: these come first, wherever they are written.
         for record in records:
@@ -212,6 +246,8 @@ class AuthoredPackRecipe:
             links.append(record)
         for record in links:
             _write_order(draft, record)
+            _write_validity(draft, record)
+        _write_links(draft, links)
         if draft.position == 0:
             raise DatasetBuildError("an authored Pack needs at least one item")
         return {**draft.counts, "packs": 1, "pack_versions": 1}
@@ -410,7 +446,16 @@ def _with_references(draft: PackDraft, raw: object) -> object:
         for item in model["fields"]:
             if isinstance(item, dict) and isinstance(item.get("reference"), str):
                 item["reference"] = draft.stable_id("reference", item["reference"])
+    if isinstance(model, dict) and isinstance(model.get("links"), list):
+        model["links"] = [
+            _section_id(draft, name) if isinstance(name, str) else name for name in model["links"]
+        ]
     return model
+
+
+def _section_id(draft: PackDraft, name: str) -> str:
+    """Turn ``lesson/section`` into the id of the section."""
+    return draft.stable_id("section", *name.split("/"))
 
 
 def _write_exercise(draft: PackDraft, record: NormalizedRecord) -> None:
@@ -432,14 +477,8 @@ def _write_exercise(draft: PackDraft, record: NormalizedRecord) -> None:
     except (ExerciseModelError, ExerciseCheckError) as err:
         raise DatasetBuildError(f"{key}: {err}") from err
     document = _json(raw_model)
-    known = {
-        str(row[0])
-        for row in draft.connection.execute(
-            "SELECT asset_id FROM assets_metadata WHERE kind = 'image'"
-        )
-    }
-    if model.assets - known:
-        raise DatasetBuildError(f"{key}: unknown image {sorted(model.assets - known)}")
+    _known_images(draft, key, model.assets)
+    draft.exercise_links[key] = model.links
     for language in draft.languages:
         item_id = draft.stable_id("exercise", key, language)
         draft.item_ids[(key, language)] = item_id
@@ -467,6 +506,151 @@ def _write_exercise(draft: PackDraft, record: NormalizedRecord) -> None:
             draft.add_facet(item_id, "response", "structured", language),
             semantics="reserved_rule_based",
             grading="rule_based_reserved",
+        )
+
+
+def _known_images(draft: PackDraft, key: str, assets: frozenset[str]) -> None:
+    known = {
+        str(row[0])
+        for row in draft.connection.execute(
+            "SELECT asset_id FROM assets_metadata WHERE kind = 'image'"
+        )
+    }
+    if assets - known:
+        raise DatasetBuildError(f"{key}: unknown image {sorted(assets - known)}")
+
+
+def _write_lesson(draft: PackDraft, record: NormalizedRecord) -> None:
+    """Write one lesson and its sections, in the order of the source."""
+    _only(record, _LESSON_FIELDS)
+    key = record.source_record_id
+    lesson_id = draft.stable_id("lesson", key)
+    draft.connection.execute(
+        """INSERT INTO lessons(lesson_id, pack_version_id, lesson_key, position, title_json)
+           VALUES (?, ?, ?, ?, ?)""",
+        (
+            lesson_id,
+            draft.pack_version_id,
+            key,
+            len(draft.lesson_ids),
+            _json(_texts(draft, record, "title")),
+        ),
+    )
+    draft.lesson_ids[key] = lesson_id
+    draft.count("lessons")
+    draft.provenance(record, "lesson", lesson_id)
+    sections = record.payload.get("sections")
+    if not isinstance(sections, list) or not 1 <= len(sections) <= MAX_SECTIONS:
+        raise DatasetBuildError(f"{key}: a lesson has 1 to {MAX_SECTIONS} sections")
+    for position, raw in enumerate(sections):
+        if not isinstance(raw, dict) or not {"key", "title", "blocks"} <= set(raw) <= (
+            _SECTION_FIELDS
+        ):
+            raise DatasetBuildError(f"{key}: a section has a key, a title and blocks")
+        name, level = f"{key}/{raw['key']}", raw.get("level", 1)
+        if level not in (1, 2, 3, 4) or isinstance(level, bool):
+            raise DatasetBuildError(f"{name}: a section has a level from 1 to 4")
+        if name in draft.sections:
+            raise DatasetBuildError(f"{name}: two sections have the same key")
+        titles = _per_language(draft, record, raw["title"], "section title")
+        document = _json(
+            {
+                "format": LESSON_DOCUMENT_FORMAT,
+                "languages": list(draft.languages),
+                "default_language": draft.languages[0],
+                "children": raw["blocks"],
+            }
+        )
+        try:
+            search_text = section_search_text(titles, document)
+            _known_images(draft, name, parse_section_json(document).assets)
+        except LessonError as err:
+            raise DatasetBuildError(f"{name}: {err}") from err
+        section_id = _section_id(draft, name)
+        draft.sections[name] = section_id
+        draft.connection.execute(
+            """INSERT INTO lesson_sections(
+                   section_id, lesson_id, section_key, position, level, title_json,
+                   document_format, document_json, search_text
+               ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+            (
+                section_id,
+                lesson_id,
+                raw["key"],
+                position,
+                level,
+                _json(titles),
+                LESSON_DOCUMENT_FORMAT,
+                document,
+                search_text,
+            ),
+        )
+
+
+def _write_links(draft: PackDraft, records: list[NormalizedRecord]) -> None:
+    """Link sections and cards, whichever of the two names the other."""
+    known = set(draft.sections.values())
+    links: set[tuple[str, str]] = set()
+    for record in records:
+        if record.kind != "lesson":
+            continue
+        for raw in record.payload["sections"]:
+            section_id = draft.sections[f"{record.source_record_id}/{raw['key']}"]
+            for name in raw.get("links", []):
+                items = [item for (key, _), item in draft.item_ids.items() if key == name]
+                if not items:
+                    raise DatasetBuildError(f"{record.source_record_id}: unknown link {name!r}")
+                links.update((section_id, item) for item in items)
+    for key, sections in draft.exercise_links.items():
+        for section_id in sections:
+            if section_id not in known:
+                raise DatasetBuildError(f"{key}: unknown section {section_id!r}")
+            links.update(
+                (section_id, item) for (name, _), item in draft.item_ids.items() if name == key
+            )
+    draft.connection.executemany(
+        "INSERT INTO lesson_links(section_id, learning_item_id) VALUES (?, ?)", sorted(links)
+    )
+
+
+def _write_validity(draft: PackDraft, record: NormalizedRecord) -> None:
+    """Write when a content applies, and what replaces it."""
+    raw = record.payload.get("validity")
+    if raw is None:
+        return
+    key = record.source_record_id
+    if not isinstance(raw, dict) or set(raw) - _VALIDITY_FIELDS:
+        raise DatasetBuildError(f"{key}: a validity has only {sorted(_VALIDITY_FIELDS)}")
+    other = raw.get("replaced_by")
+
+    def ids(name: object) -> dict[str, str]:
+        if record.kind == "lesson":
+            found = draft.lesson_ids.get(str(name))
+            return {} if found is None else {"": found}
+        return {language: item for (at, language), item in draft.item_ids.items() if at == name}
+
+    targets = {} if other is None else ids(other)
+    if other is not None and (not targets or other == key):
+        raise DatasetBuildError(f"{key}: unknown record in replaced_by: {other!r}")
+    values = {name: raw.get(name) for name in ("valid_from", "valid_until", "edition")}
+    values["after_end"] = raw.get("after_end", "flag")
+    try:
+        parse_validity(values)
+    except LessonError as err:
+        raise DatasetBuildError(f"{key}: {err}") from err
+    for language, object_id in ids(key).items():
+        draft.connection.execute(
+            """INSERT INTO content_validity(
+                   dataset_id, object_type, object_id, valid_from, valid_until, edition,
+                   after_end, replacement_id
+               ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
+            (
+                draft.context.dataset_id,
+                "lesson" if record.kind == "lesson" else "learning_item",
+                object_id,
+                *values.values(),
+                targets.get(language),
+            ),
         )
 
 

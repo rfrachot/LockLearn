@@ -398,6 +398,10 @@ export const courseBlockStyles = css`
     border-inline-start-color: var(--ll-ko);
   }
 
+  .course .two-sided td.number {
+    white-space: nowrap;
+  }
+
   .course .two-sided td:first-child {
     width: 60%;
   }

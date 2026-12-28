@@ -636,6 +636,83 @@
       "subscription": false
     },
     {
+      "access": "authenticated",
+      "command": "locklearn/lesson/for_item",
+      "errors": [],
+      "handler": "ws_lesson_for_item",
+      "optional_request_fields": [],
+      "protocol_version": 3,
+      "required_request_fields": [
+        "profile_id",
+        "track_id",
+        "learning_item_id"
+      ],
+      "response": "Home Assistant WebSocket result envelope; payload is handler-defined",
+      "subscription": false
+    },
+    {
+      "access": "authenticated",
+      "command": "locklearn/lesson/list",
+      "errors": [],
+      "handler": "ws_lesson_list",
+      "optional_request_fields": [],
+      "protocol_version": 3,
+      "required_request_fields": [
+        "profile_id",
+        "track_id"
+      ],
+      "response": "Home Assistant WebSocket result envelope; payload is handler-defined",
+      "subscription": false
+    },
+    {
+      "access": "authenticated",
+      "command": "locklearn/lesson/progress",
+      "errors": [],
+      "handler": "ws_lesson_progress",
+      "optional_request_fields": [
+        "read"
+      ],
+      "protocol_version": 3,
+      "required_request_fields": [
+        "profile_id",
+        "track_id",
+        "section_id",
+        "position"
+      ],
+      "response": "Home Assistant WebSocket result envelope; payload is handler-defined",
+      "subscription": false
+    },
+    {
+      "access": "authenticated",
+      "command": "locklearn/lesson/search",
+      "errors": [],
+      "handler": "ws_lesson_search",
+      "optional_request_fields": [],
+      "protocol_version": 3,
+      "required_request_fields": [
+        "profile_id",
+        "track_id",
+        "query"
+      ],
+      "response": "Home Assistant WebSocket result envelope; payload is handler-defined",
+      "subscription": false
+    },
+    {
+      "access": "authenticated",
+      "command": "locklearn/lesson/section",
+      "errors": [],
+      "handler": "ws_lesson_section",
+      "optional_request_fields": [],
+      "protocol_version": 3,
+      "required_request_fields": [
+        "profile_id",
+        "track_id",
+        "section_id"
+      ],
+      "response": "Home Assistant WebSocket result envelope; payload is handler-defined",
+      "subscription": false
+    },
+    {
       "access": "profile-acl",
       "command": "locklearn/notifications/unrecorded_responses",
       "errors": [

@@ -8,6 +8,7 @@
 ```mermaid
 erDiagram
     profiles ||--o{ exercise_draws : references
+    profiles ||--o{ lesson_progress : references
     profiles ||--o{ notification_targets : references
     profiles ||--o{ profile_members : references
     profiles ||--o{ scheduler_config : references
@@ -17,6 +18,7 @@ erDiagram
     scheduled_slots ||--o{ receptivity_samples : references
     sessions ||--o{ session_answers : references
     sessions ||--o{ session_items : references
+    tracks ||--o{ lesson_progress : references
     tracks ||--o{ track_card_rules : references
     tracks ||--o{ track_content_weights : references
     tracks ||--o{ track_pack_versions : references
@@ -413,6 +415,20 @@ Indexes:
 
 - `exercise_draws_card` on `profile_id, card_key, created_at_utc DESC`
 - `exercise_draws_session` on `session_id, question_id`
+
+### `lesson_progress`
+
+```sql
+CREATE TABLE IF NOT EXISTS lesson_progress (
+    track_id TEXT NOT NULL REFERENCES tracks(track_id) ON DELETE CASCADE,
+    section_id TEXT NOT NULL,
+    profile_id TEXT NOT NULL REFERENCES profiles(profile_id) ON DELETE CASCADE,
+    position REAL NOT NULL DEFAULT 0 CHECK (position BETWEEN 0 AND 1),
+    opened_at_utc TEXT NOT NULL,
+    read_at_utc TEXT,
+    PRIMARY KEY(track_id, section_id)
+);
+```
 
 ### `scheduler_config`
 

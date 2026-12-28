@@ -23,6 +23,8 @@ import {
 import type { ReferenceTable } from "./balance-model";
 import { translate, type TranslationKey, type UiLanguage } from "./i18n";
 import { ICONS } from "./icons";
+import { readValidity, validityText } from "./lesson-model";
+import "./lesson-section";
 import {
   answerExercise,
   getExerciseReference,
@@ -331,6 +333,7 @@ export class LockLearnExercise extends LitElement {
     if (exercise === undefined) return nothing;
     return html`<article class="question" lang=${exercise.language}>
       <h2>${exercise.title}</h2>
+      ${this.renderValidity()}
       <div class="course statement">${renderBlocks(exercise.statement, this.statementBlocks(exercise))}</div>
       ${this.renderHints(exercise)}
       ${this.correction !== undefined
@@ -346,6 +349,28 @@ export class LockLearnExercise extends LitElement {
           </div>`}
       <slot></slot>
     </article>`;
+  }
+
+  private renderValidity() {
+    const period = validityText(
+      readValidity(this.question?.payload.validity),
+      this.language,
+      this.t,
+    );
+    return period === "" ? nothing : html`<p class="muted" lang=${this.language}>${period}</p>`;
+  }
+
+  /** After a mistake: the part of the lesson that explains it. */
+  private renderLessons(correction: ExerciseCorrection) {
+    if (correction.grading.result === "correct" || this.session === undefined) return nothing;
+    return html`<locklearn-lesson-links
+      lang=${this.language}
+      .hass=${this.hass}
+      .profileId=${this.session.profile_id}
+      .trackId=${this.session.track_id ?? ""}
+      .itemId=${this.question?.learning_item_id ?? ""}
+      .language=${this.language}
+    ></locklearn-lesson-links>`;
   }
 
   private renderHints(exercise: ExerciseQuestion) {
@@ -461,7 +486,8 @@ export class LockLearnExercise extends LitElement {
               @click=${() => this.next !== undefined && this.tell("ll-exercise-done", this.next)}
               >${this.t("quiz.continue")}</ll-button
             >
-          </div>`}`;
+          </div>`}
+      ${this.renderLessons(correction)}`;
   }
 
   private renderResult(correction: ExerciseCorrection, result: FieldResult) {

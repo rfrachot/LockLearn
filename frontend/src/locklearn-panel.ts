@@ -5,6 +5,7 @@ import { setAssetAccess } from "./asset-image";
 import { interactiveAccessibilityStyles } from "./content-renderer";
 import { languageFallback, translate, type UiLanguage } from "./i18n";
 import "./learn-view";
+import "./lesson-view";
 import "./quiz-view";
 import "./draw-view";
 import "./exam-view";
@@ -18,6 +19,7 @@ import "./orientation-view";
 import { canInviteToOrientation, wordingKey } from "./orientation-model";
 import type { LockLearnManagementView, ManagementRoute } from "./management-view";
 import {
+  LEARN_MODES,
   REVIEW_MODES,
   isRouteVisible,
   managementNavigation,
@@ -930,6 +932,15 @@ export class LockLearnPanel extends LitElement {
                     @locklearn-session-handoff-consumed=${this.clearSessionHandoff}
                     @locklearn-open-session=${this.openTargetedSession}
                   ></locklearn-learn-view>`
+                : this.activeRoute === "lessons"
+                  ? html`<locklearn-lesson-view
+                      .hass=${hass}
+                      .profile=${this.profiles.find(
+                        (profile) => profile.profile_id === this.selectedProfileId,
+                      )}
+                      .dashboard=${this.dashboard}
+                      @locklearn-open-session=${this.openTargetedSession}
+                    ></locklearn-lesson-view>`
                 : this.activeRoute === "quiz"
                   ? html`<locklearn-quiz-view
                       .hass=${hass}
@@ -1096,10 +1107,17 @@ export class LockLearnPanel extends LitElement {
   }
 
   private renderReviewModes() {
-    if (this.profiles.length === 0 || primaryRouteOf(this.activeRoute) !== "quiz") return nothing;
-    if (this.sessionActive) return nothing;
-    return html`<nav class="review-modes" aria-label=${this.t("nav.reviewModes")}>
-      ${REVIEW_MODES.map((mode) => this.renderRouteButton(mode))}
+    if (this.profiles.length === 0 || this.sessionActive) return nothing;
+    const destination = primaryRouteOf(this.activeRoute);
+    const lessons = this.dashboard?.tracks.some((track) => track.has_lessons === true) ?? false;
+    const modes =
+      destination === "quiz" ? REVIEW_MODES : destination === "learn" && lessons ? LEARN_MODES : [];
+    if (modes.length === 0) return nothing;
+    return html`<nav
+      class="review-modes"
+      aria-label=${this.t(destination === "quiz" ? "nav.reviewModes" : "nav.learnModes")}
+    >
+      ${modes.map((mode) => this.renderRouteButton(mode))}
     </nav>`;
   }
 

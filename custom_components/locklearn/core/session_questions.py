@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import logging
+from collections.abc import Awaitable, Callable
+from dataclasses import replace
 from typing import Any
 
 from .exercise_draws import EXERCISE_CONTENT_TYPE, ExerciseDrawService, ExerciseError
@@ -23,7 +25,10 @@ class SessionQuestionBuilder:
         presentation: CardPresentationService,
         quiz_sessions: QuizSessionService,
         exercises: ExerciseDrawService,
+        *,
+        periods: Callable[[str, list[str]], Awaitable[dict[str, dict[str, Any]]]] | None = None,
     ) -> None:
+        self._periods = periods
         self._presentation = presentation
         self._quiz_sessions = quiz_sessions
         self._exercises = exercises
@@ -37,7 +42,33 @@ class SessionQuestionBuilder:
         selected: tuple[PreparedSessionSelection, ...],
         settings: dict[str, Any],
     ) -> tuple[SessionQuestion, ...]:
-        """Build every question the panel will receive."""
+        """Build every question the panel will receive, with the period it is valid for."""
+        questions = await self._async_questions(
+            profile_id=profile_id,
+            track_id=track_id,
+            session_type=session_type,
+            selected=selected,
+            settings=settings,
+        )
+        if self._periods is None or not questions:
+            return questions
+        periods = await self._periods(profile_id, [item.learning_item_id for item in questions])
+        return tuple(
+            replace(item, payload={**item.payload, "validity": periods[item.learning_item_id]})
+            if item.learning_item_id in periods
+            else item
+            for item in questions
+        )
+
+    async def _async_questions(
+        self,
+        *,
+        profile_id: str,
+        track_id: str,
+        session_type: str,
+        selected: tuple[PreparedSessionSelection, ...],
+        settings: dict[str, Any],
+    ) -> tuple[SessionQuestion, ...]:
         exercises = [item for item in selected if _content_type(item) == EXERCISE_CONTENT_TYPE]
         others = tuple(item for item in selected if _content_type(item) != EXERCISE_CONTENT_TYPE)
         if session_type in {"quiz", "calibration"}:

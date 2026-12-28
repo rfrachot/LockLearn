@@ -95,6 +95,18 @@ end time and scale). Each has its migration and its test from v6.
 - New tables are merged again from every installed package at each build, and an empty one
   is left out of the content hash.
 
+### Added while building EX.5
+
+- The format of lessons and periods is in `docs/data/LESSON_FORMAT.md`.
+- The catalog keeps the lessons of the installed Pack version only. A Track that has not
+  taken this version yet reads them too; its cards do not change.
+- The place is the first visible block, not a scroll offset: it holds on another screen
+  width. The panel watches blocks, because Home Assistant decides which element scrolls.
+- The panel links a card to its lesson only once the correction is shown, and opens it over
+  the session. It would give the answer away before.
+- A user who may only look at a Profile reads its lessons and leaves no trace.
+- Retired items are left out of the selection, the counts and the prerequisites.
+
 ## Consequences
 
 - A Pack built for v3 is refused by an older LockLearn, with the existing message.

@@ -1,5 +1,5 @@
 import type { ReferenceTable } from "./balance-model";
-import type { ExerciseCorrection, ExerciseQuestion } from "./exercise-model";
+import type { CourseNode, ExerciseCorrection, ExerciseQuestion } from "./exercise-model";
 import type {
   CharacterResultPayload,
   StrokeModelPayload,
@@ -1101,6 +1101,8 @@ export interface DashboardTrack {
   recent_verified_retention: DashboardRetention | null;
   recent_verified_accuracy: DashboardAccuracy;
   states: Record<string, number>;
+  /** Its Pack has lessons to read, or content that is no longer valid. */
+  has_lessons?: boolean;
   last_session: DashboardSession | null;
   next_notification: DashboardNotification | null;
 }
@@ -1443,6 +1445,7 @@ export async function startLearnSession(
   trackId: string,
   requestedCards?: number,
   allowEarlyLearning = false,
+  cardKeys?: readonly string[],
 ): Promise<SessionState> {
   return hass.callWS<SessionState>({
     type: "locklearn/session/start_v04",
@@ -1453,6 +1456,7 @@ export async function startLearnSession(
     settings: {
       ...(requestedCards === undefined ? {} : { requested_cards: requestedCards }),
       ...(allowEarlyLearning ? { allow_early_learning: true } : {}),
+      ...(cardKeys === undefined ? {} : { card_keys: cardKeys }),
     },
   });
 }
@@ -1519,6 +1523,130 @@ export async function answerSession(
 export type ExerciseReply =
   | { session: SessionState; recorded: true; correction: ExerciseCorrection }
   | { session: SessionState; recorded: false; unrecognized_fields: string[] };
+
+/** The period a content is meant for, on the local day of the Profile. */
+export interface ContentValidity {
+  status: "current" | "ended" | "upcoming";
+  valid_from: string | null;
+  valid_until: string | null;
+  edition: string | null;
+}
+
+export interface LessonSectionLink {
+  section_id: string;
+  title: string;
+  lesson_title: string;
+}
+
+export interface LessonOverview {
+  track_id: string;
+  language: string;
+  lessons: {
+    lesson_id: string;
+    title: string;
+    validity: ContentValidity | null;
+    sections: { section_id: string; title: string; level: number; read: boolean }[];
+  }[];
+  resume: { section_id: string; title: string } | null;
+  ended: { title: string; validity: ContentValidity; replacement: string | null }[];
+}
+
+export interface LessonCard {
+  card_key: string;
+  title: string;
+  content_type: string;
+  state: string;
+  next_due_at_utc: string | null;
+}
+
+export interface LessonSection extends LessonSectionLink {
+  track_id: string;
+  language: string;
+  validity: ContentValidity | null;
+  blocks: CourseNode[];
+  read: boolean;
+  /** Share of the section above the place where the reader stopped. */
+  position: number;
+  previous: { section_id: string; title: string } | null;
+  next: { section_id: string; title: string } | null;
+  cards: LessonCard[];
+}
+
+export interface LessonSearchResult extends LessonSectionLink {
+  snippet: string;
+}
+
+export async function getLessons(
+  hass: HomeAssistantLike,
+  profileId: string,
+  trackId: string,
+): Promise<LessonOverview> {
+  return hass.callWS<LessonOverview>({
+    type: "locklearn/lesson/list",
+    profile_id: profileId,
+    track_id: trackId,
+  });
+}
+
+export async function getLessonSection(
+  hass: HomeAssistantLike,
+  profileId: string,
+  trackId: string,
+  sectionId: string,
+): Promise<LessonSection> {
+  return hass.callWS<LessonSection>({
+    type: "locklearn/lesson/section",
+    profile_id: profileId,
+    track_id: trackId,
+    section_id: sectionId,
+  });
+}
+
+export async function saveLessonProgress(
+  hass: HomeAssistantLike,
+  profileId: string,
+  trackId: string,
+  sectionId: string,
+  progress: { position: number; read: boolean },
+): Promise<void> {
+  await hass.callWS<{ saved: boolean }>({
+    type: "locklearn/lesson/progress",
+    profile_id: profileId,
+    track_id: trackId,
+    section_id: sectionId,
+    ...progress,
+  });
+}
+
+export async function searchLessons(
+  hass: HomeAssistantLike,
+  profileId: string,
+  trackId: string,
+  query: string,
+): Promise<LessonSearchResult[]> {
+  const { results } = await hass.callWS<{ results: LessonSearchResult[] }>({
+    type: "locklearn/lesson/search",
+    profile_id: profileId,
+    track_id: trackId,
+    query,
+  });
+  return results;
+}
+
+export async function getLessonsForItem(
+  hass: HomeAssistantLike,
+  profileId: string,
+  trackId: string,
+  learningItemId: string,
+): Promise<LessonSectionLink[]> {
+  const { sections } = await hass.callWS<{ sections: LessonSectionLink[] }>({
+    type: "locklearn/lesson/for_item",
+    profile_id: profileId,
+    track_id: trackId,
+    learning_item_id: learningItemId,
+  });
+  return sections;
+}
 
 export async function getExerciseReference(
   hass: HomeAssistantLike,
