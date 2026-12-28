@@ -106,7 +106,11 @@ Earlier mission logs are in the Git history of this file (up to `2a105509`).
   `/config/.locklearn-previous-22f74b3` and its databases in
   `/config/.locklearn-rollback-22f74b3`: go back with both or not at all. The
   demonstration Pack, signed with the development key at the maintainer's request, is
-  installed there too, so later copies need both signed files. Left: the trials.
+  installed there too, so later copies need both signed files. A private Pack
+  of the maintainer, built and signed outside this repository, is bundled there as well:
+  keep every file of `datasets/bundled/` of the instance when copying. Rollback before it:
+  `/config/.locklearn-previous-demo` and `/config/.locklearn-rollback-before-compta`.
+  Left: the trials.
 - `frontend/e2e/exercise-data.json` and `lesson-data.json` come from
   `scripts/generate_exercise_fixture.py` and `scripts/generate_lesson_fixture.py`:
   run both again after a change of the demonstration Pack or of the engine.
