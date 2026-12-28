@@ -24,10 +24,10 @@ Earlier mission logs are in the Git history of this file (up to `2a105509`).
   merged. What remains of both is listed in
   `docs/plan/UX-R.md`: writing cards that count, practice events, long-session notice and child time limit.
 - UX-R.9 (standalone app, #43) is merged: the maintainer reported every device trial
-  as good on 2026-12-27. The test instance runs `011eb34` (#52)
+  as good on 2026-12-27. The test instance runs `22f74b3` (#54)
   since 2026-12-28, plus the vocabulary Pack and the public development key
-  (ADR-0067); the previous code (`f1a3a97`) is kept next to it in
-  `/config/.locklearn-previous-vocabulary-f1a3a97`. Every later installation there
+  (ADR-0067); the previous code (`011eb34`) is kept next to it in
+  `/config/.locklearn-previous-readings-011eb34`. Every later installation there
   needs `scripts/add_development_dataset.py` first.
 - That version brings the replay of missed cards and celebrations (#48), emoji pictures
   and the Pictures game (ADR-0065, #49) and bundled pictograms (ADR-0066, #50). The
@@ -44,6 +44,9 @@ Earlier mission logs are in the Git history of this file (up to `2a105509`).
   first. Readings now show in quizzes and games, with romaji until the kana are known
   (ADR-0068). The maintainer has the word list exported for a review by another language
   model; check each correction it returns before applying it.
+- A page left open during an installation loads the new panel next to the old one and logs
+  "locklearn-concerned-cards has already been used": reloading the page is enough. Not
+  fixed: hiding the error would mix two versions; the page should offer to reload.
 - The review of the word list is applied (ADR-0069, dataset 1.1.0, Pack version still
   1.0.0), with the quiz choices and the pictures. The installed Pack updates by itself when
   the copy sent to the instance carries the new signed file.
