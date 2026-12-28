@@ -12,6 +12,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import cast
 
+from custom_components.locklearn.const import is_private_dataset
 from custom_components.locklearn.core.assets import AssetKind
 from custom_components.locklearn.datasets import parse_manifest
 from custom_components.locklearn.datasets.manager import load_runtime_trust_store
@@ -122,20 +123,24 @@ def _load_config(
     *,
     workspace: Path,
     repository_root: Path,
+    source_root: Path | None = None,
 ) -> tuple[DatasetBuildSpec, DatasetRecipe]:
     document = json.loads(path.read_text(encoding="utf-8"))
     if not isinstance(document, dict):
         raise ValueError("build config root must be an object")
+    private = is_private_dataset(str(document["dataset_id"]))
+    if private and repository_root in path.parents:
+        raise ValueError("the build config of a private dataset must be outside the repository")
+    base = path.parent if source_root is None else source_root
     sources: list[SourceInput] = []
-    source_build_rows = _source_build_rows(repository_root)
+    source_build_rows = {} if private else _source_build_rows(repository_root)
     for raw_source in document.get("sources", []):
         if not isinstance(raw_source, dict):
             raise ValueError("source config must be an object")
         source_id = str(raw_source["source_id"])
-        try:
-            source_build_row = source_build_rows[source_id]
-        except KeyError as err:
-            raise ValueError(f"unknown source build ID: {source_id}") from err
+        source_build_row = source_build_rows.get(source_id)
+        if source_build_row is None and not private:
+            raise ValueError(f"unknown source build ID: {source_id}")
         files: list[SourceFileInput] = []
         for index, raw_file in enumerate(raw_source.get("files", [])):
             if not isinstance(raw_file, dict):
@@ -144,6 +149,8 @@ def _load_config(
             local_path_value = raw_file.get("path")
             fetch_url = raw_file.get("fetch_url")
             if local_path_value is None:
+                if source_build_row is None:
+                    raise ValueError("a private source is read from a local path only")
                 if not isinstance(fetch_url, str) or not fetch_url:
                     raise ValueError("source file requires path or fetch_url")
                 registered_maximum = _validate_fetch_url(source_build_row, fetch_url)
@@ -161,7 +168,7 @@ def _load_config(
                 local_path = workspace / "downloads" / filename
                 fetch_snapshot(fetch_url, local_path, maximum_bytes=requested_maximum)
             else:
-                local_path = (path.parent / str(local_path_value)).resolve()
+                local_path = (base / str(local_path_value)).resolve()
             files.append(SourceFileInput(local_path, source_url))
         sources.append(
             SourceInput(
@@ -185,7 +192,7 @@ def _load_config(
     for raw_asset in document.get("assets", []):
         if not isinstance(raw_asset, dict):
             raise ValueError("asset config must be an object")
-        local_path = (path.parent / str(raw_asset["path"])).resolve()
+        local_path = (base / str(raw_asset["path"])).resolve()
         raw_kind = raw_asset["kind"]
         if not isinstance(raw_kind, str):
             raise ValueError("asset kind must be a string")
@@ -254,6 +261,16 @@ def main() -> int:
     parser.add_argument("--previous", type=Path)
     parser.add_argument("--repository-root", type=Path, default=Path.cwd())
     parser.add_argument(
+        "--source-root",
+        type=Path,
+        help="folder of the source and asset paths; the folder of the config by default",
+    )
+    parser.add_argument(
+        "--private-registry",
+        type=Path,
+        help="registry of a private: dataset, kept outside the repository (ADR-0070)",
+    )
+    parser.add_argument(
         "--require-registered-key",
         action="store_true",
         help="fail unless the bundled key registry accepts the new signatures",
@@ -266,6 +283,7 @@ def main() -> int:
         args.config.resolve(),
         workspace=args.workspace.resolve(),
         repository_root=repository_root,
+        source_root=None if args.source_root is None else args.source_root.resolve(),
     )
     result = build_dataset(
         spec,
@@ -274,6 +292,7 @@ def main() -> int:
         output_directory=args.output.resolve(),
         repository_root=repository_root,
         workspace=args.workspace.resolve(),
+        private_registry=args.private_registry,
     )
     if args.require_registered_key:
         _require_registered_key(result.archive_path)

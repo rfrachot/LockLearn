@@ -13,7 +13,7 @@ from pathlib import Path, PurePosixPath
 
 from ..core.security_content import MAX_SVG_BYTES, ContentSecurityError, sanitize_svg_bytes
 from .manifest import DatasetManifest, parse_manifest
-from .policy import OfficialRegistryPolicy
+from .policy import DatasetPolicy
 from .trust import ML_DSA_65_SIGNATURE_BYTES, KeyUsage, TrustedKey, TrustStore
 
 _MANIFEST_PATH = "manifest.json"
@@ -78,7 +78,7 @@ def validate_dataset_package(
     archive_path: Path,
     *,
     trust_store: TrustStore,
-    policy: OfficialRegistryPolicy,
+    policy: DatasetPolicy,
     limits: ArchiveLimits = DEFAULT_ARCHIVE_LIMITS,
     key_usage: KeyUsage = KeyUsage.HISTORICAL,
 ) -> ValidatedDatasetPackage:

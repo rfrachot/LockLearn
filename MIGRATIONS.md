@@ -61,7 +61,12 @@ Content is reconstructible and follows a different rule.
 
 LockLearn does **not** migrate downloaded dataset SQLite packages in place. Supported package schema versions are validated as immutable inputs. The runtime builds a fresh `content.next.db`, validates it, drains old readers and atomically activates the new generation. The previous generation is retained by the content-generation lifecycle for rollback.
 
-Current content schema version: `2`.
+Current content schema version: `3` (ADR-0073). Versions 1 and 2 are still accepted.
+
+A new generation starts as a copy of the previous one. When that one is older than v3,
+the builder first recreates `learning_items` and `provenance_records` in the working copy,
+because their closed lists grew and `CREATE TABLE IF NOT EXISTS` keeps the old `CHECK`.
+The published generation is never touched.
 
 Supported package/content schema versions are defined by `SUPPORTED_CONTENT_SCHEMA_VERSIONS`. Support for an older package schema means “read and merge it into a new current generation”, not “rewrite the package”.
 

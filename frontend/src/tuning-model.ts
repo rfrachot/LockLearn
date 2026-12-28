@@ -10,10 +10,14 @@ export const CONTENT_TYPES = [
   "conjugation",
   "culture",
   "custom",
+  "notion",
+  "exercise",
 ] as const;
 export type ContentType = (typeof CONTENT_TYPES)[number];
 
 const USUAL_TYPES: readonly ContentType[] = CONTENT_TYPES.slice(0, 5);
+/** What a Track without direction is made of. */
+const COURSE_TYPES: readonly ContentType[] = ["notion", "exercise"];
 
 export const WEIGHT_LEVELS = { never: 0, less: 0.5, normal: 1, more: 2 } as const;
 export type WeightLevel = keyof typeof WEIGHT_LEVELS;
@@ -33,9 +37,10 @@ export function weightLevel(value: number): WeightLevel | null {
 }
 
 /** The usual types, and any other one that does not have the normal weight. */
-export function shownTypes(weights: Weights): ContentType[] {
+export function shownTypes(weights: Weights, oneLanguage = false): ContentType[] {
+  const usual = oneLanguage ? COURSE_TYPES : USUAL_TYPES;
   return CONTENT_TYPES.filter(
-    (type) => USUAL_TYPES.includes(type) || storedWeight(weights, type) !== WEIGHT_LEVELS.normal,
+    (type) => usual.includes(type) || storedWeight(weights, type) !== WEIGHT_LEVELS.normal,
   );
 }
 

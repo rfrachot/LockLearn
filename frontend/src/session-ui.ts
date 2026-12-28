@@ -94,10 +94,16 @@ export function dueText(
   return due.getTime() > now && minutes <= 90 ? `${time} · ${inAbout} ${minutes} min` : time;
 }
 
-/** "Name · Japanese → Japanese (Latin)": never a bare language code. */
+/**
+ * "Name · Japanese → Japanese (Latin)": never a bare language code. A Track without
+ * direction shows the one language it is studied in.
+ */
 export function trackLabel(track: DashboardTrack, locale: UiLanguage): string {
   const name = (code: string) => displayName("language", code, locale) || code;
-  return `${track.name} · ${name(track.source_language)} → ${name(track.target_language)}`;
+  const languages = [track.source_language, track.target_language].filter(
+    (code): code is string => code !== null && code !== "",
+  );
+  return [track.name, languages.map(name).join(" → ")].filter(Boolean).join(" · ");
 }
 
 export interface SessionProgress {

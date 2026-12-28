@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import hashlib
 import json
 import os
@@ -11,7 +12,6 @@ import sqlite3
 import uuid
 from collections.abc import Iterable
 from concurrent.futures import Executor
-from contextlib import suppress
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, TypeVar
@@ -33,13 +33,31 @@ from ..core.content_blocks import (
 from .schema import (
     CONTENT_REQUIRED_INDEXES,
     CONTENT_REQUIRED_INDEXES_V1,
+    CONTENT_REQUIRED_INDEXES_V2,
     CONTENT_REQUIRED_TABLES,
     CONTENT_REQUIRED_TABLES_V1,
+    CONTENT_REQUIRED_TABLES_V2,
     CONTENT_SCHEMA,
+    CONTENT_TABLES_ADDED_IN_V3,
 )
 
 _GENERATION_ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$")
 _T = TypeVar("_T")
+_REQUIRED_OBJECTS = {
+    1: (CONTENT_REQUIRED_TABLES_V1, CONTENT_REQUIRED_INDEXES_V1),
+    2: (CONTENT_REQUIRED_TABLES_V2, CONTENT_REQUIRED_INDEXES_V2),
+    3: (CONTENT_REQUIRED_TABLES, CONTENT_REQUIRED_INDEXES),
+}
+# Tables whose closed list grew in v3: a copied catalog keeps its old CHECK.
+_TABLES_WIDENED_IN_V3 = ("learning_items", "provenance_records")
+# Tables with a JSON body, and the body formats this version can check. A package
+# with another format is refused: nothing unchecked reaches the catalog.
+_DOCUMENT_FORMATS: dict[str, frozenset[int]] = {
+    "exercise_models": frozenset(),
+    "lesson_sections": frozenset(),
+    "case_studies": frozenset(),
+    "exam_papers": frozenset(),
+}
 
 
 class ContentGenerationError(RuntimeError):
@@ -153,6 +171,8 @@ class ContentGenerationValidator:
             )
             if schema_version >= 2:
                 dataset_scoped_tables += ("assets_metadata",)
+            if schema_version >= 3:
+                dataset_scoped_tables += ("reference_tables", "content_validity")
             for table in dataset_scoped_tables:
                 mismatched = connection.execute(
                     f"SELECT COUNT(*) FROM {table} WHERE dataset_id != ?",
@@ -168,6 +188,8 @@ class ContentGenerationValidator:
             self._validate_content_blocks(connection, schema_version=schema_version)
             self._validate_assets(connection, schema_version=schema_version)
             self._validate_provenance(connection, schema_version=schema_version)
+            self._validate_facet_terms(connection, schema_version=schema_version)
+            self._validate_documents(connection, schema_version=schema_version)
             self._validate_tombstones(connection)
             return PackageMetadata(
                 package_id=str(row[0]),
@@ -230,6 +252,8 @@ class ContentGenerationValidator:
             self._validate_content_blocks(connection, schema_version=schema_version)
             self._validate_assets(connection, schema_version=schema_version)
             self._validate_provenance(connection, schema_version=schema_version)
+            self._validate_facet_terms(connection, schema_version=schema_version)
+            self._validate_documents(connection, schema_version=schema_version)
             self._validate_tombstones(connection)
             self._validate_preaggregates(connection)
             return metadata
@@ -258,12 +282,7 @@ class ContentGenerationValidator:
         ).fetchall()
         tables = {str(name) for object_type, name in objects if object_type == "table"}
         indexes = {str(name) for object_type, name in objects if object_type == "index"}
-        required_tables = (
-            CONTENT_REQUIRED_TABLES if schema_version >= 2 else CONTENT_REQUIRED_TABLES_V1
-        )
-        required_indexes = (
-            CONTENT_REQUIRED_INDEXES if schema_version >= 2 else CONTENT_REQUIRED_INDEXES_V1
-        )
+        required_tables, required_indexes = _REQUIRED_OBJECTS[schema_version]
         if missing := required_tables - tables:
             raise ContentValidationError(f"content database is missing tables: {sorted(missing)!r}")
         if missing := required_indexes - indexes:
@@ -325,6 +344,16 @@ class ContentGenerationValidator:
             "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'assets_metadata'"
         ).fetchone():
             fields += (("assets_metadata", "asset_id"),)
+        if connection.execute(
+            "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'lessons'"
+        ).fetchone():
+            fields += (
+                ("reference_tables", "reference_table_id"),
+                ("lessons", "lesson_id"),
+                ("lesson_sections", "section_id"),
+                ("case_studies", "case_study_id"),
+                ("exam_papers", "exam_paper_id"),
+            )
         for table, column in fields:
             for (value,) in connection.execute(f"SELECT {column} FROM {table}"):
                 try:
@@ -470,11 +499,12 @@ class ContentGenerationValidator:
                 elif kind is ContentBlockKind.RICH_TEXT:
                     payload = parse_rich_text_ast(payload_data)
                 else:
-                    if set(payload_data) != {"asset_id"} or not isinstance(
-                        payload_data["asset_id"], str
+                    allowed = {"asset_id"} if schema_version < 3 else {"asset_id", "alt"}
+                    if not set(payload_data) <= allowed or not isinstance(
+                        payload_data.get("asset_id"), str
                     ):
-                        raise ValueError("media payload must contain only asset_id")
-                    payload = MediaReference(payload_data["asset_id"])
+                        raise ValueError("media payload must contain only asset_id and alt")
+                    payload = MediaReference(payload_data["asset_id"], payload_data.get("alt"))
                     if schema_version >= 2:
                         asset = connection.execute(
                             """SELECT asset.kind
@@ -553,6 +583,12 @@ class ContentGenerationValidator:
             "term": ("terms", "term_id", "dataset_id"),
             "learning_item": ("learning_items", "learning_item_id", "dataset_id"),
             "pack": ("packs", "pack_id", "dataset_id"),
+            "reference_table": ("reference_tables", "reference_table_id", "dataset_id"),
+        }
+        pack_children = {
+            "lesson": ("lessons", "lesson_id"),
+            "case_study": ("case_studies", "case_study_id"),
+            "exam_paper": ("exam_papers", "exam_paper_id"),
         }
         rows = connection.execute(
             """SELECT provenance_id, dataset_id, object_type, object_id
@@ -580,6 +616,17 @@ class ContentGenerationValidator:
                        WHERE block.content_block_id = ? AND item.dataset_id = ?""",
                     (object_id, dataset_id),
                 ).fetchone()
+            elif object_type in pack_children:
+                table, id_column = pack_children[object_type]
+                match = connection.execute(
+                    f"""SELECT 1
+                        FROM {table} AS object
+                        JOIN pack_versions AS version
+                          ON version.pack_version_id = object.pack_version_id
+                        JOIN packs AS pack ON pack.pack_id = version.pack_id
+                        WHERE object.{id_column} = ? AND pack.dataset_id = ?""",
+                    (object_id, dataset_id),
+                ).fetchone()
             else:
                 table, id_column, dataset_column = references[object_type]
                 match = connection.execute(
@@ -590,6 +637,44 @@ class ContentGenerationValidator:
                 raise ContentValidationError(
                     f"provenance target does not exist in its dataset: {provenance_id}"
                 )
+
+    @staticmethod
+    def _validate_facet_terms(connection: sqlite3.Connection, *, schema_version: int) -> None:
+        """A facet may only name a text of its own item, in its own language."""
+        if schema_version < 3:
+            return
+        row = connection.execute(
+            """SELECT link.facet_id
+               FROM facet_terms AS link
+               JOIN facets AS facet ON facet.facet_id = link.facet_id
+               JOIN terms AS term ON term.term_id = link.term_id
+               WHERE facet.kind != 'text'
+                  OR facet.language_tag IS NOT term.language_tag
+                  OR NOT EXISTS (
+                      SELECT 1 FROM learning_item_concepts AS item_concept
+                      JOIN concept_terms AS relation
+                        ON relation.concept_id = item_concept.concept_id
+                      WHERE item_concept.learning_item_id = facet.learning_item_id
+                        AND relation.term_id = link.term_id
+                  )
+               LIMIT 1"""
+        ).fetchone()
+        if row is not None:
+            raise ContentValidationError(f"facet names a text that is not its own: {row[0]}")
+
+    @staticmethod
+    def _validate_documents(connection: sqlite3.Connection, *, schema_version: int) -> None:
+        """Refuse a JSON body whose format this version cannot check (ADR-0073)."""
+        if schema_version < 3:
+            return
+        for table, formats in _DOCUMENT_FORMATS.items():
+            for (document_format,) in connection.execute(
+                f"SELECT DISTINCT document_format FROM {table}"
+            ):
+                if int(document_format) not in formats:
+                    raise ContentValidationError(
+                        f"unsupported document format in {table}: {document_format}"
+                    )
 
     @staticmethod
     def _validate_assets(connection: sqlite3.Connection, *, schema_version: int) -> None:
@@ -940,6 +1025,18 @@ _MERGES = (
     _TableMerge("confusable_groups", ("confusable_group_id",), ("min_intro_gap_days",)),
     _TableMerge("confusable_group_items", ("confusable_group_id", "learning_item_id")),
     _TableMerge("stable_id_migrations", ("object_type", "old_id")),
+    # Emptied before each build: every installed package brings its own rows again.
+    _TableMerge("facet_terms", ("facet_id", "term_id")),
+    _TableMerge("exercise_models", ("learning_item_id",)),
+    _TableMerge("reference_tables", ("reference_table_id",)),
+    _TableMerge("reference_entries", ("reference_table_id", "entry_key")),
+    _TableMerge("lessons", ("lesson_id",)),
+    _TableMerge("lesson_sections", ("section_id",)),
+    _TableMerge("lesson_links", ("section_id", "learning_item_id")),
+    _TableMerge("case_studies", ("case_study_id",)),
+    _TableMerge("case_questions", ("case_study_id", "question_key")),
+    _TableMerge("exam_papers", ("exam_paper_id",)),
+    _TableMerge("content_validity", ("object_type", "object_id")),
 )
 
 
@@ -982,6 +1079,8 @@ class ContentGenerationBuilder:
             else:
                 _copy_database(previous_generation, work)
                 os.chmod(work, 0o600)
+                if previous.content_schema_version < 3:
+                    _widen_closed_lists(work)
             # uri=True is required on Python 3.13's sqlite3 connection for URI
             # query parameters on later ATTACH statements to be honored.
             with sqlite3.connect(work, uri=True) as connection:
@@ -993,6 +1092,9 @@ class ContentGenerationBuilder:
                         (CONTENT_SCHEMA_VERSION,),
                     )
                 self._prepare_previous_lifecycle(connection)
+                for merge in reversed(_MERGES):
+                    if merge.name in CONTENT_TABLES_ADDED_IN_V3:
+                        connection.execute(f"DELETE FROM {merge.name}")
                 connection.execute("DELETE FROM generation_metadata")
                 connection.execute("DELETE FROM dataset_packages")
                 connection.execute("DELETE FROM pack_version_stats")
@@ -1532,7 +1634,7 @@ class ContentGenerationManager:
         except OSError:
             pass
         if catalog_written:
-            with suppress(OSError):
+            with contextlib.suppress(OSError):
                 self._clear_switch_journal()
         return metadata, generation_path, previous_id
 
@@ -1679,7 +1781,7 @@ class ContentGenerationManager:
         try:
             self._replace_current_link(target)
         except Exception:
-            with suppress(OSError):
+            with contextlib.suppress(OSError):
                 self._clear_switch_journal()
             raise
 
@@ -1690,9 +1792,9 @@ class ContentGenerationManager:
         except OSError:
             pass
         if catalog_written:
-            with suppress(OSError):
+            with contextlib.suppress(OSError):
                 self._clear_switch_journal()
-        with suppress(OSError):
+        with contextlib.suppress(OSError):
             self._cleanup_generations({metadata.generation_id, previous_id})
 
     def _replace_current_link(self, target: Path) -> None:
@@ -1798,6 +1900,38 @@ def _copy_database(source_path: Path, target_path: Path) -> None:
     finally:
         target.close()
         source.close()
+
+
+def _widen_closed_lists(path: Path) -> None:
+    """Recreate the tables whose CHECK grew in v3, keeping every row (ADR-0073).
+
+    ``CREATE TABLE IF NOT EXISTS`` leaves the old constraint in a copied catalog. This
+    runs on the working copy only: a published generation never changes.
+    """
+    with contextlib.closing(sqlite3.connect(":memory:")) as model:
+        model.executescript(CONTENT_SCHEMA)
+        definitions = {
+            table: str(
+                model.execute(
+                    "SELECT sql FROM sqlite_master WHERE type = 'table' AND name = ?", (table,)
+                ).fetchone()[0]
+            )
+            for table in _TABLES_WIDENED_IN_V3
+        }
+    with contextlib.closing(sqlite3.connect(path)) as connection:
+        # Foreign keys stay off while a referenced table is replaced; the builder
+        # checks them all before the generation is published.
+        connection.execute("PRAGMA foreign_keys = OFF")
+        connection.execute("BEGIN IMMEDIATE")
+        for table, definition in definitions.items():
+            columns = ", ".join(
+                str(row[1]) for row in connection.execute(f"PRAGMA table_info({table})")
+            )
+            connection.execute(definition.replace(table, f"{table}_v3", 1))
+            connection.execute(f"INSERT INTO {table}_v3({columns}) SELECT {columns} FROM {table}")
+            connection.execute(f"DROP TABLE {table}")
+            connection.execute(f"ALTER TABLE {table}_v3 RENAME TO {table}")
+        connection.commit()
 
 
 def _is_p0_content_database(path: Path) -> bool:

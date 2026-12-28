@@ -35,6 +35,28 @@ class TrackService:
         self._id_factory = id_factory or (lambda: str(uuid4()))
 
     @staticmethod
+    def _validate_languages(source: str | None, target: str | None) -> tuple[str, str | None]:
+        """Return a direction, or one language and no target."""
+        source = "" if source is None else source.strip()
+        target = None if target is None else target.strip()
+        if not source or target == "":
+            raise TrackValidationError("source and target languages are required")
+        if source == target:
+            raise TrackValidationError("source and target languages must differ")
+        return source, target
+
+    async def _cards_for_languages(
+        self, pack_version_id: str, source: str, target: str | None
+    ) -> tuple[dict[str, str], ...]:
+        if target is None:
+            return await self._repository.async_resolve_language_cards(
+                pack_version_id=pack_version_id, language=source
+            )
+        return await self._repository.async_resolve_direction_cards(
+            pack_version_id=pack_version_id, source_language=source, target_language=target
+        )
+
+    @staticmethod
     def _validate_weights(weights: Mapping[str, float]) -> dict[str, float]:
         normalized: dict[str, float] = {}
         for raw_type, raw_weight in weights.items():
@@ -108,22 +130,21 @@ class TrackService:
         name: str,
         pack_version_id: str,
         source_language: str,
-        target_language: str,
+        target_language: str | None,
         priority: int = 1,
         content_weights: Mapping[str, float] | None = None,
         explicit_card_keys: tuple[str, ...] | None = None,
         scheduler_settings: Mapping[str, Any] | None = None,
     ) -> dict[str, Any]:
-        """Create one Track with an explicit immutable PackVersion pin."""
+        """Create one Track with an explicit immutable PackVersion pin.
+
+        Without a target language the Track has no direction: it holds the cards asked
+        and answered in ``source_language`` (ADR-0073).
+        """
         normalized_name = name.strip()
         if not normalized_name:
             raise TrackValidationError("track name must not be empty")
-        source = source_language.strip()
-        target = target_language.strip()
-        if not source or not target:
-            raise TrackValidationError("source and target languages are required")
-        if source == target:
-            raise TrackValidationError("source and target languages must differ")
+        source, target = self._validate_languages(source_language, target_language)
         if priority < 1:
             raise TrackValidationError("track priority must be >= 1")
 
@@ -133,11 +154,7 @@ class TrackService:
 
         track_id = self._id_factory()
         if explicit_card_keys is None:
-            cards = await self._repository.async_resolve_direction_cards(
-                pack_version_id=pack_version_id,
-                source_language=source,
-                target_language=target,
-            )
+            cards = await self._cards_for_languages(pack_version_id, source, target)
             selection_mode = "direction"
             rule_kind = "direction_card"
         else:
@@ -213,20 +230,10 @@ class TrackService:
         next_name = str(current["name"]) if name is None else name.strip()
         if not next_name:
             raise TrackValidationError("track name must not be empty")
-        next_source = (
-            ("" if current["source_language"] is None else str(current["source_language"]))
-            if source_language is None
-            else source_language.strip()
+        next_source, next_target = self._validate_languages(
+            current["source_language"] if source_language is None else source_language,
+            current["target_language"] if target_language is None else target_language,
         )
-        next_target = (
-            ("" if current["target_language"] is None else str(current["target_language"]))
-            if target_language is None
-            else target_language.strip()
-        )
-        if not next_source or not next_target:
-            raise TrackValidationError("source and target languages are required")
-        if next_source == next_target:
-            raise TrackValidationError("source and target languages must differ")
         next_status = str(current["status"]) if status is None else status
         if next_status not in {"active", "paused", "archived"}:
             raise TrackValidationError("invalid track status")
@@ -254,11 +261,7 @@ class TrackService:
             mode = "explicit"
             rule_kind = "explicit_card"
         elif current_mode == "direction":
-            cards = await self._repository.async_resolve_direction_cards(
-                pack_version_id=pack_version_id,
-                source_language=next_source,
-                target_language=next_target,
-            )
+            cards = await self._cards_for_languages(pack_version_id, next_source, next_target)
             mode = "direction"
             rule_kind = "direction_card"
         else:
@@ -374,10 +377,11 @@ class TrackService:
 
         mode = str(track["settings"].get("card_selection_mode", "direction"))
         if mode == "direction":
-            cards = await self._repository.async_resolve_direction_cards(
-                pack_version_id=target_pack_version_id,
-                source_language=str(track["source_language"]),
-                target_language=str(track["target_language"]),
+            source_language, target_language = self._validate_languages(
+                track["source_language"], track["target_language"]
+            )
+            cards = await self._cards_for_languages(
+                target_pack_version_id, source_language, target_language
             )
             rule_kind = "direction_card"
         elif mode == "explicit":

@@ -297,7 +297,7 @@ def test_asset_model_enforces_media_shape_and_safe_paths() -> None:
 
 def test_signed_asset_package_binds_db_manifest_and_payload(tmp_path: Path) -> None:
     result, image = _build_asset_package(tmp_path)
-    assert result.manifest.content_schema_version == 2
+    assert result.manifest.content_schema_version == 3
     assert result.manifest.asset_count == 1
     asset_files = [item for item in result.manifest.files if item.role.value == "asset"]
     assert [(item.path, item.size, item.sha256) for item in asset_files] == [

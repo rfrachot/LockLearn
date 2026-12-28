@@ -220,6 +220,37 @@ python scripts/add_development_dataset.py <copy of custom_components/locklearn> 
 
 Never add a development key to `signing_keys.json` in the repository.
 
+The demonstration Pack (`datasets/configs/exercise-demo-1.0.0.json`) follows the same path.
+
+### Private Pack
+
+A Pack that may not be distributed (ADR-0070) keeps its sources, config, registry and
+output outside the repository; the tools refuse anything else.
+
+```bash
+python -m datasets.tools.build_dataset <private folder>/pack.json \
+  --source-root <private folder> --private-registry <private folder>/registry.json \
+  --output <private folder>/dist
+python scripts/add_development_dataset.py <copy of custom_components/locklearn> \
+  <archive> <public registry row> --private <private folder>/registry.json
+```
+
+The registry names what this household accepts:
+
+```json
+{
+  "schema_version": 1,
+  "datasets": [{ "dataset_id": "private:dataset:name", "signing_key_id": "key-id" }],
+  "sources": [],
+  "licenses": []
+}
+```
+
+`sources` and `licenses` have the rows of the public registries. Source ids start with
+`private:`. The tool writes this file as `private_datasets.json` in the copy; it must never
+exist in the repository, and `validate_resources.py` checks that. Every update of the
+instance needs the tool again, or its private Packs are refused.
+
 ## P1.11 signed public media assets
 
 Content schema v2 can package public image/audio assets without storing large

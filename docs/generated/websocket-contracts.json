@@ -1222,8 +1222,7 @@
         "profile_id",
         "name",
         "pack_version_id",
-        "source_language",
-        "target_language"
+        "source_language"
       ],
       "response": "Home Assistant WebSocket result envelope; payload is handler-defined",
       "subscription": false

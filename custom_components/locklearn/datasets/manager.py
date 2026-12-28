@@ -20,11 +20,15 @@ from urllib.parse import urlparse
 
 from awesomeversion import AwesomeVersion
 
-from ..const import INTEGRATION_VERSION, SUPPORTED_CONTENT_SCHEMA_VERSIONS
+from ..const import (
+    INTEGRATION_VERSION,
+    SUPPORTED_CONTENT_SCHEMA_VERSIONS,
+    is_private_dataset,
+)
 from ..storage import ContentGenerationValidator, SQLiteStorage
 from .manifest import DatasetManifest, FileRole
 from .package import validate_dataset_package
-from .policy import OfficialRegistryPolicy
+from .policy import DatasetPolicy
 from .storage_budget import (
     ACTIVATION_SAFETY_MARGIN_DEFAULT_BYTES,
     DATASET_CACHE_WARNING_DEFAULT_BYTES,
@@ -73,6 +77,8 @@ class DatasetDefinition:
     def __post_init__(self) -> None:
         if not self.dataset_id or not self.name or not self.catalog_url:
             raise DatasetManagerError("dataset definition fields must be non-empty")
+        if is_private_dataset(self.dataset_id):
+            raise DatasetManagerError("a private dataset must never have a public catalog")
         catalog = urlparse(self.catalog_url)
         if catalog.scheme != "https" or not catalog.hostname:
             raise DatasetManagerError("dataset catalog_url must use HTTPS")
@@ -221,7 +227,7 @@ class DatasetManager:
         transport: DatasetTransport,
         definitions: tuple[DatasetDefinition, ...],
         trust_store: TrustStore,
-        policy: OfficialRegistryPolicy,
+        policy: DatasetPolicy,
         freshness_targets: Mapping[str, int] | None = None,
         issue_callback: IssueCallback | None = None,
         issue_clear_callback: IssueClearCallback | None = None,

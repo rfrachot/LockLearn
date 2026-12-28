@@ -1,0 +1,411 @@
+"""Generic recipe for a Pack written by hand, on any subject (ADR-0071, ADR-0073).
+
+The Pack brings every word. This recipe knows the record kinds, not the subject:
+
+- ``pack_metadata`` (one): ``pack_id``, ``version``, ``name``, ``languages``,
+  ``attribution`` and ``tags`` (id to label);
+- ``notion``: a question and its answer in each language, with an optional detail and
+  picture. Each language gives its own item, so that a Track holds one language only.
+"""
+
+from __future__ import annotations
+
+import json
+import sqlite3
+from collections.abc import Mapping
+from dataclasses import dataclass, field
+
+from custom_components.locklearn.core.content import (
+    derive_card_definition_id,
+    derive_card_key,
+    make_stable_id,
+)
+from custom_components.locklearn.core.localization import canonicalize_language_tag
+from custom_components.locklearn.core.packs import derive_pack_version_id
+from datasets.adapters import NormalizedRecord
+from datasets.pipeline import BuildContext, DatasetBuildError
+
+_METADATA_FIELDS = {"pack_id", "version", "name", "languages", "attribution", "tags"}
+_NOTION_FIELDS = {"ask", "answer", "detail", "image", "tags", "both_ways", "typed", "after"}
+
+
+@dataclass(slots=True)
+class PackDraft:
+    """What the records add up to while one Pack is written."""
+
+    connection: sqlite3.Connection
+    context: BuildContext
+    source_id: str
+    pack_id: str
+    version: str
+    languages: tuple[str, ...]
+    attribution: str
+    tags: dict[str, str]
+    pack_version_id: str
+    counts: dict[str, int] = field(default_factory=dict)
+    position: int = 0
+    item_ids: dict[tuple[str, str], str] = field(default_factory=dict)
+    first_cards: dict[tuple[str, str], str] = field(default_factory=dict)
+
+    @property
+    def namespace(self) -> str:
+        """Ids of a private dataset stay under ``private:``."""
+        return self.context.dataset_id.split(":", 1)[0]
+
+    def stable_id(self, kind: str, *parts: str) -> str:
+        """Name an object after the Pack and the record, never after its text."""
+        return make_stable_id(self.namespace, kind, self.pack_id.rsplit(":", 1)[-1], *parts)
+
+    def count(self, name: str, amount: int = 1) -> None:
+        self.counts[name] = self.counts.get(name, 0) + amount
+
+    def provenance(self, record: NormalizedRecord, object_type: str, object_id: str) -> None:
+        """Attach one object to the record it comes from."""
+        self.context.insert_provenance(
+            self.connection,
+            record=record,
+            object_type=object_type,
+            object_id=object_id,
+            license_scope="editorial",
+            attribution_text=self.attribution,
+        )
+
+    def add_item(self, record: NormalizedRecord, item_id: str, content_type: str) -> None:
+        """Insert one LearningItem at the next position of the Pack."""
+        self.connection.execute(
+            """INSERT INTO learning_items(
+                   learning_item_id, dataset_id, content_type, register,
+                   lifecycle_status, superseded_by_learning_item_id
+               ) VALUES (?, ?, ?, NULL, 'active', NULL)""",
+            (item_id, self.context.dataset_id, content_type),
+        )
+        self.connection.execute(
+            "INSERT INTO pack_items(pack_version_id, learning_item_id, position) VALUES (?, ?, ?)",
+            (self.pack_version_id, item_id, self.position),
+        )
+        for tag in _strings(record, "tags"):
+            if tag not in self.tags:
+                raise DatasetBuildError(f"{record.source_record_id}: unknown tag {tag!r}")
+            self.connection.execute(
+                "INSERT INTO learning_item_tags(learning_item_id, tag_id) VALUES (?, ?)",
+                (item_id, self.stable_id("tag", tag)),
+            )
+        self.position += 1
+        self.count("learning_items")
+        self.provenance(record, "learning_item", item_id)
+
+    def add_facet(self, item_id: str, key: str, kind: str, language: str | None) -> str:
+        """Insert one side of a card."""
+        facet_id = make_stable_id(self.namespace, "facet", *item_id.split(":")[1:], key)
+        self.connection.execute(
+            """INSERT INTO facets(
+                   facet_id, learning_item_id, kind, facet_key, language_tag, script,
+                   lifecycle_status, superseded_by_facet_id
+               ) VALUES (?, ?, ?, ?, ?, NULL, 'active', NULL)""",
+            (facet_id, item_id, kind, key, language),
+        )
+        return facet_id
+
+    def add_card(
+        self, item_id: str, prompt: str, answer: str, *, semantics: str, grading: str
+    ) -> str:
+        """Insert one card, studied by default."""
+        card_key = derive_card_key(item_id, prompt, answer)
+        self.connection.execute(
+            """INSERT INTO card_definitions(
+                   card_definition_id, card_key, learning_item_id,
+                   prompt_facet_id, answer_facet_id, answer_semantics,
+                   grading_policy_kind, grading_policy_version,
+                   lifecycle_status, superseded_by_card_definition_id
+               ) VALUES (?, ?, ?, ?, ?, ?, ?, 1, 'active', NULL)""",
+            (
+                derive_card_definition_id(item_id, prompt, answer),
+                card_key,
+                item_id,
+                prompt,
+                answer,
+                semantics,
+                grading,
+            ),
+        )
+        self.connection.execute(
+            """INSERT INTO pack_item_card_defaults(
+                   pack_version_id, learning_item_id, card_key, enabled_by_default
+               ) VALUES (?, ?, ?, 1)""",
+            (self.pack_version_id, item_id, card_key),
+        )
+        self.count("cards")
+        return card_key
+
+    def add_block(
+        self,
+        record: NormalizedRecord,
+        item_id: str,
+        position: int,
+        *,
+        kind: str,
+        role: str,
+        payload: Mapping[str, object],
+        reveals_answer: bool = False,
+    ) -> None:
+        """Insert one piece of what a card shows."""
+        block_id = make_stable_id(
+            self.namespace, "block", *item_id.split(":")[1:], f"{role}-{position}"
+        )
+        self.connection.execute(
+            """INSERT INTO content_blocks(
+                   content_block_id, learning_item_id, position, kind, role,
+                   reveals_answer, mask_strategy, payload_json
+               ) VALUES (?, ?, ?, ?, ?, ?, 'none', ?)""",
+            (block_id, item_id, position, kind, role, int(reveals_answer), _json(payload)),
+        )
+        self.provenance(record, "content_block", block_id)
+
+
+class AuthoredPackRecipe:
+    """Turn the records of one authored source into one Pack."""
+
+    recipe_id = "locklearn:authored-pack"
+    recipe_version = "1"
+
+    def materialize(
+        self, connection: sqlite3.Connection, context: BuildContext
+    ) -> Mapping[str, int]:
+        if len(context.normalized_sources) != 1:
+            raise DatasetBuildError("an authored Pack has exactly one source")
+        source_id = next(iter(context.normalized_sources))
+        records = list(context.iter_records(source_id))
+        headers = [record for record in records if record.kind == "pack_metadata"]
+        if len(headers) != 1:
+            raise DatasetBuildError("an authored Pack needs one pack_metadata record")
+        draft = _start(connection, context, headers[0])
+        writers = {"notion": _write_notion}
+        links: list[NormalizedRecord] = []
+        for record in records:
+            if record.kind == "pack_metadata":
+                continue
+            writer = writers.get(record.kind)
+            if writer is None:
+                raise DatasetBuildError(f"unsupported record kind: {record.kind}")
+            writer(draft, record)
+            links.append(record)
+        for record in links:
+            _write_order(draft, record)
+        if draft.position == 0:
+            raise DatasetBuildError("an authored Pack needs at least one item")
+        return {**draft.counts, "packs": 1, "pack_versions": 1}
+
+
+def _start(
+    connection: sqlite3.Connection, context: BuildContext, record: NormalizedRecord
+) -> PackDraft:
+    _only(record, _METADATA_FIELDS)
+    pack_id = _text(record, "pack_id")
+    version = _text(record, "version")
+    if pack_id.split(":", 1)[0] != context.dataset_id.split(":", 1)[0]:
+        raise DatasetBuildError("the Pack and its dataset must share their id prefix")
+    languages = tuple(canonicalize_language_tag(tag) for tag in _strings(record, "languages"))
+    if not languages:
+        raise DatasetBuildError("an authored Pack declares its languages")
+    raw_tags = record.payload.get("tags", {})
+    if not isinstance(raw_tags, dict) or not all(
+        isinstance(label, str) and label for label in raw_tags.values()
+    ):
+        raise DatasetBuildError("pack tags must map an id to a label")
+    draft = PackDraft(
+        connection=connection,
+        context=context,
+        source_id=record.source_id,
+        pack_id=pack_id,
+        version=version,
+        languages=languages,
+        attribution=_text(record, "attribution"),
+        tags=dict(raw_tags),
+        pack_version_id=derive_pack_version_id(pack_id, version),
+    )
+    connection.execute(
+        "INSERT INTO packs(pack_id, dataset_id, name) VALUES (?, ?, ?)",
+        (pack_id, context.dataset_id, _text(record, "name")),
+    )
+    connection.execute(
+        """INSERT INTO pack_versions(pack_version_id, pack_id, version, curation_policy_id)
+           VALUES (?, ?, ?, NULL)""",
+        (draft.pack_version_id, pack_id, version),
+    )
+    connection.executemany(
+        "INSERT INTO tags(tag_id, label) VALUES (?, ?)",
+        [(draft.stable_id("tag", key), label) for key, label in draft.tags.items()],
+    )
+    draft.provenance(record, "pack", pack_id)
+    return draft
+
+
+def _write_notion(draft: PackDraft, record: NormalizedRecord) -> None:
+    _only(record, _NOTION_FIELDS)
+    ask, answer = _texts(draft, record, "ask"), _texts(draft, record, "answer")
+    detail = _texts(draft, record, "detail") if "detail" in record.payload else {}
+    image = record.payload.get("image")
+    alts: dict[str, str] = {}
+    if image is not None:
+        if not isinstance(image, dict) or set(image) != {"asset_id", "alt"}:
+            raise DatasetBuildError(f"{record.source_record_id}: image needs asset_id and alt")
+        alts = _per_language(draft, record, image["alt"], "image alt")
+    both_ways, typed = _flag(record, "both_ways"), _flag(record, "typed")
+
+    for language in draft.languages:
+        key = record.source_record_id
+        if ask[language] == answer[language]:
+            raise DatasetBuildError(f"{key}: the question and the answer are the same text")
+        item_id = draft.stable_id("notion", key, language)
+        concept_id = draft.stable_id("notion-concept", key, language)
+        draft.item_ids[(key, language)] = item_id
+        draft.connection.execute(
+            """INSERT INTO concepts(
+                   concept_id, dataset_id, source_id, source_record_id, source_sense_id,
+                   concept_type
+               ) VALUES (?, ?, ?, ?, ?, 'pedagogical')""",
+            (concept_id, draft.context.dataset_id, draft.source_id, key, language),
+        )
+        draft.provenance(record, "concept", concept_id)
+        draft.add_item(record, item_id, "notion")
+        draft.connection.execute(
+            "INSERT INTO learning_item_concepts(learning_item_id, concept_id) VALUES (?, ?)",
+            (item_id, concept_id),
+        )
+        facets: dict[str, str] = {}
+        for position, (side, text) in enumerate(
+            (("prompt", ask[language]), ("answer", answer[language]))
+        ):
+            term_id = draft.stable_id("notion-term", key, language, side)
+            facets[side] = draft.add_facet(item_id, side, "text", language)
+            draft.connection.execute(
+                """INSERT INTO terms(
+                       term_id, dataset_id, language_tag, script, text,
+                       normalized_text, normalization_version
+                   ) VALUES (?, ?, ?, NULL, ?, ?, 1)""",
+                (term_id, draft.context.dataset_id, language, text, text),
+            )
+            draft.connection.execute(
+                "INSERT INTO concept_terms(concept_id, term_id) VALUES (?, ?)",
+                (concept_id, term_id),
+            )
+            draft.connection.execute(
+                "INSERT INTO facet_terms(facet_id, term_id) VALUES (?, ?)", (facets[side], term_id)
+            )
+            draft.provenance(record, "term", term_id)
+            draft.add_block(
+                record,
+                item_id,
+                position,
+                kind="text",
+                role=side,
+                payload={"text": text},
+                reveals_answer=side == "answer",
+            )
+        if image is not None:
+            draft.add_block(
+                record,
+                item_id,
+                2,
+                kind="image",
+                role="example",
+                payload={"asset_id": image["asset_id"], "alt": alts[language]},
+                reveals_answer=True,
+            )
+        if detail:
+            draft.add_block(
+                record,
+                item_id,
+                3,
+                kind="text",
+                role="example",
+                payload={"text": detail[language]},
+                reveals_answer=True,
+            )
+        # A sentence is recognized among others. Only a short answer can be typed.
+        grading = "any_of" if typed else "fuzzy_normalized"
+        semantics = "single_value" if typed else "free_text"
+        draft.first_cards[(key, language)] = draft.add_card(
+            item_id, facets["prompt"], facets["answer"], semantics=semantics, grading=grading
+        )
+        if both_ways:
+            draft.add_card(
+                item_id,
+                facets["answer"],
+                facets["prompt"],
+                semantics="single_value",
+                grading="any_of",
+            )
+
+
+def _write_order(draft: PackDraft, record: NormalizedRecord) -> None:
+    """Unlock an item after those named in ``after``, once they are known."""
+    for before in _strings(record, "after"):
+        for (key, language), item_id in draft.item_ids.items():
+            if key != record.source_record_id:
+                continue
+            card_key = draft.first_cards.get((before, language))
+            if card_key is None or before == key:
+                raise DatasetBuildError(f"{key}: unknown record in after: {before!r}")
+            draft.connection.execute(
+                """INSERT INTO pack_item_prerequisites(
+                       pack_version_id, learning_item_id, prerequisite_card_key
+                   ) VALUES (?, ?, ?)""",
+                (draft.pack_version_id, item_id, card_key),
+            )
+
+
+def _json(value: object) -> str:
+    return json.dumps(value, ensure_ascii=False, separators=(",", ":"), sort_keys=True)
+
+
+def _only(record: NormalizedRecord, allowed: set[str]) -> None:
+    if unknown := set(record.payload) - allowed:
+        raise DatasetBuildError(f"{record.source_record_id}: unknown fields {sorted(unknown)}")
+
+
+def _text(record: NormalizedRecord, name: str) -> str:
+    value = record.payload.get(name)
+    if not isinstance(value, str) or not value or value != value.strip():
+        raise DatasetBuildError(f"{record.source_record_id}: {name} must be a trimmed string")
+    return value
+
+
+def _flag(record: NormalizedRecord, name: str) -> bool:
+    value = record.payload.get(name, False)
+    if not isinstance(value, bool):
+        raise DatasetBuildError(f"{record.source_record_id}: {name} must be a boolean")
+    return value
+
+
+def _strings(record: NormalizedRecord, name: str) -> tuple[str, ...]:
+    value = record.payload.get(name, [])
+    if (
+        not isinstance(value, list)
+        or not all(isinstance(item, str) and item for item in value)
+        or len(set(value)) != len(value)
+    ):
+        raise DatasetBuildError(f"{record.source_record_id}: {name} must list unique strings")
+    return tuple(value)
+
+
+def _texts(draft: PackDraft, record: NormalizedRecord, name: str) -> dict[str, str]:
+    return _per_language(draft, record, record.payload.get(name), name)
+
+
+def _per_language(
+    draft: PackDraft, record: NormalizedRecord, value: object, name: str
+) -> dict[str, str]:
+    """Read one text per language of the Pack: none missing, none extra."""
+    if (
+        not isinstance(value, dict)
+        or set(value) != set(draft.languages)
+        or not all(
+            isinstance(text, str) and text and text == text.strip() for text in value.values()
+        )
+    ):
+        raise DatasetBuildError(
+            f"{record.source_record_id}: {name} needs one trimmed text for each of "
+            f"{list(draft.languages)}"
+        )
+    return {str(language): str(text) for language, text in value.items()}

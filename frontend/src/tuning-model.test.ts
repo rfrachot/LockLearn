@@ -30,11 +30,14 @@ describe("content weights in words", () => {
       conjugation: 1,
       culture: 1,
       custom: 1,
+      notion: 1,
+      exercise: 1,
     });
   });
 
   it("shows a type that an earlier save switched off, so that it can come back", () => {
     expect(shownTypes({})).toEqual(["vocabulary", "kanji", "grammar", "expression", "sentence"]);
+    expect(shownTypes({}, true)).toEqual(["notion", "exercise"]);
     expect(shownTypes({ vocabulary: 1, kanji: 1, conjugation: 1, custom: 1 })).toContain("culture");
   });
 

@@ -232,6 +232,11 @@ def validate() -> None:
     if runtime_sources != sources or runtime_licenses != licenses:
         raise ValueError("runtime source/license registries must match build registries")
 
+    if (RUNTIME_RESOURCES / "private_datasets.json").exists():
+        raise ValueError(
+            "private_datasets.json belongs to a prepared copy, never to the repository"
+        )
+
     official = json.loads(
         (RUNTIME_RESOURCES / "official_datasets.json").read_text(encoding="utf-8")
     )
@@ -251,6 +256,8 @@ def validate() -> None:
         if not isinstance(dataset_id, str) or not dataset_id or dataset_id in official_ids:
             raise ValueError("official dataset IDs must be unique non-empty strings")
         official_ids.add(dataset_id)
+        if dataset_id.startswith("private:"):
+            raise ValueError(f"a private dataset cannot be published: {dataset_id}")
         catalog_url = row.get("catalog_url")
         if not isinstance(catalog_url, str) or not catalog_url.startswith("https://"):
             raise ValueError(f"official dataset catalog must use HTTPS: {dataset_id}")
@@ -280,6 +287,8 @@ def validate() -> None:
         if not isinstance(dataset_id, str) or not dataset_id or dataset_id in bundled_ids:
             raise ValueError("bundled dataset IDs must be unique non-empty strings")
         bundled_ids.add(dataset_id)
+        if dataset_id.startswith("private:"):
+            raise ValueError(f"a private dataset cannot be bundled here: {dataset_id}")
         version = row.get("version")
         if not isinstance(version, str) or not version:
             raise ValueError(f"bundled dataset version is required: {dataset_id}")
@@ -310,6 +319,8 @@ def validate() -> None:
     key_ids = [row.get("key_id") for row in signing["keys"] if isinstance(row, dict)]
     if len(key_ids) != len(signing["keys"]) or len(key_ids) != len(set(key_ids)):
         raise ValueError("runtime signing key IDs must be unique")
+    if development := [key_id for key_id in key_ids if "-dev-" in str(key_id)]:
+        raise ValueError(f"development keys must not be trusted here: {development}")
     for row in signing["keys"]:
         algorithm = row.get("algorithm")
         if algorithm == "ed25519+ml-dsa-65":

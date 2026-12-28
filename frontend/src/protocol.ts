@@ -228,6 +228,10 @@ export interface PackVersionRecord {
   total_items: number;
   total_cards: number;
   directions: PackDirection[];
+  /** Languages of a Pack without direction; empty for the others. */
+  languages: string[];
+  /** Installed for this household only (ADR-0070). */
+  private: boolean;
 }
 
 export interface PackVersionDiff {
@@ -286,6 +290,7 @@ export interface DatasetLicenseRecord {
 export interface DatasetStatusRecord {
   dataset_id: string;
   name: string;
+  private: boolean;
   state: "error" | "update_available" | "installed" | "available" | "unknown";
   installed_version: string | null;
   available_version: string | null;
@@ -748,7 +753,8 @@ export async function createTrack(
     name: string;
     pack_version_id: string;
     source_language: string;
-    target_language: string;
+    /** Absent for a Pack without direction, studied in one language. */
+    target_language?: string;
     priority: number;
     content_weights?: Record<string, number>;
     scheduler_settings?: {
@@ -1085,8 +1091,8 @@ export interface DashboardTrack {
   track_id: string;
   name: string;
   priority: number;
-  source_language: string;
-  target_language: string;
+  source_language: string | null;
+  target_language: string | null;
   due_today: number;
   recent_verified_retention: DashboardRetention | null;
   recent_verified_accuracy: DashboardAccuracy;

@@ -81,7 +81,7 @@ describes the additional LockLearn authorization boundary enforced by the backen
 | `locklearn/targets/list` | `ws_targets_list` | profile-acl | `profile_id` | `cursor` | `ERR_INVALID_REQUEST` |
 | `locklearn/targets/test` | `ws_targets_test` | profile-acl | `profile_id`, `target_id` | — | `ERR_INVALID_REQUEST`, `ERR_NOT_FOUND` |
 | `locklearn/targets/update` | `ws_targets_update` | profile-acl | `profile_id`, `target_id` | `friendly_name`, `capabilities`, `shared_device`, `lockscreen_visibility`, `enabled`, `minimum_gap_seconds`, `maximum_notifications_per_hour`, `daily_push_budget` | `ERR_INVALID_REQUEST`, `ERR_NOT_FOUND` |
-| `locklearn/tracks/create` | `ws_tracks_create` | profile-acl | `profile_id`, `name`, `pack_version_id`, `source_language`, `target_language` | `content_weights`, `explicit_card_keys`, `scheduler_settings` | `ERR_DATASET_UNAVAILABLE`, `ERR_INVALID_REQUEST` |
+| `locklearn/tracks/create` | `ws_tracks_create` | profile-acl | `profile_id`, `name`, `pack_version_id`, `source_language` | `content_weights`, `explicit_card_keys`, `scheduler_settings` | `ERR_DATASET_UNAVAILABLE`, `ERR_INVALID_REQUEST` |
 | `locklearn/tracks/delete` | `ws_tracks_delete` | track-via-profile-acl | `track_id` | — | `ERR_NOT_FOUND` |
 | `locklearn/tracks/integrate_pack_update` | `ws_tracks_integrate_pack_update` | track-via-profile-acl | `track_id`, `pack_version_id` | — | `ERR_DATASET_UNAVAILABLE`, `ERR_INVALID_REQUEST`, `ERR_PACK_VERSION_MISMATCH` |
 | `locklearn/tracks/list` | `ws_tracks_list` | profile-acl | `profile_id` | `cursor` | `ERR_INVALID_REQUEST` |

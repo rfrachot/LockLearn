@@ -148,7 +148,7 @@ async def test_fresh_storage_bootstraps_starter_without_network(tmp_path: Path) 
         assert inventory[0]["dataset_id"] == DATASET_ID
         assert inventory[0]["version"] == "1.0.0"
         assert inventory[0]["pack_version_ids"] == (PACK_VERSION_ID,)
-        assert storage.content_generations.active_metadata.content_schema_version == 2
+        assert storage.content_generations.active_metadata.content_schema_version == 3
 
         # Re-running first-run bootstrap is idempotent and never downgrades.
         assert await manager.async_install_bundled(bundled[0]) is None

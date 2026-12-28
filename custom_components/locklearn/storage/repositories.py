@@ -997,6 +997,16 @@ class TracksRepository:
 
         return await self._storage._async_reader(read)
 
+    async def async_resolve_language_cards(
+        self, *, pack_version_id: str, language: str
+    ) -> tuple[dict[str, str], ...]:
+        """Return the default cards asked and answered in one language."""
+        return await self.async_resolve_direction_cards(
+            pack_version_id=pack_version_id,
+            source_language=language,
+            target_language=language,
+        )
+
     async def async_cards_in_pack(
         self,
         *,

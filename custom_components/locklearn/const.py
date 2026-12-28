@@ -5,8 +5,8 @@ INTEGRATION_VERSION = "1.0.0-beta.4"
 FRONTEND_PROTOCOL_VERSION = 3
 CONFIG_ENTRY_VERSION = 1
 DB_SCHEMA_VERSION = 6
-CONTENT_SCHEMA_VERSION = 2
-SUPPORTED_CONTENT_SCHEMA_VERSIONS = frozenset({1, CONTENT_SCHEMA_VERSION})
+CONTENT_SCHEMA_VERSION = 3
+SUPPORTED_CONTENT_SCHEMA_VERSIONS = frozenset({1, 2, CONTENT_SCHEMA_VERSION})
 
 DATA_RUNTIME = "runtime"
 DATA_STATIC_REGISTERED = "static_registered"
@@ -37,3 +37,11 @@ DEFAULT_UI_LANGUAGE = "en"
 SUPPORTED_UI_LANGUAGES = ("en", "fr")
 
 DEFAULT_UNINSTALL_DATA_POLICY = "keep_user_data"
+
+# Reserved for content its owner may study but not share (ADR-0070).
+PRIVATE_DATASET_PREFIX = "private:"
+
+
+def is_private_dataset(dataset_id: str) -> bool:
+    """Tell whether an id is reserved for content that must never be shared."""
+    return dataset_id.startswith(PRIVATE_DATASET_PREFIX)

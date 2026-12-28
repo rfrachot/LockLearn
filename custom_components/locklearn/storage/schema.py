@@ -586,7 +586,10 @@ CREATE TABLE IF NOT EXISTS provenance_records (
     provenance_id TEXT PRIMARY KEY,
     dataset_id TEXT NOT NULL REFERENCES datasets(dataset_id),
     object_type TEXT NOT NULL CHECK (
-        object_type IN ('dataset', 'concept', 'term', 'learning_item', 'content_block', 'pack', 'asset')
+        object_type IN (
+            'dataset', 'concept', 'term', 'learning_item', 'content_block', 'pack', 'asset',
+            'lesson', 'case_study', 'exam_paper', 'reference_table'
+        )
     ),
     object_id TEXT NOT NULL,
     source_snapshot_id TEXT NOT NULL REFERENCES source_snapshots(snapshot_id),
@@ -650,7 +653,8 @@ CREATE TABLE IF NOT EXISTS learning_items (
     content_type TEXT NOT NULL CHECK (
         content_type IN (
             'vocabulary', 'kanji', 'grammar', 'expression',
-            'sentence', 'culture', 'conjugation', 'custom'
+            'sentence', 'culture', 'conjugation', 'custom',
+            'notion', 'exercise'
         )
     ),
     register TEXT,
@@ -914,6 +918,121 @@ CREATE TABLE IF NOT EXISTS content_lifecycle_history (
     PRIMARY KEY(object_type, stable_id, generation_id)
 );
 
+CREATE TABLE IF NOT EXISTS facet_terms (
+    facet_id TEXT NOT NULL REFERENCES facets(facet_id),
+    term_id TEXT NOT NULL REFERENCES terms(term_id),
+    PRIMARY KEY(facet_id, term_id)
+);
+
+CREATE TABLE IF NOT EXISTS exercise_models (
+    learning_item_id TEXT PRIMARY KEY REFERENCES learning_items(learning_item_id),
+    model_version INTEGER NOT NULL CHECK (model_version >= 1),
+    document_format INTEGER NOT NULL CHECK (document_format >= 1),
+    document_sha256 TEXT NOT NULL CHECK (length(document_sha256) = 64),
+    document_json TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS reference_tables (
+    reference_table_id TEXT PRIMARY KEY,
+    dataset_id TEXT NOT NULL REFERENCES datasets(dataset_id),
+    title_json TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS reference_entries (
+    reference_table_id TEXT NOT NULL REFERENCES reference_tables(reference_table_id),
+    entry_key TEXT NOT NULL,
+    parent_key TEXT,
+    position INTEGER NOT NULL CHECK (position >= 0),
+    label_json TEXT NOT NULL,
+    search_text TEXT NOT NULL,
+    PRIMARY KEY(reference_table_id, entry_key),
+    UNIQUE(reference_table_id, position)
+);
+
+CREATE TABLE IF NOT EXISTS lessons (
+    lesson_id TEXT PRIMARY KEY,
+    pack_version_id TEXT NOT NULL REFERENCES pack_versions(pack_version_id),
+    lesson_key TEXT NOT NULL,
+    position INTEGER NOT NULL CHECK (position >= 0),
+    title_json TEXT NOT NULL,
+    UNIQUE(pack_version_id, lesson_key),
+    UNIQUE(pack_version_id, position)
+);
+
+CREATE TABLE IF NOT EXISTS lesson_sections (
+    section_id TEXT PRIMARY KEY,
+    lesson_id TEXT NOT NULL REFERENCES lessons(lesson_id),
+    section_key TEXT NOT NULL,
+    position INTEGER NOT NULL CHECK (position >= 0),
+    level INTEGER NOT NULL CHECK (level BETWEEN 1 AND 4),
+    title_json TEXT NOT NULL,
+    document_format INTEGER NOT NULL CHECK (document_format >= 1),
+    document_json TEXT NOT NULL,
+    search_text TEXT NOT NULL,
+    UNIQUE(lesson_id, section_key),
+    UNIQUE(lesson_id, position)
+);
+
+CREATE TABLE IF NOT EXISTS lesson_links (
+    section_id TEXT NOT NULL REFERENCES lesson_sections(section_id),
+    learning_item_id TEXT NOT NULL REFERENCES learning_items(learning_item_id),
+    PRIMARY KEY(section_id, learning_item_id)
+);
+CREATE INDEX IF NOT EXISTS lesson_links_item
+ON lesson_links(learning_item_id);
+
+CREATE TABLE IF NOT EXISTS case_studies (
+    case_study_id TEXT PRIMARY KEY,
+    pack_version_id TEXT NOT NULL REFERENCES pack_versions(pack_version_id),
+    case_key TEXT NOT NULL,
+    position INTEGER NOT NULL CHECK (position >= 0),
+    title_json TEXT NOT NULL,
+    model_version INTEGER NOT NULL CHECK (model_version >= 1),
+    document_format INTEGER NOT NULL CHECK (document_format >= 1),
+    document_json TEXT NOT NULL,
+    UNIQUE(pack_version_id, case_key),
+    UNIQUE(pack_version_id, position)
+);
+
+CREATE TABLE IF NOT EXISTS case_questions (
+    case_study_id TEXT NOT NULL REFERENCES case_studies(case_study_id),
+    question_key TEXT NOT NULL,
+    position INTEGER NOT NULL CHECK (position >= 0),
+    points TEXT NOT NULL,
+    learning_item_id TEXT REFERENCES learning_items(learning_item_id),
+    document_json TEXT NOT NULL,
+    PRIMARY KEY(case_study_id, question_key),
+    UNIQUE(case_study_id, position)
+);
+
+CREATE TABLE IF NOT EXISTS exam_papers (
+    exam_paper_id TEXT PRIMARY KEY,
+    pack_version_id TEXT NOT NULL REFERENCES pack_versions(pack_version_id),
+    paper_key TEXT NOT NULL,
+    position INTEGER NOT NULL CHECK (position >= 0),
+    title_json TEXT NOT NULL,
+    duration_minutes INTEGER NOT NULL CHECK (duration_minutes BETWEEN 1 AND 600),
+    document_format INTEGER NOT NULL CHECK (document_format >= 1),
+    document_json TEXT NOT NULL,
+    UNIQUE(pack_version_id, paper_key),
+    UNIQUE(pack_version_id, position)
+);
+
+CREATE TABLE IF NOT EXISTS content_validity (
+    dataset_id TEXT NOT NULL REFERENCES datasets(dataset_id),
+    object_type TEXT NOT NULL CHECK (
+        object_type IN ('learning_item', 'lesson', 'case_study', 'exam_paper')
+    ),
+    object_id TEXT NOT NULL,
+    valid_from TEXT,
+    valid_until TEXT,
+    edition TEXT,
+    after_end TEXT NOT NULL CHECK (after_end IN ('flag', 'retire')),
+    replacement_id TEXT,
+    PRIMARY KEY(object_type, object_id),
+    CHECK (valid_from IS NOT NULL OR valid_until IS NOT NULL OR edition IS NOT NULL)
+);
+
 CREATE TABLE IF NOT EXISTS pack_version_stats (
     pack_version_id TEXT PRIMARY KEY REFERENCES pack_versions(pack_version_id),
     total_items INTEGER NOT NULL CHECK (total_items >= 0),
@@ -949,11 +1068,12 @@ CONTENT_REQUIRED_INDEXES_V1 = frozenset(
         "provenance_snapshot",
     }
 )
-CONTENT_REQUIRED_INDEXES = CONTENT_REQUIRED_INDEXES_V1 | {
+CONTENT_REQUIRED_INDEXES_V2 = CONTENT_REQUIRED_INDEXES_V1 | {
     "assets_metadata_dataset_path",
     "assets_metadata_dataset_kind",
     "facet_assets_asset",
 }
+CONTENT_REQUIRED_INDEXES = CONTENT_REQUIRED_INDEXES_V2 | {"lesson_links_item"}
 
 CONTENT_REQUIRED_TABLES_V1 = frozenset(
     {
@@ -985,7 +1105,23 @@ CONTENT_REQUIRED_TABLES_V1 = frozenset(
         "pack_version_tag_counts",
     }
 )
-CONTENT_REQUIRED_TABLES = CONTENT_REQUIRED_TABLES_V1 | {
+CONTENT_REQUIRED_TABLES_V2 = CONTENT_REQUIRED_TABLES_V1 | {
     "assets_metadata",
     "facet_assets",
 }
+CONTENT_TABLES_ADDED_IN_V3 = frozenset(
+    {
+        "facet_terms",
+        "exercise_models",
+        "reference_tables",
+        "reference_entries",
+        "lessons",
+        "lesson_sections",
+        "lesson_links",
+        "case_studies",
+        "case_questions",
+        "exam_papers",
+        "content_validity",
+    }
+)
+CONTENT_REQUIRED_TABLES = CONTENT_REQUIRED_TABLES_V2 | CONTENT_TABLES_ADDED_IN_V3

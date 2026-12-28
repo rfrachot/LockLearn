@@ -72,11 +72,14 @@ const pack = {
     { source_language: "ja", target_language: "en" },
     { source_language: "fr", target_language: "en" },
   ],
+  languages: [],
+  private: false,
 };
 
 const dataset = {
   dataset_id: "locklearn:dataset:e2e",
   name: "Japanese starter",
+  private: false,
   state: "installed",
   installed_version: "1.0.0",
   available_version: "1.0.0",

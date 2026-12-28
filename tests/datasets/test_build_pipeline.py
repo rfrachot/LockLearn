@@ -25,6 +25,7 @@ from custom_components.locklearn.datasets import (
 from custom_components.locklearn.datasets.storage_budget import activation_required_free_disk
 from datasets.pipeline import (
     BuildContext,
+    BuildRegistry,
     DatasetBuildError,
     DatasetBuildSpec,
     SourceFileInput,
@@ -125,8 +126,8 @@ def test_fetch_snapshot_is_atomic_and_bounded(tmp_path: Path) -> None:
 def test_normalization_is_reproducible_for_same_snapshot(tmp_path: Path) -> None:
     raw = _editorial(tmp_path / "editorial.jsonl")
     source = _source(raw)
-    first = normalize_source(source, tmp_path / "one", repository_root=ROOT)
-    second = normalize_source(source, tmp_path / "two", repository_root=ROOT)
+    first = normalize_source(source, tmp_path / "one", registry=BuildRegistry.official(ROOT))
+    second = normalize_source(source, tmp_path / "two", registry=BuildRegistry.official(ROOT))
     assert first.snapshot_id == second.snapshot_id
     assert first.raw_sha256 == second.raw_sha256
     assert first.normalized_sha256 == second.normalized_sha256
@@ -301,8 +302,12 @@ def test_multifile_snapshot_and_normalization_ignore_config_file_order(tmp_path:
         files=tuple(reversed(first_input.files)),
         snapshot_url="https://example.invalid/composite",
     )
-    first = normalize_source(first_input, tmp_path / "multi-one", repository_root=ROOT)
-    second = normalize_source(reversed_input, tmp_path / "multi-two", repository_root=ROOT)
+    first = normalize_source(
+        first_input, tmp_path / "multi-one", registry=BuildRegistry.official(ROOT)
+    )
+    second = normalize_source(
+        reversed_input, tmp_path / "multi-two", registry=BuildRegistry.official(ROOT)
+    )
     assert first.snapshot_id == second.snapshot_id
     assert first.raw_sha256 == second.raw_sha256
     assert first.normalized_sha256 == second.normalized_sha256

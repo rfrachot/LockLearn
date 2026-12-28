@@ -209,7 +209,7 @@ class ExamService:
 
     @staticmethod
     def _matches_direction(row: dict[str, Any], track: dict[str, Any], direction: str) -> bool:
-        if direction == "any":
+        if direction == "any" or track.get("target_language") is None:
             return True
         forward = row.get("prompt_language") == track.get("source_language") and row.get(
             "answer_language"

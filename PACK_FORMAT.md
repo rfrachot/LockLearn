@@ -68,7 +68,7 @@ requires a normalization version change/rebuild.
 ## Content types and tags
 
 Core content types are generic (vocabulary, grammar, expression, sentence,
-culture, conjugation, kanji, custom). `kanji` is data classification, not a
+culture, conjugation, kanji, custom and, from content schema v3, notion and exercise). `kanji` is data classification, not a
 Japanese-specific core behavior.
 
 Tags, register, required-item relationships and PackVersion curation are data.
@@ -84,6 +84,32 @@ CardDefinitions declare:
 
 The runtime supports exact/any-of/conservative normalized fuzzy grading contracts;
 `unrecognized` is distinct from `wrong` and must not fabricate an SRS failure.
+
+## Content schema v3
+
+- `facet_terms(facet_id, term_id)` names the text of a facet. It is required when the
+  question and the answer share a language and script, as in a notion card; otherwise the
+  language and script are enough and the table stays empty.
+- An image ContentBlock may carry `alt`, at most 500 characters. Always give one: it is
+  also shown when the picture cannot be read.
+- Documents (`exercise_models`, `lesson_sections`, …) carry a `format` number. A package
+  with a format that this LockLearn does not know is refused as a whole.
+- Tables that a Pack does not use stay out of its content hash, so rebuilding a v2 source
+  does not change it.
+
+## Pack without direction
+
+A Pack whose cards ask and answer in the same language declares no direction. Its
+inventory lists `languages` instead, and a Track gets the chosen one as source language
+and no target. Give one LearningItem per language: a Track holds one language only.
+
+`datasets/recipes/authored_pack.py` builds such a Pack from JSON lines, for any subject.
+`datasets/src/exercise_demo/pack.jsonl` is the example.
+
+## Private dataset
+
+Dataset, Pack, source and asset identifiers start with `private:`. The official
+integration refuses them; see `DATA_UPDATES.md` and ADR-0070.
 
 ## PackVersion
 

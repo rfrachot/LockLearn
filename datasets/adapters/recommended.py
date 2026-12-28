@@ -17,6 +17,8 @@ from pathlib import Path
 from typing import BinaryIO, cast
 from xml.etree import ElementTree
 
+from custom_components.locklearn.const import is_private_dataset
+
 from .base import NormalizedRecord, SourceAdapter
 
 
@@ -295,13 +297,19 @@ class KanjiVGAdapter:
 
 
 class LockLearnEditorialAdapter:
-    """Read trusted repository-authored JSONL without network access."""
+    """Read trusted authored JSONL without network access.
 
-    source_id = "locklearn:original"
+    The records belong to the LockLearn project, or to the private source that a
+    private registry declares for this adapter (ADR-0070).
+    """
+
     adapter_id = "locklearn_editorial"
     adapter_version = "1"
     emitted_fields: frozenset[str] = frozenset()
     provenance_fields: frozenset[str] = frozenset()
+
+    def __init__(self, source_id: str = "locklearn:original") -> None:
+        self.source_id = source_id
 
     def normalize(self, path: Path) -> Iterator[NormalizedRecord]:
         with path.open("r", encoding="utf-8") as stream:
@@ -341,8 +349,14 @@ _ADAPTERS: dict[str, Callable[[], SourceAdapter]] = {
 }
 
 
-def adapter_for_id(adapter_id: str) -> SourceAdapter:
+def adapter_for_id(adapter_id: str, *, source_id: str | None = None) -> SourceAdapter:
     """Instantiate a known build-time adapter by registry adapter_id."""
+    if (
+        adapter_id == LockLearnEditorialAdapter.adapter_id
+        and source_id is not None
+        and is_private_dataset(source_id)
+    ):
+        return LockLearnEditorialAdapter(source_id)
     try:
         factory = _ADAPTERS[adapter_id]
     except KeyError as err:

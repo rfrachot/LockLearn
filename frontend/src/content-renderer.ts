@@ -1,5 +1,6 @@
 import { css, html, nothing, type TemplateResult } from "lit";
 
+import "./asset-image";
 import { learnedLanguageStyles } from "./fonts";
 import type { LearnContentBlock } from "./protocol";
 
@@ -170,6 +171,15 @@ function renderPayload(
   block: LearnContentBlock,
   renderText?: TextRenderer,
 ): TemplateResult | string | typeof nothing {
+  if (block.kind === "image") {
+    const { asset_id: assetId, alt } = block.payload;
+    if (typeof assetId !== "string" || assetId === "") return nothing;
+    return html`<ll-asset-image
+      asset-id=${assetId}
+      .alt=${typeof alt === "string" ? alt : ""}
+    ></ll-asset-image>`;
+  }
+
   const rawText = block.payload.text;
   if (typeof rawText === "string" && rawText !== "") {
     const segments = safeRubySegments(block.payload, rawText);

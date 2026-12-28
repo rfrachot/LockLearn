@@ -326,9 +326,16 @@ export class LockLearnExamView extends LitElement {
     `;
   }
 
+  /** A Pack without direction has one kind of text: nothing to choose between. */
+  private hasDirection(): boolean {
+    const track = this.dashboard?.tracks.find((item) => item.track_id === this.trackId);
+    return track === undefined || track.target_language !== null;
+  }
+
   private renderExamOptions() {
+    const hasDirection = this.hasDirection();
     return html`
-      <fieldset class="choice-group">
+      ${hasDirection ? html`<fieldset class="choice-group">
         <legend>${this.t("exam.contentTypes")}</legend>
         <div class="choice-list">
           ${CONTENT_TYPES.map(
@@ -362,7 +369,7 @@ export class LockLearnExamView extends LitElement {
             </option>`,
           )}
         </select>
-      </label>
+      </label>` : nothing}
       <label class="field">
         <span>${this.t("exam.optionCount")}</span>
         <select

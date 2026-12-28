@@ -10,6 +10,7 @@ erDiagram
     assets_metadata ||--o{ facet_assets : references
     card_definitions ||--o{ card_context_hints : references
     card_definitions ||--o{ card_definitions : references
+    case_studies ||--o{ case_questions : references
     concepts ||--o{ concept_terms : references
     concepts ||--o{ learning_item_concepts : references
     confusable_groups ||--o{ confusable_group_items : references
@@ -18,6 +19,7 @@ erDiagram
     dataset_versions ||--o{ dataset_packages : references
     datasets ||--o{ assets_metadata : references
     datasets ||--o{ concepts : references
+    datasets ||--o{ content_validity : references
     datasets ||--o{ dataset_licenses : references
     datasets ||--o{ dataset_packages : references
     datasets ||--o{ dataset_sources : references
@@ -25,22 +27,29 @@ erDiagram
     datasets ||--o{ learning_items : references
     datasets ||--o{ packs : references
     datasets ||--o{ provenance_records : references
+    datasets ||--o{ reference_tables : references
     datasets ||--o{ stable_id_migrations : references
     datasets ||--o{ terms : references
     datasets ||--o{ tombstones : references
     facets ||--o{ card_context_hints : references
     facets ||--o{ card_definitions : references
     facets ||--o{ facet_assets : references
+    facets ||--o{ facet_terms : references
     facets ||--o{ facets : references
     learning_items ||--o{ card_definitions : references
+    learning_items ||--o{ case_questions : references
     learning_items ||--o{ confusable_group_items : references
     learning_items ||--o{ content_blocks : references
+    learning_items ||--o{ exercise_models : references
     learning_items ||--o{ facets : references
     learning_items ||--o{ learning_item_concepts : references
     learning_items ||--o{ learning_item_requirements : references
     learning_items ||--o{ learning_item_tags : references
     learning_items ||--o{ learning_items : references
+    learning_items ||--o{ lesson_links : references
     learning_items ||--o{ pack_items : references
+    lesson_sections ||--o{ lesson_links : references
+    lessons ||--o{ lesson_sections : references
     licenses ||--o{ assets_metadata : references
     licenses ||--o{ dataset_licenses : references
     licenses ||--o{ provenance_records : references
@@ -48,12 +57,16 @@ erDiagram
     pack_items ||--o{ pack_item_card_defaults : references
     pack_items ||--o{ pack_item_prerequisites : references
     pack_items ||--o{ pack_item_unlock_conditions : references
+    pack_versions ||--o{ case_studies : references
     pack_versions ||--o{ confusable_groups : references
+    pack_versions ||--o{ exam_papers : references
+    pack_versions ||--o{ lessons : references
     pack_versions ||--o{ pack_items : references
     pack_versions ||--o{ pack_version_content_type_counts : references
     pack_versions ||--o{ pack_version_stats : references
     pack_versions ||--o{ pack_version_tag_counts : references
     packs ||--o{ pack_versions : references
+    reference_tables ||--o{ reference_entries : references
     source_snapshots ||--o{ provenance_records : references
     sources ||--o{ concepts : references
     sources ||--o{ dataset_sources : references
@@ -61,6 +74,7 @@ erDiagram
     tags ||--o{ learning_item_tags : references
     tags ||--o{ pack_version_tag_counts : references
     terms ||--o{ concept_terms : references
+    terms ||--o{ facet_terms : references
 ```
 
 ## Tables
@@ -203,7 +217,10 @@ CREATE TABLE IF NOT EXISTS provenance_records (
     provenance_id TEXT PRIMARY KEY,
     dataset_id TEXT NOT NULL REFERENCES datasets(dataset_id),
     object_type TEXT NOT NULL CHECK (
-        object_type IN ('dataset', 'concept', 'term', 'learning_item', 'content_block', 'pack', 'asset')
+        object_type IN (
+            'dataset', 'concept', 'term', 'learning_item', 'content_block', 'pack', 'asset',
+            'lesson', 'case_study', 'exam_paper', 'reference_table'
+        )
     ),
     object_id TEXT NOT NULL,
     source_snapshot_id TEXT NOT NULL REFERENCES source_snapshots(snapshot_id),
@@ -291,7 +308,8 @@ CREATE TABLE IF NOT EXISTS learning_items (
     content_type TEXT NOT NULL CHECK (
         content_type IN (
             'vocabulary', 'kanji', 'grammar', 'expression',
-            'sentence', 'culture', 'conjugation', 'custom'
+            'sentence', 'culture', 'conjugation', 'custom',
+            'notion', 'exercise'
         )
     ),
     register TEXT,
@@ -648,6 +666,167 @@ CREATE TABLE IF NOT EXISTS content_lifecycle_history (
     ),
     replacement_id TEXT,
     PRIMARY KEY(object_type, stable_id, generation_id)
+);
+```
+
+### `facet_terms`
+
+```sql
+CREATE TABLE IF NOT EXISTS facet_terms (
+    facet_id TEXT NOT NULL REFERENCES facets(facet_id),
+    term_id TEXT NOT NULL REFERENCES terms(term_id),
+    PRIMARY KEY(facet_id, term_id)
+);
+```
+
+### `exercise_models`
+
+```sql
+CREATE TABLE IF NOT EXISTS exercise_models (
+    learning_item_id TEXT PRIMARY KEY REFERENCES learning_items(learning_item_id),
+    model_version INTEGER NOT NULL CHECK (model_version >= 1),
+    document_format INTEGER NOT NULL CHECK (document_format >= 1),
+    document_sha256 TEXT NOT NULL CHECK (length(document_sha256) = 64),
+    document_json TEXT NOT NULL
+);
+```
+
+### `reference_tables`
+
+```sql
+CREATE TABLE IF NOT EXISTS reference_tables (
+    reference_table_id TEXT PRIMARY KEY,
+    dataset_id TEXT NOT NULL REFERENCES datasets(dataset_id),
+    title_json TEXT NOT NULL
+);
+```
+
+### `reference_entries`
+
+```sql
+CREATE TABLE IF NOT EXISTS reference_entries (
+    reference_table_id TEXT NOT NULL REFERENCES reference_tables(reference_table_id),
+    entry_key TEXT NOT NULL,
+    parent_key TEXT,
+    position INTEGER NOT NULL CHECK (position >= 0),
+    label_json TEXT NOT NULL,
+    search_text TEXT NOT NULL,
+    PRIMARY KEY(reference_table_id, entry_key),
+    UNIQUE(reference_table_id, position)
+);
+```
+
+### `lessons`
+
+```sql
+CREATE TABLE IF NOT EXISTS lessons (
+    lesson_id TEXT PRIMARY KEY,
+    pack_version_id TEXT NOT NULL REFERENCES pack_versions(pack_version_id),
+    lesson_key TEXT NOT NULL,
+    position INTEGER NOT NULL CHECK (position >= 0),
+    title_json TEXT NOT NULL,
+    UNIQUE(pack_version_id, lesson_key),
+    UNIQUE(pack_version_id, position)
+);
+```
+
+### `lesson_sections`
+
+```sql
+CREATE TABLE IF NOT EXISTS lesson_sections (
+    section_id TEXT PRIMARY KEY,
+    lesson_id TEXT NOT NULL REFERENCES lessons(lesson_id),
+    section_key TEXT NOT NULL,
+    position INTEGER NOT NULL CHECK (position >= 0),
+    level INTEGER NOT NULL CHECK (level BETWEEN 1 AND 4),
+    title_json TEXT NOT NULL,
+    document_format INTEGER NOT NULL CHECK (document_format >= 1),
+    document_json TEXT NOT NULL,
+    search_text TEXT NOT NULL,
+    UNIQUE(lesson_id, section_key),
+    UNIQUE(lesson_id, position)
+);
+```
+
+### `lesson_links`
+
+```sql
+CREATE TABLE IF NOT EXISTS lesson_links (
+    section_id TEXT NOT NULL REFERENCES lesson_sections(section_id),
+    learning_item_id TEXT NOT NULL REFERENCES learning_items(learning_item_id),
+    PRIMARY KEY(section_id, learning_item_id)
+);
+```
+
+Indexes:
+
+- `lesson_links_item` on `learning_item_id`
+
+### `case_studies`
+
+```sql
+CREATE TABLE IF NOT EXISTS case_studies (
+    case_study_id TEXT PRIMARY KEY,
+    pack_version_id TEXT NOT NULL REFERENCES pack_versions(pack_version_id),
+    case_key TEXT NOT NULL,
+    position INTEGER NOT NULL CHECK (position >= 0),
+    title_json TEXT NOT NULL,
+    model_version INTEGER NOT NULL CHECK (model_version >= 1),
+    document_format INTEGER NOT NULL CHECK (document_format >= 1),
+    document_json TEXT NOT NULL,
+    UNIQUE(pack_version_id, case_key),
+    UNIQUE(pack_version_id, position)
+);
+```
+
+### `case_questions`
+
+```sql
+CREATE TABLE IF NOT EXISTS case_questions (
+    case_study_id TEXT NOT NULL REFERENCES case_studies(case_study_id),
+    question_key TEXT NOT NULL,
+    position INTEGER NOT NULL CHECK (position >= 0),
+    points TEXT NOT NULL,
+    learning_item_id TEXT REFERENCES learning_items(learning_item_id),
+    document_json TEXT NOT NULL,
+    PRIMARY KEY(case_study_id, question_key),
+    UNIQUE(case_study_id, position)
+);
+```
+
+### `exam_papers`
+
+```sql
+CREATE TABLE IF NOT EXISTS exam_papers (
+    exam_paper_id TEXT PRIMARY KEY,
+    pack_version_id TEXT NOT NULL REFERENCES pack_versions(pack_version_id),
+    paper_key TEXT NOT NULL,
+    position INTEGER NOT NULL CHECK (position >= 0),
+    title_json TEXT NOT NULL,
+    duration_minutes INTEGER NOT NULL CHECK (duration_minutes BETWEEN 1 AND 600),
+    document_format INTEGER NOT NULL CHECK (document_format >= 1),
+    document_json TEXT NOT NULL,
+    UNIQUE(pack_version_id, paper_key),
+    UNIQUE(pack_version_id, position)
+);
+```
+
+### `content_validity`
+
+```sql
+CREATE TABLE IF NOT EXISTS content_validity (
+    dataset_id TEXT NOT NULL REFERENCES datasets(dataset_id),
+    object_type TEXT NOT NULL CHECK (
+        object_type IN ('learning_item', 'lesson', 'case_study', 'exam_paper')
+    ),
+    object_id TEXT NOT NULL,
+    valid_from TEXT,
+    valid_until TEXT,
+    edition TEXT,
+    after_end TEXT NOT NULL CHECK (after_end IN ('flag', 'retire')),
+    replacement_id TEXT,
+    PRIMARY KEY(object_type, object_id),
+    CHECK (valid_from IS NOT NULL OR valid_until IS NOT NULL OR edition IS NOT NULL)
 );
 ```
 

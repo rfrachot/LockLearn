@@ -25,6 +25,7 @@ and at installation. Later packages add document formats, not SQL.
 | `case_studies`, `case_questions` | shared draw and documents; question, points, skill |
 | `exam_papers` | parts, scale, duration |
 | `content_validity` | period, edition, what replaces it |
+| `facet_terms` | text of a facet when language and script do not tell it |
 
 Two existing lists grow: `learning_items.content_type` gets `notion` and `exercise`;
 `provenance_records.object_type` gets `lesson`, `case_study`, `exam_paper` and
@@ -83,6 +84,16 @@ those enabled by default. Tracks with a direction do not change.
 Each package adds only what it uses: v7 in EX.2 (`exercise_draws`, two columns), v8 in EX.5
 (`lesson_progress`), v9 in EX.6 (`case_attempts`, `session_drafts`), v10 in EX.7 (exam
 end time and scale). Each has its migration and its test from v6.
+
+### Added while building EX.1
+
+- `facet_terms` was not planned. Until now the text of a facet was found by its language and
+  script, which cannot separate a question from an answer in the same language.
+- A notion gives one LearningItem per language, because a Track holds one language.
+- Images are open to a user who has a Track on a Pack of the same dataset. A refused and a
+  missing image get the same answer.
+- New tables are merged again from every installed package at each build, and an empty one
+  is left out of the content hash.
 
 ## Consequences
 

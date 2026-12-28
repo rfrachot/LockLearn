@@ -7,6 +7,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
 
+from ..storage.catalog import own_term_clause
 from ..storage.database import SQLiteStorage
 from .clock import Clock, SystemClock
 from .content import GradingOutcome
@@ -1006,7 +1007,7 @@ class QuizSessionService:
     async def _load_catalog(self, track_id: str) -> dict[str, _QuizCardMeta]:
         def read(connection: sqlite3.Connection) -> dict[str, _QuizCardMeta]:
             rows = connection.execute(
-                """SELECT DISTINCT card.card_key, card.learning_item_id,
+                f"""SELECT DISTINCT card.card_key, card.learning_item_id,
                           card.prompt_facet_id, card.answer_facet_id,
                           item.content_type, card.grading_policy_kind,
                           card.grading_policy_version, answer.language_tag,
@@ -1036,6 +1037,7 @@ class QuizSessionService:
                          answer.script IS NULL OR term.script IS NULL
                          OR term.script = answer.script
                      )
+                     AND {own_term_clause(connection, "answer", "term")}
                    ORDER BY card.card_key, term.term_id""",
                 (track_id,),
             ).fetchall()

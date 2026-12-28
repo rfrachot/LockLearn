@@ -1403,6 +1403,7 @@ export class LockLearnLearnView extends LitElement {
                   ${presentation.answer.blocks.map((block) =>
                     renderContentBlock(block, true, this.reading.block(presentation.prompt.language_tag)),
                   )}
+                  ${presentation.example_blocks.map((block) => renderContentBlock(block))}
                   ${this.pendingIdk ? html`<p>${this.t("learn.feedbackIdk")}</p>` : nothing}
                 </div>
               `

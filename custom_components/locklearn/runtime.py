@@ -51,7 +51,7 @@ from .datasets.manager import (
     load_runtime_source_freshness,
     load_runtime_trust_store,
 )
-from .datasets.policy import OfficialRegistryPolicy
+from .datasets.policy import RuntimeRegistryPolicy
 from .datasets.transport import HomeAssistantDatasetTransport
 from .notifications.actions import NotificationActionProcessor
 from .notifications.delivery import NotificationDeliveryService
@@ -165,7 +165,7 @@ class LockLearnRuntime:
             ) = await asyncio.gather(
                 hass.async_add_executor_job(load_runtime_dataset_definitions),
                 hass.async_add_executor_job(load_runtime_trust_store),
-                hass.async_add_executor_job(OfficialRegistryPolicy.from_runtime),
+                hass.async_add_executor_job(RuntimeRegistryPolicy.from_runtime),
                 hass.async_add_executor_job(load_runtime_source_freshness),
                 hass.async_add_executor_job(load_runtime_bundled_datasets),
                 hass.async_add_executor_job(StrokeLibrary.load_or_empty),

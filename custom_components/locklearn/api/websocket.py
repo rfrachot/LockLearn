@@ -20,6 +20,7 @@ from ..const import (
     INTEGRATION_VERSION,
     PANEL_URL_PATH,
     PICTOGRAM_SOURCE,
+    is_private_dataset,
 )
 from ..core.acl import LastOwnerError, ProfilePermission, ProfileRole
 from ..core.content import GradingOutcome, GradingPolicyKind
@@ -215,6 +216,7 @@ def _dataset_status_payload(
     return {
         "dataset_id": status.definition.dataset_id,
         "name": status.definition.name,
+        "private": False,
         "state": status.state,
         "installed_version": None if installed is None else installed.version,
         "available_version": None if latest is None else latest.version,
@@ -249,7 +251,8 @@ async def _dataset_statuses_payload(runtime: LockLearnRuntime) -> list[dict[str,
         result.append(
             {
                 "dataset_id": dataset_id,
-                "name": dataset_id,
+                "name": ", ".join(details["pack_names"]) or dataset_id,
+                "private": is_private_dataset(dataset_id),
                 "state": "installed",
                 "installed_version": details["version"],
                 "available_version": None,
@@ -1248,7 +1251,7 @@ async def ws_targets_list(
         vol.Required("name"): str,
         vol.Required("pack_version_id"): str,
         vol.Required("source_language"): str,
-        vol.Required("target_language"): str,
+        vol.Optional("target_language", default=None): vol.Any(str, None),
         vol.Optional("priority", default=1): vol.All(int, vol.Range(min=1)),
         vol.Optional("content_weights"): dict,
         vol.Optional("explicit_card_keys"): [str],

@@ -1,6 +1,7 @@
 import { LitElement, css, html, nothing } from "lit";
 import { property, state } from "lit/decorators.js";
 
+import { setAssetAccess } from "./asset-image";
 import { interactiveAccessibilityStyles } from "./content-renderer";
 import { languageFallback, translate, type UiLanguage } from "./i18n";
 import "./learn-view";
@@ -465,6 +466,7 @@ export class LockLearnPanel extends LitElement {
   }
 
   protected willUpdate(changed: Map<PropertyKey, unknown>): void {
+    if (changed.has("hass")) setAssetAccess(this.hass);
     // A removed view can no longer say that its session is over.
     if (changed.has("activeRoute")) this.sessionActive = false;
     if (

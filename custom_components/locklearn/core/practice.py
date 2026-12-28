@@ -10,6 +10,7 @@ import time
 from collections.abc import Callable, Hashable
 from typing import Any, Protocol
 
+from ..storage.catalog import own_term_clause
 from .strokes import StrokeLibrary
 
 MAX_DECK_CARDS = 3000
@@ -35,7 +36,7 @@ class PracticeDeckService:
 
         # Each unary plus keeps the planner on the keys of one card: through the
         # language or status index it reads the whole Pack for each card.
-        def text(alias: str) -> str:
+        def text(connection: sqlite3.Connection, alias: str) -> str:
             return f"""(SELECT CASE WHEN COUNT(DISTINCT term.text) = 1
                                     THEN MIN(term.text) END
                         FROM content.learning_item_concepts AS item_concept
@@ -45,13 +46,14 @@ class PracticeDeckService:
                         WHERE item_concept.learning_item_id = card.learning_item_id
                           AND +term.language_tag = {alias}.language_tag
                           AND ({alias}.script IS NULL OR term.script IS NULL
-                               OR term.script = {alias}.script))"""
+                               OR term.script = {alias}.script)
+                          AND {own_term_clause(connection, alias, "term")})"""
 
         def read(connection: sqlite3.Connection) -> tuple[dict[str, Any], ...]:
             rows = connection.execute(
                 f"""SELECT card.card_key, card.learning_item_id, item.content_type,
-                           prompt.language_tag, prompt.script, {text("prompt")},
-                           answer.language_tag, answer.script, {text("answer")},
+                           prompt.language_tag, prompt.script, {text(connection, "prompt")},
+                           answer.language_tag, answer.script, {text(connection, "answer")},
                            COALESCE(progress.state, 'new'),
                            (SELECT group_concat(member.confusable_group_id, '|')
                             FROM content.confusable_group_items AS member

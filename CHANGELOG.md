@@ -5,6 +5,14 @@ All notable changes will be documented here.
 ## [Unreleased]
 
 ### Added
+- Accept Packs without a language pair: a Track then has one language, that of its
+  content. Notion cards ask and answer in it (ADR-0073).
+- Show the pictures of a Pack in Learn, with a description. Only a user who studies the
+  Pack can read them (ADR-0070).
+- Accept private Packs on an instance prepared by its owner, with a "Private" label. The
+  published integration still refuses them (ADR-0070).
+- Raise the content schema to version 3 for the coming exercises, lessons, case studies
+  and exams. Installed Packs and progress do not change (ADR-0073).
 - Accept one meaning of a translation when it is typed in a quiz: "voir" is right for
   "regarder, voir" (ADR-0069).
 - Show how Japanese words are read in Learn, quizzes and games: kana above the kanji and

@@ -100,6 +100,14 @@ export function errorMessage(error: unknown): string {
   return String(error);
 }
 
+/** Nothing at all, rather than an empty language, for a Track without direction. */
+export function targetLanguage(
+  value: FormDataEntryValue | null | undefined,
+): { target_language?: string } {
+  const language = String(value ?? "").trim();
+  return language === "" ? {} : { target_language: language };
+}
+
 export function languageDisplayName(code: string, locale: UiLanguage): string {
   if (code === "ja-Latn") {
     return locale === "fr" ? "Japonais (rōmaji)" : "Japanese (romaji)";
@@ -383,7 +391,7 @@ export class LockLearnManagementView extends LitElement {
       () => updateTrack(this.hass!, track.track_id, {
         name: String(data.get("name") ?? track.name),
         source_language: String(data.get("source") ?? track.source_language ?? "").trim(),
-        target_language: String(data.get("target") ?? track.target_language ?? "").trim(),
+        ...targetLanguage(data.get("target") ?? track.target_language),
         status: String(data.get("status") ?? track.status),
         priority: priorityFor(data.get("main") === "on", track.priority),
         ...(contentWeights === undefined ? {} : { content_weights: contentWeights }),
@@ -797,7 +805,14 @@ export class LockLearnManagementView extends LitElement {
     return this.packs.find((pack) => pack.pack_version_id === packVersionId)?.directions ?? [];
   }
 
+  /** A Pack without direction is studied in one of its languages. */
+  private studyLanguages(packVersionId: string): string[] {
+    return this.packs.find((pack) => pack.pack_version_id === packVersionId)?.languages ?? [];
+  }
+
   private sourceLanguages(packVersionId: string): string[] {
+    const languages = this.studyLanguages(packVersionId);
+    if (languages.length > 0) return languages;
     return [...new Set(
       this.packDirections(packVersionId).map((direction) => direction.source_language),
     )].sort((left, right) => left.localeCompare(right));
@@ -818,16 +833,21 @@ export class LockLearnManagementView extends LitElement {
       : [];
     const weights = track.content_weights ?? {};
     const detailsScope = this.scopeKey(track.track_id, "details");
-    const sourceLabel = languageDisplayName(track.source_language ?? "", this.locale());
-    const targetLabel = languageDisplayName(track.target_language ?? "", this.locale());
+    const oneLanguage = track.target_language === null;
+    const languages = [track.source_language, track.target_language]
+      .filter((code): code is string => code !== null)
+      .map((code) => languageDisplayName(code, this.locale()))
+      .join(" → ");
+    const pack = this.packs.find((item) => item.pack_version_id === track.pack_version_id);
     return html`
       <article class="card">
         <div class="track-summary">
           <h2>${track.name}</h2>
           <p class="muted">
-            ${sourceLabel} → ${targetLabel} · ${this.statusName(track.status)}
+            ${languages} · ${this.statusName(track.status)}
             ${isMainTrack(track.priority) ? html` · ${this.t("manage.mainTrack")}` : nothing}
           </p>
+          ${pack?.private ? this.renderPrivate() : nothing}
         </div>
         ${this.canEditTrack() ? html`
           ${keyed(`${detailsScope}:${this.formResetVersions[detailsScope] ?? 0}`, html`<form
@@ -848,14 +868,14 @@ export class LockLearnManagementView extends LitElement {
                   )}
                 </select>
               </label>
-              <label>${this.t("manage.sourceLanguage")}
+              <label>${this.t(oneLanguage ? "manage.studyLanguage" : "manage.sourceLanguage")}
                 <select name="source" .value=${track.source_language ?? ""} required>
                   ${this.sourceLanguages(track.pack_version_id ?? "").map((language) => html`
                     <option value=${language} ?selected=${language === track.source_language}>${languageDisplayName(language, this.locale())}</option>
                   `)}
                 </select>
               </label>
-              <label>${this.t("manage.targetLanguage")}
+              ${oneLanguage ? nothing : html`<label>${this.t("manage.targetLanguage")}
                 <select name="target" .value=${track.target_language ?? ""} required>
                   ${this.targetLanguages(
                     track.pack_version_id ?? "",
@@ -864,7 +884,7 @@ export class LockLearnManagementView extends LitElement {
                     <option value=${language} ?selected=${language === track.target_language}>${languageDisplayName(language, this.locale())}</option>
                   `)}
                 </select>
-              </label>
+              </label>`}
             </div>
 
             <details class="section-panel">
@@ -877,7 +897,7 @@ export class LockLearnManagementView extends LitElement {
                 <p class="muted">${this.t("manage.mainTrackHelp")}</p>
                 <h3>${this.t("manage.contentAmount")}</h3>
                 <div class="form-grid">
-                  ${shownTypes(weights).map((type) => this.renderWeight(weights, type))}
+                  ${shownTypes(weights, oneLanguage).map((type) => this.renderWeight(weights, type))}
                 </div>
                 <h3>${this.t("manage.reminders")}</h3>
                 <p class="muted">${this.t("manage.remindersHelp")}</p>
@@ -972,6 +992,7 @@ export class LockLearnManagementView extends LitElement {
     const selectedSource = sources.includes(this.createTrackSource)
       ? this.createTrackSource
       : sources[0] ?? "";
+    const oneLanguage = this.studyLanguages(selectedPackId).length > 0;
     const targets = this.targetLanguages(selectedPackId, selectedSource);
     return html`
       <article class="card">
@@ -986,7 +1007,7 @@ export class LockLearnManagementView extends LitElement {
               name: String(data.get("name") ?? "").trim(),
               pack_version_id: String(data.get("pack") ?? ""),
               source_language: String(data.get("source") ?? "").trim(),
-              target_language: String(data.get("target") ?? "").trim(),
+              ...targetLanguage(data.get("target")),
               priority: priorityFor(false, 1),
             }), this.t("manage.created"));
           }}>
@@ -1010,7 +1031,7 @@ export class LockLearnManagementView extends LitElement {
             ${sources.length === 0 ? html`
               <p class="warning">${this.t("manage.noPackDirections")}</p>
             ` : html`
-              <label>${this.t("manage.sourceLanguage")}
+              <label>${this.t(oneLanguage ? "manage.studyLanguage" : "manage.sourceLanguage")}
                 <select
                   name="source"
                   .value=${selectedSource}
@@ -1027,16 +1048,16 @@ export class LockLearnManagementView extends LitElement {
                   `)}
                 </select>
               </label>
-              <label>${this.t("manage.targetLanguage")}
+              ${oneLanguage ? nothing : html`<label>${this.t("manage.targetLanguage")}
                 <select name="target" required>
                   ${targets.map((language) => html`
                     <option value=${language}>${languageDisplayName(language, this.locale())}</option>
                   `)}
                 </select>
-              </label>
+              </label>`}
             `}
             <div class="actions">
-              <button class="primary" type="submit" ?disabled=${sources.length === 0 || targets.length === 0}>
+              <button class="primary" type="submit" ?disabled=${sources.length === 0 || (!oneLanguage && targets.length === 0)}>
                 ${this.t("manage.create")}
               </button>
             </div>
@@ -1242,11 +1263,16 @@ export class LockLearnManagementView extends LitElement {
     return new Intl.NumberFormat(this.locale()).format(value);
   }
 
+  private renderPrivate() {
+    return html`<p><ll-chip>${this.t("manage.privatePack")}</ll-chip></p>`;
+  }
+
   private renderPacks() {
     return html`
       <div class="grid">${this.packs.map((pack) => html`
         <article class="card">
           <h2>${pack.name}</h2>
+          ${pack.private ? this.renderPrivate() : nothing}
           <p class="muted">${this.t("manage.packSize", {
             version: pack.version,
             items: this.number(pack.total_items),

@@ -35,7 +35,13 @@ from .package import (
     ValidatedDatasetPackage,
     validate_dataset_package,
 )
-from .policy import LicensePolicyError, OfficialRegistryPolicy
+from .policy import (
+    DatasetPolicy,
+    LicensePolicyError,
+    OfficialRegistryPolicy,
+    PrivateRegistryPolicy,
+    RuntimeRegistryPolicy,
+)
 from .trust import KeyStatus, KeyUsage, TrustedKey, TrustError, TrustStore
 
 __all__ = [
@@ -53,6 +59,7 @@ __all__ = [
     "DatasetManagerError",
     "DatasetManifest",
     "DatasetPackageError",
+    "DatasetPolicy",
     "DatasetRelease",
     "DatasetRemovalError",
     "DatasetStatus",
@@ -66,7 +73,9 @@ __all__ = [
     "ManifestFile",
     "OfficialRegistryPolicy",
     "PayloadIntegrityError",
+    "PrivateRegistryPolicy",
     "ResolvedPublicAsset",
+    "RuntimeRegistryPolicy",
     "SourceReference",
     "TrustError",
     "TrustStore",

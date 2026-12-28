@@ -20,6 +20,10 @@ Generated DDL, indexes and ER relationships:
 Immutable generated public/reconstructible content: datasets, source snapshots,
 licenses/provenance, Concepts, Terms, LearningItems, Facets, CardDefinitions,
 ContentBlocks, Assets, Packs/PackVersions, lifecycle history and pre-aggregates.
+Schema v3 adds exercise models, reference tables, lessons, case studies, exam papers,
+validity periods and `facet_terms`. Their bodies are JSON documents with a `format`
+number, checked by the backend. These tables are emptied and merged again from every
+installed package at each build.
 
 Source of truth: `CONTENT_SCHEMA` in the same schema module.
 

@@ -260,6 +260,7 @@ export class LockLearnDatasetView extends LitElement {
     return html`
       <article class="card">
         <h2>${dataset.name}</h2>
+        ${dataset.private ? html`<p><ll-chip>${this.t("manage.privatePack")}</ll-chip></p>` : nothing}
         <p class="muted">
           ${this.t(STATE_LABELS[dataset.state])}${dataset.installed_version === null
             ? nothing

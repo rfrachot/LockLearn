@@ -12,6 +12,7 @@ from .content import validate_stable_id
 MAX_RICH_TEXT_DEPTH = 16
 MAX_RICH_TEXT_NODES = 512
 MAX_RICH_TEXT_TEXT_LENGTH = 16_384
+MAX_ALT_TEXT_LENGTH = 500
 
 
 class ContentBlockError(ValueError):
@@ -168,9 +169,14 @@ class MediaReference:
     """Stable reference to public Asset metadata stored in content schema v2."""
 
     asset_id: str
+    alt: str | None = None
 
     def __post_init__(self) -> None:
         validate_stable_id(self.asset_id, field="asset_id")
+        if self.alt is not None and (
+            not isinstance(self.alt, str) or not 0 < len(self.alt) <= MAX_ALT_TEXT_LENGTH
+        ):
+            raise ContentBlockError("alt must be None or a short non-empty text")
 
 
 ContentPayload = TextContent | RichTextDocument | MediaReference

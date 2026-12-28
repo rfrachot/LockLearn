@@ -32,12 +32,12 @@ One package, one branch, one merged change, with something usable at the end. Re
 
 **ADR:** 0070, 0073.
 
-- [ ] `private_datasets.json`, `PrivateRegistryPolicy`, `--private` in the staging script,
+- [x] `private_datasets.json`, `PrivateRegistryPolicy`, `--private` in the staging script,
       `--source-root` and `--output` in the build, "Private" in the interface.
-- [ ] Content schema v3, rebuild of the two tables with a closed list, v1 and v2 accepted.
-- [ ] Authenticated address for Pack images.
-- [ ] Track without direction; orientation and texts that do not assume a language.
-- [ ] Demonstration Pack `locklearn:pack:exercise-demo`, first version: simple notions.
+- [x] Content schema v3, rebuild of the two tables with a closed list, v1 and v2 accepted.
+- [x] Authenticated address for Pack images.
+- [x] Track without direction; orientation and texts that do not assume a language.
+- [x] Demonstration Pack `locklearn:pack:exercise-demo`, first version: simple notions.
 - **Usable at the end:** a private Pack of simple cards, with images, studied in French only.
 
 ## EX.2 — One generated exercise, from Pack to screen

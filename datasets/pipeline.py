@@ -21,7 +21,7 @@ from pathlib import Path
 from types import MappingProxyType
 from typing import Protocol
 
-from custom_components.locklearn.const import CONTENT_SCHEMA_VERSION
+from custom_components.locklearn.const import CONTENT_SCHEMA_VERSION, is_private_dataset
 from custom_components.locklearn.core.assets import Asset, AssetKind, validate_asset_path
 from custom_components.locklearn.core.content import make_stable_id
 from custom_components.locklearn.core.security_content import (
@@ -36,6 +36,7 @@ from custom_components.locklearn.datasets import (
     LicenseReference,
     ManifestFile,
     OfficialRegistryPolicy,
+    PrivateRegistryPolicy,
     SourceReference,
     serialize_manifest,
 )
@@ -77,6 +78,21 @@ _CANONICAL_CONTENT_TABLES = (
     "confusable_group_items",
     "stable_id_migrations",
     "tombstones",
+)
+# Hashed only when they hold something, so that content which does not use them keeps
+# the hash it had before content schema v3.
+_OPTIONAL_CONTENT_TABLES = (
+    "facet_terms",
+    "exercise_models",
+    "reference_tables",
+    "reference_entries",
+    "lessons",
+    "lesson_sections",
+    "lesson_links",
+    "case_studies",
+    "case_questions",
+    "exam_papers",
+    "content_validity",
 )
 
 
@@ -375,23 +391,74 @@ def fetch_snapshot(
     return digest.hexdigest()
 
 
+@dataclass(frozen=True, slots=True)
+class BuildRegistry:
+    """Sources, licenses and policy that apply to one dataset (ADR-0070)."""
+
+    sources: Mapping[str, dict[str, object]]
+    licenses: Mapping[str, dict[str, object]]
+    policy: OfficialRegistryPolicy | PrivateRegistryPolicy
+
+    @classmethod
+    def official(cls, repository_root: Path) -> BuildRegistry:
+        """The public registries of the repository."""
+        resources = repository_root / "datasets" / "resources"
+        return cls(
+            sources=_registry_rows(resources / "sources.json", "sources"),
+            licenses=_registry_rows(resources / "licenses.json", "licenses"),
+            policy=OfficialRegistryPolicy.from_repository(repository_root),
+        )
+
+    @classmethod
+    def private(cls, path: Path) -> BuildRegistry:
+        """A registry kept outside the repository, for content that is not shared."""
+        return cls(
+            sources=_registry_rows(path, "sources"),
+            licenses=_registry_rows(path, "licenses"),
+            policy=PrivateRegistryPolicy.from_file(path),
+        )
+
+
+def _registry_for(
+    spec: DatasetBuildSpec,
+    *,
+    repository_root: Path,
+    private_registry: Path | None,
+    paths: Iterable[Path],
+) -> BuildRegistry:
+    """Choose the registry by dataset id, and keep private files out of the repository."""
+    if not is_private_dataset(spec.dataset_id):
+        if private_registry is not None:
+            raise DatasetBuildError("a private registry only applies to a private: dataset")
+        return BuildRegistry.official(repository_root)
+    if private_registry is None:
+        raise DatasetBuildError("a private dataset requires a private registry")
+    root = repository_root.resolve()
+    for path in (private_registry, *paths):
+        resolved = path.resolve()
+        if resolved == root or root in resolved.parents:
+            raise DatasetBuildError(
+                f"private dataset files must stay outside the repository: {resolved.name}"
+            )
+    return BuildRegistry.private(private_registry)
+
+
 def normalize_source(
     source: SourceInput,
     workspace: Path,
     *,
-    repository_root: Path,
+    registry: BuildRegistry,
 ) -> NormalizedSource:
     """Normalize one exact upstream source into canonical JSONL."""
-    source_rows = _source_registry(repository_root)
-    row = source_rows.get(source.source_id)
+    row = registry.sources.get(source.source_id)
     if row is None:
         raise DatasetBuildError(f"unknown source registry ID: {source.source_id}")
     adapter_id = _required_string(row, "adapter_id")
-    adapter = adapter_for_id(adapter_id)
+    adapter = adapter_for_id(adapter_id, source_id=source.source_id)
     if adapter.source_id != source.source_id:
         raise DatasetBuildError("adapter source_id does not match registry source_id")
 
-    policy = OfficialRegistryPolicy.from_repository(repository_root)
+    policy = registry.policy
     policy.validate_import_fields(source.source_id, set(adapter.emitted_fields))
     policy.validate_provenance_fields(source.source_id, set(adapter.provenance_fields))
 
@@ -443,8 +510,20 @@ def build_dataset(
     output_directory: Path,
     repository_root: Path,
     workspace: Path | None = None,
+    private_registry: Path | None = None,
 ) -> DatasetBuildResult:
     """Normalize, materialize, validate, sign, and package one dataset artifact."""
+    registry = _registry_for(
+        spec,
+        repository_root=repository_root,
+        private_registry=private_registry,
+        paths=(
+            output_directory,
+            *(() if workspace is None else (workspace,)),
+            *(item.path for source in spec.sources for item in source.files),
+            *(asset.path for asset in spec.assets),
+        ),
+    )
     output_directory.mkdir(parents=True, exist_ok=True)
     owns_workspace = workspace is None
     workspace_path = (
@@ -455,22 +534,21 @@ def build_dataset(
     workspace_path.mkdir(parents=True, exist_ok=True)
     try:
         normalized = tuple(
-            normalize_source(source, workspace_path, repository_root=repository_root)
+            normalize_source(source, workspace_path, registry=registry)
             for source in sorted(spec.sources, key=lambda item: item.source_id)
         )
         normalized_map = MappingProxyType({item.source_id: item for item in normalized})
         prepared_assets = _prepare_assets(
             spec,
             normalized_map=normalized_map,
-            repository_root=repository_root,
+            registry=registry,
             workspace=workspace_path,
         )
         database_path = workspace_path / "dataset.db"
         database_path.unlink(missing_ok=True)
         initialize_content_database(database_path)
-        registry_sources = _source_registry(repository_root)
-        registry_licenses = _license_registry(repository_root)
-        policy = OfficialRegistryPolicy.from_repository(repository_root)
+        registry_sources = registry.sources
+        registry_licenses = registry.licenses
 
         with sqlite3.connect(database_path) as connection:
             connection.execute("PRAGMA foreign_keys = ON")
@@ -654,7 +732,7 @@ def build_dataset(
             canonical_hash,
             item_counts,
         )
-        policy.validate(manifest)
+        registry.policy.validate(manifest)
         manifest_bytes = serialize_manifest(manifest)
         signatures = signer.sign(manifest_bytes)
         archive_name = f"{_safe_name(spec.dataset_id)}-{spec.dataset_version}.zip"
@@ -714,7 +792,7 @@ def _sanitize_content_blocks_for_build(connection: sqlite3.Connection) -> None:
 def canonical_content_hash(connection: sqlite3.Connection) -> str:
     """Hash a deterministic canonical export of semantic content tables."""
     digest = hashlib.sha256()
-    for table in _CANONICAL_CONTENT_TABLES:
+    for table in _CANONICAL_CONTENT_TABLES + _OPTIONAL_CONTENT_TABLES:
         columns = [
             str(row[1]) for row in connection.execute(f"PRAGMA table_info({table})").fetchall()
         ]
@@ -724,6 +802,8 @@ def canonical_content_hash(connection: sqlite3.Connection) -> str:
         rows = connection.execute(
             f'SELECT {order_by} FROM "{table}" ORDER BY {order_by}'
         ).fetchall()
+        if not rows and table in _OPTIONAL_CONTENT_TABLES:
+            continue
         digest.update(table.encode("utf-8"))
         digest.update(b"\n")
         digest.update(
@@ -768,11 +848,11 @@ def _prepare_assets(
     spec: DatasetBuildSpec,
     *,
     normalized_map: Mapping[str, NormalizedSource],
-    repository_root: Path,
+    registry: BuildRegistry,
     workspace: Path,
 ) -> tuple[PreparedAsset, ...]:
-    registry_sources = _source_registry(repository_root)
-    registry_licenses = _license_registry(repository_root)
+    registry_sources = registry.sources
+    registry_licenses = registry.licenses
     prepared: list[PreparedAsset] = []
     for item in sorted(spec.assets, key=lambda asset: asset.archive_path):
         if not item.path.is_file():
@@ -885,14 +965,6 @@ def _sha256_file(path: Path) -> str:
         while chunk := stream.read(_STREAM_CHUNK_SIZE):
             digest.update(chunk)
     return digest.hexdigest()
-
-
-def _source_registry(root: Path) -> dict[str, dict[str, object]]:
-    return _registry_rows(root / "datasets" / "resources" / "sources.json", "sources")
-
-
-def _license_registry(root: Path) -> dict[str, dict[str, object]]:
-    return _registry_rows(root / "datasets" / "resources" / "licenses.json", "licenses")
 
 
 def _registry_rows(path: Path, field: str) -> dict[str, dict[str, object]]:

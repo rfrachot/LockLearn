@@ -4,8 +4,10 @@ from __future__ import annotations
 
 import json
 import sqlite3
+from collections.abc import Mapping
 from typing import Any
 
+from ..storage.catalog import content_has_table
 from ..storage.database import SQLiteStorage
 
 
@@ -72,9 +74,10 @@ class CardPresentationService:
                     "text": str(term_row[0]),
                     "language_tag": str(term_row[1]),
                     "script": None if term_row[2] is None else str(term_row[2]),
+                    "term_id": str(term_row[3]),
                 }
                 for term_row in connection.execute(
-                    """SELECT DISTINCT term.text, term.language_tag, term.script
+                    """SELECT DISTINCT term.text, term.language_tag, term.script, term.term_id
                        FROM content.learning_item_concepts AS item_concept
                        JOIN content.concept_terms AS relation
                          ON relation.concept_id = item_concept.concept_id
@@ -85,8 +88,19 @@ class CardPresentationService:
                 ).fetchall()
             )
 
-            prompt_view = self._resolve_facet(prompt, blocks, terms)
-            answer_view = self._resolve_facet(answer, blocks, terms)
+            named: dict[str, set[str]] = {}
+            if content_has_table(connection, "facet_terms"):
+                for facet_id, term_id in connection.execute(
+                    """SELECT link.facet_id, link.term_id
+                       FROM content.facet_terms AS link
+                       JOIN content.facets AS facet ON facet.facet_id = link.facet_id
+                       WHERE facet.learning_item_id = ?""",
+                    (learning_item_id,),
+                ):
+                    named.setdefault(str(facet_id), set()).add(str(term_id))
+
+            prompt_view = self._resolve_facet(prompt, blocks, terms, named)
+            answer_view = self._resolve_facet(answer, blocks, terms, named)
             context_rows = connection.execute(
                 """SELECT facet.facet_id, facet.kind, facet.facet_key,
                           facet.language_tag, facet.script
@@ -103,7 +117,7 @@ class CardPresentationService:
                 (card_key,),
             ).fetchall()
             context = tuple(
-                self._resolve_facet(self._facet_meta(context_row), blocks, terms)
+                self._resolve_facet(self._facet_meta(context_row), blocks, terms, named)
                 for context_row in context_rows
             )
 
@@ -154,15 +168,18 @@ class CardPresentationService:
         facet: dict[str, Any],
         blocks: tuple[dict[str, Any], ...],
         terms: tuple[dict[str, Any], ...],
+        named: Mapping[str, set[str]],
     ) -> dict[str, Any]:
         if facet["kind"] != "text":
             raise PresentationError(
                 f"P5.3 Learn renderer does not yet support facet kind {facet['kind']!r}"
             )
+        own = named.get(facet["facet_id"])
         accepted_texts = {
             term["text"]
             for term in terms
-            if term["language_tag"] == facet["language_tag"]
+            if (own is None or term["term_id"] in own)
+            and term["language_tag"] == facet["language_tag"]
             and (
                 facet["script"] is None
                 or term["script"] is None

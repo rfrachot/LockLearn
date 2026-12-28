@@ -232,7 +232,7 @@ def test_signed_asset_package_binds_zip_bytes_database_and_provenance(tmp_path: 
         trust_store=_trust_store(),
         policy=OfficialRegistryPolicy.from_repository(ROOT),
     )
-    assert validated.manifest.content_schema_version == 2
+    assert validated.manifest.content_schema_version == 3
     assert validated.manifest.asset_count == 1
     asset_file = next(
         item for item in validated.manifest.files if item.path == "assets/images/pixel.webp"

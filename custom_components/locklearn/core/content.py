@@ -85,7 +85,7 @@ class ConceptType(StrEnum):
 
 
 class ContentType(StrEnum):
-    """V1 learning-item categories without language-specific behavior."""
+    """Learning-item categories without language-specific behavior."""
 
     VOCABULARY = "vocabulary"
     KANJI = "kanji"
@@ -95,6 +95,8 @@ class ContentType(StrEnum):
     CULTURE = "culture"
     CONJUGATION = "conjugation"
     CUSTOM = "custom"
+    NOTION = "notion"
+    EXERCISE = "exercise"
 
 
 class FacetKind(StrEnum):

@@ -16,9 +16,10 @@ from pathlib import Path
 from time import perf_counter
 from typing import Any, TypeVar
 
-from ..const import DB_SCHEMA_VERSION
+from ..const import DB_SCHEMA_VERSION, is_private_dataset
 from ..core.clock import Clock, SystemClock
 from ..observability import INTERNAL_METRICS
+from .catalog import content_has_table
 from .content import (
     ContentBuildResult,
     ContentGenerationBuilder,
@@ -1725,18 +1726,15 @@ class SQLiteStorage:
                     (dataset_id,),
                 ).fetchall()
                 licenses = sorted({str(row[0]) for row in license_rows})
-                pack_versions = [
-                    str(row[0])
-                    for row in connection.execute(
-                        """SELECT version.pack_version_id
-                           FROM content.packs AS pack
-                           JOIN content.pack_versions AS version
-                             ON version.pack_id = pack.pack_id
-                           WHERE pack.dataset_id = ?
-                           ORDER BY version.pack_version_id""",
-                        (dataset_id,),
-                    ).fetchall()
-                ]
+                pack_rows = connection.execute(
+                    """SELECT version.pack_version_id, pack.name
+                       FROM content.packs AS pack
+                       JOIN content.pack_versions AS version
+                         ON version.pack_id = pack.pack_id
+                       WHERE pack.dataset_id = ?
+                       ORDER BY version.pack_version_id""",
+                    (dataset_id,),
+                ).fetchall()
                 result.append(
                     {
                         "dataset_id": dataset_id,
@@ -1795,7 +1793,8 @@ class SQLiteStorage:
                             }
                             for row in license_rows
                         ),
-                        "pack_version_ids": tuple(pack_versions),
+                        "pack_version_ids": tuple(str(row[0]) for row in pack_rows),
+                        "pack_names": tuple(sorted({str(row[1]) for row in pack_rows})),
                     }
                 )
             return result
@@ -1845,6 +1844,32 @@ class SQLiteStorage:
 
         return await self._async_reader(query)
 
+    async def async_user_reads_asset(self, ha_user_id: str, asset_id: str) -> bool:
+        """Tell whether a user may read a Profile that studies the asset's dataset."""
+
+        def query(connection: sqlite3.Connection) -> bool:
+            if not content_has_table(connection, "assets_metadata"):
+                return False
+            return (
+                connection.execute(
+                    """SELECT 1
+                       FROM profile_members AS member
+                       JOIN tracks AS track ON track.profile_id = member.profile_id
+                       JOIN track_pack_versions AS pin ON pin.track_id = track.track_id
+                       JOIN content.pack_versions AS version
+                         ON version.pack_version_id = pin.pack_version_id
+                       JOIN content.packs AS pack ON pack.pack_id = version.pack_id
+                       JOIN content.assets_metadata AS asset
+                         ON asset.dataset_id = pack.dataset_id
+                       WHERE member.ha_user_id = ? AND asset.asset_id = ?
+                       LIMIT 1""",
+                    (ha_user_id, asset_id),
+                ).fetchone()
+                is not None
+            )
+
+        return await self._async_reader(query)
+
     async def async_pack_inventory(self) -> tuple[dict[str, Any], ...]:
         """Return active Pack/PackVersion metadata from the content generation."""
 
@@ -1853,7 +1878,7 @@ class SQLiteStorage:
                 """SELECT pack.pack_id, pack.name, version.pack_version_id,
                           version.version, version.curation_policy_id,
                           metadata.generation_id,
-                          stats.total_items, stats.total_cards
+                          stats.total_items, stats.total_cards, pack.dataset_id
                    FROM content.packs AS pack
                    JOIN content.pack_versions AS version ON version.pack_id = pack.pack_id
                    JOIN content.generation_metadata AS metadata
@@ -1881,14 +1906,20 @@ class SQLiteStorage:
                      ON default_rule.pack_version_id = member.pack_version_id
                     AND default_rule.learning_item_id = member.learning_item_id
                     AND default_rule.card_key = card.card_key
-                   WHERE prompt.language_tag <> answer.language_tag
+                   WHERE prompt.language_tag IS NOT NULL AND answer.language_tag IS NOT NULL
                      AND COALESCE(default_rule.enabled_by_default, 1) = 1
                    ORDER BY member.pack_version_id,
                             prompt.language_tag COLLATE NOCASE,
                             answer.language_tag COLLATE NOCASE"""
             ).fetchall()
             directions_by_pack: dict[str, list[dict[str, str]]] = {}
+            languages_by_pack: dict[str, list[str]] = {}
             for pack_version_id, source_language, target_language in direction_rows:
+                if source_language == target_language:
+                    languages_by_pack.setdefault(str(pack_version_id), []).append(
+                        str(source_language)
+                    )
+                    continue
                 directions_by_pack.setdefault(str(pack_version_id), []).append(
                     {
                         "source_language": str(source_language),
@@ -1906,6 +1937,14 @@ class SQLiteStorage:
                     "total_items": 0 if row[6] is None else int(row[6]),
                     "total_cards": 0 if row[7] is None else int(row[7]),
                     "directions": directions_by_pack.get(str(row[2]), []),
+                    # A Pack that teaches between two languages is studied in a direction.
+                    # Any other Pack is studied in one of its languages (ADR-0073).
+                    "languages": (
+                        []
+                        if str(row[2]) in directions_by_pack
+                        else languages_by_pack.get(str(row[2]), [])
+                    ),
+                    "private": is_private_dataset(str(row[8])),
                 }
                 for row in rows
             )

@@ -75,6 +75,9 @@ Earlier mission logs are in the Git history of this file (up to `2a105509`).
 - EX (lessons and exercises, `docs/plan/EX.md`): EX.0 was validated by the maintainer on
   2026-12-28, who asked to chain the packages and to stop only for a critical question.
   Local branches only: the push and merge authorization of UX-R does not cover EX.
+- EX.1 is done on the local branch `feat/ex1-private-packs`, stacked on
+  `docs/ex0-exercise-mechanics`. A state made by `22f74b3` was opened by the new code: same
+  100 Japanese cards. Not run yet: CI on Linux, and a trial on a real Home Assistant.
 - Private course material never enters this repository, tests and commits included. A
   local folder under `docs/` is excluded by `.git/info/exclude` only: never force-add it.
 
