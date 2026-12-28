@@ -29,7 +29,11 @@ Earlier mission logs are in the Git history of this file (up to `2a105509`).
   `/config/.locklearn-previous-pictograms-bb1999d`.
 - That version brings the replay of missed cards and celebrations (#48), emoji pictures
   and the Pictures game (ADR-0065, #49) and bundled pictograms (ADR-0066, #50). The
-  maintainer has not tried them yet. Next for pictures: the user's own images on their cards.
+  maintainer tried it on 2026-12-28: replay and scrolling are good, the flying card,
+  confetti and screen loading are corrected on `feat/field-feedback-2` (not installed
+  yet), with the import of Profiles and `scripts/build_test_profiles.py`. Pictures
+  cannot be judged: the Starter has 20 words and no verb. A vocabulary Pack needs the
+  production signing key. Next for pictures: the user's own images on their cards.
 - A development signing key, `locklearn-dev-2026-12`, was generated on 2026-12-27 at
   the maintainer's request, on their Windows PC, outside the repository. It is valid
   until 2027-06-27, serves local dataset builds only, and is not registered anywhere.

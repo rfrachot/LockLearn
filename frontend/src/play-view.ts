@@ -49,6 +49,9 @@ interface Run {
 }
 
 /** The games: choose one, play as long as wanted, then see what to work on (UX-R.11). */
+/** Right answers without a mistake that are worth a celebration. */
+const FLAWLESS_FROM = 5;
+
 export class LockLearnPlayView extends LitElement {
   @property({ attribute: false }) hass?: HomeAssistantLike;
   @property({ attribute: false }) profile?: VisibleProfile;
@@ -453,7 +456,13 @@ export class LockLearnPlayView extends LitElement {
         : result.duel[0] > result.duel[1]
           ? 1
           : 2;
-    const victory = result.record || (result.duel !== undefined && winner !== 0);
+    const flawless =
+      result.duel === undefined && result.missed.length === 0 && result.score >= FLAWLESS_FROM;
+    const victory =
+      result.record ||
+      flawless ||
+      (this.pace === "sprint" && result.time !== undefined) ||
+      (result.duel !== undefined && winner !== 0);
     return html`<section class="stack">
       ${victory ? renderConfetti() : nothing}
       <ll-card class="enter" lit>

@@ -424,6 +424,7 @@ class ProfileTransferService:
         upload_token: str,
         owner_user_id: str,
         name_override: str | None = None,
+        activate: bool = False,
     ) -> dict[str, object]:
         record = await self.store.async_claim_import(upload_token, owner_user_id)
         if record is None:
@@ -478,6 +479,7 @@ class ProfileTransferService:
                     existing_cards=existing_cards,
                     pack_generations=pack_generations,
                     name_override=name_override,
+                    activate=activate,
                 )
             )
             result["dry_run"] = dry_run.as_dict()
@@ -1053,6 +1055,7 @@ def _import_profile_rows(
     existing_cards: dict[str, str],
     pack_generations: dict[str, str],
     name_override: str | None,
+    activate: bool = False,
 ) -> dict[str, object]:
     profile = dict(_require_object(document.get("profile"), "profile"))
     tracks = _require_list(document, "tracks")
@@ -1089,7 +1092,9 @@ def _import_profile_rows(
 
     profile["profile_id"] = new_profile_id
     profile["name"] = imported_name
-    profile["status"] = "archived"
+    # Only on request of the person who imports: nothing starts by surprise.
+    status = "active" if activate else "archived"
+    profile["status"] = status
     profile["created_at_utc"] = now
     profile["updated_at_utc"] = now
     profile_settings = profile.get("settings_json")
@@ -1131,7 +1136,10 @@ def _import_profile_rows(
                 raise ProfileTransferError("track.weights must be an array of objects")
             track["track_id"] = new_track_id
             track["profile_id"] = new_profile_id
-            track["status"] = "archived"
+            # A Track without its Pack has nothing to teach.
+            usable = isinstance(pack_version_id, str) and pack_version_id in pack_generations
+            if not (activate and usable and track.get("status") in {"active", "paused"}):
+                track["status"] = "archived"
             settings = track.get("settings_json")
             if isinstance(settings, dict):
                 settings = _strip_installation_bindings(settings)
@@ -1324,7 +1332,7 @@ def _import_profile_rows(
 
     return {
         "profile_id": new_profile_id,
-        "status": "archived",
+        "status": status,
         "source_profile_id": source_profile_id,
         "track_id_map": track_map,
         "session_id_map": session_map,

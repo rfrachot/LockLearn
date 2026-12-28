@@ -378,6 +378,10 @@ const orientationState = () => ({
 const hass = {
   locale: { language: "en-GB" },
   language: "en",
+  fetchWithAuth: async (_path: string, init?: RequestInit) =>
+    (init?.body as File).name === "broken.zip"
+      ? Response.json({ message: "invalid archive" }, { status: 400 })
+      : Response.json({ upload_token: (init?.body as File).name }, { status: 201 }),
   callWS: async (message: Record<string, unknown>) => {
     switch (message.type) {
       case "locklearn/bootstrap":
@@ -725,6 +729,12 @@ const hass = {
           { ha_user_id: "user-1", name: "Camille", role: "owner" },
           { ha_user_id: "user-2", name: "Sacha", role: "viewer" },
         ];
+      case "locklearn/profiles/import_apply":
+        (globalThis as { __imports?: unknown[] }).__imports = [
+          ...((globalThis as { __imports?: unknown[] }).__imports ?? []),
+          message,
+        ];
+        return { profile_id: "imported" };
       case "locklearn/profiles/share_targets":
         return [{ ha_user_id: "user-3", name: "Alix" }];
       default:

@@ -7,6 +7,7 @@ import json
 import sqlite3
 import zipfile
 from datetime import UTC, datetime
+from functools import partial
 from pathlib import Path
 from types import SimpleNamespace
 from typing import cast
@@ -22,6 +23,7 @@ from custom_components.locklearn.profile_transfer import (
     ProfileTransferError,
     ProfileTransferService,
     ProfileTransferStore,
+    _export_profile_rows,
     _import_profile_rows,
     _read_archive,
 )
@@ -360,6 +362,54 @@ async def test_export_import_round_trip_remaps_identity_and_preserves_tombstones
         assert values["exam"] == ("abandoned", None)
         assert json.loads(review_values[0]) == {"state": "learning"}
         assert json.loads(review_values[1]) == {"state": "review"}
+    finally:
+        await store.async_close()
+        await storage.async_close()
+
+
+async def test_import_can_activate_the_profile_but_not_a_track_without_its_pack(
+    tmp_path: Path,
+) -> None:
+    storage = await _storage(tmp_path)
+    store = ProfileTransferStore(tmp_path / "private-transfer")
+    await store.async_initialize()
+    try:
+        await _seed_private_profile(storage)
+        document = await storage._async_reader(
+            lambda connection: _export_profile_rows(
+                connection, "source-profile", include_reviews=False, include_sessions=False
+            )
+        )
+        document["tracks"][0]["pack_version_id"] = "pack-1"
+
+        def load(packs: dict[str, str], connection: sqlite3.Connection) -> dict[str, object]:
+            return _import_profile_rows(
+                connection,
+                document,
+                owner_user_id="import-owner",
+                existing_cards={},
+                pack_generations=packs,
+                name_override=None,
+                activate=True,
+            )
+
+        def status_of(profile_id: str, connection: sqlite3.Connection) -> tuple[str, str]:
+            row = connection.execute(
+                """SELECT p.status, t.status FROM profiles AS p
+                   JOIN tracks AS t USING (profile_id) WHERE p.profile_id = ?""",
+                (profile_id,),
+            ).fetchone()
+            return str(row[0]), str(row[1])
+
+        cases: tuple[tuple[dict[str, str], str], ...] = (
+            ({"pack-1": "generation-1"}, "active"),
+            ({}, "archived"),
+        )
+        for generations, expected in cases:
+            result = await storage._async_writer(partial(load, generations))
+            statuses = await storage._async_reader(partial(status_of, str(result["profile_id"])))
+            assert statuses == ("active", expected)
+            assert result["status"] == "active"
     finally:
         await store.async_close()
         await storage.async_close()

@@ -10,6 +10,7 @@ import {
   createProfile,
   createTrack,
   deleteProfile,
+  importProfile,
   deleteTrack,
   discoverNotificationTargets,
   integratePackUpdate,
@@ -572,7 +573,7 @@ export class LockLearnManagementView extends LitElement {
         </article>
         ${this.isOwner() ? this.renderSharing() : nothing}
       </div>
-      ${this.renderCreateProfile()}
+      ${this.renderCreateProfile()} ${this.renderImportProfile()}
     `;
   }
 
@@ -713,6 +714,35 @@ export class LockLearnManagementView extends LitElement {
       ),
       this.t("manage.deleted"),
     );
+  }
+
+  /** Several files at once: each one becomes a new Profile. */
+  private renderImportProfile() {
+    if (this.hass?.fetchWithAuth === undefined) return nothing;
+    return html`<article class="card">
+      <details>
+        <summary>${this.t("manage.importProfile")}</summary>
+        <form class="section-body form-grid" @submit=${(event: SubmitEvent) => {
+          event.preventDefault();
+          const form = event.currentTarget as HTMLFormElement;
+          const files = new FormData(form).getAll("archive").filter((file) => file instanceof File);
+          void this.mutate(async () => {
+            for (const file of files) await importProfile(this.hass!, file);
+            form.reset();
+          }, this.t("manage.imported"));
+        }}>
+          <p class="muted">${this.t("manage.importHelp")}</p>
+          <label>${this.t("manage.importFiles")}
+            <input name="archive" type="file" accept=".zip,application/zip" multiple required />
+          </label>
+          <div class="actions">
+            <button class="primary" type="submit" ?disabled=${this.loading}>
+              ${this.t("manage.importAction")}
+            </button>
+          </div>
+        </form>
+      </details>
+    </article>`;
   }
 
   private renderCreateProfile() {

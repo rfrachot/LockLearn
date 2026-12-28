@@ -77,6 +77,10 @@ export class StandaloneConnection implements HomeAssistantLike {
     }
   }
 
+  fetchWithAuth(path: string, init?: RequestInit): Promise<Response> {
+    return this.auth.fetchSigned(path, init);
+  }
+
   close(): void {
     this.closed = true;
     this.drop(this.socket);

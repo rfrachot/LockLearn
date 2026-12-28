@@ -16,8 +16,13 @@ All notable changes will be documented here.
   in Learn and Quiz, and in the writing practice. The new Pictures game asks for a word
   with its picture (ADR-0065, ADR-0066).
 - Add celebrations: a card taken in Karuta flies away, right answers in a row are
-  counted in games and quizzes, and records, faultless quizzes and duel victories
-  bring confetti. Nothing moves when the device asks for reduced motion.
+  counted in games and quizzes, and records, whole sprints, games of five answers or
+  more without a mistake, faultless quizzes and duel victories bring confetti. Nothing moves when the device asks for reduced motion.
+- Import exported Profiles from Manage > Profiles, several files at once. Each one
+  becomes a new, active Profile. `scripts/build_test_profiles.py` builds sample ones at
+  seven stages of learning.
+- Show a new screen once its first data are there, in one fade: cards no longer appear
+  one after the other and move.
 - Show every screen from its top, also after "back" and at the start or the end of a
   session. Home shows them according to the answer given in "My learning".
 - Add writing practice for kana and kanji, under Review and under each new card in

@@ -127,6 +127,7 @@ export const themeStyles = css`
     --ll-motion-fast: 180ms;
     --ll-motion-enter: 280ms;
     --ll-motion-reward: 700ms;
+    --ll-motion-flight: 900ms;
     --ll-motion-party: 2600ms;
     --ll-press-scale: 0.98;
     --ll-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -148,6 +149,7 @@ export const themeStyles = css`
       --ll-motion-fast: 0ms;
       --ll-motion-enter: 0ms;
       --ll-motion-reward: 0ms;
+      --ll-motion-flight: 0ms;
       --ll-motion-party: 0ms;
       --ll-press-scale: 1;
     }
