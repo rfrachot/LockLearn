@@ -33,6 +33,8 @@ class PracticeDeckService:
         must never show a doubtful answer.
         """
 
+        # Each unary plus keeps the planner on the keys of one card: through the
+        # language or status index it reads the whole Pack for each card.
         def text(alias: str) -> str:
             return f"""(SELECT CASE WHEN COUNT(DISTINCT term.text) = 1
                                     THEN MIN(term.text) END
@@ -41,7 +43,7 @@ class PracticeDeckService:
                           ON relation.concept_id = item_concept.concept_id
                         JOIN content.terms AS term ON term.term_id = relation.term_id
                         WHERE item_concept.learning_item_id = card.learning_item_id
-                          AND term.language_tag = {alias}.language_tag
+                          AND +term.language_tag = {alias}.language_tag
                           AND ({alias}.script IS NULL OR term.script IS NULL
                                OR term.script = {alias}.script))"""
 
@@ -62,7 +64,7 @@ class PracticeDeckService:
                     JOIN track_card_rules AS rule
                       ON rule.track_id = track.track_id AND rule.enabled = 1
                     JOIN content.card_definitions AS card
-                      ON card.card_key = rule.card_key AND card.lifecycle_status = 'active'
+                      ON card.card_key = rule.card_key AND +card.lifecycle_status = 'active'
                     JOIN content.learning_items AS item
                       ON item.learning_item_id = card.learning_item_id
                      AND item.lifecycle_status = 'active'

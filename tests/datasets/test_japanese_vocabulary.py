@@ -6,11 +6,17 @@ import base64
 import json
 import shutil
 import sqlite3
+from collections.abc import Callable
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import Any
 
 import pytest
 
+from custom_components.locklearn.core.practice import PracticeDeckService
+from custom_components.locklearn.core.profiles import ProfileService
+from custom_components.locklearn.core.quiz_sessions import QuizSessionService
+from custom_components.locklearn.core.tracks import TrackService
 from custom_components.locklearn.datasets import OfficialRegistryPolicy
 from custom_components.locklearn.datasets.manager import (
     DatasetManager,
@@ -155,6 +161,51 @@ def _staged(tmp_path: Path) -> tuple[Path, Path]:
     return component, row
 
 
+async def _assert_words_are_not_all_read_for_each_card(storage: SQLiteStorage) -> None:
+    """Quizzes and games start from a card's own terms, not from its whole language."""
+    profile = await ProfileService(storage.repositories.profiles).async_create_profile(
+        name="Reader", preset="standard", timezone="UTC", owner_ha_user_ids=("reader",)
+    )
+    track = await TrackService(storage.repositories.tracks).async_create_track(
+        profile_id=str(profile["profile_id"]),
+        name="Words",
+        pack_version_id=PACK_VERSION_ID,
+        source_language="ja",
+        target_language="fr",
+    )
+    plans: list[str] = []
+
+    class Recorder:
+        """Run each query, and keep how SQLite reads it."""
+
+        def __init__(self, connection: sqlite3.Connection) -> None:
+            self._connection = connection
+
+        def execute(self, query: str, parameters: Any = ()) -> sqlite3.Cursor:
+            plan = self._connection.execute(f"EXPLAIN QUERY PLAN {query}", parameters)
+            plans.extend(str(row[3]) for row in plan)
+            return self._connection.execute(query, parameters)
+
+    class RecordedStorage:
+        async def _async_reader(self, operation: Callable[[Any], Any]) -> Any:
+            return await storage._async_reader(lambda connection: operation(Recorder(connection)))
+
+    recorded: Any = RecordedStorage()
+    track_id = str(track["track_id"])
+    quiz = QuizSessionService.__new__(QuizSessionService)
+    quiz._storage = recorded
+    assert len(await quiz._load_catalog(track_id)) == len(WORDS)
+    assert not [step for step in plans if "terms_language_normalized" in step]
+    plans.clear()
+    deck = await PracticeDeckService(recorded).async_deck(
+        profile_id=str(profile["profile_id"]), track_id=track_id
+    )
+    assert len(deck) == len(WORDS)
+    whole_pack = ("terms_language_normalized", "card_definitions_status_key")
+    assert plans
+    assert not [step for step in plans if any(index in step for index in whole_pack)]
+
+
 async def test_a_private_copy_installs_the_pack_next_to_the_starter(tmp_path: Path) -> None:
     result = _build(tmp_path)
     component, row = _staged(tmp_path)
@@ -184,6 +235,7 @@ async def test_a_private_copy_installs_the_pack_next_to_the_starter(tmp_path: Pa
         }
         assert PACK_VERSION_ID in packs
         assert len(packs) == 2
+        await _assert_words_are_not_all_read_for_each_card(storage)
     finally:
         await storage.async_close()
 

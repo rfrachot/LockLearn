@@ -104,6 +104,8 @@ All notable changes will be documented here.
   daily limit for child Profiles. Nothing is implemented yet.
 
 ### Fixed
+- Answer quizzes and open games quickly with a large Pack: with 622 words, each quiz
+  answer took over two seconds.
 - A quiz started when no card was ready no longer stays forever as a session to
   resume, and no longer hides the last real one.
 - Saving a Track, even only its name, no longer removes sentences, conjugation and

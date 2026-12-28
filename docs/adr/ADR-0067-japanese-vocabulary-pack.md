@@ -41,5 +41,8 @@ Pack needs the production signing key, which does not exist yet.
   it the Pack already installed stays, but it could not be installed again.
 - The development key is valid until 2027-06-27. To publish the Pack: create the
   production key, change `signing_key_id`, raise the version and build again.
+- A Pack of this size showed that two queries read every word for each card: a quiz
+  answer took over two seconds. They now follow the keys of the card, and a test reads
+  their plans.
 - Known limit: quiz choices are picked by content type before tags, so a verb can be
   offered among nouns. Word class and theme are stored as tags for a later correction.
