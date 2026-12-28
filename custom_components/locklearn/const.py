@@ -25,7 +25,7 @@ PICTOGRAM_SOURCE = {
     "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
     "attribution": "Mulberry Symbols, © Steve Lee — CC BY-SA 4.0",
     "modified": True,
-    "picture_count": 319,
+    "picture_count": 304,
 }
 
 CONF_CREATE_PERSONAL_PROFILE = "create_personal_profile"

@@ -47,6 +47,7 @@ class QuizCandidate:
     level: str | None = None
     contrastive_feedback: str | None = None
     language_tag: str | None = None
+    script: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -146,6 +147,15 @@ class QuizEngine:
                 candidate for candidate in candidate_pool if candidate.content_type == "grammar"
             )
         filtered = self._eligible_distractors(prompt, candidate_pool)
+        # Another language or script would give the answer away.
+        alike = tuple(
+            candidate
+            for candidate in filtered
+            if (candidate.language_tag, candidate.script)
+            == (prompt.correct.language_tag, prompt.correct.script)
+        )
+        if len(alike) >= option_count - 1:
+            filtered = alike
         if len(filtered) < option_count - 1:
             raise QuizConstructionError(
                 f"not enough safe distractors: need {option_count - 1}, got {len(filtered)}"
@@ -285,7 +295,7 @@ class QuizEngine:
         candidate: QuizCandidate,
         *,
         presentation_index: int,
-    ) -> tuple[int, int]:
+    ) -> tuple[int, int, int]:
         priority = min(
             (
                 cls._STRATEGY_PRIORITY[strategy]
@@ -296,7 +306,11 @@ class QuizEngine:
         )
         seed = f"{prompt.card_key}|{presentation_index}|{candidate.answer_id}".encode()
         stable = int.from_bytes(hashlib.sha256(seed).digest()[:8], "big")
-        return priority, stable
+        # Words that share more tags (word class, theme) are closer: a verb among nouns
+        # would give the answer away. Known confusions still come first.
+        shared = len(candidate.tag_ids & prompt.correct.tag_ids)
+        close = priority <= cls._STRATEGY_PRIORITY[DistractorStrategy.SIMILAR_SEMANTICS]
+        return (priority, 0, stable) if close else (2, -shared * 10 + priority, stable)
 
     @staticmethod
     def _rotate_example(

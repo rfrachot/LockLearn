@@ -534,10 +534,15 @@ class DatasetManager:
         self,
         bundled: BundledDataset,
     ) -> DatasetInstallResult | None:
-        """Install the signed first-run artifact without any network dependency."""
+        """Install or update the signed bundled artifact without any network dependency."""
         async with self._lock:
             installed_rows = await self._storage.async_dataset_inventory()
-            if any(row["dataset_id"] == bundled.dataset_id for row in installed_rows):
+            # A newer bundled version replaces the installed one, never the reverse.
+            if any(
+                row["dataset_id"] == bundled.dataset_id
+                and AwesomeVersion(str(row["version"])) >= AwesomeVersion(bundled.version)
+                for row in installed_rows
+            ):
                 return None
             try:
                 if not bundled.path.is_file():

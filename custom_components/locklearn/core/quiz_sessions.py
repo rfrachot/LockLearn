@@ -19,6 +19,7 @@ from .localization import (
     UnicodeNormalization,
     WhitespaceMode,
 )
+from .meanings import meaning_ids, typed_answers
 from .presentation import CardPresentationService
 from .quiz import (
     DistractorStrategy,
@@ -63,6 +64,7 @@ class _QuizCardMeta:
     concept_ids: frozenset[str]
     tag_ids: frozenset[str]
     confusable_group_ids: frozenset[str]
+    meaning_ids: frozenset[str] = frozenset()
 
     @property
     def canonical_answer(self) -> _AnswerTerm:
@@ -465,7 +467,11 @@ class QuizSessionService:
         accepted = (
             (canonical.text,)
             if meta.grading_policy_kind == "exact"
-            else tuple(term.text for term in meta.answer_terms)
+            else tuple(
+                typed
+                for term in meta.answer_terms
+                for typed in typed_answers(term.text, term.language_tag)
+            )
         )
         policy = self._normalization_policy(canonical)
         try:
@@ -694,6 +700,7 @@ class QuizSessionService:
                 term.normalized_text for term in meta.answer_terms
             ),
             native_concept_ids=meta.concept_ids,
+            explicit_synonym_ids=meta.meaning_ids,
             sibling_answer_ids=frozenset(
                 other.canonical_answer.term_id
                 for other in catalog.values()
@@ -792,6 +799,8 @@ class QuizSessionService:
             learning_item_id=meta.learning_item_id,
             content_type=meta.content_type,
             concept_ids=meta.concept_ids,
+            synonym_ids=meta.meaning_ids,
+            script=answer.script,
             tag_ids=meta.tag_ids,
             strategies=frozenset(strategies),
             contrastive_feedback="known_confusable" if is_confusable else None,
@@ -1033,6 +1042,7 @@ class QuizSessionService:
             concepts: dict[str, set[str]] = {}
             tags: dict[str, set[str]] = {}
             groups: dict[str, set[str]] = {}
+            item_meanings: dict[str, set[str]] = {}
             for card_key, concept_id in connection.execute(
                 """SELECT DISTINCT card.card_key, item_concept.concept_id
                    FROM track_card_rules AS rule
@@ -1063,6 +1073,22 @@ class QuizSessionService:
                 (track_id,),
             ):
                 groups.setdefault(str(card_key), set()).add(str(group_id))
+
+            for item_id, language, text in connection.execute(
+                """SELECT DISTINCT card.learning_item_id, term.language_tag, term.text
+                   FROM track_card_rules AS rule
+                   JOIN content.card_definitions AS card ON card.card_key = rule.card_key
+                   JOIN content.learning_item_concepts AS item_concept
+                     ON item_concept.learning_item_id = card.learning_item_id
+                   JOIN content.concept_terms AS relation
+                     ON relation.concept_id = item_concept.concept_id
+                   JOIN content.terms AS term ON term.term_id = relation.term_id
+                   WHERE rule.track_id = ? AND rule.enabled = 1""",
+                (track_id,),
+            ):
+                item_meanings.setdefault(str(item_id), set()).update(
+                    meaning_ids(str(text), str(language))
+                )
 
             mutable: dict[str, dict[str, Any]] = {}
             for row in rows:
@@ -1105,6 +1131,7 @@ class QuizSessionService:
                     concept_ids=frozenset(concepts.get(key, ())),
                     tag_ids=frozenset(tags.get(key, ())),
                     confusable_group_ids=frozenset(groups.get(key, ())),
+                    meaning_ids=frozenset(item_meanings.get(entry["learning_item_id"], ())),
                 )
                 for key, entry in mutable.items()
             }

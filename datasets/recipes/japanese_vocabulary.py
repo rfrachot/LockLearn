@@ -75,7 +75,7 @@ class JapaneseVocabularyRecipe:
     """Materialize the everyday vocabulary pack: each word both ways, in two languages."""
 
     recipe_id = "locklearn:japanese-vocabulary"
-    recipe_version = "1"
+    recipe_version = "2"
 
     def materialize(
         self,
@@ -253,8 +253,14 @@ def _materialize_word(
                    prompt_facet_id, answer_facet_id, answer_semantics,
                    grading_policy_kind, grading_policy_version,
                    lifecycle_status, superseded_by_card_definition_id
-               ) VALUES (?, ?, ?, ?, ?, 'single_value', 'exact', 1, 'active', NULL)""",
-            (derive_card_definition_id(*identity), card_key, *identity),
+               ) VALUES (?, ?, ?, ?, ?, 'single_value', ?, 1, 'active', NULL)""",
+            (
+                derive_card_definition_id(*identity),
+                card_key,
+                *identity,
+                # "to look at, to watch": one of the meanings is a right answer.
+                "exact" if answer == "term" else "any_of",
+            ),
         )
         connection.execute(
             """INSERT INTO pack_item_card_defaults(

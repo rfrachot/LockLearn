@@ -15,6 +15,7 @@ import pytest
 
 from custom_components.locklearn.core.practice import PracticeDeckService
 from custom_components.locklearn.core.profiles import ProfileService
+from custom_components.locklearn.core.quiz import QuizEngine
 from custom_components.locklearn.core.quiz_sessions import QuizSessionService
 from custom_components.locklearn.core.reading import ReadingAidService
 from custom_components.locklearn.core.tracks import TrackService
@@ -45,7 +46,7 @@ from scripts.add_development_dataset import add_dataset
 ROOT = Path(__file__).resolve().parents[2]
 COMPONENT = ROOT / "custom_components" / "locklearn"
 SOURCE = ROOT / "datasets" / "src" / "japanese_vocabulary.jsonl"
-CONFIG = ROOT / "datasets" / "configs" / "japanese-vocabulary-1.0.0.json"
+CONFIG = ROOT / "datasets" / "configs" / "japanese-vocabulary-1.1.0.json"
 BUILT_AT = datetime(2026, 12, 28, tzinfo=UTC)
 KEY_ID = "vocabulary-test"
 # Fixed test key, never used outside the tests.
@@ -57,11 +58,11 @@ WORDS = [
 ]
 
 
-def _build(tmp_path: Path) -> DatasetBuildResult:
+def _build(tmp_path: Path, *, version: str = "1.1.0", source: Path = SOURCE) -> DatasetBuildResult:
     return build_dataset(
         DatasetBuildSpec(
             dataset_id=DATASET_ID,
-            dataset_version="1.0.0",
+            dataset_version=version,
             built_at=BUILT_AT,
             minimum_locklearn_version="0.0.2",
             build_tool_version="1.0.0",
@@ -69,10 +70,10 @@ def _build(tmp_path: Path) -> DatasetBuildResult:
             sources=(
                 SourceInput(
                     source_id="locklearn:original",
-                    upstream_version="japanese-vocabulary-source-1.0.0",
+                    upstream_version=f"japanese-vocabulary-source-{version}",
                     upstream_date="2026-12-28",
                     retrieved_at=BUILT_AT,
-                    files=(SourceFileInput(SOURCE, "https://example.invalid/words.jsonl"),),
+                    files=(SourceFileInput(source, "https://example.invalid/words.jsonl"),),
                 ),
             ),
             added_count=len(WORDS),
@@ -80,9 +81,9 @@ def _build(tmp_path: Path) -> DatasetBuildResult:
         ),
         JapaneseVocabularyRecipe(),
         signer=SIGNER,
-        output_directory=tmp_path / "dist",
+        output_directory=tmp_path / f"dist-{version}",
         repository_root=ROOT,
-        workspace=tmp_path / "workspace",
+        workspace=tmp_path / f"workspace-{version}",
     )
 
 
@@ -91,10 +92,10 @@ def test_the_pack_has_at_least_500_words_and_many_verbs(tmp_path: Path) -> None:
     verbs = [word for word in WORDS if word["word_class"].startswith("verb-")]
     assert len(WORDS) >= 500
     assert len(verbs) >= 100
-    assert json.loads(CONFIG.read_text(encoding="utf-8"))["added_count"] == len(WORDS)
+    assert json.loads(CONFIG.read_text(encoding="utf-8"))["dataset_version"] == "1.1.0"
     assert result.manifest.item_counts["learning_items"] == len(WORDS)
     assert result.manifest.item_counts["cards"] == 4 * len(WORDS)
-    with sqlite3.connect(tmp_path / "workspace" / "dataset.db") as connection:
+    with sqlite3.connect(tmp_path / "workspace-1.1.0" / "dataset.db") as connection:
         directions = connection.execute(
             """SELECT prompt.language_tag, answer.language_tag, COUNT(*)
                FROM card_definitions AS card
@@ -216,6 +217,102 @@ async def _assert_words_are_not_all_read_for_each_card(storage: SQLiteStorage) -
     assert not [step for step in plans if any(index in step for index in whole_pack)]
 
 
+async def _assert_quizzes_have_one_right_answer(storage: SQLiteStorage) -> None:
+    """Choices are the same kind of word, and never mean the same as the answer."""
+    profile = await ProfileService(storage.repositories.profiles).async_create_profile(
+        name="Player", preset="standard", timezone="UTC", owner_ha_user_ids=("player",)
+    )
+    track = await TrackService(storage.repositories.tracks).async_create_track(
+        profile_id=str(profile["profile_id"]),
+        name="Words",
+        pack_version_id=PACK_VERSION_ID,
+        source_language="fr",
+        target_language="ja",
+    )
+    quiz = QuizSessionService.__new__(QuizSessionService)
+    quiz._storage = storage
+    quiz._quiz = QuizEngine()
+    catalog = await quiz._load_catalog(str(track["track_id"]))
+    kinds = {word["written"]: word["word_class"].split("-")[0] for word in WORDS}
+    by_answer = {meta.canonical_answer.text: meta for meta in catalog.values()}
+    assert by_answer["赤"].meaning_ids & by_answer["赤い"].meaning_ids
+    presentation = {"prompt": {"blocks": [{"payload": {"text": "?"}}]}}
+    for index, meta in enumerate(catalog.values()):
+        if index % 7 and meta.canonical_answer.text not in {"赤", "寝る", "戸", "足"}:
+            continue
+        question = quiz._build_choice_question(
+            meta,
+            catalog=catalog,
+            state="review",
+            presentation=presentation,
+            cloze_prompt=None,
+            quiz_format="mcq",
+            option_count=4,
+            presentation_index=index,
+        )
+        words = [option.display_text for option in question.options]
+        right = words[question.correct_index]
+        assert {kinds[word] for word in words} == {kinds[right]}, words
+        for word in words:
+            assert word == right or not by_answer[word].meaning_ids & meta.meaning_ids, words
+
+
+async def _assert_corrections_reach_a_track(tmp_path: Path) -> None:
+    """A newer bundled version replaces the texts and keeps the Track as it is."""
+    corrected = tmp_path / "corrected.jsonl"
+    text = SOURCE.read_text(encoding="utf-8")
+    corrected.write_text(text.replace('"fr":"montagne"', '"fr":"mont"'), encoding="utf-8")
+    storage = SQLiteStorage(
+        StoragePaths(tmp_path / "s2" / "state.db", tmp_path / "c2" / "current.db")
+    )
+    await storage.async_open()
+    try:
+        first = _build(tmp_path)
+        second = _build(tmp_path, version="1.2.0", source=corrected)
+        cards: list[set[str]] = []
+        for result in (first, second, first):
+            component = tmp_path / f"update-{len(cards)}"
+            component.mkdir()
+            staged, row = _staged(component)
+            add_dataset(staged, result.archive_path, row)
+            resources = staged / "datasets" / "resources"
+            manager = DatasetManager(
+                storage=storage,
+                transport=None,  # type: ignore[arg-type]
+                definitions=load_runtime_dataset_definitions(resources),
+                trust_store=load_runtime_trust_store(resources),
+                policy=OfficialRegistryPolicy.from_runtime(),
+            )
+            bundled = load_runtime_bundled_datasets(resources)[-1]
+            installed = await manager.async_install_bundled(bundled)
+            assert (installed is not None) is (len(cards) < 2)
+            if not cards:
+                profile = await ProfileService(storage.repositories.profiles).async_create_profile(
+                    name="Reader", preset="standard", timezone="UTC", owner_ha_user_ids=("r",)
+                )
+                track = await TrackService(storage.repositories.tracks).async_create_track(
+                    profile_id=str(profile["profile_id"]),
+                    name="Words",
+                    pack_version_id=PACK_VERSION_ID,
+                    source_language="ja",
+                    target_language="fr",
+                )
+            deck = await PracticeDeckService(storage).async_deck(
+                profile_id=str(profile["profile_id"]), track_id=str(track["track_id"])
+            )
+            mountain = next(card for card in deck if card["prompt"]["text"] == "山")
+            assert mountain["answer"]["text"] == ("mont" if cards else "montagne")
+            cards.append({card["card_key"] for card in deck})
+        assert len(cards[0]) == len(WORDS)
+        assert cards[0] == cards[1] == cards[2]
+    finally:
+        await storage.async_close()
+
+
+async def test_corrections_reach_tracks_without_losing_a_card(tmp_path: Path) -> None:
+    await _assert_corrections_reach_a_track(tmp_path)
+
+
 async def test_a_private_copy_installs_the_pack_next_to_the_starter(tmp_path: Path) -> None:
     result = _build(tmp_path)
     component, row = _staged(tmp_path)
@@ -246,6 +343,7 @@ async def test_a_private_copy_installs_the_pack_next_to_the_starter(tmp_path: Pa
         assert PACK_VERSION_ID in packs
         assert len(packs) == 2
         await _assert_words_are_not_all_read_for_each_card(storage)
+        await _assert_quizzes_have_one_right_answer(storage)
     finally:
         await storage.async_close()
 
