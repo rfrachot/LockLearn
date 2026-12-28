@@ -36,6 +36,17 @@ def test_required_default_scenarios_remain_sustainable() -> None:
         assert "over_promotion" not in report.warnings
 
 
+def test_partial_scores_neither_pile_up_nor_promote_too_fast() -> None:
+    [report] = [
+        item
+        for item in LongHorizonSRSSimulator().run_suite()
+        if item.scenario == "standard_exercises"
+    ]
+    assert report.required_sustainable
+    assert report.sustainable, report.warnings
+    assert report.overpromoted_cards == 0
+
+
 def test_stress_scenario_trips_at_least_one_detector() -> None:
     report = LongHorizonSRSSimulator().run(
         SimulationScenario(

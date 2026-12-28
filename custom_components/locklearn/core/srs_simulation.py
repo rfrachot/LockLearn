@@ -9,6 +9,7 @@ from datetime import UTC, datetime, timedelta
 from statistics import mean
 from typing import Any
 
+from .exercises import Verdict
 from .learning import LearningStateMachine
 from .leeches import LeechPolicyV1
 from .profiles import ProfilePreset, profile_preset_defaults
@@ -32,6 +33,9 @@ class SyntheticLearnerPattern:
     review_success_rate: float
     burst_period_days: int | None = None
     burst_review_success_rate: float | None = None
+    # Long reviews of exercises only (ADR-0072): almost right, then half right.
+    hold_rate: float = 0.0
+    relearn_rate: float = 0.0
 
     def __post_init__(self) -> None:
         for name, value in (
@@ -47,6 +51,9 @@ class SyntheticLearnerPattern:
             and not 0 <= self.burst_review_success_rate <= 1
         ):
             raise ValueError("burst_review_success_rate must be within [0, 1]")
+        partial = self.hold_rate + self.relearn_rate
+        if min(self.hold_rate, self.relearn_rate) < 0 or self.review_success_rate + partial > 1:
+            raise ValueError("partial results must fit beside review_success_rate")
 
 
 @dataclass(frozen=True, slots=True)
@@ -174,6 +181,13 @@ STRESS_PATTERN = SyntheticLearnerPattern(
     learning_success_rate=0.78,
     review_success_rate=0.62,
 )
+EXERCISE_PATTERN = SyntheticLearnerPattern(
+    name="exercise",
+    learning_success_rate=0.85,
+    review_success_rate=0.66,
+    hold_rate=0.16,
+    relearn_rate=0.10,
+)
 
 
 def default_simulation_scenarios() -> tuple[SimulationScenario, ...]:
@@ -203,6 +217,11 @@ def default_simulation_scenarios() -> tuple[SimulationScenario, ...]:
             name="intensive_typical",
             preset=ProfilePreset.INTENSIVE,
             pattern=TYPICAL_PATTERN,
+        ),
+        SimulationScenario(
+            name="standard_exercises",
+            preset=ProfilePreset.STANDARD,
+            pattern=EXERCISE_PATTERN,
         ),
         SimulationScenario(
             name="standard_stress_detector",
@@ -285,7 +304,7 @@ class LongHorizonSRSSimulator:
                     day_start,
                     self._due_time(card) or day_start,
                 )
-                success = self._outcome(
+                verdict = self._review_verdict(
                     scenario,
                     card_key=str(card["card_key"]),
                     day_index=day_index,
@@ -295,11 +314,16 @@ class LongHorizonSRSSimulator:
                     + 1,
                 )
                 pre = dict(card)
+                success = verdict in {Verdict.SUCCESS, Verdict.HOLD}
                 if success:
-                    transition = review.review_success(card, verified=True)
+                    transition = review.review_success(
+                        card, verified=True, promote_box=verdict is Verdict.SUCCESS
+                    )
                     verified_correct += 1
                 else:
-                    transition = review.review_failure(card, verified=True)
+                    transition = review.review_failure(
+                        card, verified=True, demote=verdict is not Verdict.RELEARN
+                    )
                     verified_wrong += 1
                     relapse_days.setdefault(str(card["card_key"]), []).append(day_index)
                 verified_reviews += 1
@@ -309,7 +333,7 @@ class LongHorizonSRSSimulator:
                 history = review_history.setdefault(str(card["card_key"]), [])
                 leech_event = {
                     "mode": "verified_mcq",
-                    "result": "correct" if success else "wrong",
+                    "result": verdict.event_result,
                     "retrieval_occurred": True,
                     "signal_quality": "strong",
                     "pre_state_snapshot": pre,
@@ -557,6 +581,42 @@ class LongHorizonSRSSimulator:
         stage: str,
         attempt: int,
     ) -> bool:
+        rate, unit = self._rate_and_unit(
+            scenario, card_key=card_key, day_index=day_index, stage=stage, attempt=attempt
+        )
+        return unit < rate
+
+    def _review_verdict(
+        self,
+        scenario: SimulationScenario,
+        *,
+        card_key: str,
+        day_index: int,
+        stage: str,
+        attempt: int,
+    ) -> Verdict:
+        rate, unit = self._rate_and_unit(
+            scenario, card_key=card_key, day_index=day_index, stage=stage, attempt=attempt
+        )
+        pattern = scenario.pattern
+        for limit, verdict in (
+            (rate, Verdict.SUCCESS),
+            (rate + pattern.hold_rate, Verdict.HOLD),
+            (rate + pattern.hold_rate + pattern.relearn_rate, Verdict.RELEARN),
+        ):
+            if unit < limit:
+                return verdict
+        return Verdict.FAILURE
+
+    @staticmethod
+    def _rate_and_unit(
+        scenario: SimulationScenario,
+        *,
+        card_key: str,
+        day_index: int,
+        stage: str,
+        attempt: int,
+    ) -> tuple[float, float]:
         if stage in {"learning", "relearning"}:
             rate = scenario.pattern.learning_success_rate
         else:
@@ -569,7 +629,7 @@ class LongHorizonSRSSimulator:
             f"{scenario.seed}|{scenario.name}|{card_key}|{day_index}|{stage}|{attempt}".encode()
         )
         unit = int.from_bytes(hashlib.sha256(payload).digest()[:8], "big") / (2**64 - 1)
-        return unit < rate
+        return rate, unit
 
     @staticmethod
     def _due_time(card: dict[str, Any]) -> datetime | None:

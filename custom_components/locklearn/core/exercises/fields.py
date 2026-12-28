@@ -1,12 +1,11 @@
 """Fields a learner fills: what a Pack may declare, and how an answer is judged.
 
 Each type knows how to be checked, drawn, shown without its answer, and graded. Adding a
-type means adding one class to ``FIELD_TYPES``.
+type means adding one class to ``FIELD_TYPES`` of ``field_types``.
 """
 
 from __future__ import annotations
 
-import re
 from collections.abc import Mapping
 from dataclasses import dataclass
 from decimal import Decimal
@@ -14,6 +13,7 @@ from enum import StrEnum
 from typing import Any, ClassVar, Protocol, Self
 
 from .blocks import BlockView, decimal_text
+from .contents import Content
 from .expression import (
     EvaluationError,
     Evaluator,
@@ -27,8 +27,6 @@ from .expression import (
     round_places,
 )
 from .numbers import parse_typed_number
-
-_FIELD_ID = re.compile(r"[a-z][a-z0-9_]{0,39}")
 
 
 class FieldStatus(StrEnum):
@@ -51,6 +49,7 @@ class Judgement:
     earned: Decimal = Decimal(0)
     given: Any = None
     details: Mapping[str, Any] | None = None
+    message: str | None = None
 
 
 class Shuffler(Protocol):
@@ -70,6 +69,8 @@ class FieldBase:
 
     type_name: ClassVar[str] = ""
     written: ClassVar[bool] = False
+    # Whether the field may stand inside a sentence or a table.
+    inline: ClassVar[bool] = False
     required_keys: ClassVar[frozenset[str]] = frozenset()
     optional_keys: ClassVar[frozenset[str]] = frozenset()
 
@@ -80,6 +81,15 @@ class FieldBase:
 
     def expressions(self) -> tuple[Expression, ...]:
         """Return the trees whose names must stay out of the statement."""
+        return ()
+
+    @property
+    def can_be_placed(self) -> bool:
+        """Tell whether the statement may hold this field."""
+        return self.inline
+
+    def contents(self) -> tuple[Content, ...]:
+        """Return the items shown with the question."""
         return ()
 
     def expect(self, evaluator: Evaluator, view: BlockView, shuffler: Shuffler) -> dict[str, Any]:
@@ -118,6 +128,7 @@ class NumberField(FieldBase):
 
     type_name = "number"
     written = True
+    inline = True
     required_keys = frozenset({"expect", "places"})
     optional_keys = frozenset({"unit", "tolerance", "bounds"})
 
@@ -202,40 +213,3 @@ def judge_number(
     if distance <= Decimal(str(expected["tolerance"])):
         return Judgement(FieldStatus.CORRECT, weight, given)
     return Judgement(FieldStatus.WRONG, given=given)
-
-
-FIELD_TYPES: dict[str, type[FieldBase]] = {NumberField.type_name: NumberField}
-
-
-def read_field(
-    raw: object, checker: ExpressionChecker, languages: tuple[str, ...], index: int
-) -> FieldBase:
-    """Read one field of a model."""
-    where = f"fields[{index}]"
-    if not isinstance(raw, dict):
-        raise ExpressionError(f"{where}: a field is an object")
-    kind = FIELD_TYPES.get(str(raw.get("type")))
-    if kind is None:
-        raise ExpressionError(f"{where}: unknown field type {raw.get('type')!r}")
-    keys = set(raw) - {"id", "type", "label", "weight", "key"}
-    if not kind.required_keys <= keys or keys - kind.required_keys - kind.optional_keys:
-        raise ExpressionError(f"{where}: wrong keys {sorted(keys)}")
-    field_id = raw.get("id")
-    if not isinstance(field_id, str) or _FIELD_ID.fullmatch(field_id) is None:
-        raise ExpressionError(f"{where}: id is made of small letters, digits and _")
-    parse_text(raw.get("label"), field_id, languages)
-    weight = parse_decimal(raw.get("weight", "1"), field_id)
-    if not 0 < weight <= 1000:
-        raise ExpressionError(f"{field_id}: weight must be above 0 and at most 1000")
-    key = raw.get("key", False)
-    if not isinstance(key, bool):
-        raise ExpressionError(f"{field_id}: key is true or false")
-    return kind.read(
-        raw,
-        checker,
-        field_id=field_id,
-        label=raw["label"],
-        weight=weight,
-        key=key,
-        languages=languages,
-    )

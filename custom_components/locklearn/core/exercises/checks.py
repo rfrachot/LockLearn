@@ -100,7 +100,8 @@ def _value_nodes(raw: object) -> Iterator[Mapping[str, Any]]:
 
 def _check_shown_values(model: ExerciseModel, draw: ExerciseDraw, seed: str) -> None:
     """A given number must be shown whole, or nobody could find the expected result."""
-    for node in _value_nodes(model.statement):
+    sentences = [content.sentence for item in model.fields for content in item.contents()]
+    for node in _value_nodes([model.statement, model.hints, sentences]):
         value = draw.values[str(node["ref"])]
         if isinstance(value, Decimal) and value != round(value, int(node.get("places", 0))):
             raise ExerciseCheckError(f"seed {seed}: {node['ref']} is shown rounded")

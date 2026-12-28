@@ -321,6 +321,8 @@ export interface DatasetInstallResult {
 
 export interface StatsAccuracy {
   correct: number;
+  /** Exercises partly right: they count as their score. */
+  partial?: number;
   total: number;
   accuracy: number | null;
   window_limit: number;

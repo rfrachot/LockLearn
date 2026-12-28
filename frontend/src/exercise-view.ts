@@ -1,14 +1,21 @@
-import { css, html, LitElement, nothing, type TemplateResult } from "lit";
+import { css, html, LitElement, nothing } from "lit";
 import { property, state } from "lit/decorators.js";
 
 import { courseBlockStyles, renderBlocks, type BlockOptions } from "./course-blocks";
 import {
+  exerciseFieldStyles,
+  renderAnswer,
+  renderField,
+  renderPlaced,
+  renderUnread,
+  withMarked,
+  type FieldContext,
+} from "./exercise-fields";
+import {
   fieldTone,
-  formatDecimal,
   hasAnswer,
-  isNumberValue,
+  type AnswerGroup,
   type ExerciseCorrection,
-  type ExerciseField,
   type ExerciseQuestion,
   type FieldResult,
   type SolvedExercise,
@@ -45,6 +52,7 @@ export class LockLearnExercise extends LitElement {
   @property({ type: Number }) streak = 0;
 
   @state() private answers: Record<string, unknown> = {};
+  @state() private marked: Record<string, AnswerGroup> = {};
   @state() private unread: string[] = [];
   @state() private correction?: ExerciseCorrection;
   @state() private next?: SessionState;
@@ -59,6 +67,7 @@ export class LockLearnExercise extends LitElement {
   static styles = [
     sessionStyles,
     courseBlockStyles,
+    exerciseFieldStyles,
     css`
       :host {
         max-width: none;
@@ -71,37 +80,6 @@ export class LockLearnExercise extends LitElement {
         margin: 0;
         padding: 0;
         border: 0;
-      }
-
-      .entry {
-        display: grid;
-        gap: 6px;
-        min-width: 0;
-      }
-
-      .entry label {
-        color: var(--ll-muted);
-        font-size: var(--ll-text-small);
-      }
-
-      .with-unit {
-        display: flex;
-        align-items: center;
-        gap: var(--ll-space-2);
-        max-width: 22rem;
-      }
-
-      .with-unit input {
-        font-variant-numeric: tabular-nums;
-      }
-
-      .with-unit input[aria-invalid="true"] {
-        border-color: var(--ll-ko);
-      }
-
-      .unread {
-        color: var(--ll-ko);
-        font-size: var(--ll-text-small);
       }
 
       .results {
@@ -128,14 +106,17 @@ export class LockLearnExercise extends LitElement {
         margin-block-start: 2px;
       }
 
-      .result.good > svg,
-      .ok {
+      .result.good > svg {
         color: var(--ll-ok);
       }
 
-      .result.bad > svg,
-      .ko {
+      .result.bad > svg {
         color: var(--ll-ko);
+      }
+
+      .given {
+        display: inline;
+        font-weight: 700;
       }
 
       .result > div {
@@ -176,6 +157,7 @@ export class LockLearnExercise extends LitElement {
     if (draw === this.shownDraw) return;
     this.shownDraw = draw;
     this.answers = {};
+    this.marked = {};
     this.unread = [];
     this.correction = undefined;
     this.next = undefined;
@@ -193,6 +175,53 @@ export class LockLearnExercise extends LitElement {
 
   private blocks(): BlockOptions {
     return { locale: this.language };
+  }
+
+  private fields(): FieldContext {
+    return {
+      locale: this.language,
+      t: this.t,
+      answers: this.answers,
+      marked: this.marked,
+      unread: this.unread,
+      disabled: this.loading,
+      setAnswer: (id, value) => this.setAnswer(id, value),
+      setMarked: (id, value) => {
+        this.marked = { ...this.marked, [id]: value };
+      },
+      focus: (selector) => {
+        this.focusOn = selector;
+      },
+    };
+  }
+
+  /** Fields inside the statement: a control, then what was answered there. */
+  private statementBlocks(exercise: ExerciseQuestion): BlockOptions {
+    const ctx = this.fields();
+    const answers = (exercise as Partial<SolvedExercise>).answers;
+    const results = (exercise as Partial<ExerciseCorrection>).grading?.fields;
+    return {
+      locale: this.language,
+      field: (id) => {
+        const field = exercise.fields.find((item) => item.id === id);
+        if (field === undefined) return nothing;
+        if (answers === undefined) return renderPlaced(field, ctx);
+        const result = results?.find((item) => item.id === id);
+        if (result === undefined) {
+          return html`<strong class="given">${renderAnswer(field, answers[id], ctx)}</strong>`;
+        }
+        const tone = fieldTone(result.status);
+        return html`<span class="given ${tone === "good" ? "ok" : tone === "bad" ? "ko" : ""}"
+          >${result.given === null ? "…" : renderAnswer(field, result.given, ctx)}<span class="sign"
+            >${tone === "good" ? ICONS.check : ICONS.close}</span
+          ></span
+        >`;
+      },
+    };
+  }
+
+  private allAnswers(): Record<string, unknown> {
+    return withMarked(this.answers, this.marked);
   }
 
   private tell(name: string, session: SessionState): void {
@@ -281,7 +310,7 @@ export class LockLearnExercise extends LitElement {
     if (exercise === undefined) return nothing;
     return html`<article class="question" lang=${exercise.language}>
       <h2>${exercise.title}</h2>
-      <div class="course statement">${renderBlocks(exercise.statement, this.blocks())}</div>
+      <div class="course statement">${renderBlocks(exercise.statement, this.statementBlocks(exercise))}</div>
       ${this.renderHints(exercise)}
       ${this.correction !== undefined
         ? this.renderCorrection(this.correction)
@@ -308,16 +337,21 @@ export class LockLearnExercise extends LitElement {
 
   private renderForm(exercise: ExerciseQuestion) {
     const left = exercise.hint_count - exercise.hints.length;
+    const ctx = this.fields();
+    const blank = !hasAnswer(this.allAnswers());
     return html`<form
+      id="exercise-form"
       class="setup"
       novalidate
       @submit=${(event: SubmitEvent) => {
         event.preventDefault();
-        if (hasAnswer(this.answers)) void this.submit(this.answers);
+        if (!blank) void this.submit(this.allAnswers());
       }}
     >
       <fieldset class="fields" ?disabled=${this.loading}>
-        ${exercise.fields.map((field) => this.renderField(field))}
+        ${exercise.fields.map((field) =>
+          field.placed === true ? renderUnread(field, ctx) : renderField(field, ctx),
+        )}
       </fieldset>
       ${this.slow
         ? html`<div class="notice" role="status" lang=${this.language}>
@@ -329,8 +363,8 @@ export class LockLearnExercise extends LitElement {
       <div class="actions" lang=${this.language}>
         <ll-button
           variant="primary"
-          @click=${() => void this.submit(this.answers)}
-          ?disabled=${this.loading || !hasAnswer(this.answers)}
+          @click=${() => void this.submit(this.allAnswers())}
+          ?disabled=${this.loading || blank}
           >${this.t("exercise.check")}</ll-button
         >
         <ll-button @click=${() => void this.submit({})} ?disabled=${this.loading}
@@ -345,50 +379,14 @@ export class LockLearnExercise extends LitElement {
     </form>`;
   }
 
-  private renderField(field: ExerciseField) {
-    if (field.type !== "number") return nothing;
-    const unread = this.unread.includes(field.id);
-    const help = `help-${field.id}`;
-    return html`<div class="entry">
-      <label for=${`field-${field.id}`}>${field.label}</label>
-      <div class="with-unit">
-        <input
-          id=${`field-${field.id}`}
-          type="text"
-          inputmode="decimal"
-          autocomplete="off"
-          .value=${typeof this.answers[field.id] === "string" ? (this.answers[field.id] as string) : ""}
-          aria-invalid=${unread ? "true" : "false"}
-          aria-describedby=${unread ? help : nothing}
-          @input=${(event: Event) =>
-            this.setAnswer(field.id, (event.currentTarget as HTMLInputElement).value)}
-        />
-        ${field.unit ? html`<span>${field.unit}</span>` : nothing}
-      </div>
-      ${unread
-        ? html`<p class="unread" id=${help} role="alert" lang=${this.language}>
-            ${this.t("exercise.unreadNumber")}
-          </p>`
-        : nothing}
-    </div>`;
-  }
-
-  /** What was answered or expected, in words. */
-  private renderAnswer(value: unknown): TemplateResult | typeof nothing {
-    return isNumberValue(value)
-      ? html`<span class="value"
-          >${formatDecimal(value.value, value.places, this.language, value.unit)}</span
-        >`
-      : nothing;
-  }
-
   private renderExample(exercise: SolvedExercise) {
+    const ctx = this.fields();
     return html`<ul class="results">
-        ${exercise.fields.map(
+        ${exercise.fields.filter((field) => field.placed !== true).map(
           (field) => html`<li class="result">
             <div>
               <span class="muted">${field.label}</span>
-              <strong>${this.renderAnswer(exercise.answers[field.id])}</strong>
+              <div class="given">${renderAnswer(field, exercise.answers[field.id], ctx)}</div>
             </div>
           </li>`,
         )}
@@ -447,29 +445,33 @@ export class LockLearnExercise extends LitElement {
 
   private renderResult(correction: ExerciseCorrection, result: FieldResult) {
     const field = correction.fields.find((item) => item.id === result.id);
-    const tone = fieldTone(result.status);
     const right = result.status === "correct";
+    // The statement already shows it, right in its place.
+    if (field === undefined || (right && field.placed === true)) return nothing;
+    const tone = fieldTone(result.status);
+    const ctx = this.fields();
+    const expected = correction.answers[result.id];
     return html`<li class="result ${tone}">
       ${tone === "good" ? ICONS.check : ICONS.close}
       <div>
-        <span class="muted">${field?.label ?? ""}</span>
+        <span class="muted">${field.label}</span>
         <strong lang=${this.language}>${this.t(`exercise.status.${result.status}`)}</strong>
         ${result.given === null
           ? nothing
-          : html`<span>
+          : html`<div>
               <span lang=${this.language}
                 >${labelled(this.t("quiz.yourAnswer"), this.language)}</span
               >
-              ${this.renderAnswer(result.given)}
-            </span>`}
+              ${renderAnswer(field, result.given, ctx, right ? undefined : expected)}
+            </div>`}
         ${right
           ? nothing
-          : html`<span>
+          : html`<div>
               <span lang=${this.language}
                 >${labelled(this.t("exercise.expected"), this.language)}</span
               >
-              <strong>${this.renderAnswer(correction.answers[result.id])}</strong>
-            </span>`}
+              <div class="given">${renderAnswer(field, expected, ctx)}</div>
+            </div>`}
         ${result.message === null ? nothing : html`<p>${result.message}</p>`}
       </div>
     </li>`;

@@ -12,7 +12,7 @@ from decimal import Decimal
 from typing import Any
 
 from ..localization import canonicalize_language_tag
-from .blocks import BlockError, BlockRules, check_blocks
+from .blocks import BlockError, BlockRules, check_blocks, check_inline
 from .expression import (
     MAX_MAGNITUDE,
     Expression,
@@ -27,7 +27,8 @@ from .expression import (
     references,
     type_of,
 )
-from .fields import FieldBase, read_field
+from .field_types import read_field
+from .fields import FieldBase
 
 EXERCISE_DOCUMENT_FORMAT = 1
 MAX_DOCUMENT_BYTES = 64 * 1024
@@ -137,6 +138,7 @@ class ExerciseModel:
     solution: list[Any]
     links: tuple[str, ...]
     assets: frozenset[str]
+    placed: frozenset[str]
 
     def field(self, field_id: str) -> FieldBase:
         """Return one field."""
@@ -234,9 +236,14 @@ def _parse(raw: object) -> ExerciseModel:
         if set(formula) == {"ref"}
     }
     open_names = {name: kind for name, kind in checker.names.items() if name not in answers}
-    before = BlockRules(languages=languages, names=open_names, fields=frozenset(field_ids))
+    before = BlockRules(
+        languages=languages,
+        names=open_names,
+        fields=frozenset(item.field_id for item in fields if item.can_be_placed),
+    )
     check_blocks(raw["statement"], before, "statement")
     before.fields = frozenset()
+    _check_contents(fields, before)
     hints = _sequence(raw, "hints")
     if hints:
         check_blocks(hints, before, "hints")
@@ -265,7 +272,29 @@ def _parse(raw: object) -> ExerciseModel:
         solution=raw["solution"],
         links=tuple(links),
         assets=frozenset(before.used_assets | after.used_assets),
+        placed=frozenset(before.used_fields),
     )
+
+
+def _check_contents(fields: tuple[FieldBase, ...], rules: BlockRules) -> None:
+    """Items are read with the question: they may not give the answer of a written field."""
+    written = {
+        str(formula["ref"])
+        for item in fields
+        if item.written
+        for formula in item.expressions()
+        if set(formula) == {"ref"}
+    }
+    for item in fields:
+        for content in item.contents():
+            if content.sentence is not None:
+                check_inline(content.sentence, rules, item.field_id, 2)
+            elif (
+                content.value is not None
+                and set(content.value) == {"ref"}
+                and content.value["ref"] in written
+            ):
+                raise ExerciseModelError(f"{item.field_id}: an item gives another answer")
 
 
 def _languages(raw: object) -> tuple[str, ...]:

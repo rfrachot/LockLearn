@@ -15,17 +15,39 @@ export interface NumberValue {
   unit?: string | null;
 }
 
+/** An option, a line, one side of a pair: a piece of sentence with its id. */
+export interface FieldItem {
+  id: string;
+  content: CourseNode[];
+}
+
+export interface AnswerGroup {
+  left: string[];
+  right: string[];
+}
+
 export interface ExerciseField {
   id: string;
   type: string;
   label: string;
+  /** Stands inside the statement. */
+  placed?: boolean;
   places?: number;
   unit?: string | null;
+  multiple?: boolean;
+  options?: FieldItem[];
+  lines?: FieldItem[];
+  items?: FieldItem[];
+  left?: FieldItem[];
+  right?: FieldItem[];
+  left_label?: string;
+  right_label?: string;
 }
 
 export type FieldStatus =
   | "correct"
   | "carried"
+  | "partial"
   | "known_mistake"
   | "wrong"
   | "blank"
@@ -109,8 +131,25 @@ export function formatDate(value: string, locale: UiLanguage): string {
   return new Intl.DateTimeFormat(locale, { dateStyle: "long", timeZone: "UTC" }).format(date);
 }
 
+/** The words of a piece of sentence, where only a text can be shown. */
+export function contentText(content: readonly CourseNode[], locale: UiLanguage): string {
+  return content
+    .map((node) => {
+      if (Array.isArray(node.children)) return contentText(node.children as CourseNode[], locale);
+      if (node.type === "text") return String(node.text ?? "");
+      if (node.type === "line_break") return " ";
+      if (node.type !== "value") return "";
+      const value = String(node.value ?? "");
+      if (node.format === "date") return formatDate(value, locale);
+      const places = typeof node.places === "number" ? node.places : 0;
+      return formatDecimal(value, places, locale, node.unit as string | undefined);
+    })
+    .join("");
+}
+
 export function isBlankAnswer(answer: unknown): boolean {
-  return answer === undefined || answer === null || (typeof answer === "string" && answer.trim() === "");
+  if (typeof answer === "string") return answer.trim() === "";
+  return typeof answer !== "object" || answer === null || Object.keys(answer).length === 0;
 }
 
 export function hasAnswer(answers: Record<string, unknown>): boolean {
@@ -120,5 +159,5 @@ export function hasAnswer(answers: Record<string, unknown>): boolean {
 /** Colour of a result. The words next to it say the same thing. */
 export function fieldTone(status: FieldStatus): "good" | "bad" | "rest" {
   if (status === "correct" || status === "carried") return "good";
-  return status === "blank" ? "rest" : "bad";
+  return status === "blank" || status === "partial" ? "rest" : "bad";
 }

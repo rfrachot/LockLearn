@@ -111,7 +111,7 @@ def grade_exercise(
     for index, item in enumerate(model.fields):
         judgement = judged[item.field_id]
         status, earned = judgement.status, judgement.earned
-        message = mistake_id = None
+        message, mistake_id = judgement.message, None
         if status is FieldStatus.WRONG:
             if follow_errors and _is_carried(model, draw, item, model.fields[:index], judged):
                 status, earned = FieldStatus.CARRIED, item.weight

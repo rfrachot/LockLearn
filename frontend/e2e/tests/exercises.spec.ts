@@ -2,6 +2,8 @@ import { expect, test, type Locator, type Page } from "@playwright/test";
 
 import data from "../exercise-data.json" with { type: "json" };
 
+test.describe.configure({ mode: "parallel" });
+
 type Views = (typeof data)["discount"]["en"];
 type Lang = "en" | "fr";
 
@@ -53,17 +55,18 @@ async function useExercise(page: Page, views: Views, language: Lang, start: "lea
             return show(views.hinted, progress);
           }
           case "locklearn/exercise/answer": {
-            const answers = message.answers as Record<string, string>;
-            const typed = Object.values(answers).map((item) => item.trim());
-            const unread = Object.keys(answers).filter((id) => /[a-z]/i.test(answers[id]));
+            const answers = message.answers as Record<string, unknown>;
+            const numbers = views.question.fields.filter((field) => field.type === "number");
+            const unread = numbers
+              .map((field) => field.id)
+              .filter((id) => /[a-z]/i.test(String(answers[id] ?? "")));
             if (unread.length > 0) {
               return { session: state, recorded: false, unrecognized_fields: unread };
             }
-            const wrong = Object.keys(views.wrong).every(
-              (id) => answers[id] === (views.wrong as Record<string, string>)[id],
-            );
+            const same = (other: unknown) => JSON.stringify(answers) === JSON.stringify(other);
+            const wrong = Object.keys(views.wrong).length > 0 && same(views.wrong);
             const correction =
-              typed.length === 0 ? views.unknown : wrong ? views.mistaken : views.correct;
+              Object.keys(answers).length === 0 ? views.unknown : wrong ? views.mistaken : views.correct;
             return {
               session: { ...state, version: 9, current_question: null, status: "completed" },
               recorded: true,
@@ -97,11 +100,15 @@ const NAMES = {
   fr: { learn: "Apprendre", nav: "Navigation principale", start: "Continuer maintenant", other: "Essayer avec d’autres valeurs", check: "Vérifier mes réponses", idk: "Je ne sais pas", hint: "Dernier indice", go: "Continuer" },
 } as const;
 
-async function open(page: Page, language: Lang): Promise<Locator> {
+async function open(
+  page: Page,
+  language: Lang,
+  views = data.discount[language] as unknown as Views,
+): Promise<Locator> {
   const names = NAMES[language];
   await page.goto("/e2e/");
   await expect(page.getByRole("heading", { name: "E2E Profile" })).toBeVisible();
-  await useExercise(page, data.discount[language] as unknown as Views, language, "learn");
+  await useExercise(page, views, language, "learn");
   await page
     .getByRole("navigation", { name: names.nav })
     .getByRole("button", { name: names.learn })
@@ -191,3 +198,126 @@ test("a quiz asks an exercise and accepts that one does not know", async ({ page
   const [report] = await sent(page, "locklearn/content/report_question");
   expect(report).toMatchObject({ draw_id: "draw-question" });
 });
+
+interface Item {
+  id: string;
+  content: { type: string; text?: string; value?: string }[];
+}
+interface Field {
+  id: string;
+  type: string;
+  multiple?: boolean;
+  placed?: boolean;
+  options?: Item[];
+  lines?: Item[];
+  items?: Item[];
+  left?: Item[];
+  right?: Item[];
+}
+type Group = { left: string[]; right: string[] };
+
+/** Answers one field the way a person does, with the keyboard for the order. */
+async function fill(exercise: Locator, field: Field, answer: unknown): Promise<void> {
+  const control = exercise.locator(`#field-${field.id}`);
+  if (field.type === "number" || field.type === "text") {
+    await control.fill(answer as string);
+  } else if (field.type === "choice" && field.placed === true) {
+    await control.selectOption((answer as string[])[0]);
+  } else if (field.type === "choice" || field.type === "spot_error") {
+    const marks = exercise.locator(`input[name="field-${field.id}"]`);
+    for (const id of answer as string[]) await marks.nth(Number(id) - 1).check();
+  } else if (field.type === "match") {
+    const pairs = answer as Record<string, string>;
+    const selects = exercise.locator(".pairs select");
+    for (const [index, item] of (field.left ?? []).entries()) {
+      await selects.nth(index).selectOption(pairs[item.id]);
+    }
+  } else if (field.type === "order") {
+    const order = (field.items ?? []).map((item) => item.id);
+    const wanted = answer as string[];
+    for (const [place, id] of wanted.entries()) {
+      const up = exercise.locator(`#move-${field.id}-${id}-up`);
+      if (order.indexOf(id) > place) await up.focus();
+      while (order.indexOf(id) > place) {
+        const from = order.indexOf(id);
+        order.splice(from, 1);
+        order.splice(from - 1, 0, id);
+        await exercise.page().keyboard.press("Enter");
+        await expect(exercise.locator(".sortable li").nth(from - 1)).toContainText(String(from));
+        await expect(
+          exercise.locator(`#move-${field.id}-${id}-${from === 1 ? "down" : "up"}`),
+        ).toBeFocused();
+      }
+    }
+  } else if (field.type === "reconcile") {
+    for (const group of answer as Group[]) {
+      for (const [index, side] of (["left", "right"] as const).entries()) {
+        const free = exercise.locator(".sides > div").nth(index);
+        for (const id of group[side]) {
+          const item = (field[side] ?? []).find((entry) => entry.id === id);
+          await free
+            .locator("label")
+            .filter({ hasText: new RegExp(`^\\s*${item?.content[0].value}\\s`) })
+            .locator("input")
+            .check();
+        }
+      }
+      await control.click();
+    }
+  }
+}
+
+const KINDS = [
+  "order-table",
+  "average-speed",
+  "which-unit",
+  "shortest-first",
+  "mean-or-median",
+  "find-the-slip",
+  "bags-and-scale",
+] as const;
+
+for (const [language, width] of [
+  ["en", 1280],
+  ["fr", 375],
+] as const) {
+  for (const kind of KINDS) {
+    test(`${kind}, ${language} at ${width} px`, async ({ page }, info) => {
+      await page.setViewportSize({ width, height: 800 });
+      const views = data[kind][language] as unknown as Views;
+      const names = NAMES[language];
+      const fields = views.question.fields as unknown as Field[];
+      for (const [name, answers] of [
+        ["right", views.right],
+        ["wrong", views.wrong],
+      ] as const) {
+        const exercise = await open(page, language, views);
+        await expect(exercise.getByRole("heading", { name: views.example.title })).toBeVisible();
+        await fits(page);
+        await page.screenshot({ path: info.outputPath(`${kind}-example.png`), fullPage: true });
+        await exercise.getByRole("button", { name: names.other }).click();
+        await expect(exercise.getByRole("button", { name: names.check })).toBeDisabled();
+        await fits(page);
+        for (const field of fields) {
+          await fill(exercise, field, (answers as Record<string, unknown>)[field.id]);
+        }
+        await fits(page);
+        await page.screenshot({ path: info.outputPath(`${kind}-${name}.png`), fullPage: true });
+        await exercise.getByRole("button", { name: names.check }).click();
+        await expect(exercise.locator(".verdict h3")).toBeVisible();
+        const [message] = (await sent(page, "locklearn/exercise/answer")).slice(-1);
+        const given = message.answers as Record<string, unknown>;
+        for (const field of fields) {
+          const wanted = (answers as Record<string, unknown>)[field.id];
+          if (field.type !== "reconcile") expect(given[field.id]).toEqual(wanted);
+          else expect(given[field.id]).toHaveLength((wanted as Group[]).length);
+        }
+        await fits(page);
+        await page.screenshot({
+          path: info.outputPath(`${kind}-${name}-corrected.png`),
+          fullPage: true,
+        });
+      }
+    });
+  }
+}

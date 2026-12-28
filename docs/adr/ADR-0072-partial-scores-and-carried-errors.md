@@ -24,7 +24,8 @@ Checked in this order:
    the full weight. A blank or zero earlier result cannot be carried, otherwise writing 0
    everywhere would earn points.
 4. `known_mistake`: matches a mistake described by the Pack, and shows its message.
-5. `wrong`.
+5. `partial`: part of a field made of items is right (`EXERCISE_MODEL.md`, section 5).
+6. `wrong`.
 
 The score is the weight earned divided by the total weight. An earlier error always costs
 its own field, so an exercise with a carried error never reaches 100 %.
@@ -59,4 +60,5 @@ its own field, so an exercise with a carried error never reaches 100 %.
 ## Consequences
 
 - A Pack author who marks no `key` field accepts that 80 % is enough.
-- The SRS simulation gets a profile with partial scores before EX.3 is merged.
+- The SRS simulation has a profile with partial scores, `standard_exercises`: 66 % right,
+  16 % held, 10 % learned again. It stays sustainable over 180 days.

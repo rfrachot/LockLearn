@@ -81,6 +81,8 @@ Earlier mission logs are in the Git history of this file (up to `2a105509`).
 - EX.2 is done on the local branch `feat/ex2-generated-exercise`, stacked on EX.1: state
   schema v7, generated exercises with number fields, partial score, replay, export. An
   instance that ran it cannot go back to older code. Same checks left as for EX.1.
+- EX.3 is done on the local branch `feat/ex3-answer-types`, stacked on EX.2: every other
+  kind of answer except the balanced table. No schema change.
 - `frontend/e2e/exercise-data.json` comes from `scripts/generate_exercise_fixture.py`:
   run it again after a change of the demonstration Pack or of the engine.
 - Private course material never enters this repository, tests and commits included. A

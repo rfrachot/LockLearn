@@ -461,7 +461,7 @@ export class LockLearnStatsView extends LitElement {
   }
 
   private renderAccuracy(stats: StatsResponse) {
-    const { correct, total, accuracy } = stats.recent_verified_accuracy;
+    const { correct, partial = 0, total, accuracy } = stats.recent_verified_accuracy;
     if (total === 0) {
       return html`<ll-card>
         <h2>${this.t("stats.verifiedAccuracy")}</h2>
@@ -478,6 +478,9 @@ export class LockLearnStatsView extends LitElement {
         <p class="figure">${formatPercent(accuracy, this.locale())}</p>
         <h2>${this.t("stats.verifiedAccuracy")}</h2>
         <p class="muted">${sentence}</p>
+        ${partial === 0
+          ? nothing
+          : html`<p class="muted">${this.t("stats.partly", { n: partial })}</p>`}
       </div>
       <ll-progress .value=${correct} .max=${total} .label=${sentence}></ll-progress>
       ${total < FEW_RECALLS

@@ -135,9 +135,56 @@ number may have `bounds` (`min`, `max`), used by the build checks only.
 A `table` block may place `number`, `choice` and `text` fields in its cells. A paragraph
 may place them inside a sentence: that is the sentence with blanks.
 
-An option is a text or an expression. Options equal to the right one, or to each other,
-are removed from the draw; the build checks that at least two remain. The client gets
-options and items in an order chosen by the backend, with ids that say nothing.
+The client gets options and items in an order chosen by the backend, with ids that only
+say their place on the screen. Lines of `spot_error` keep the order of the Pack, and an
+`order` field never offers the right order.
+
+### Items
+
+Options, lines, entries and both sides of a pair are items. An item has exactly one of:
+
+```text
+"text"       a text
+"value"      an expression, with "places" and "unit" when it is a number
+"children"   a sentence with drawn values, like that of a paragraph
+```
+
+```text
+choice       "options": [{"text": "...", "correct": true}, {"value": {...}, "message": "..."}]
+match        "pairs": [{"left": item, "right": item}], "extra": [item]
+order        "items": [item, item, item], in the right order
+spot_error   "lines": [{"children": [...], "wrong": true}, {"text": "...", "message": "..."}]
+reconcile    "left": [{"id": "a", ...}], "right": [...], "left_label", "right_label",
+             "groups": [{"left": ["a", "b"], "right": ["x"]}]
+text         "accept": ["...", {"ref": "a_text"}], "grading": "normalized"
+```
+
+| Type | Number of items |
+|---|---|
+| `choice` | 2 to 6 |
+| `match` | 2 to 10 pairs, 5 `extra` at most |
+| `order` | 3 to 10 |
+| `spot_error` | 2 to 12 |
+| `reconcile` | 1 to 12 on each side; an entry may belong to no group |
+
+- A `message` on a wrong option or line explains it when the learner picks it.
+- Options equal to the right one, or to each other, are removed from the draw. The build
+  checks that at least two remain.
+- Several pairs may share the same right side: it is offered once.
+- Items may not show the answer of a `number` or `text` field.
+- `normalized` leaves out case, spaces and punctuation. Accents count: add the form
+  without accent to `accept` when it should be right.
+
+### Part of the points
+
+| Type | Points earned |
+|---|---|
+| `choice` with `multiple`, `spot_error` | right marks minus false ones, over the right ones |
+| `match` | right pairs over all pairs |
+| `order` | neighbours kept in the right order, over all neighbours |
+| `reconcile` | right groups minus false ones, over the expected groups |
+
+They never go below zero: marking everything earns nothing.
 
 ### Reading a number
 

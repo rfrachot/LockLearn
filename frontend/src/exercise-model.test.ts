@@ -3,7 +3,8 @@ import { describe, expect, it } from "vitest";
 
 import data from "../e2e/exercise-data.json";
 import { renderBlocks, renderInline } from "./course-blocks";
-import { fieldTone, formatDate, formatDecimal, hasAnswer } from "./exercise-model";
+import { withMarked } from "./exercise-fields";
+import { contentText, fieldTone, formatDate, formatDecimal, hasAnswer } from "./exercise-model";
 
 /** Puts a template back together, without a browser. */
 function flat(value: unknown): string {
@@ -16,6 +17,29 @@ function flat(value: unknown): string {
     "",
   );
 }
+
+describe("exercise answers", () => {
+  it("knows an empty answer of any shape", () => {
+    expect(hasAnswer({ a: "", b: [], c: {} })).toBe(false);
+    expect(hasAnswer({ a: "", b: ["1"] })).toBe(true);
+    expect(hasAnswer({ c: { "1": "2" } })).toBe(true);
+  });
+
+  it("keeps entries marked but not put together when both sides are there", () => {
+    const first = { left: ["1"], right: ["1"] };
+    const second = { left: ["2"], right: ["3"] };
+    expect(withMarked({ g: [first] }, { g: second })).toEqual({ g: [first, second] });
+    expect(withMarked({ g: [first] }, { g: { left: ["2"], right: [] } })).toEqual({ g: [first] });
+  });
+
+  it("writes an item in words for a list", () => {
+    const content = [
+      { type: "text", text: "Side: " },
+      { type: "strong", children: [{ type: "value", format: "number", places: 1, value: "2.5", unit: "m" }] },
+    ];
+    expect(contentText(content, "fr")).toBe("Side: 2,5\u00a0m");
+  });
+});
 
 describe("exercise numbers", () => {
   it("writes each number as its reader expects it", () => {

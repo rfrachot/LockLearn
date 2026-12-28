@@ -10,6 +10,9 @@ All notable changes will be documented here.
   reasoning, and an error carried from an earlier answer costs only once. A partly right
   answer keeps the card in its box or brings it back the same day, according to its score
   (ADR-0071, ADR-0072). The event `locklearn_quiz_partial` is new.
+- Add other kinds of answers to exercises: a table or a sentence to complete, one or
+  several choices, pairs to match, items to put in order, a line to find that is wrong,
+  and two lists to reconcile. Part of an answer earns part of the points.
 - Accept Packs without a language pair: a Track then has one language, that of its
   content. Notion cards ask and answer in it (ADR-0073).
 - Show the pictures of a Pack in Learn, with a description. Only a user who studies the

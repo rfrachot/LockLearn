@@ -1,7 +1,7 @@
 import { css, html, nothing, type TemplateResult } from "lit";
 
 import "./asset-image";
-import { formatDate, formatDecimal, type CourseNode } from "./exercise-model";
+import { contentText, formatDate, formatDecimal, type CourseNode } from "./exercise-model";
 import type { UiLanguage } from "./i18n";
 
 /**
@@ -90,8 +90,13 @@ function renderTable(node: CourseNode, options: BlockOptions, depth: number): Re
   const rows = Array.isArray(node.rows) ? node.rows : [];
   const header = Array.isArray(node.header) ? node.header : [];
   const caption = text(node.caption);
-  // Wide tables scroll by themselves, with the keyboard too.
-  return html`<div class="table" tabindex="0" role="region" aria-label=${caption || nothing}>
+  const fill = rows.some(
+    (row) => Array.isArray(row) && row.some((cell) => nodes(cell).some((item) => item.type === "field")),
+  );
+  const names = header.map((cell) => contentText(nodes(cell), options.locale));
+  // Wide tables scroll by themselves, with the keyboard too. One to fill in becomes a
+  // list of rows on a phone: an answer must not be typed out of sight.
+  return html`<div class="table ${fill ? "fill" : ""}" tabindex="0" role="region" aria-label=${caption || nothing}>
     <table>
       ${caption === "" ? nothing : html`<caption>${caption}</caption>`}
       ${header.length === 0
@@ -107,7 +112,9 @@ function renderTable(node: CourseNode, options: BlockOptions, depth: number): Re
         ${rows.map(
           (row) => html`<tr>
             ${(Array.isArray(row) ? row : []).map(
-              (cell) => html`<td class=${isNumberCell(cell) ? "number" : ""}
+              (cell, column) => html`<td
+                class=${isNumberCell(cell) ? "number" : ""}
+                data-name=${names[column] || nothing}
                 >${renderInline(cell, options, depth + 1)}</td
               >`,
             )}
@@ -247,6 +254,50 @@ export const courseBlockStyles = css`
 
   .course td.number {
     text-align: end;
+  }
+
+  @media (max-width: 480px) {
+    .course .fill table,
+    .course .fill tbody,
+    .course .fill tr {
+      display: block;
+    }
+
+    .course .fill thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+
+    .course .fill tr {
+      padding-block: var(--ll-space-2);
+      border-top: 1px solid var(--ll-line);
+    }
+
+    .course .fill td {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--ll-space-3);
+      padding: 3px 0;
+      border: 0;
+    }
+
+    .course .fill td:empty {
+      display: none;
+    }
+
+    .course .fill td[data-name]:not(:first-child)::before {
+      content: attr(data-name);
+      color: var(--ll-muted);
+      font-size: var(--ll-text-small);
+    }
+
+    .course .fill td:first-child {
+      font-weight: 700;
+    }
   }
 
   .course .callout {

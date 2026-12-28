@@ -16,7 +16,9 @@ from homeassistant.core import HomeAssistant
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.locklearn.const import DATA_RUNTIME, DB_SCHEMA_VERSION, DOMAIN
+from custom_components.locklearn.core.exercises import parse_model_json
 from custom_components.locklearn.core.exercises.draw import load_draw
+from custom_components.locklearn.core.exercises.field_types import FIELD_TYPES
 from custom_components.locklearn.runtime import LockLearnRuntime
 from custom_components.locklearn.storage import SQLiteStorage, StoragePaths
 from custom_components.locklearn.storage.schema import STATE_SCHEMA
@@ -36,6 +38,8 @@ QUESTION_KEYS = {
     "hint_count",
     "hints",
 }
+NUMBERS_ONLY = frozenset({"discount", "block-mass"})
+EVERY_EXERCISE: frozenset[str] = frozenset()
 LATER = "2020-01-01T00:00:00+00:00"
 
 
@@ -57,13 +61,13 @@ class Desk:
         assert reply["success"] is ok, reply
         return reply["result"] if ok else reply["error"]
 
-    async def start(self, session_type: str = "learn") -> dict[str, Any]:
+    async def start(self, session_type: str = "learn", *, cards: int = 1) -> dict[str, Any]:
         state: dict[str, Any] = await self.send(
             "session/start_v04",
             profile_id=self.profile_id,
             track_id=self.track_id,
             session_type=session_type,
-            settings={"requested_cards": 1, "content_types": ["exercise"]},
+            settings={"requested_cards": cards, "content_types": ["exercise"]},
         )
         return state
 
@@ -96,7 +100,14 @@ class Desk:
         row = await self.runtime.storage.repositories.exercise_draws.async_get(draw_id)
         assert row is not None
         draw = load_draw(row["seed"], row["document_json"])
-        return row, {name: item["value"] for name, item in draw.expected.items()}
+        stored = await self.runtime.storage.repositories.exercise_draws.async_model(
+            row["learning_item_id"]
+        )
+        assert stored is not None
+        model = parse_model_json(stored["document"])
+        return row, {
+            item.field_id: item.right_answer(draw.expected[item.field_id]) for item in model.fields
+        }
 
     async def make_due(self) -> None:
         def write(connection: sqlite3.Connection) -> None:
@@ -124,16 +135,33 @@ async def _activate(runtime: LockLearnRuntime, archive: Path, target: Path, name
     await runtime.storage.async_activate_content_generation(candidate)
 
 
+def _source(target: Path, kept: frozenset[str]) -> Path:
+    """Write the demonstration Pack with some of its exercises, all open at once."""
+    rows = [json.loads(line) for line in DEMO_SOURCE.read_text(encoding="utf-8").splitlines()]
+    source = target / "source.jsonl"
+    with source.open("w", encoding="utf-8") as file:
+        for row in rows:
+            if row["kind"] == "exercise":
+                if kept and row["id"] not in kept:
+                    continue
+                row["payload"].pop("after", None)
+            file.write(json.dumps(row) + "\n")
+    return source
+
+
 @pytest.fixture
-async def desk(hass: HomeAssistant, hass_ws_client: Any, tmp_path: Path) -> AsyncIterator[Desk]:
+async def desk(
+    hass: HomeAssistant, hass_ws_client: Any, tmp_path: Path, request: pytest.FixtureRequest
+) -> AsyncIterator[Desk]:
     entry = MockConfigEntry(domain=DOMAIN, unique_id=DOMAIN, data={})
     entry.add_to_hass(hass)
     assert await hass.config_entries.async_setup(entry.entry_id)
     runtime = hass.data[DOMAIN][DATA_RUNTIME]
-    await _activate(runtime, build_pack(tmp_path).archive_path, tmp_path, "demo")
+    source = _source(tmp_path, getattr(request, "param", NUMBERS_ONLY))
+    await _activate(runtime, build_pack(tmp_path, source=source).archive_path, tmp_path, "demo")
     seat = Desk(hass, await hass_ws_client(hass), runtime, "", "", [])
     profile = await seat.send(
-        "profiles/create", name="Reader", preset="standard", timezone="Europe/Paris"
+        "profiles/create", name="Reader", preset="intensive", timezone="Europe/Paris"
     )
     seat.profile_id = profile["profile_id"]
     track = await seat.send(
@@ -232,6 +260,32 @@ async def test_an_exercise_from_its_example_to_a_second_review(desk: Desk) -> No
         assert after[name] == moved[name]
 
 
+@pytest.mark.parametrize("desk", [EVERY_EXERCISE], indirect=True)
+async def test_every_kind_of_answer_is_asked_graded_and_replayed(desk: Desk) -> None:
+    state = await desk.start(cards=20)
+    kinds: dict[str, set[str]] = {}
+    for _question in range(60):
+        current = state["current_question"]
+        if current is None:
+            break
+        exercise = current["payload"]["exercise"]
+        if exercise["kind"] == "example":
+            state = await desk.introduce(state)
+            continue
+        assert '"message"' not in json.dumps(exercise)
+        kinds.setdefault(exercise["title"], set()).update(
+            field["type"] for field in exercise["fields"]
+        )
+        _row, right = await desk.draw(state)
+        graded = await desk.answer(state, right)
+        correction = graded["correction"]
+        assert correction["grading"]["result"] == "correct", exercise["title"]
+        assert await desk.send("exercise/replay", draw_id=exercise["draw_id"]) == correction
+        state = graded["session"]
+    assert len(kinds) == 9
+    assert set().union(*kinds.values()) == set(FIELD_TYPES)
+
+
 async def test_dont_know_and_undo(desk: Desk) -> None:
     state = await desk.introduce(await desk.start())
     refused = await desk.send(
@@ -295,7 +349,10 @@ async def test_a_pack_update_between_the_question_and_the_answer(
 ) -> None:
     state = await desk.introduce(await desk.start())
     _row, right = await desk.draw(state)
-    rows = [json.loads(line) for line in DEMO_SOURCE.read_text(encoding="utf-8").splitlines()]
+    rows = [
+        json.loads(line)
+        for line in _source(tmp_path, NUMBERS_ONLY).read_text(encoding="utf-8").splitlines()
+    ]
     for row in rows:
         if row["kind"] == "pack_metadata":
             row["payload"]["version"] = "1.1.0"

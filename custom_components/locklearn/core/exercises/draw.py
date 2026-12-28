@@ -187,7 +187,13 @@ def _complete(
         expected=expected,
         mistakes=tuple(mistakes),
         statement=view.blocks(model.statement),
-        fields=[item.shown(expected[item.field_id], view) for item in model.fields],
+        fields=[
+            {
+                **item.shown(expected[item.field_id], view),
+                **({"placed": True} if item.field_id in model.placed else {}),
+            }
+            for item in model.fields
+        ],
         hints=view.blocks(model.hints),
         solution=view.blocks(model.solution),
     )

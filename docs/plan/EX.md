@@ -55,10 +55,10 @@ One package, one branch, one merged change, with something usable at the end. Re
 
 **ADR:** 0072.
 
-- [ ] Table to fill, single and multiple choice, matching, ordering, sentence with blanks,
+- [x] Table to fill, single and multiple choice, matching, ordering, sentence with blanks,
       spot the error, reconciling two lists.
-- [ ] Partial score rule version 1, "hold" step, known mistakes, SRS simulation.
-- [ ] Statistics and difficulties with partial results.
+- [x] Partial score rule version 1, "hold" step, known mistakes, SRS simulation.
+- [x] Statistics and difficulties with partial results.
 
 ## EX.4 — Balanced table
 

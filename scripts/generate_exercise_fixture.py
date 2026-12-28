@@ -50,6 +50,25 @@ def _correction(
     }
 
 
+def _slip(expected: dict[str, Any], kind: str) -> Any:
+    """Return a wrong answer that a learner could give to a field without a number."""
+    if kind == "text":
+        return "?!"
+    if kind == "match":
+        names, places = zip(*expected["pairs"].items(), strict=True)
+        return dict(zip(names, (*places[1:], places[0]), strict=True))
+    if kind == "order":
+        moved = [*expected["order"][1:], expected["order"][0]]
+        # The order offered is not an answer: something has to move.
+        offered = [item["id"] for item in expected["items"]]
+        return moved if moved != offered else moved[::-1]
+    if kind == "reconcile":
+        return expected["groups"][:1]
+    explained = sorted(expected["messages"])
+    others = [item["id"] for item in expected["items"] if item["id"] not in expected["right"]]
+    return [(explained or others)[0]]
+
+
 def build() -> dict[str, Any]:
     """Return every view of every exercise, in both languages."""
     fixture: dict[str, Any] = {}
@@ -71,6 +90,9 @@ def build() -> dict[str, Any]:
             if draw.mistakes:
                 mistake = draw.mistakes[0]
                 wrong[mistake["field"]] = mistake["value"]
+            for item in model.fields:
+                if item.type_name != "number":
+                    wrong[item.field_id] = _slip(draw.expected[item.field_id], item.type_name)
             fixture.setdefault(record["id"], {})[language] = {
                 "example": solved_view(
                     example, example.answers_shown(model), draw_id="draw-example", title=title
