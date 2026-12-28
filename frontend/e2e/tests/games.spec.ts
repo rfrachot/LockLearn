@@ -107,13 +107,14 @@ test("Pictures asks for a word with an image, and recaps its reading", async ({ 
   };
   const cards = board(page).locator(".sign:not(.away)");
   await expect(cards).toHaveCount(5);
-  await cards.getByText(await word(), { exact: true }).click();
+  // A reading may cut the word (食(た)べる): its first kanji is enough to find it.
+  await cards.filter({ hasText: (await word())[0] }).click();
   await expect(cards).toHaveCount(4);
   await nextQuestion(page);
   const missed = await word();
-  await cards.filter({ hasNotText: missed }).first().click();
+  await cards.filter({ hasNotText: missed[0] }).first().click();
   await board(page).getByRole("button", { name: "Stop" }).click();
-  const line = play(page).getByRole("listitem").filter({ hasText: missed });
+  const line = play(page).getByRole("listitem").filter({ hasText: missed[0] });
   await expect(line).toContainText(readings[missed]);
 });
 
