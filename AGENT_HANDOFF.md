@@ -104,8 +104,9 @@ Earlier mission logs are in the Git history of this file (up to `2a105509`).
   runs that commit since 2026-12-28 with the vocabulary Pack: schema 6 to 10, integrity ok,
   same counts of Profiles, Tracks, cards and reviews. The previous code is in
   `/config/.locklearn-previous-22f74b3` and its databases in
-  `/config/.locklearn-rollback-22f74b3`: go back with both or not at all. No Pack there uses
-  the new mechanics yet; the demonstration Pack is not installed. Left: the trials.
+  `/config/.locklearn-rollback-22f74b3`: go back with both or not at all. The
+  demonstration Pack, signed with the development key at the maintainer's request, is
+  installed there too, so later copies need both signed files. Left: the trials.
 - `frontend/e2e/exercise-data.json` and `lesson-data.json` come from
   `scripts/generate_exercise_fixture.py` and `scripts/generate_lesson_fixture.py`:
   run both again after a change of the demonstration Pack or of the engine.
