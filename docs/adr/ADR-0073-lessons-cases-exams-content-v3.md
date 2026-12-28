@@ -1,0 +1,91 @@
+# ADR-0073 — Lessons, case studies, timed exams, dated content: content schema v3
+
+**Status:** Proposed on 2026-12-28 (EX.0), written with AI assistance.
+
+## Context
+
+Lessons, exercises, cases and exam papers need new content. Every closed list in
+`content.db` is a SQL `CHECK`, and each content schema version must be read for ever,
+because signed Packs carry it. Seven packages each adding tables would mean seven versions.
+
+## Decision
+
+### One schema change, documents inside
+
+Content schema v3 is defined once, in EX.1. The new tables hold identity, order and links;
+the body is a JSON document with its own `format` number, checked by the backend at build
+and at installation. Later packages add document formats, not SQL.
+
+| New table | Content |
+|---|---|
+| `exercise_models` | exercise item, model version, hash, document |
+| `reference_tables`, `reference_entries` | key, label, parent, search text |
+| `lessons`, `lesson_sections` | order, level, title, body, plain text for search |
+| `lesson_links` | section to item, both ways |
+| `case_studies`, `case_questions` | shared draw and documents; question, points, skill |
+| `exam_papers` | parts, scale, duration |
+| `content_validity` | period, edition, what replaces it |
+
+Two existing lists grow: `learning_items.content_type` gets `notion` and `exercise`;
+`provenance_records.object_type` gets `lesson`, `case_study`, `exam_paper` and
+`reference_table`. `answer_semantics`, `grading_policy_kind` and `facets.kind` do not
+change: `reserved_rule_based`, `rule_based_reserved` and `structured` were waiting for this.
+
+**The upgrade is not automatic.** A new generation starts as a copy of the previous one,
+then runs `CREATE TABLE IF NOT EXISTS`, which leaves the old `CHECK` in place. Tried on
+2026-12-28: an `exercise` item is refused in a copied v2 catalog, and accepted after the
+table is rebuilt in the working copy, with no broken foreign key. The builder will
+rebuild both tables when the previous generation is older than v3. v1 and v2 Packs are
+still accepted, and an active v2 generation still opens: it just has no exercise.
+
+### Lessons
+
+- A closed AST of its own: heading, paragraph, ordered and plain list, table, callout,
+  formula (fraction, exponent, index), image with alternative text and caption, simple
+  diagram (steps or tree). The AST of cards does not change.
+- Limits per section †: 2 048 nodes, 64 KiB of text, tables of 12 by 100. No HTML, no
+  Markdown at display time.
+- Reading is an exposure. It writes `lesson_progress`, never a review event.
+
+### Case studies
+
+- A case has its own variables and steps, in the exercise format, drawn once. Documents
+  and questions share the draw.
+- A question names the exercise whose skill it feeds. It counts for that card only if the
+  card is introduced and due; otherwise it is practice, as an early review would spoil
+  the schedule. The learner sees which.
+- Correction comes after each question, or at the end if the learner prefers. Errors are
+  carried between questions only while no correction was shown.
+- Typing is saved on the server (`session_drafts`), so that a case resumes on another device.
+
+### Exams
+
+- `exam_papers` gives parts, points and duration. The server fixes the end time when the
+  exam starts; pausing does not stop it. A late answer is refused after five seconds † and
+  the exam is closed by the server, even if no page is open.
+- Drafts saved before the end are graded. No correction and no field result is sent before.
+
+### Dated content
+
+- `content_validity` has `valid_from`, `valid_until`, an edition label, and `flag` or
+  `retire`. The local date of the Profile decides.
+- `flag` shows a notice. `retire` stops new cards and reviews and keeps the progress: it
+  is worked out at each selection, not written into it. The replacement is proposed.
+
+### Tracks without direction
+
+`tracks.source_language` and `target_language` already accept NULL. A Pack that declares no
+direction gives a Track with its content language as source and no target; its cards are
+those enabled by default. Tracks with a direction do not change.
+
+### State schema
+
+Each package adds only what it uses: v7 in EX.2 (`exercise_draws`, two columns), v8 in EX.5
+(`lesson_progress`), v9 in EX.6 (`case_attempts`, `session_drafts`), v10 in EX.7 (exam
+end time and scale). Each has its migration and its test from v6.
+
+## Consequences
+
+- A Pack built for v3 is refused by an older LockLearn, with the existing message.
+- Search inside lessons is a plain search on normalized text: enough for a few hundred
+  sections. SQLite full-text search can come later without changing Packs.

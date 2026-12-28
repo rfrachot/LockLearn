@@ -1,6 +1,6 @@
 # LockLearn — Spécification fonctionnelle et technique V1
 
-**Statut :** Draft v0.6 + amendement UX no-dead-end v0.3 validé + amendement tracé des caractères v0.1 + amendement refonte de l'interface v0.1 + amendement signature des jeux de données v0.1  
+**Statut :** Draft v0.6 + amendement UX no-dead-end v0.3 validé + amendement tracé des caractères v0.1 + amendement refonte de l'interface v0.1 + amendement signature des jeux de données v0.1 + amendement cours et exercices v0.1 (proposé, non validé)  
 **Date :** 15 septembre 2026 — amendement UX validé le 30 septembre 2026 — amendement tracé décidé le 26 décembre 2026 — amendement refonte rédigé le 27 décembre 2026 — amendement signature décidé le 27 décembre 2026  
 **Nom de travail :** LockLearn  
 **Plateforme cible :** Home Assistant / HACS  
@@ -188,6 +188,61 @@ Décidé par le mainteneur le 27 décembre 2026. En cas de conflit avec une form
 ### Version minimale de Home Assistant
 
 - Le plancher du §101 passe de 2025.2 à **2026.6**, première version qui livre une bibliothèque `cryptography` capable de vérifier ML-DSA. LockLearn n'embarque aucun code cryptographique propre.
+
+---
+
+## 0.5 Amendement cours et exercices v0.1 — proposé, en attente de validation
+
+Rédigé le 28 décembre 2026 à la demande du mainteneur. **Il ne devient normatif qu'après sa validation** ; il prévaudra alors sur les formulations plus anciennes du présent document. Le détail technique est dans `docs/adr/ADR-0070-private-packs.md`, `ADR-0071-generated-exercises.md`, `ADR-0072-partial-scores-and-carried-errors.md`, `ADR-0073-lessons-cases-exams-content-v3.md` et `docs/data/EXERCISE_MODEL.md`.
+
+Aucun invariant du §133 n'est levé. Le moteur ne connaît aucune matière : comptes, unités, taux, libellés et règles viennent du pack.
+
+### Périmètre
+
+- Entrent dans le périmètre : les exercices à valeurs tirées, les réponses à plusieurs champs, les tableaux équilibrés, les cours, les cas pratiques, les examens par dossiers et les packs privés.
+- La « génération dynamique » du §132 quitte la liste V2+ pour ce seul cas : un modèle déclaratif écrit dans un pack. La génération automatique de trous dans un texte quelconque y reste.
+- Ce travail ne bloque pas la version 1.0. Une version 1.0 peut le contenir, terminé ou non, tant qu'aucun écran incomplet n'est visible sans un pack qui l'utilise.
+
+### Exercices
+
+- Un modèle est une donnée, jamais du code : ses formules sont un arbre d'opérations autorisées, de taille et de profondeur limitées, calculé en décimal avec un arrondi explicite.
+- Le backend tire les valeurs, calcule et corrige. Avant la validation, le client ne reçoit ni réponse, ni formule, ni graine.
+- Un tirage est déterministe et conservé avec l'événement de révision : il peut être montré à nouveau à l'identique.
+- La progression appartient à la CardDefinition du modèle, jamais à un tirage.
+- Une question sans variable est un exercice comme un autre. Elle peut avoir deux à six choix écrits par l'auteur, ou des trous, quelle que soit la matière. Les règles du §51 et du §52 (quatre à six choix, texte à trous pour la grammaire) restent celles du quiz construit à partir des cartes.
+
+### Correction
+
+- Chaque champ a son résultat. Une saisie illisible est `unrecognized` : elle est à corriger, jamais comptée fausse.
+- Une étape juste calculée à partir d'un résultat faux est reconnue comme telle et garde ses points.
+- Le score partiel est traduit en signal SRS par une règle écrite et versionnée. Un exercice incomplet ne fait jamais monter une carte de boîte.
+
+### Cours
+
+- Un pack peut contenir des leçons, dans un format fermé et sans HTML. Lire est une exposition, sans effet sur les boîtes (invariants 21 et 28).
+
+### Cas pratiques et examens
+
+- Les questions d'un cas partagent le même tirage et alimentent chacune leur propre compétence.
+- Le temps limité du §55 n'est plus « réservé » : le backend en est le seul juge. La règle du §3.4 reste entière : un examen ne modifie pas les boîtes.
+
+### Contenu daté
+
+- Un contenu peut porter une période de validité et un millésime, visibles à l'écran. Un contenu périmé est signalé ou retiré des révisions, sans perte de progression.
+
+### Packs privés
+
+- Un pack privé est signé et contrôlé comme les autres, mais ses sources ne sont pas publiables. Il n'est accepté que par une copie de l'intégration préparée pour une instance ; aucune installation issue du dépôt public n'en accepte.
+- L'invariant 12 vise les jeux de données officiels et ne change pas. Un pack privé n'entre jamais dans un registre publié, et l'interface l'affiche comme privé.
+- Ses images ne sont servies qu'à un utilisateur connecté et autorisé.
+
+### Parcours sans langue apprise
+
+- Un parcours peut ne pas avoir de direction (§26) : il a une langue de contenu et pas de langue cible. Le questionnaire d'orientation et l'interface ne supposent alors pas une langue apprise.
+
+### Limites de la première version
+
+- Exercices générés, cas et examens ne sont proposés ni hors connexion, ni en notification, ni en jeu.
 
 ---
 

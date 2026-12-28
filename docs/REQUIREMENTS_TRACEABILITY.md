@@ -214,6 +214,7 @@ numbered sections of the original draft, so they are traced here.
 | §0.3 Jeu à deux | Same-device two-player game; networked multiplayer stays out | V1 / cross-cutting | UX-R.11 |
 | §0.4 | Hybrid dataset signature, legacy key pinning, Home Assistant 2026.6 floor (ADR-0063) | V1 / cross-cutting | P1.2, P1.8, P1.9, UX-R.7 |
 | §0.3 Contenu rédigé avec l'aide de l'IA | No AI model at run time; reviewed build-time texts allowed | V1 / cross-cutting | UX-R.13 |
+| §0.5 (proposed) | Generated exercises, partial score, lessons, cases, timed exams, dated content, private Packs, Track without direction (ADR-0070 to ADR-0073) | Post-1.0 / not a blocker | EX.1–EX.7 |
 
 Sections whose wording §0.3 overrides in part: §2.1, §45, §46, §79, §91, §113
 and §131. Their rows below keep their original owners; the redesign work
@@ -296,4 +297,4 @@ These are intentionally tracked but must not expand the 1.0 critical path:
 
 ## 6. Coverage sanity check
 
-At generation time this matrix covers **all numbered headings/subheadings present in SPEC_V1 v0.6** and expands all 32 explicit §133 invariants. The normative amendments §0.1 to §0.4 are traced in section 2b. When the spec changes, coverage must be re-audited rather than assuming section-number stability.
+At generation time this matrix covers **all numbered headings/subheadings present in SPEC_V1 v0.6** and expands all 32 explicit §133 invariants. The normative amendments §0.1 to §0.5 are traced in section 2b. When the spec changes, coverage must be re-audited rather than assuming section-number stability.

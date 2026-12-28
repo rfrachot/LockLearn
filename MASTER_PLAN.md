@@ -31,6 +31,7 @@
 | P6 | Hardening/release | complete; stable release awaits beta field acceptance | yes | `docs/plan/P6.md` |
 | UX-B5 | No-dead-end UX v0.3 / beta.5 follow-up | implemented; beta.4 field acceptance pending | yes | `docs/ux/LOCKLEARN_UX_NO_DEAD_END_V0_3_WIREFRAMES.md` |
 | UX-R | Complete visual redesign and drawing practice | UX-R.0 done; UX-R.1 next | yes | `docs/plan/UX-R.md` |
+| EX | Lessons, generated exercises, case studies, private Packs | EX.0 written, awaiting validation | no (proposed) | `docs/plan/EX.md` |
 | P7 | V1.1/research | later | no | `docs/plan/P7.md` |
 
 ## Work-package index
@@ -148,6 +149,17 @@
 - **UX-R.12** — Offline answering
 - **UX-R.13** — Content expansion and mnemonics
 - **UX-R.14** — Qualification and beta
+
+### EX
+
+- **EX.0** — Spec amendment, ADRs and exercise format
+- **EX.1** — Private Packs, content schema v3, Track without direction
+- **EX.2** — One generated exercise, from Pack to screen
+- **EX.3** — Other answers, partial score, carried errors
+- **EX.4** — Balanced table
+- **EX.5** — Lessons and dated content
+- **EX.6** — Case studies
+- **EX.7** — Exams and finishing
 
 ### UX beta.5 hardening
 
