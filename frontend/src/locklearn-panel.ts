@@ -60,6 +60,7 @@ import {
   routePath,
   type RouteName,
 } from "./router";
+import { ScreenSettler } from "./settle";
 
 type ShellStatus = "loading" | "ready" | "error" | "protocol-mismatch";
 type PendingNavigation =
@@ -122,6 +123,9 @@ export class LockLearnPanel extends LitElement {
   @state() private schemePreference = readSchemePreference();
   @state() private online = globalThis.navigator?.onLine ?? true;
 
+  /** A new screen waits for its first answers before it appears. */
+  @state() private settling = false;
+  private readonly settler = new ScreenSettler();
   private loadGeneration = 0;
   private dashboardGeneration = 0;
   private initialLoadStarted = false;
@@ -325,16 +329,14 @@ export class LockLearnPanel extends LitElement {
       box-sizing: border-box;
     }
 
-    /* A new screen is a new element: it fades in by itself. */
+    /* A new screen appears once, when its first answers are there: nothing moves. */
     main > * {
-      animation: screen var(--ll-motion-enter) var(--ll-ease) backwards;
+      transition: opacity var(--ll-motion-fast) ease-out;
     }
 
-    @keyframes screen {
-      from {
-        opacity: 0;
-        transform: translateY(10px);
-      }
+    main.settling > :not(.review-modes) {
+      opacity: 0;
+      transition: none;
     }
 
     .state-card,
@@ -465,6 +467,13 @@ export class LockLearnPanel extends LitElement {
   protected willUpdate(changed: Map<PropertyKey, unknown>): void {
     // A removed view can no longer say that its session is over.
     if (changed.has("activeRoute")) this.sessionActive = false;
+    if (
+      this.status === "ready" &&
+      ["status", "activeRoute", "selectedProfileId"].some((key) => changed.has(key))
+    ) {
+      this.settling = true;
+      this.settler.wait(() => (this.settling = false));
+    }
   }
 
   protected updated(changed: Map<PropertyKey, unknown>): void {
@@ -759,7 +768,7 @@ export class LockLearnPanel extends LitElement {
     this.dashboardLoading = true;
     this.dashboardError = "";
     try {
-      const dashboard = await getDashboard(this.hass, this.selectedProfileId);
+      const dashboard = await getDashboard(this.settler.track(this.hass)!, this.selectedProfileId);
       if (generation !== this.dashboardGeneration) return;
       this.dashboard = dashboard;
     } catch (error) {
@@ -798,6 +807,7 @@ export class LockLearnPanel extends LitElement {
   }
 
   protected render() {
+    const hass = this.settler.track(this.hass);
     if (this.status === "loading") {
       return this.renderState(this.t("state.loading"));
     }
@@ -892,13 +902,14 @@ export class LockLearnPanel extends LitElement {
               <ll-button @click=${this.activateUpdate}>${this.t("app.updateNow")}</ll-button>
             </div>`}
         <main
+          class=${this.settling ? "settling" : ""}
           @locklearn-session-active=${this.setSessionActive}
           @locklearn-session-left=${() => void this.loadDashboard()}
         >
           ${this.renderReviewModes()}
           ${this.profiles.length === 0
             ? html`<locklearn-management-view
-                .hass=${this.hass}
+                .hass=${hass}
                 .profile=${undefined}
                 .route=${"profiles" as ManagementRoute}
                 @locklearn-refresh=${() => void this.refreshManagement()}
@@ -907,7 +918,7 @@ export class LockLearnPanel extends LitElement {
               ? this.renderHome()
               : this.activeRoute === "learn"
                 ? html`<locklearn-learn-view
-                    .hass=${this.hass}
+                    .hass=${hass}
                     .profile=${this.profiles.find(
                       (profile) => profile.profile_id === this.selectedProfileId,
                     )}
@@ -919,7 +930,7 @@ export class LockLearnPanel extends LitElement {
                   ></locklearn-learn-view>`
                 : this.activeRoute === "quiz"
                   ? html`<locklearn-quiz-view
-                      .hass=${this.hass}
+                      .hass=${hass}
                       .profile=${this.profiles.find(
                         (profile) => profile.profile_id === this.selectedProfileId,
                       )}
@@ -930,7 +941,7 @@ export class LockLearnPanel extends LitElement {
                     ></locklearn-quiz-view>`
                   : this.activeRoute === "exam"
                     ? html`<locklearn-exam-view
-                        .hass=${this.hass}
+                        .hass=${hass}
                         .profile=${this.profiles.find(
                           (profile) => profile.profile_id === this.selectedProfileId,
                         )}
@@ -938,7 +949,7 @@ export class LockLearnPanel extends LitElement {
                       ></locklearn-exam-view>`
                   : this.activeRoute === "draw"
                     ? html`<locklearn-draw-view
-                        .hass=${this.hass}
+                        .hass=${hass}
                         .profile=${this.profiles.find(
                           (profile) => profile.profile_id === this.selectedProfileId,
                         )}
@@ -946,7 +957,7 @@ export class LockLearnPanel extends LitElement {
                       ></locklearn-draw-view>`
                   : this.activeRoute === "stats"
                     ? html`<locklearn-stats-view
-                        .hass=${this.hass}
+                        .hass=${hass}
                         .profile=${this.profiles.find(
                           (profile) => profile.profile_id === this.selectedProfileId,
                         )}
@@ -954,7 +965,7 @@ export class LockLearnPanel extends LitElement {
                       ></locklearn-stats-view>`
                     : this.activeRoute === "learning"
                     ? html`<locklearn-orientation-view
-                        .hass=${this.hass}
+                        .hass=${hass}
                         .profile=${this.profiles.find(
                           (profile) => profile.profile_id === this.selectedProfileId,
                         )}
@@ -963,13 +974,13 @@ export class LockLearnPanel extends LitElement {
                       ></locklearn-orientation-view>`
                     : this.activeRoute === "sources"
                     ? html`<locklearn-dataset-view
-                        .hass=${this.hass}
+                        .hass=${hass}
                         .admin=${this.bootstrapState?.is_admin ?? false}
                         @locklearn-refresh=${() => void this.refreshManagement()}
                       ></locklearn-dataset-view>`
                     : ["profiles", "tracks", "packs", "settings"].includes(this.activeRoute)
                     ? html`<locklearn-management-view
-                        .hass=${this.hass}
+                        .hass=${hass}
                         .profile=${this.profiles.find(
                           (profile) => profile.profile_id === this.selectedProfileId,
                         )}
@@ -979,7 +990,7 @@ export class LockLearnPanel extends LitElement {
                         @locklearn-open-learning=${() => this.selectRoute("learning")}
                       ></locklearn-management-view>`
                     : html`<locklearn-play-view
-                        .hass=${this.hass}
+                        .hass=${hass}
                         .profile=${this.profiles.find(
                           (profile) => profile.profile_id === this.selectedProfileId,
                         )}
@@ -1030,6 +1041,7 @@ export class LockLearnPanel extends LitElement {
   }
 
   private renderHome() {
+    const hass = this.settler.track(this.hass);
     // Coming back refreshes the figures without hiding the ones already there.
     if (this.dashboardLoading && this.dashboard?.profile.profile_id !== this.selectedProfileId) {
       return html`<section class="page"><p>${this.t("dashboard.loading")}</p></section>`;
@@ -1044,7 +1056,7 @@ export class LockLearnPanel extends LitElement {
       return html`<section class="page"><p>${this.t("dashboard.noTracks")}</p></section>`;
     }
     return html`<locklearn-home-view
-      .hass=${this.hass}
+      .hass=${hass}
       .profile=${this.profiles.find((profile) => profile.profile_id === this.selectedProfileId)}
       .dashboard=${this.dashboard}
       @locklearn-open-session=${this.openTargetedSession}

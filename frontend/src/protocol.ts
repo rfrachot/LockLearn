@@ -96,6 +96,8 @@ export interface HomeAssistantLike {
   callWS<T>(message: Record<string, unknown>): Promise<T>;
   /** Standalone app only: in the panel, the session belongs to Home Assistant. */
   signOut?(): Promise<void>;
+  /** Files go over HTTP; Home Assistant's own object and the standalone app sign it. */
+  fetchWithAuth?(path: string, init?: RequestInit): Promise<Response>;
   dockedSidebar?: string;
   kioskMode?: boolean;
   language?: string;
@@ -759,6 +761,29 @@ export async function createTrack(
   return hass.callWS<TrackRecord>({
     type: "locklearn/tracks/create",
     ...input,
+  });
+}
+
+/** Creates an active Profile from an exported archive. */
+export async function importProfile(
+  hass: HomeAssistantLike,
+  archive: Blob,
+): Promise<{ profile_id: string }> {
+  if (hass.fetchWithAuth === undefined) throw new Error("Upload is unavailable");
+  const response = await hass.fetchWithAuth("/api/locklearn/profile-import", {
+    method: "POST",
+    headers: { "Content-Type": "application/zip" },
+    body: archive,
+  });
+  const answer = (await response.json()) as { upload_token?: string; message?: string };
+  if (!response.ok || answer.upload_token === undefined) {
+    throw new Error(answer.message ?? `HTTP ${response.status}`);
+  }
+  return hass.callWS({
+    type: "locklearn/profiles/import_apply",
+    upload_token: answer.upload_token,
+    activate: true,
+    wait: true,
   });
 }
 

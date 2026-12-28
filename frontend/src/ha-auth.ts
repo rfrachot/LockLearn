@@ -149,6 +149,13 @@ export class HomeAssistantAuth {
     return this.refreshing;
   }
 
+  /** One HTTP request to Home Assistant, for files: everything else is a command. */
+  async fetchSigned(path: string, init: RequestInit = {}): Promise<Response> {
+    const headers = new Headers(init.headers);
+    headers.set("Authorization", `Bearer ${await this.accessToken()}`);
+    return this.env.fetch(path, { ...init, headers });
+  }
+
   /** Home Assistant refused this access token before its time. */
   dropAccessToken(): void {
     this.access = undefined;

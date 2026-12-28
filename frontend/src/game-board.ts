@@ -211,7 +211,9 @@ export class LockLearnGameBoard extends LitElement {
       .sign.away {
         border-color: var(--ll-ok);
         pointer-events: none;
-        animation: fly var(--ll-motion-reward) cubic-bezier(0.4, 0, 0.7, 0.2) forwards;
+        position: relative;
+        z-index: 3;
+        animation: fly var(--ll-motion-flight) linear forwards;
       }
       .score {
         display: inline-block;
@@ -257,16 +259,22 @@ export class LockLearnGameBoard extends LitElement {
           transform: translateY(18px) scale(0.9);
         }
       }
-      /* It is lifted, then goes up while it fades: the other cards do not move. */
+      /* A short lift, then a long flight over the other cards, which do not move. It
+         only fades near the end: a card that fades at once does not seem to fly. */
       @keyframes fly {
-        25% {
+        0% {
+          animation-timing-function: ease-out;
+        }
+        18% {
+          transform: translateY(-6px) scale(1.1);
+          animation-timing-function: cubic-bezier(0.45, 0.05, 0.55, 0.95);
+        }
+        70% {
           opacity: 1;
-          transform: scale(1.12) rotate(-2deg);
-          box-shadow: 0 10px 24px color-mix(in srgb, var(--ll-ok) 40%, transparent);
         }
         100% {
           opacity: 0;
-          transform: translateY(-90px) scale(0.7) rotate(8deg);
+          transform: translateY(-260px) scale(0.55) rotate(14deg);
           visibility: hidden;
         }
       }

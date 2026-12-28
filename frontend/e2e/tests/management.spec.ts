@@ -105,3 +105,24 @@ test("no management screen is wider than a phone, even unfolded", async ({ page 
     expect(extra, route).toBeLessThanOrEqual(0);
   }
 });
+
+test("several exported Profiles are imported at once, ready to use", async ({ page }) => {
+  await open(page, "Profiles");
+  await view(page).getByText("Import Profiles", { exact: true }).click();
+  const files = view(page).getByLabel("Files");
+  const zip = (name: string) => ({ name, mimeType: "application/zip", buffer: Buffer.from("zip") });
+  await files.setInputFiles([zip("one.zip"), zip("two.zip")]);
+  await view(page).getByRole("button", { name: "Import", exact: true }).click();
+  await expect(view(page).getByText("Import finished.")).toBeVisible();
+  expect(await page.evaluate(() => (globalThis as { __imports?: unknown[] }).__imports)).toEqual(
+    ["one.zip", "two.zip"].map((upload_token) => ({
+      type: "locklearn/profiles/import_apply",
+      upload_token,
+      activate: true,
+      wait: true,
+    })),
+  );
+  await files.setInputFiles([zip("broken.zip")]);
+  await view(page).getByRole("button", { name: "Import", exact: true }).click();
+  await expect(view(page).getByRole("alert")).toContainText("invalid archive");
+});

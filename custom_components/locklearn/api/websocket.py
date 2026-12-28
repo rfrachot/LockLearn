@@ -672,13 +672,18 @@ async def ws_profiles_import_dry_run(
         vol.Required("type"): "locklearn/profiles/import_apply",
         vol.Required("upload_token"): str,
         vol.Optional("name_override"): str,
+        vol.Optional("activate", default=False): bool,
+        vol.Optional("wait", default=False): bool,
     }
 )
 @websocket_api.async_response
 async def ws_profiles_import_apply(
     hass: HomeAssistant, connection: ActiveConnection, msg: dict[str, Any]
 ) -> None:
-    """Start an import operation that creates a new archived Profile."""
+    """Create a new Profile from an uploaded archive: archived, unless asked active.
+
+    ``wait`` answers with the result, for clients that cannot follow an operation.
+    """
     runtime = _require_runtime(hass, connection, msg["id"])
     if runtime is None:
         return
@@ -704,10 +709,26 @@ async def ws_profiles_import_apply(
             upload_token=msg["upload_token"],
             owner_user_id=owner_user_id,
             name_override=msg.get("name_override"),
+            activate=msg["activate"],
         )
         context.raise_if_cancelled()
         await runtime.scheduler_ha.async_refresh()
         await context.async_set_result(result)
+
+    if msg["wait"]:
+        try:
+            result = await runtime.profile_transfers.async_apply_import(
+                upload_token=msg["upload_token"],
+                owner_user_id=owner_user_id,
+                name_override=msg.get("name_override"),
+                activate=msg["activate"],
+            )
+        except ProfileTransferError as err:
+            connection.send_error(msg["id"], ERR_INVALID_REQUEST, str(err))
+            return
+        await runtime.scheduler_ha.async_refresh()
+        connection.send_result(msg["id"], result)
+        return
 
     operation_id = runtime.operations.start(
         "profile_import",

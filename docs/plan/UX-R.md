@@ -346,6 +346,18 @@ First trial of the drawing and the games by the maintainer, on a phone:
 - a taken Karuta card left a dashed square: it now flies away and leaves an empty
   place. The other cards do not move, since remembering places is part of Karuta;
 - more celebration, with `--ll-motion-party`, 0 under reduced motion like the others;
+- the card taken in Karuta looked like a frame that appeared and vanished: it stayed in
+  place for half its flight and faded at once. It now rises over the others and only
+  fades at the end (`--ll-motion-flight`);
+- confetti were too rare to be seen: also after a whole sprint and after a game of five
+  answers or more without a mistake;
+- a new screen stays hidden until its first answers, 600 ms at most (`settle.ts`):
+  measured, its height changed once or twice after it was shown, and no longer does;
+- test profiles: the maintainer is a beginner and cannot see every screen.
+  `scripts/build_test_profiles.py` plays seven learners with the real engine and writes
+  ordinary exports, imported in Manage > Profiles;
+- the only content has 20 words and no verb: 16 show an emoji and 3 a pictogram. The
+  other pictograms wait for a vocabulary Pack, so for the production signing key;
 - screens open at their top (`scroll.ts`); the browser's own scroll restoration is off
   only while LockLearn is shown;
 - pictures for words and kanji: emoji (ADR-0065) and bundled pictograms (ADR-0066);

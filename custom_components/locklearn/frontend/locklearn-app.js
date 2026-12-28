@@ -672,6 +672,11 @@ class ot {
       this.refreshing = void 0;
     }), this.refreshing);
   }
+  /** One HTTP request to Home Assistant, for files: everything else is a command. */
+  async fetchSigned(e, t = {}) {
+    const s = new Headers(t.headers);
+    return s.set("Authorization", `Bearer ${await this.accessToken()}`), this.env.fetch(e, { ...t, headers: s });
+  }
   /** Home Assistant refused this access token before its time. */
   dropAccessToken() {
     this.access = void 0;
@@ -766,6 +771,9 @@ class dt {
     } catch (t) {
       throw t instanceof p && this.onSignedOut?.(), t instanceof y && (t.message = this.env.unreachableText()), t;
     }
+  }
+  fetchWithAuth(e, t) {
+    return this.auth.fetchSigned(e, t);
   }
   close() {
     this.closed = !0, this.drop(this.socket);
@@ -944,6 +952,7 @@ const ft = $e`
     --ll-motion-fast: 180ms;
     --ll-motion-enter: 280ms;
     --ll-motion-reward: 700ms;
+    --ll-motion-flight: 900ms;
     --ll-motion-party: 2600ms;
     --ll-press-scale: 0.98;
     --ll-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -965,6 +974,7 @@ const ft = $e`
       --ll-motion-fast: 0ms;
       --ll-motion-enter: 0ms;
       --ll-motion-reward: 0ms;
+      --ll-motion-flight: 0ms;
       --ll-motion-party: 0ms;
       --ll-press-scale: 1;
     }
