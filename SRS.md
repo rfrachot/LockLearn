@@ -55,12 +55,19 @@ The SRS does not treat every interaction as equal evidence.
 - post-retrieval self-assessment: weak, never enough to bypass verified gate;
 - verified MCQ: medium;
 - verified free-text/cloze/exam: strong;
+- exercise: strong when at least one answer is written, medium when all are choices;
 - hint use reduces evidence quality;
 - untrusted shared-device interactions are reduced/unverified;
 - `unrecognized` grading is neutral, not an automatic wrong answer.
 
 A positive self-assessment made after the answer was already visible cannot
 promote the card.
+
+## Partly right exercises
+
+An exercise has a score (ADR-0072, rule `partial_credit` version 1). At 100 % the card
+moves up. From 80 %, with every key answer right, it stays in its box. From 50 % it is
+learned again today and keeps its box. Below, it is a failure.
 
 ## Verified gate
 

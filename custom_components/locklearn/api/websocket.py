@@ -1837,6 +1837,8 @@ async def ws_content_report(
         vol.Required("answer_facet_id"): str,
         vol.Optional("reason", default="user_reported_question"): str,
         vol.Optional("message"): vol.All(str, vol.Length(max=1000)),
+        # Which values were asked: the maintainer of a Pack can compute them again.
+        vol.Optional("draw_id"): vol.All(str, vol.Length(max=64)),
     }
 )
 @websocket_api.async_response
@@ -1870,6 +1872,7 @@ async def ws_content_report_question(
             dataset_generation=runtime.storage.content_generations.active_metadata.generation_id,
             reason=msg["reason"],
             message=msg.get("message"),
+            draw_id=msg.get("draw_id"),
         )
     except (ContentReportError, ContentReferenceError) as err:
         connection.send_error(msg["id"], ERR_INVALID_REQUEST, str(err))
@@ -2912,33 +2915,13 @@ async def ws_session_start(
                 session_type=msg["session_type"],
                 settings=msg["settings"],
             )
-            if msg["session_type"] in {"quiz", "calibration"}:
-                prepared_questions = await runtime.quiz_sessions.async_prepare_questions(
-                    track_id=track_id,
-                    selected=selected,
-                    settings=msg["settings"],
-                    session_type=msg["session_type"],
-                )
-            else:
-                prepared: list[SessionQuestion] = []
-                for position, candidate in enumerate(selected):
-                    payload = dict(candidate.payload)
-                    if msg["session_type"] == "learn":
-                        payload["presentation"] = await runtime.presentation.async_for_card(
-                            track_id=track_id,
-                            card_key=candidate.card_key,
-                        )
-                    prepared.append(
-                        SessionQuestion(
-                            question_id=f"q-{position + 1}-{candidate.card_key}",
-                            card_key=candidate.card_key,
-                            learning_item_id=candidate.learning_item_id,
-                            prompt_facet_id=candidate.prompt_facet_id,
-                            answer_facet_id=candidate.answer_facet_id,
-                            payload=payload,
-                        )
-                    )
-                prepared_questions = tuple(prepared)
+            prepared_questions = await runtime.session_questions.async_prepare(
+                profile_id=profile_id,
+                track_id=track_id,
+                session_type=msg["session_type"],
+                selected=selected,
+                settings=msg["settings"],
+            )
         else:
             runtime.session_selection.validate_session_settings(msg["settings"])
 

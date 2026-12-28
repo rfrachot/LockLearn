@@ -1,0 +1,3950 @@
+{
+ "block-mass": {
+  "en": {
+   "correct": {
+    "answered_at_utc": "2026-12-28T09:00:00+00:00",
+    "answers": {
+     "mass": {
+      "places": 1,
+      "type": "number",
+      "unit": "g",
+      "value": "91.2"
+     },
+     "volume": {
+      "places": 0,
+      "type": "number",
+      "unit": "cm³",
+      "value": "456"
+     }
+    },
+    "draw_id": "draw-question",
+    "fields": [
+     {
+      "id": "volume",
+      "label": "Volume of the block",
+      "places": 0,
+      "type": "number",
+      "unit": "cm³"
+     },
+     {
+      "id": "mass",
+      "label": "Mass of the block",
+      "places": 1,
+      "type": "number",
+      "unit": "g"
+     }
+    ],
+    "grading": {
+     "fields": [
+      {
+       "earned": 1.0,
+       "given": {
+        "places": 0,
+        "type": "number",
+        "unit": "cm³",
+        "value": "456"
+       },
+       "id": "volume",
+       "message": null,
+       "status": "correct",
+       "weight": 1.0
+      },
+      {
+       "earned": 2.0,
+       "given": {
+        "places": 1,
+        "type": "number",
+        "unit": "g",
+        "value": "91.2"
+       },
+       "id": "mass",
+       "message": null,
+       "status": "correct",
+       "weight": 2.0
+      }
+     ],
+     "result": "correct",
+     "score": 1.0,
+     "verdict": "success"
+    },
+    "hint_count": 2,
+    "hints": [
+     {
+      "children": [
+       {
+        "text": "The volume is length × width × height.",
+        "type": "text"
+       }
+      ],
+      "type": "paragraph"
+     },
+     {
+      "children": [
+       {
+        "text": "Each cubic centimetre adds the same mass.",
+        "type": "text"
+       }
+      ],
+      "type": "paragraph"
+     }
+    ],
+    "hints_used": 0,
+    "kind": "correction",
+    "language": "en",
+    "solution": [
+     {
+      "children": [
+       {
+        "format": "number",
+        "places": 0,
+        "type": "value",
+        "value": "19"
+       },
+       {
+        "text": " × ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 0,
+        "type": "value",
+        "value": "8"
+       },
+       {
+        "text": " × ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 0,
+        "type": "value",
+        "value": "3"
+       },
+       {
+        "text": " = ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 0,
+        "type": "value",
+        "unit": "cm³",
+        "value": "456"
+       }
+      ],
+      "type": "paragraph"
+     },
+     {
+      "children": [
+       {
+        "format": "number",
+        "places": 0,
+        "type": "value",
+        "value": "456"
+       },
+       {
+        "text": " × ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 1,
+        "type": "value",
+        "value": "0.2"
+       },
+       {
+        "text": " = ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 1,
+        "type": "value",
+        "unit": "g",
+        "value": "91.2"
+       }
+      ],
+      "type": "paragraph"
+     }
+    ],
+    "statement": [
+     {
+      "children": [
+       {
+        "text": "A block of ",
+        "type": "text"
+       },
+       {
+        "text": "cork",
+        "type": "text"
+       },
+       {
+        "text": " measures ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 0,
+        "type": "value",
+        "unit": "cm",
+        "value": "19"
+       },
+       {
+        "text": " × ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 0,
+        "type": "value",
+        "unit": "cm",
+        "value": "8"
+       },
+       {
+        "text": " × ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 0,
+        "type": "value",
+        "unit": "cm",
+        "value": "3"
+       },
+       {
+        "text": ". One cubic centimetre weighs ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 1,
+        "type": "value",
+        "unit": "g",
+        "value": "0.2"
+       },
+       {
+        "text": ".",
+        "type": "text"
+       }
+      ],
+      "type": "paragraph"
+     }
+    ],
+    "title": "The mass of a block"
+   },
+   "example": {
+    "answers": {
+     "mass": {
+      "places": 1,
+      "type": "number",
+      "unit": "g",
+      "value": "615.6"
+     },
+     "volume": {
+      "places": 0,
+      "type": "number",
+      "unit": "cm³",
+      "value": "228"
+     }
+    },
+    "draw_id": "draw-example",
+    "fields": [
+     {
+      "id": "volume",
+      "label": "Volume of the block",
+      "places": 0,
+      "type": "number",
+      "unit": "cm³"
+     },
+     {
+      "id": "mass",
+      "label": "Mass of the block",
+      "places": 1,
+      "type": "number",
+      "unit": "g"
+     }
+    ],
+    "hint_count": 2,
+    "hints": [
+     {
+      "children": [
+       {
+        "text": "The volume is length × width × height.",
+        "type": "text"
+       }
+      ],
+      "type": "paragraph"
+     },
+     {
+      "children": [
+       {
+        "text": "Each cubic centimetre adds the same mass.",
+        "type": "text"
+       }
+      ],
+      "type": "paragraph"
+     }
+    ],
+    "kind": "example",
+    "language": "en",
+    "solution": [
+     {
+      "children": [
+       {
+        "format": "number",
+        "places": 0,
+        "type": "value",
+        "value": "19"
+       },
+       {
+        "text": " × ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 0,
+        "type": "value",
+        "value": "6"
+       },
+       {
+        "text": " × ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 0,
+        "type": "value",
+        "value": "2"
+       },
+       {
+        "text": " = ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 0,
+        "type": "value",
+        "unit": "cm³",
+        "value": "228"
+       }
+      ],
+      "type": "paragraph"
+     },
+     {
+      "children": [
+       {
+        "format": "number",
+        "places": 0,
+        "type": "value",
+        "value": "228"
+       },
+       {
+        "text": " × ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 1,
+        "type": "value",
+        "value": "2.7"
+       },
+       {
+        "text": " = ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 1,
+        "type": "value",
+        "unit": "g",
+        "value": "615.6"
+       }
+      ],
+      "type": "paragraph"
+     }
+    ],
+    "statement": [
+     {
+      "children": [
+       {
+        "text": "A block of ",
+        "type": "text"
+       },
+       {
+        "text": "aluminium",
+        "type": "text"
+       },
+       {
+        "text": " measures ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 0,
+        "type": "value",
+        "unit": "cm",
+        "value": "19"
+       },
+       {
+        "text": " × ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 0,
+        "type": "value",
+        "unit": "cm",
+        "value": "6"
+       },
+       {
+        "text": " × ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 0,
+        "type": "value",
+        "unit": "cm",
+        "value": "2"
+       },
+       {
+        "text": ". One cubic centimetre weighs ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 1,
+        "type": "value",
+        "unit": "g",
+        "value": "2.7"
+       },
+       {
+        "text": ".",
+        "type": "text"
+       }
+      ],
+      "type": "paragraph"
+     }
+    ],
+    "title": "The mass of a block"
+   },
+   "hinted": {
+    "draw_id": "draw-question",
+    "fields": [
+     {
+      "id": "volume",
+      "label": "Volume of the block",
+      "places": 0,
+      "type": "number",
+      "unit": "cm³"
+     },
+     {
+      "id": "mass",
+      "label": "Mass of the block",
+      "places": 1,
+      "type": "number",
+      "unit": "g"
+     }
+    ],
+    "hint_count": 2,
+    "hints": [
+     {
+      "children": [
+       {
+        "text": "The volume is length × width × height.",
+        "type": "text"
+       }
+      ],
+      "type": "paragraph"
+     }
+    ],
+    "kind": "question",
+    "language": "en",
+    "statement": [
+     {
+      "children": [
+       {
+        "text": "A block of ",
+        "type": "text"
+       },
+       {
+        "text": "cork",
+        "type": "text"
+       },
+       {
+        "text": " measures ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 0,
+        "type": "value",
+        "unit": "cm",
+        "value": "19"
+       },
+       {
+        "text": " × ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 0,
+        "type": "value",
+        "unit": "cm",
+        "value": "8"
+       },
+       {
+        "text": " × ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 0,
+        "type": "value",
+        "unit": "cm",
+        "value": "3"
+       },
+       {
+        "text": ". One cubic centimetre weighs ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 1,
+        "type": "value",
+        "unit": "g",
+        "value": "0.2"
+       },
+       {
+        "text": ".",
+        "type": "text"
+       }
+      ],
+      "type": "paragraph"
+     }
+    ],
+    "title": "The mass of a block"
+   },
+   "mistaken": {
+    "answered_at_utc": "2026-12-28T09:00:00+00:00",
+    "answers": {
+     "mass": {
+      "places": 1,
+      "type": "number",
+      "unit": "g",
+      "value": "91.2"
+     },
+     "volume": {
+      "places": 0,
+      "type": "number",
+      "unit": "cm³",
+      "value": "456"
+     }
+    },
+    "draw_id": "draw-question",
+    "fields": [
+     {
+      "id": "volume",
+      "label": "Volume of the block",
+      "places": 0,
+      "type": "number",
+      "unit": "cm³"
+     },
+     {
+      "id": "mass",
+      "label": "Mass of the block",
+      "places": 1,
+      "type": "number",
+      "unit": "g"
+     }
+    ],
+    "grading": {
+     "fields": [
+      {
+       "earned": 1.0,
+       "given": {
+        "places": 0,
+        "type": "number",
+        "unit": "cm³",
+        "value": "456"
+       },
+       "id": "volume",
+       "message": null,
+       "status": "correct",
+       "weight": 1.0
+      },
+      {
+       "earned": 0.0,
+       "given": {
+        "places": 1,
+        "type": "number",
+        "unit": "g",
+        "value": "2280.0"
+       },
+       "id": "mass",
+       "message": "The volume was divided by the density: it has to be multiplied.",
+       "status": "known_mistake",
+       "weight": 2.0
+      }
+     ],
+     "result": "wrong",
+     "score": 0.3333333333333333,
+     "verdict": "failure"
+    },
+    "hint_count": 2,
+    "hints": [
+     {
+      "children": [
+       {
+        "text": "The volume is length × width × height.",
+        "type": "text"
+       }
+      ],
+      "type": "paragraph"
+     },
+     {
+      "children": [
+       {
+        "text": "Each cubic centimetre adds the same mass.",
+        "type": "text"
+       }
+      ],
+      "type": "paragraph"
+     }
+    ],
+    "hints_used": 0,
+    "kind": "correction",
+    "language": "en",
+    "solution": [
+     {
+      "children": [
+       {
+        "format": "number",
+        "places": 0,
+        "type": "value",
+        "value": "19"
+       },
+       {
+        "text": " × ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 0,
+        "type": "value",
+        "value": "8"
+       },
+       {
+        "text": " × ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 0,
+        "type": "value",
+        "value": "3"
+       },
+       {
+        "text": " = ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 0,
+        "type": "value",
+        "unit": "cm³",
+        "value": "456"
+       }
+      ],
+      "type": "paragraph"
+     },
+     {
+      "children": [
+       {
+        "format": "number",
+        "places": 0,
+        "type": "value",
+        "value": "456"
+       },
+       {
+        "text": " × ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 1,
+        "type": "value",
+        "value": "0.2"
+       },
+       {
+        "text": " = ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 1,
+        "type": "value",
+        "unit": "g",
+        "value": "91.2"
+       }
+      ],
+      "type": "paragraph"
+     }
+    ],
+    "statement": [
+     {
+      "children": [
+       {
+        "text": "A block of ",
+        "type": "text"
+       },
+       {
+        "text": "cork",
+        "type": "text"
+       },
+       {
+        "text": " measures ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 0,
+        "type": "value",
+        "unit": "cm",
+        "value": "19"
+       },
+       {
+        "text": " × ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 0,
+        "type": "value",
+        "unit": "cm",
+        "value": "8"
+       },
+       {
+        "text": " × ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 0,
+        "type": "value",
+        "unit": "cm",
+        "value": "3"
+       },
+       {
+        "text": ". One cubic centimetre weighs ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 1,
+        "type": "value",
+        "unit": "g",
+        "value": "0.2"
+       },
+       {
+        "text": ".",
+        "type": "text"
+       }
+      ],
+      "type": "paragraph"
+     }
+    ],
+    "title": "The mass of a block"
+   },
+   "question": {
+    "draw_id": "draw-question",
+    "fields": [
+     {
+      "id": "volume",
+      "label": "Volume of the block",
+      "places": 0,
+      "type": "number",
+      "unit": "cm³"
+     },
+     {
+      "id": "mass",
+      "label": "Mass of the block",
+      "places": 1,
+      "type": "number",
+      "unit": "g"
+     }
+    ],
+    "hint_count": 2,
+    "hints": [],
+    "kind": "question",
+    "language": "en",
+    "statement": [
+     {
+      "children": [
+       {
+        "text": "A block of ",
+        "type": "text"
+       },
+       {
+        "text": "cork",
+        "type": "text"
+       },
+       {
+        "text": " measures ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 0,
+        "type": "value",
+        "unit": "cm",
+        "value": "19"
+       },
+       {
+        "text": " × ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 0,
+        "type": "value",
+        "unit": "cm",
+        "value": "8"
+       },
+       {
+        "text": " × ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 0,
+        "type": "value",
+        "unit": "cm",
+        "value": "3"
+       },
+       {
+        "text": ". One cubic centimetre weighs ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 1,
+        "type": "value",
+        "unit": "g",
+        "value": "0.2"
+       },
+       {
+        "text": ".",
+        "type": "text"
+       }
+      ],
+      "type": "paragraph"
+     }
+    ],
+    "title": "The mass of a block"
+   },
+   "right": {
+    "mass": "91.2",
+    "volume": "456"
+   },
+   "unknown": {
+    "answered_at_utc": "2026-12-28T09:00:00+00:00",
+    "answers": {
+     "mass": {
+      "places": 1,
+      "type": "number",
+      "unit": "g",
+      "value": "91.2"
+     },
+     "volume": {
+      "places": 0,
+      "type": "number",
+      "unit": "cm³",
+      "value": "456"
+     }
+    },
+    "draw_id": "draw-question",
+    "fields": [
+     {
+      "id": "volume",
+      "label": "Volume of the block",
+      "places": 0,
+      "type": "number",
+      "unit": "cm³"
+     },
+     {
+      "id": "mass",
+      "label": "Mass of the block",
+      "places": 1,
+      "type": "number",
+      "unit": "g"
+     }
+    ],
+    "grading": {
+     "fields": [
+      {
+       "earned": 0.0,
+       "given": null,
+       "id": "volume",
+       "message": null,
+       "status": "blank",
+       "weight": 1.0
+      },
+      {
+       "earned": 0.0,
+       "given": null,
+       "id": "mass",
+       "message": null,
+       "status": "blank",
+       "weight": 2.0
+      }
+     ],
+     "result": "idk",
+     "score": 0.0,
+     "verdict": "idk"
+    },
+    "hint_count": 2,
+    "hints": [
+     {
+      "children": [
+       {
+        "text": "The volume is length × width × height.",
+        "type": "text"
+       }
+      ],
+      "type": "paragraph"
+     },
+     {
+      "children": [
+       {
+        "text": "Each cubic centimetre adds the same mass.",
+        "type": "text"
+       }
+      ],
+      "type": "paragraph"
+     }
+    ],
+    "hints_used": 0,
+    "kind": "correction",
+    "language": "en",
+    "solution": [
+     {
+      "children": [
+       {
+        "format": "number",
+        "places": 0,
+        "type": "value",
+        "value": "19"
+       },
+       {
+        "text": " × ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 0,
+        "type": "value",
+        "value": "8"
+       },
+       {
+        "text": " × ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 0,
+        "type": "value",
+        "value": "3"
+       },
+       {
+        "text": " = ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 0,
+        "type": "value",
+        "unit": "cm³",
+        "value": "456"
+       }
+      ],
+      "type": "paragraph"
+     },
+     {
+      "children": [
+       {
+        "format": "number",
+        "places": 0,
+        "type": "value",
+        "value": "456"
+       },
+       {
+        "text": " × ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 1,
+        "type": "value",
+        "value": "0.2"
+       },
+       {
+        "text": " = ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 1,
+        "type": "value",
+        "unit": "g",
+        "value": "91.2"
+       }
+      ],
+      "type": "paragraph"
+     }
+    ],
+    "statement": [
+     {
+      "children": [
+       {
+        "text": "A block of ",
+        "type": "text"
+       },
+       {
+        "text": "cork",
+        "type": "text"
+       },
+       {
+        "text": " measures ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 0,
+        "type": "value",
+        "unit": "cm",
+        "value": "19"
+       },
+       {
+        "text": " × ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 0,
+        "type": "value",
+        "unit": "cm",
+        "value": "8"
+       },
+       {
+        "text": " × ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 0,
+        "type": "value",
+        "unit": "cm",
+        "value": "3"
+       },
+       {
+        "text": ". One cubic centimetre weighs ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 1,
+        "type": "value",
+        "unit": "g",
+        "value": "0.2"
+       },
+       {
+        "text": ".",
+        "type": "text"
+       }
+      ],
+      "type": "paragraph"
+     }
+    ],
+    "title": "The mass of a block"
+   },
+   "wrong": {
+    "mass": "2280.0",
+    "volume": "456"
+   }
+  },
+  "fr": {
+   "correct": {
+    "answered_at_utc": "2026-12-28T09:00:00+00:00",
+    "answers": {
+     "mass": {
+      "places": 1,
+      "type": "number",
+      "unit": "g",
+      "value": "91.2"
+     },
+     "volume": {
+      "places": 0,
+      "type": "number",
+      "unit": "cm³",
+      "value": "456"
+     }
+    },
+    "draw_id": "draw-question",
+    "fields": [
+     {
+      "id": "volume",
+      "label": "Volume du bloc",
+      "places": 0,
+      "type": "number",
+      "unit": "cm³"
+     },
+     {
+      "id": "mass",
+      "label": "Masse du bloc",
+      "places": 1,
+      "type": "number",
+      "unit": "g"
+     }
+    ],
+    "grading": {
+     "fields": [
+      {
+       "earned": 1.0,
+       "given": {
+        "places": 0,
+        "type": "number",
+        "unit": "cm³",
+        "value": "456"
+       },
+       "id": "volume",
+       "message": null,
+       "status": "correct",
+       "weight": 1.0
+      },
+      {
+       "earned": 2.0,
+       "given": {
+        "places": 1,
+        "type": "number",
+        "unit": "g",
+        "value": "91.2"
+       },
+       "id": "mass",
+       "message": null,
+       "status": "correct",
+       "weight": 2.0
+      }
+     ],
+     "result": "correct",
+     "score": 1.0,
+     "verdict": "success"
+    },
+    "hint_count": 2,
+    "hints": [
+     {
+      "children": [
+       {
+        "text": "Le volume est longueur × largeur × hauteur.",
+        "type": "text"
+       }
+      ],
+      "type": "paragraph"
+     },
+     {
+      "children": [
+       {
+        "text": "Chaque centimètre cube ajoute la même masse.",
+        "type": "text"
+       }
+      ],
+      "type": "paragraph"
+     }
+    ],
+    "hints_used": 0,
+    "kind": "correction",
+    "language": "fr",
+    "solution": [
+     {
+      "children": [
+       {
+        "format": "number",
+        "places": 0,
+        "type": "value",
+        "value": "19"
+       },
+       {
+        "text": " × ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 0,
+        "type": "value",
+        "value": "8"
+       },
+       {
+        "text": " × ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 0,
+        "type": "value",
+        "value": "3"
+       },
+       {
+        "text": " = ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 0,
+        "type": "value",
+        "unit": "cm³",
+        "value": "456"
+       }
+      ],
+      "type": "paragraph"
+     },
+     {
+      "children": [
+       {
+        "format": "number",
+        "places": 0,
+        "type": "value",
+        "value": "456"
+       },
+       {
+        "text": " × ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 1,
+        "type": "value",
+        "value": "0.2"
+       },
+       {
+        "text": " = ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 1,
+        "type": "value",
+        "unit": "g",
+        "value": "91.2"
+       }
+      ],
+      "type": "paragraph"
+     }
+    ],
+    "statement": [
+     {
+      "children": [
+       {
+        "text": "Un bloc de ",
+        "type": "text"
+       },
+       {
+        "text": "liège",
+        "type": "text"
+       },
+       {
+        "text": " mesure ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 0,
+        "type": "value",
+        "unit": "cm",
+        "value": "19"
+       },
+       {
+        "text": " × ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 0,
+        "type": "value",
+        "unit": "cm",
+        "value": "8"
+       },
+       {
+        "text": " × ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 0,
+        "type": "value",
+        "unit": "cm",
+        "value": "3"
+       },
+       {
+        "text": ". Un centimètre cube pèse ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 1,
+        "type": "value",
+        "unit": "g",
+        "value": "0.2"
+       },
+       {
+        "text": ".",
+        "type": "text"
+       }
+      ],
+      "type": "paragraph"
+     }
+    ],
+    "title": "La masse d’un bloc"
+   },
+   "example": {
+    "answers": {
+     "mass": {
+      "places": 1,
+      "type": "number",
+      "unit": "g",
+      "value": "615.6"
+     },
+     "volume": {
+      "places": 0,
+      "type": "number",
+      "unit": "cm³",
+      "value": "228"
+     }
+    },
+    "draw_id": "draw-example",
+    "fields": [
+     {
+      "id": "volume",
+      "label": "Volume du bloc",
+      "places": 0,
+      "type": "number",
+      "unit": "cm³"
+     },
+     {
+      "id": "mass",
+      "label": "Masse du bloc",
+      "places": 1,
+      "type": "number",
+      "unit": "g"
+     }
+    ],
+    "hint_count": 2,
+    "hints": [
+     {
+      "children": [
+       {
+        "text": "Le volume est longueur × largeur × hauteur.",
+        "type": "text"
+       }
+      ],
+      "type": "paragraph"
+     },
+     {
+      "children": [
+       {
+        "text": "Chaque centimètre cube ajoute la même masse.",
+        "type": "text"
+       }
+      ],
+      "type": "paragraph"
+     }
+    ],
+    "kind": "example",
+    "language": "fr",
+    "solution": [
+     {
+      "children": [
+       {
+        "format": "number",
+        "places": 0,
+        "type": "value",
+        "value": "19"
+       },
+       {
+        "text": " × ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 0,
+        "type": "value",
+        "value": "6"
+       },
+       {
+        "text": " × ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 0,
+        "type": "value",
+        "value": "2"
+       },
+       {
+        "text": " = ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 0,
+        "type": "value",
+        "unit": "cm³",
+        "value": "228"
+       }
+      ],
+      "type": "paragraph"
+     },
+     {
+      "children": [
+       {
+        "format": "number",
+        "places": 0,
+        "type": "value",
+        "value": "228"
+       },
+       {
+        "text": " × ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 1,
+        "type": "value",
+        "value": "2.7"
+       },
+       {
+        "text": " = ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 1,
+        "type": "value",
+        "unit": "g",
+        "value": "615.6"
+       }
+      ],
+      "type": "paragraph"
+     }
+    ],
+    "statement": [
+     {
+      "children": [
+       {
+        "text": "Un bloc de ",
+        "type": "text"
+       },
+       {
+        "text": "aluminium",
+        "type": "text"
+       },
+       {
+        "text": " mesure ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 0,
+        "type": "value",
+        "unit": "cm",
+        "value": "19"
+       },
+       {
+        "text": " × ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 0,
+        "type": "value",
+        "unit": "cm",
+        "value": "6"
+       },
+       {
+        "text": " × ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 0,
+        "type": "value",
+        "unit": "cm",
+        "value": "2"
+       },
+       {
+        "text": ". Un centimètre cube pèse ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 1,
+        "type": "value",
+        "unit": "g",
+        "value": "2.7"
+       },
+       {
+        "text": ".",
+        "type": "text"
+       }
+      ],
+      "type": "paragraph"
+     }
+    ],
+    "title": "La masse d’un bloc"
+   },
+   "hinted": {
+    "draw_id": "draw-question",
+    "fields": [
+     {
+      "id": "volume",
+      "label": "Volume du bloc",
+      "places": 0,
+      "type": "number",
+      "unit": "cm³"
+     },
+     {
+      "id": "mass",
+      "label": "Masse du bloc",
+      "places": 1,
+      "type": "number",
+      "unit": "g"
+     }
+    ],
+    "hint_count": 2,
+    "hints": [
+     {
+      "children": [
+       {
+        "text": "Le volume est longueur × largeur × hauteur.",
+        "type": "text"
+       }
+      ],
+      "type": "paragraph"
+     }
+    ],
+    "kind": "question",
+    "language": "fr",
+    "statement": [
+     {
+      "children": [
+       {
+        "text": "Un bloc de ",
+        "type": "text"
+       },
+       {
+        "text": "liège",
+        "type": "text"
+       },
+       {
+        "text": " mesure ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 0,
+        "type": "value",
+        "unit": "cm",
+        "value": "19"
+       },
+       {
+        "text": " × ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 0,
+        "type": "value",
+        "unit": "cm",
+        "value": "8"
+       },
+       {
+        "text": " × ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 0,
+        "type": "value",
+        "unit": "cm",
+        "value": "3"
+       },
+       {
+        "text": ". Un centimètre cube pèse ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 1,
+        "type": "value",
+        "unit": "g",
+        "value": "0.2"
+       },
+       {
+        "text": ".",
+        "type": "text"
+       }
+      ],
+      "type": "paragraph"
+     }
+    ],
+    "title": "La masse d’un bloc"
+   },
+   "mistaken": {
+    "answered_at_utc": "2026-12-28T09:00:00+00:00",
+    "answers": {
+     "mass": {
+      "places": 1,
+      "type": "number",
+      "unit": "g",
+      "value": "91.2"
+     },
+     "volume": {
+      "places": 0,
+      "type": "number",
+      "unit": "cm³",
+      "value": "456"
+     }
+    },
+    "draw_id": "draw-question",
+    "fields": [
+     {
+      "id": "volume",
+      "label": "Volume du bloc",
+      "places": 0,
+      "type": "number",
+      "unit": "cm³"
+     },
+     {
+      "id": "mass",
+      "label": "Masse du bloc",
+      "places": 1,
+      "type": "number",
+      "unit": "g"
+     }
+    ],
+    "grading": {
+     "fields": [
+      {
+       "earned": 1.0,
+       "given": {
+        "places": 0,
+        "type": "number",
+        "unit": "cm³",
+        "value": "456"
+       },
+       "id": "volume",
+       "message": null,
+       "status": "correct",
+       "weight": 1.0
+      },
+      {
+       "earned": 0.0,
+       "given": {
+        "places": 1,
+        "type": "number",
+        "unit": "g",
+        "value": "2280.0"
+       },
+       "id": "mass",
+       "message": "Le volume a été divisé par la masse volumique : il faut multiplier.",
+       "status": "known_mistake",
+       "weight": 2.0
+      }
+     ],
+     "result": "wrong",
+     "score": 0.3333333333333333,
+     "verdict": "failure"
+    },
+    "hint_count": 2,
+    "hints": [
+     {
+      "children": [
+       {
+        "text": "Le volume est longueur × largeur × hauteur.",
+        "type": "text"
+       }
+      ],
+      "type": "paragraph"
+     },
+     {
+      "children": [
+       {
+        "text": "Chaque centimètre cube ajoute la même masse.",
+        "type": "text"
+       }
+      ],
+      "type": "paragraph"
+     }
+    ],
+    "hints_used": 0,
+    "kind": "correction",
+    "language": "fr",
+    "solution": [
+     {
+      "children": [
+       {
+        "format": "number",
+        "places": 0,
+        "type": "value",
+        "value": "19"
+       },
+       {
+        "text": " × ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 0,
+        "type": "value",
+        "value": "8"
+       },
+       {
+        "text": " × ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 0,
+        "type": "value",
+        "value": "3"
+       },
+       {
+        "text": " = ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 0,
+        "type": "value",
+        "unit": "cm³",
+        "value": "456"
+       }
+      ],
+      "type": "paragraph"
+     },
+     {
+      "children": [
+       {
+        "format": "number",
+        "places": 0,
+        "type": "value",
+        "value": "456"
+       },
+       {
+        "text": " × ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 1,
+        "type": "value",
+        "value": "0.2"
+       },
+       {
+        "text": " = ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 1,
+        "type": "value",
+        "unit": "g",
+        "value": "91.2"
+       }
+      ],
+      "type": "paragraph"
+     }
+    ],
+    "statement": [
+     {
+      "children": [
+       {
+        "text": "Un bloc de ",
+        "type": "text"
+       },
+       {
+        "text": "liège",
+        "type": "text"
+       },
+       {
+        "text": " mesure ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 0,
+        "type": "value",
+        "unit": "cm",
+        "value": "19"
+       },
+       {
+        "text": " × ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 0,
+        "type": "value",
+        "unit": "cm",
+        "value": "8"
+       },
+       {
+        "text": " × ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 0,
+        "type": "value",
+        "unit": "cm",
+        "value": "3"
+       },
+       {
+        "text": ". Un centimètre cube pèse ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 1,
+        "type": "value",
+        "unit": "g",
+        "value": "0.2"
+       },
+       {
+        "text": ".",
+        "type": "text"
+       }
+      ],
+      "type": "paragraph"
+     }
+    ],
+    "title": "La masse d’un bloc"
+   },
+   "question": {
+    "draw_id": "draw-question",
+    "fields": [
+     {
+      "id": "volume",
+      "label": "Volume du bloc",
+      "places": 0,
+      "type": "number",
+      "unit": "cm³"
+     },
+     {
+      "id": "mass",
+      "label": "Masse du bloc",
+      "places": 1,
+      "type": "number",
+      "unit": "g"
+     }
+    ],
+    "hint_count": 2,
+    "hints": [],
+    "kind": "question",
+    "language": "fr",
+    "statement": [
+     {
+      "children": [
+       {
+        "text": "Un bloc de ",
+        "type": "text"
+       },
+       {
+        "text": "liège",
+        "type": "text"
+       },
+       {
+        "text": " mesure ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 0,
+        "type": "value",
+        "unit": "cm",
+        "value": "19"
+       },
+       {
+        "text": " × ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 0,
+        "type": "value",
+        "unit": "cm",
+        "value": "8"
+       },
+       {
+        "text": " × ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 0,
+        "type": "value",
+        "unit": "cm",
+        "value": "3"
+       },
+       {
+        "text": ". Un centimètre cube pèse ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 1,
+        "type": "value",
+        "unit": "g",
+        "value": "0.2"
+       },
+       {
+        "text": ".",
+        "type": "text"
+       }
+      ],
+      "type": "paragraph"
+     }
+    ],
+    "title": "La masse d’un bloc"
+   },
+   "right": {
+    "mass": "91.2",
+    "volume": "456"
+   },
+   "unknown": {
+    "answered_at_utc": "2026-12-28T09:00:00+00:00",
+    "answers": {
+     "mass": {
+      "places": 1,
+      "type": "number",
+      "unit": "g",
+      "value": "91.2"
+     },
+     "volume": {
+      "places": 0,
+      "type": "number",
+      "unit": "cm³",
+      "value": "456"
+     }
+    },
+    "draw_id": "draw-question",
+    "fields": [
+     {
+      "id": "volume",
+      "label": "Volume du bloc",
+      "places": 0,
+      "type": "number",
+      "unit": "cm³"
+     },
+     {
+      "id": "mass",
+      "label": "Masse du bloc",
+      "places": 1,
+      "type": "number",
+      "unit": "g"
+     }
+    ],
+    "grading": {
+     "fields": [
+      {
+       "earned": 0.0,
+       "given": null,
+       "id": "volume",
+       "message": null,
+       "status": "blank",
+       "weight": 1.0
+      },
+      {
+       "earned": 0.0,
+       "given": null,
+       "id": "mass",
+       "message": null,
+       "status": "blank",
+       "weight": 2.0
+      }
+     ],
+     "result": "idk",
+     "score": 0.0,
+     "verdict": "idk"
+    },
+    "hint_count": 2,
+    "hints": [
+     {
+      "children": [
+       {
+        "text": "Le volume est longueur × largeur × hauteur.",
+        "type": "text"
+       }
+      ],
+      "type": "paragraph"
+     },
+     {
+      "children": [
+       {
+        "text": "Chaque centimètre cube ajoute la même masse.",
+        "type": "text"
+       }
+      ],
+      "type": "paragraph"
+     }
+    ],
+    "hints_used": 0,
+    "kind": "correction",
+    "language": "fr",
+    "solution": [
+     {
+      "children": [
+       {
+        "format": "number",
+        "places": 0,
+        "type": "value",
+        "value": "19"
+       },
+       {
+        "text": " × ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 0,
+        "type": "value",
+        "value": "8"
+       },
+       {
+        "text": " × ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 0,
+        "type": "value",
+        "value": "3"
+       },
+       {
+        "text": " = ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 0,
+        "type": "value",
+        "unit": "cm³",
+        "value": "456"
+       }
+      ],
+      "type": "paragraph"
+     },
+     {
+      "children": [
+       {
+        "format": "number",
+        "places": 0,
+        "type": "value",
+        "value": "456"
+       },
+       {
+        "text": " × ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 1,
+        "type": "value",
+        "value": "0.2"
+       },
+       {
+        "text": " = ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 1,
+        "type": "value",
+        "unit": "g",
+        "value": "91.2"
+       }
+      ],
+      "type": "paragraph"
+     }
+    ],
+    "statement": [
+     {
+      "children": [
+       {
+        "text": "Un bloc de ",
+        "type": "text"
+       },
+       {
+        "text": "liège",
+        "type": "text"
+       },
+       {
+        "text": " mesure ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 0,
+        "type": "value",
+        "unit": "cm",
+        "value": "19"
+       },
+       {
+        "text": " × ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 0,
+        "type": "value",
+        "unit": "cm",
+        "value": "8"
+       },
+       {
+        "text": " × ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 0,
+        "type": "value",
+        "unit": "cm",
+        "value": "3"
+       },
+       {
+        "text": ". Un centimètre cube pèse ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 1,
+        "type": "value",
+        "unit": "g",
+        "value": "0.2"
+       },
+       {
+        "text": ".",
+        "type": "text"
+       }
+      ],
+      "type": "paragraph"
+     }
+    ],
+    "title": "La masse d’un bloc"
+   },
+   "wrong": {
+    "mass": "2280.0",
+    "volume": "456"
+   }
+  }
+ },
+ "discount": {
+  "en": {
+   "correct": {
+    "answered_at_utc": "2026-12-28T09:00:00+00:00",
+    "answers": {
+     "discount": {
+      "places": 2,
+      "type": "number",
+      "unit": "€",
+      "value": "103.50"
+     },
+     "gross": {
+      "places": 2,
+      "type": "number",
+      "unit": "€",
+      "value": "690.00"
+     },
+     "net": {
+      "places": 2,
+      "type": "number",
+      "unit": "€",
+      "value": "586.50"
+     }
+    },
+    "draw_id": "draw-question",
+    "fields": [
+     {
+      "id": "gross",
+      "label": "Total before discount",
+      "places": 2,
+      "type": "number",
+      "unit": "€"
+     },
+     {
+      "id": "discount",
+      "label": "Discount",
+      "places": 2,
+      "type": "number",
+      "unit": "€"
+     },
+     {
+      "id": "net",
+      "label": "To pay",
+      "places": 2,
+      "type": "number",
+      "unit": "€"
+     }
+    ],
+    "grading": {
+     "fields": [
+      {
+       "earned": 1.0,
+       "given": {
+        "places": 2,
+        "type": "number",
+        "unit": "€",
+        "value": "690.00"
+       },
+       "id": "gross",
+       "message": null,
+       "status": "correct",
+       "weight": 1.0
+      },
+      {
+       "earned": 1.0,
+       "given": {
+        "places": 2,
+        "type": "number",
+        "unit": "€",
+        "value": "103.50"
+       },
+       "id": "discount",
+       "message": null,
+       "status": "correct",
+       "weight": 1.0
+      },
+      {
+       "earned": 1.0,
+       "given": {
+        "places": 2,
+        "type": "number",
+        "unit": "€",
+        "value": "586.50"
+       },
+       "id": "net",
+       "message": null,
+       "status": "correct",
+       "weight": 1.0
+      }
+     ],
+     "result": "correct",
+     "score": 1.0,
+     "verdict": "success"
+    },
+    "hint_count": 1,
+    "hints": [
+     {
+      "children": [
+       {
+        "text": "Start with the total before discount.",
+        "type": "text"
+       }
+      ],
+      "type": "paragraph"
+     }
+    ],
+    "hints_used": 0,
+    "kind": "correction",
+    "language": "en",
+    "solution": [
+     {
+      "children": [
+       {
+        "format": "number",
+        "places": 2,
+        "type": "value",
+        "value": "690.00"
+       },
+       {
+        "text": " − ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 2,
+        "type": "value",
+        "value": "103.50"
+       },
+       {
+        "text": " = ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 2,
+        "type": "value",
+        "unit": "€",
+        "value": "586.50"
+       }
+      ],
+      "type": "paragraph"
+     }
+    ],
+    "statement": [
+     {
+      "children": [
+       {
+        "text": "A workshop buys ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 0,
+        "type": "value",
+        "value": "6"
+       },
+       {
+        "text": " ",
+        "type": "text"
+       },
+       {
+        "text": "stools",
+        "type": "text"
+       },
+       {
+        "text": " at ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 2,
+        "type": "value",
+        "unit": "€",
+        "value": "115.00"
+       },
+       {
+        "text": " each, with a discount of ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 0,
+        "type": "value",
+        "unit": "%",
+        "value": "15"
+       },
+       {
+        "text": ".",
+        "type": "text"
+       }
+      ],
+      "type": "paragraph"
+     }
+    ],
+    "title": "A purchase with a discount"
+   },
+   "example": {
+    "answers": {
+     "discount": {
+      "places": 2,
+      "type": "number",
+      "unit": "€",
+      "value": "92.00"
+     },
+     "gross": {
+      "places": 2,
+      "type": "number",
+      "unit": "€",
+      "value": "1840.00"
+     },
+     "net": {
+      "places": 2,
+      "type": "number",
+      "unit": "€",
+      "value": "1748.00"
+     }
+    },
+    "draw_id": "draw-example",
+    "fields": [
+     {
+      "id": "gross",
+      "label": "Total before discount",
+      "places": 2,
+      "type": "number",
+      "unit": "€"
+     },
+     {
+      "id": "discount",
+      "label": "Discount",
+      "places": 2,
+      "type": "number",
+      "unit": "€"
+     },
+     {
+      "id": "net",
+      "label": "To pay",
+      "places": 2,
+      "type": "number",
+      "unit": "€"
+     }
+    ],
+    "hint_count": 1,
+    "hints": [
+     {
+      "children": [
+       {
+        "text": "Start with the total before discount.",
+        "type": "text"
+       }
+      ],
+      "type": "paragraph"
+     }
+    ],
+    "kind": "example",
+    "language": "en",
+    "solution": [
+     {
+      "children": [
+       {
+        "format": "number",
+        "places": 2,
+        "type": "value",
+        "value": "1840.00"
+       },
+       {
+        "text": " − ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 2,
+        "type": "value",
+        "value": "92.00"
+       },
+       {
+        "text": " = ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 2,
+        "type": "value",
+        "unit": "€",
+        "value": "1748.00"
+       }
+      ],
+      "type": "paragraph"
+     }
+    ],
+    "statement": [
+     {
+      "children": [
+       {
+        "text": "A workshop buys ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 0,
+        "type": "value",
+        "value": "8"
+       },
+       {
+        "text": " ",
+        "type": "text"
+       },
+       {
+        "text": "stools",
+        "type": "text"
+       },
+       {
+        "text": " at ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 2,
+        "type": "value",
+        "unit": "€",
+        "value": "230.00"
+       },
+       {
+        "text": " each, with a discount of ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 0,
+        "type": "value",
+        "unit": "%",
+        "value": "5"
+       },
+       {
+        "text": ".",
+        "type": "text"
+       }
+      ],
+      "type": "paragraph"
+     }
+    ],
+    "title": "A purchase with a discount"
+   },
+   "hinted": {
+    "draw_id": "draw-question",
+    "fields": [
+     {
+      "id": "gross",
+      "label": "Total before discount",
+      "places": 2,
+      "type": "number",
+      "unit": "€"
+     },
+     {
+      "id": "discount",
+      "label": "Discount",
+      "places": 2,
+      "type": "number",
+      "unit": "€"
+     },
+     {
+      "id": "net",
+      "label": "To pay",
+      "places": 2,
+      "type": "number",
+      "unit": "€"
+     }
+    ],
+    "hint_count": 1,
+    "hints": [
+     {
+      "children": [
+       {
+        "text": "Start with the total before discount.",
+        "type": "text"
+       }
+      ],
+      "type": "paragraph"
+     }
+    ],
+    "kind": "question",
+    "language": "en",
+    "statement": [
+     {
+      "children": [
+       {
+        "text": "A workshop buys ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 0,
+        "type": "value",
+        "value": "6"
+       },
+       {
+        "text": " ",
+        "type": "text"
+       },
+       {
+        "text": "stools",
+        "type": "text"
+       },
+       {
+        "text": " at ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 2,
+        "type": "value",
+        "unit": "€",
+        "value": "115.00"
+       },
+       {
+        "text": " each, with a discount of ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 0,
+        "type": "value",
+        "unit": "%",
+        "value": "15"
+       },
+       {
+        "text": ".",
+        "type": "text"
+       }
+      ],
+      "type": "paragraph"
+     }
+    ],
+    "title": "A purchase with a discount"
+   },
+   "mistaken": {
+    "answered_at_utc": "2026-12-28T09:00:00+00:00",
+    "answers": {
+     "discount": {
+      "places": 2,
+      "type": "number",
+      "unit": "€",
+      "value": "103.50"
+     },
+     "gross": {
+      "places": 2,
+      "type": "number",
+      "unit": "€",
+      "value": "690.00"
+     },
+     "net": {
+      "places": 2,
+      "type": "number",
+      "unit": "€",
+      "value": "586.50"
+     }
+    },
+    "draw_id": "draw-question",
+    "fields": [
+     {
+      "id": "gross",
+      "label": "Total before discount",
+      "places": 2,
+      "type": "number",
+      "unit": "€"
+     },
+     {
+      "id": "discount",
+      "label": "Discount",
+      "places": 2,
+      "type": "number",
+      "unit": "€"
+     },
+     {
+      "id": "net",
+      "label": "To pay",
+      "places": 2,
+      "type": "number",
+      "unit": "€"
+     }
+    ],
+    "grading": {
+     "fields": [
+      {
+       "earned": 1.0,
+       "given": {
+        "places": 2,
+        "type": "number",
+        "unit": "€",
+        "value": "690.00"
+       },
+       "id": "gross",
+       "message": null,
+       "status": "correct",
+       "weight": 1.0
+      },
+      {
+       "earned": 0.0,
+       "given": {
+        "places": 2,
+        "type": "number",
+        "unit": "€",
+        "value": "17.25"
+       },
+       "id": "discount",
+       "message": "The discount was computed on one piece only.",
+       "status": "known_mistake",
+       "weight": 1.0
+      },
+      {
+       "earned": 1.0,
+       "given": {
+        "places": 2,
+        "type": "number",
+        "unit": "€",
+        "value": "586.50"
+       },
+       "id": "net",
+       "message": null,
+       "status": "correct",
+       "weight": 1.0
+      }
+     ],
+     "result": "partial",
+     "score": 0.6666666666666666,
+     "verdict": "relearn"
+    },
+    "hint_count": 1,
+    "hints": [
+     {
+      "children": [
+       {
+        "text": "Start with the total before discount.",
+        "type": "text"
+       }
+      ],
+      "type": "paragraph"
+     }
+    ],
+    "hints_used": 0,
+    "kind": "correction",
+    "language": "en",
+    "solution": [
+     {
+      "children": [
+       {
+        "format": "number",
+        "places": 2,
+        "type": "value",
+        "value": "690.00"
+       },
+       {
+        "text": " − ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 2,
+        "type": "value",
+        "value": "103.50"
+       },
+       {
+        "text": " = ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 2,
+        "type": "value",
+        "unit": "€",
+        "value": "586.50"
+       }
+      ],
+      "type": "paragraph"
+     }
+    ],
+    "statement": [
+     {
+      "children": [
+       {
+        "text": "A workshop buys ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 0,
+        "type": "value",
+        "value": "6"
+       },
+       {
+        "text": " ",
+        "type": "text"
+       },
+       {
+        "text": "stools",
+        "type": "text"
+       },
+       {
+        "text": " at ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 2,
+        "type": "value",
+        "unit": "€",
+        "value": "115.00"
+       },
+       {
+        "text": " each, with a discount of ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 0,
+        "type": "value",
+        "unit": "%",
+        "value": "15"
+       },
+       {
+        "text": ".",
+        "type": "text"
+       }
+      ],
+      "type": "paragraph"
+     }
+    ],
+    "title": "A purchase with a discount"
+   },
+   "question": {
+    "draw_id": "draw-question",
+    "fields": [
+     {
+      "id": "gross",
+      "label": "Total before discount",
+      "places": 2,
+      "type": "number",
+      "unit": "€"
+     },
+     {
+      "id": "discount",
+      "label": "Discount",
+      "places": 2,
+      "type": "number",
+      "unit": "€"
+     },
+     {
+      "id": "net",
+      "label": "To pay",
+      "places": 2,
+      "type": "number",
+      "unit": "€"
+     }
+    ],
+    "hint_count": 1,
+    "hints": [],
+    "kind": "question",
+    "language": "en",
+    "statement": [
+     {
+      "children": [
+       {
+        "text": "A workshop buys ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 0,
+        "type": "value",
+        "value": "6"
+       },
+       {
+        "text": " ",
+        "type": "text"
+       },
+       {
+        "text": "stools",
+        "type": "text"
+       },
+       {
+        "text": " at ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 2,
+        "type": "value",
+        "unit": "€",
+        "value": "115.00"
+       },
+       {
+        "text": " each, with a discount of ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 0,
+        "type": "value",
+        "unit": "%",
+        "value": "15"
+       },
+       {
+        "text": ".",
+        "type": "text"
+       }
+      ],
+      "type": "paragraph"
+     }
+    ],
+    "title": "A purchase with a discount"
+   },
+   "right": {
+    "discount": "103.50",
+    "gross": "690.00",
+    "net": "586.50"
+   },
+   "unknown": {
+    "answered_at_utc": "2026-12-28T09:00:00+00:00",
+    "answers": {
+     "discount": {
+      "places": 2,
+      "type": "number",
+      "unit": "€",
+      "value": "103.50"
+     },
+     "gross": {
+      "places": 2,
+      "type": "number",
+      "unit": "€",
+      "value": "690.00"
+     },
+     "net": {
+      "places": 2,
+      "type": "number",
+      "unit": "€",
+      "value": "586.50"
+     }
+    },
+    "draw_id": "draw-question",
+    "fields": [
+     {
+      "id": "gross",
+      "label": "Total before discount",
+      "places": 2,
+      "type": "number",
+      "unit": "€"
+     },
+     {
+      "id": "discount",
+      "label": "Discount",
+      "places": 2,
+      "type": "number",
+      "unit": "€"
+     },
+     {
+      "id": "net",
+      "label": "To pay",
+      "places": 2,
+      "type": "number",
+      "unit": "€"
+     }
+    ],
+    "grading": {
+     "fields": [
+      {
+       "earned": 0.0,
+       "given": null,
+       "id": "gross",
+       "message": null,
+       "status": "blank",
+       "weight": 1.0
+      },
+      {
+       "earned": 0.0,
+       "given": null,
+       "id": "discount",
+       "message": null,
+       "status": "blank",
+       "weight": 1.0
+      },
+      {
+       "earned": 0.0,
+       "given": null,
+       "id": "net",
+       "message": null,
+       "status": "blank",
+       "weight": 1.0
+      }
+     ],
+     "result": "idk",
+     "score": 0.0,
+     "verdict": "idk"
+    },
+    "hint_count": 1,
+    "hints": [
+     {
+      "children": [
+       {
+        "text": "Start with the total before discount.",
+        "type": "text"
+       }
+      ],
+      "type": "paragraph"
+     }
+    ],
+    "hints_used": 0,
+    "kind": "correction",
+    "language": "en",
+    "solution": [
+     {
+      "children": [
+       {
+        "format": "number",
+        "places": 2,
+        "type": "value",
+        "value": "690.00"
+       },
+       {
+        "text": " − ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 2,
+        "type": "value",
+        "value": "103.50"
+       },
+       {
+        "text": " = ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 2,
+        "type": "value",
+        "unit": "€",
+        "value": "586.50"
+       }
+      ],
+      "type": "paragraph"
+     }
+    ],
+    "statement": [
+     {
+      "children": [
+       {
+        "text": "A workshop buys ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 0,
+        "type": "value",
+        "value": "6"
+       },
+       {
+        "text": " ",
+        "type": "text"
+       },
+       {
+        "text": "stools",
+        "type": "text"
+       },
+       {
+        "text": " at ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 2,
+        "type": "value",
+        "unit": "€",
+        "value": "115.00"
+       },
+       {
+        "text": " each, with a discount of ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 0,
+        "type": "value",
+        "unit": "%",
+        "value": "15"
+       },
+       {
+        "text": ".",
+        "type": "text"
+       }
+      ],
+      "type": "paragraph"
+     }
+    ],
+    "title": "A purchase with a discount"
+   },
+   "wrong": {
+    "discount": "17.25",
+    "gross": "690.00",
+    "net": "586.50"
+   }
+  },
+  "fr": {
+   "correct": {
+    "answered_at_utc": "2026-12-28T09:00:00+00:00",
+    "answers": {
+     "discount": {
+      "places": 2,
+      "type": "number",
+      "unit": "€",
+      "value": "103.50"
+     },
+     "gross": {
+      "places": 2,
+      "type": "number",
+      "unit": "€",
+      "value": "690.00"
+     },
+     "net": {
+      "places": 2,
+      "type": "number",
+      "unit": "€",
+      "value": "586.50"
+     }
+    },
+    "draw_id": "draw-question",
+    "fields": [
+     {
+      "id": "gross",
+      "label": "Total avant remise",
+      "places": 2,
+      "type": "number",
+      "unit": "€"
+     },
+     {
+      "id": "discount",
+      "label": "Remise",
+      "places": 2,
+      "type": "number",
+      "unit": "€"
+     },
+     {
+      "id": "net",
+      "label": "À payer",
+      "places": 2,
+      "type": "number",
+      "unit": "€"
+     }
+    ],
+    "grading": {
+     "fields": [
+      {
+       "earned": 1.0,
+       "given": {
+        "places": 2,
+        "type": "number",
+        "unit": "€",
+        "value": "690.00"
+       },
+       "id": "gross",
+       "message": null,
+       "status": "correct",
+       "weight": 1.0
+      },
+      {
+       "earned": 1.0,
+       "given": {
+        "places": 2,
+        "type": "number",
+        "unit": "€",
+        "value": "103.50"
+       },
+       "id": "discount",
+       "message": null,
+       "status": "correct",
+       "weight": 1.0
+      },
+      {
+       "earned": 1.0,
+       "given": {
+        "places": 2,
+        "type": "number",
+        "unit": "€",
+        "value": "586.50"
+       },
+       "id": "net",
+       "message": null,
+       "status": "correct",
+       "weight": 1.0
+      }
+     ],
+     "result": "correct",
+     "score": 1.0,
+     "verdict": "success"
+    },
+    "hint_count": 1,
+    "hints": [
+     {
+      "children": [
+       {
+        "text": "Commencez par le total avant remise.",
+        "type": "text"
+       }
+      ],
+      "type": "paragraph"
+     }
+    ],
+    "hints_used": 0,
+    "kind": "correction",
+    "language": "fr",
+    "solution": [
+     {
+      "children": [
+       {
+        "format": "number",
+        "places": 2,
+        "type": "value",
+        "value": "690.00"
+       },
+       {
+        "text": " − ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 2,
+        "type": "value",
+        "value": "103.50"
+       },
+       {
+        "text": " = ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 2,
+        "type": "value",
+        "unit": "€",
+        "value": "586.50"
+       }
+      ],
+      "type": "paragraph"
+     }
+    ],
+    "statement": [
+     {
+      "children": [
+       {
+        "text": "Un atelier achète ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 0,
+        "type": "value",
+        "value": "6"
+       },
+       {
+        "text": " ",
+        "type": "text"
+       },
+       {
+        "text": "tabourets",
+        "type": "text"
+       },
+       {
+        "text": " à ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 2,
+        "type": "value",
+        "unit": "€",
+        "value": "115.00"
+       },
+       {
+        "text": " pièce, avec une remise de ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 0,
+        "type": "value",
+        "unit": "%",
+        "value": "15"
+       },
+       {
+        "text": ".",
+        "type": "text"
+       }
+      ],
+      "type": "paragraph"
+     }
+    ],
+    "title": "Un achat avec remise"
+   },
+   "example": {
+    "answers": {
+     "discount": {
+      "places": 2,
+      "type": "number",
+      "unit": "€",
+      "value": "92.00"
+     },
+     "gross": {
+      "places": 2,
+      "type": "number",
+      "unit": "€",
+      "value": "1840.00"
+     },
+     "net": {
+      "places": 2,
+      "type": "number",
+      "unit": "€",
+      "value": "1748.00"
+     }
+    },
+    "draw_id": "draw-example",
+    "fields": [
+     {
+      "id": "gross",
+      "label": "Total avant remise",
+      "places": 2,
+      "type": "number",
+      "unit": "€"
+     },
+     {
+      "id": "discount",
+      "label": "Remise",
+      "places": 2,
+      "type": "number",
+      "unit": "€"
+     },
+     {
+      "id": "net",
+      "label": "À payer",
+      "places": 2,
+      "type": "number",
+      "unit": "€"
+     }
+    ],
+    "hint_count": 1,
+    "hints": [
+     {
+      "children": [
+       {
+        "text": "Commencez par le total avant remise.",
+        "type": "text"
+       }
+      ],
+      "type": "paragraph"
+     }
+    ],
+    "kind": "example",
+    "language": "fr",
+    "solution": [
+     {
+      "children": [
+       {
+        "format": "number",
+        "places": 2,
+        "type": "value",
+        "value": "1840.00"
+       },
+       {
+        "text": " − ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 2,
+        "type": "value",
+        "value": "92.00"
+       },
+       {
+        "text": " = ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 2,
+        "type": "value",
+        "unit": "€",
+        "value": "1748.00"
+       }
+      ],
+      "type": "paragraph"
+     }
+    ],
+    "statement": [
+     {
+      "children": [
+       {
+        "text": "Un atelier achète ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 0,
+        "type": "value",
+        "value": "8"
+       },
+       {
+        "text": " ",
+        "type": "text"
+       },
+       {
+        "text": "tabourets",
+        "type": "text"
+       },
+       {
+        "text": " à ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 2,
+        "type": "value",
+        "unit": "€",
+        "value": "230.00"
+       },
+       {
+        "text": " pièce, avec une remise de ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 0,
+        "type": "value",
+        "unit": "%",
+        "value": "5"
+       },
+       {
+        "text": ".",
+        "type": "text"
+       }
+      ],
+      "type": "paragraph"
+     }
+    ],
+    "title": "Un achat avec remise"
+   },
+   "hinted": {
+    "draw_id": "draw-question",
+    "fields": [
+     {
+      "id": "gross",
+      "label": "Total avant remise",
+      "places": 2,
+      "type": "number",
+      "unit": "€"
+     },
+     {
+      "id": "discount",
+      "label": "Remise",
+      "places": 2,
+      "type": "number",
+      "unit": "€"
+     },
+     {
+      "id": "net",
+      "label": "À payer",
+      "places": 2,
+      "type": "number",
+      "unit": "€"
+     }
+    ],
+    "hint_count": 1,
+    "hints": [
+     {
+      "children": [
+       {
+        "text": "Commencez par le total avant remise.",
+        "type": "text"
+       }
+      ],
+      "type": "paragraph"
+     }
+    ],
+    "kind": "question",
+    "language": "fr",
+    "statement": [
+     {
+      "children": [
+       {
+        "text": "Un atelier achète ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 0,
+        "type": "value",
+        "value": "6"
+       },
+       {
+        "text": " ",
+        "type": "text"
+       },
+       {
+        "text": "tabourets",
+        "type": "text"
+       },
+       {
+        "text": " à ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 2,
+        "type": "value",
+        "unit": "€",
+        "value": "115.00"
+       },
+       {
+        "text": " pièce, avec une remise de ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 0,
+        "type": "value",
+        "unit": "%",
+        "value": "15"
+       },
+       {
+        "text": ".",
+        "type": "text"
+       }
+      ],
+      "type": "paragraph"
+     }
+    ],
+    "title": "Un achat avec remise"
+   },
+   "mistaken": {
+    "answered_at_utc": "2026-12-28T09:00:00+00:00",
+    "answers": {
+     "discount": {
+      "places": 2,
+      "type": "number",
+      "unit": "€",
+      "value": "103.50"
+     },
+     "gross": {
+      "places": 2,
+      "type": "number",
+      "unit": "€",
+      "value": "690.00"
+     },
+     "net": {
+      "places": 2,
+      "type": "number",
+      "unit": "€",
+      "value": "586.50"
+     }
+    },
+    "draw_id": "draw-question",
+    "fields": [
+     {
+      "id": "gross",
+      "label": "Total avant remise",
+      "places": 2,
+      "type": "number",
+      "unit": "€"
+     },
+     {
+      "id": "discount",
+      "label": "Remise",
+      "places": 2,
+      "type": "number",
+      "unit": "€"
+     },
+     {
+      "id": "net",
+      "label": "À payer",
+      "places": 2,
+      "type": "number",
+      "unit": "€"
+     }
+    ],
+    "grading": {
+     "fields": [
+      {
+       "earned": 1.0,
+       "given": {
+        "places": 2,
+        "type": "number",
+        "unit": "€",
+        "value": "690.00"
+       },
+       "id": "gross",
+       "message": null,
+       "status": "correct",
+       "weight": 1.0
+      },
+      {
+       "earned": 0.0,
+       "given": {
+        "places": 2,
+        "type": "number",
+        "unit": "€",
+        "value": "17.25"
+       },
+       "id": "discount",
+       "message": "La remise a été calculée sur une seule pièce.",
+       "status": "known_mistake",
+       "weight": 1.0
+      },
+      {
+       "earned": 1.0,
+       "given": {
+        "places": 2,
+        "type": "number",
+        "unit": "€",
+        "value": "586.50"
+       },
+       "id": "net",
+       "message": null,
+       "status": "correct",
+       "weight": 1.0
+      }
+     ],
+     "result": "partial",
+     "score": 0.6666666666666666,
+     "verdict": "relearn"
+    },
+    "hint_count": 1,
+    "hints": [
+     {
+      "children": [
+       {
+        "text": "Commencez par le total avant remise.",
+        "type": "text"
+       }
+      ],
+      "type": "paragraph"
+     }
+    ],
+    "hints_used": 0,
+    "kind": "correction",
+    "language": "fr",
+    "solution": [
+     {
+      "children": [
+       {
+        "format": "number",
+        "places": 2,
+        "type": "value",
+        "value": "690.00"
+       },
+       {
+        "text": " − ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 2,
+        "type": "value",
+        "value": "103.50"
+       },
+       {
+        "text": " = ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 2,
+        "type": "value",
+        "unit": "€",
+        "value": "586.50"
+       }
+      ],
+      "type": "paragraph"
+     }
+    ],
+    "statement": [
+     {
+      "children": [
+       {
+        "text": "Un atelier achète ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 0,
+        "type": "value",
+        "value": "6"
+       },
+       {
+        "text": " ",
+        "type": "text"
+       },
+       {
+        "text": "tabourets",
+        "type": "text"
+       },
+       {
+        "text": " à ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 2,
+        "type": "value",
+        "unit": "€",
+        "value": "115.00"
+       },
+       {
+        "text": " pièce, avec une remise de ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 0,
+        "type": "value",
+        "unit": "%",
+        "value": "15"
+       },
+       {
+        "text": ".",
+        "type": "text"
+       }
+      ],
+      "type": "paragraph"
+     }
+    ],
+    "title": "Un achat avec remise"
+   },
+   "question": {
+    "draw_id": "draw-question",
+    "fields": [
+     {
+      "id": "gross",
+      "label": "Total avant remise",
+      "places": 2,
+      "type": "number",
+      "unit": "€"
+     },
+     {
+      "id": "discount",
+      "label": "Remise",
+      "places": 2,
+      "type": "number",
+      "unit": "€"
+     },
+     {
+      "id": "net",
+      "label": "À payer",
+      "places": 2,
+      "type": "number",
+      "unit": "€"
+     }
+    ],
+    "hint_count": 1,
+    "hints": [],
+    "kind": "question",
+    "language": "fr",
+    "statement": [
+     {
+      "children": [
+       {
+        "text": "Un atelier achète ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 0,
+        "type": "value",
+        "value": "6"
+       },
+       {
+        "text": " ",
+        "type": "text"
+       },
+       {
+        "text": "tabourets",
+        "type": "text"
+       },
+       {
+        "text": " à ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 2,
+        "type": "value",
+        "unit": "€",
+        "value": "115.00"
+       },
+       {
+        "text": " pièce, avec une remise de ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 0,
+        "type": "value",
+        "unit": "%",
+        "value": "15"
+       },
+       {
+        "text": ".",
+        "type": "text"
+       }
+      ],
+      "type": "paragraph"
+     }
+    ],
+    "title": "Un achat avec remise"
+   },
+   "right": {
+    "discount": "103.50",
+    "gross": "690.00",
+    "net": "586.50"
+   },
+   "unknown": {
+    "answered_at_utc": "2026-12-28T09:00:00+00:00",
+    "answers": {
+     "discount": {
+      "places": 2,
+      "type": "number",
+      "unit": "€",
+      "value": "103.50"
+     },
+     "gross": {
+      "places": 2,
+      "type": "number",
+      "unit": "€",
+      "value": "690.00"
+     },
+     "net": {
+      "places": 2,
+      "type": "number",
+      "unit": "€",
+      "value": "586.50"
+     }
+    },
+    "draw_id": "draw-question",
+    "fields": [
+     {
+      "id": "gross",
+      "label": "Total avant remise",
+      "places": 2,
+      "type": "number",
+      "unit": "€"
+     },
+     {
+      "id": "discount",
+      "label": "Remise",
+      "places": 2,
+      "type": "number",
+      "unit": "€"
+     },
+     {
+      "id": "net",
+      "label": "À payer",
+      "places": 2,
+      "type": "number",
+      "unit": "€"
+     }
+    ],
+    "grading": {
+     "fields": [
+      {
+       "earned": 0.0,
+       "given": null,
+       "id": "gross",
+       "message": null,
+       "status": "blank",
+       "weight": 1.0
+      },
+      {
+       "earned": 0.0,
+       "given": null,
+       "id": "discount",
+       "message": null,
+       "status": "blank",
+       "weight": 1.0
+      },
+      {
+       "earned": 0.0,
+       "given": null,
+       "id": "net",
+       "message": null,
+       "status": "blank",
+       "weight": 1.0
+      }
+     ],
+     "result": "idk",
+     "score": 0.0,
+     "verdict": "idk"
+    },
+    "hint_count": 1,
+    "hints": [
+     {
+      "children": [
+       {
+        "text": "Commencez par le total avant remise.",
+        "type": "text"
+       }
+      ],
+      "type": "paragraph"
+     }
+    ],
+    "hints_used": 0,
+    "kind": "correction",
+    "language": "fr",
+    "solution": [
+     {
+      "children": [
+       {
+        "format": "number",
+        "places": 2,
+        "type": "value",
+        "value": "690.00"
+       },
+       {
+        "text": " − ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 2,
+        "type": "value",
+        "value": "103.50"
+       },
+       {
+        "text": " = ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 2,
+        "type": "value",
+        "unit": "€",
+        "value": "586.50"
+       }
+      ],
+      "type": "paragraph"
+     }
+    ],
+    "statement": [
+     {
+      "children": [
+       {
+        "text": "Un atelier achète ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 0,
+        "type": "value",
+        "value": "6"
+       },
+       {
+        "text": " ",
+        "type": "text"
+       },
+       {
+        "text": "tabourets",
+        "type": "text"
+       },
+       {
+        "text": " à ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 2,
+        "type": "value",
+        "unit": "€",
+        "value": "115.00"
+       },
+       {
+        "text": " pièce, avec une remise de ",
+        "type": "text"
+       },
+       {
+        "format": "number",
+        "places": 0,
+        "type": "value",
+        "unit": "%",
+        "value": "15"
+       },
+       {
+        "text": ".",
+        "type": "text"
+       }
+      ],
+      "type": "paragraph"
+     }
+    ],
+    "title": "Un achat avec remise"
+   },
+   "wrong": {
+    "discount": "17.25",
+    "gross": "690.00",
+    "net": "586.50"
+   }
+  }
+ }
+}

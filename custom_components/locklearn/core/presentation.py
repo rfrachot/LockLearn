@@ -170,6 +170,18 @@ class CardPresentationService:
         terms: tuple[dict[str, Any], ...],
         named: Mapping[str, set[str]],
     ) -> dict[str, Any]:
+        if facet["kind"] == "structured":
+            # An exercise is asked by its own service. Here, in lists and names, only its
+            # title appears: its answer changes with each draw.
+            view = dict(facet)
+            view["blocks"] = [
+                cls._annotate_block(block, terms)
+                for block in blocks
+                if block["kind"] == "text"
+                and block["role"] == "prompt"
+                and facet["facet_key"] == "statement"
+            ]
+            return view
         if facet["kind"] != "text":
             raise PresentationError(
                 f"P5.3 Learn renderer does not yet support facet kind {facet['kind']!r}"

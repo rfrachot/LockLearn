@@ -144,13 +144,50 @@
     },
     {
       "access": "profile-acl",
+      "command": "locklearn/calibration/followup/start",
+      "errors": [
+        "ERR_INVALID_REQUEST"
+      ],
+      "handler": "ws_calibration_followup_start",
+      "optional_request_fields": [],
+      "protocol_version": 3,
+      "required_request_fields": [
+        "profile_id",
+        "track_id",
+        "calibration_session_id"
+      ],
+      "response": "Home Assistant WebSocket result envelope; payload is handler-defined",
+      "subscription": false
+    },
+    {
+      "access": "profile-acl",
+      "command": "locklearn/calibration/followup/status",
+      "errors": [
+        "ERR_INVALID_REQUEST"
+      ],
+      "handler": "ws_calibration_followup_status",
+      "optional_request_fields": [
+        "calibration_session_id"
+      ],
+      "protocol_version": 3,
+      "required_request_fields": [
+        "profile_id",
+        "track_id"
+      ],
+      "response": "Home Assistant WebSocket result envelope; payload is handler-defined",
+      "subscription": false
+    },
+    {
+      "access": "profile-acl",
       "command": "locklearn/calibration/sample",
       "errors": [
         "ERR_INVALID_REQUEST",
         "ERR_NOT_FOUND"
       ],
       "handler": "ws_calibration_sample",
-      "optional_request_fields": [],
+      "optional_request_fields": [
+        "sample_size"
+      ],
       "protocol_version": 3,
       "required_request_fields": [
         "profile_id",
@@ -166,7 +203,9 @@
         "ERR_NOT_FOUND"
       ],
       "handler": "ws_cards_concerned_list",
-      "optional_request_fields": [],
+      "optional_request_fields": [
+        "mode"
+      ],
       "protocol_version": 3,
       "required_request_fields": [
         "profile_id",
@@ -202,7 +241,8 @@
       "handler": "ws_confusions_list",
       "optional_request_fields": [
         "track_id",
-        "card_key"
+        "card_key",
+        "limit"
       ],
       "protocol_version": 3,
       "required_request_fields": [
@@ -246,7 +286,9 @@
       ],
       "handler": "ws_content_report_question",
       "optional_request_fields": [
-        "message"
+        "reason",
+        "message",
+        "draw_id"
       ],
       "protocol_version": 3,
       "required_request_fields": [
@@ -283,6 +325,7 @@
       ],
       "handler": "ws_datasets_attributions",
       "optional_request_fields": [
+        "limit",
         "cursor"
       ],
       "protocol_version": 3,
@@ -318,6 +361,7 @@
       ],
       "handler": "ws_datasets_list",
       "optional_request_fields": [
+        "limit",
         "cursor"
       ],
       "protocol_version": 3,
@@ -450,6 +494,7 @@
       ],
       "handler": "ws_exam_history",
       "optional_request_fields": [
+        "limit",
         "cursor"
       ],
       "protocol_version": 3,
@@ -482,16 +527,76 @@
       ],
       "handler": "ws_exam_start",
       "optional_request_fields": [
+        "requested_cards",
         "content_types",
+        "direction",
         "pack_id",
         "pack_version_id",
         "levels",
-        "tags"
+        "tags",
+        "shuffle",
+        "option_count"
       ],
       "protocol_version": 3,
       "required_request_fields": [
         "profile_id",
         "track_id"
+      ],
+      "response": "Home Assistant WebSocket result envelope; payload is handler-defined",
+      "subscription": false
+    },
+    {
+      "access": "session-via-profile-acl",
+      "command": "locklearn/exercise/answer",
+      "errors": [
+        "ERR_INVALID_REQUEST",
+        "ERR_NOT_FOUND",
+        "ERR_STALE_SESSION"
+      ],
+      "handler": "ws_exercise_answer",
+      "optional_request_fields": [
+        "force_early",
+        "presentation_to_answer_ms"
+      ],
+      "protocol_version": 3,
+      "required_request_fields": [
+        "session_id",
+        "expected_version",
+        "question_id",
+        "answers",
+        "language"
+      ],
+      "response": "Home Assistant WebSocket result envelope; payload is handler-defined",
+      "subscription": false
+    },
+    {
+      "access": "session-via-profile-acl",
+      "command": "locklearn/exercise/hint",
+      "errors": [
+        "ERR_INVALID_REQUEST"
+      ],
+      "handler": "ws_exercise_hint",
+      "optional_request_fields": [],
+      "protocol_version": 3,
+      "required_request_fields": [
+        "session_id",
+        "question_id"
+      ],
+      "response": "Home Assistant WebSocket result envelope; payload is handler-defined",
+      "subscription": false
+    },
+    {
+      "access": "profile-acl",
+      "command": "locklearn/exercise/replay",
+      "errors": [
+        "ERR_INVALID_REQUEST",
+        "ERR_NOT_FOUND"
+      ],
+      "handler": "ws_exercise_replay",
+      "optional_request_fields": [],
+      "protocol_version": 3,
+      "required_request_fields": [
+        "draw_id"
       ],
       "response": "Home Assistant WebSocket result envelope; payload is handler-defined",
       "subscription": false
@@ -520,7 +625,10 @@
         "ERR_INVALID_REQUEST"
       ],
       "handler": "ws_notification_unrecorded_responses",
-      "optional_request_fields": [],
+      "optional_request_fields": [
+        "lookback_hours",
+        "limit"
+      ],
       "protocol_version": 3,
       "required_request_fields": [
         "profile_id"
@@ -567,7 +675,9 @@
         "ERR_INVALID_REQUEST"
       ],
       "handler": "ws_orientation_apply",
-      "optional_request_fields": [],
+      "optional_request_fields": [
+        "replace"
+      ],
       "protocol_version": 3,
       "required_request_fields": [
         "profile_id",
@@ -615,6 +725,7 @@
       ],
       "handler": "ws_packs_list",
       "optional_request_fields": [
+        "limit",
         "cursor"
       ],
       "protocol_version": 3,
@@ -644,6 +755,7 @@
       ],
       "handler": "ws_profiles_create",
       "optional_request_fields": [
+        "preset",
         "timezone"
       ],
       "protocol_version": 3,
@@ -662,6 +774,7 @@
       ],
       "handler": "ws_profiles_delete",
       "optional_request_fields": [
+        "action",
         "confirmation"
       ],
       "protocol_version": 3,
@@ -676,7 +789,10 @@
       "command": "locklearn/profiles/export",
       "errors": [],
       "handler": "ws_profiles_export",
-      "optional_request_fields": [],
+      "optional_request_fields": [
+        "include_reviews",
+        "include_sessions"
+      ],
       "protocol_version": 3,
       "required_request_fields": [
         "profile_id"
@@ -692,7 +808,9 @@
       ],
       "handler": "ws_profiles_import_apply",
       "optional_request_fields": [
-        "name_override"
+        "name_override",
+        "activate",
+        "wait"
       ],
       "protocol_version": 3,
       "required_request_fields": [
@@ -724,6 +842,7 @@
       ],
       "handler": "ws_profiles_list",
       "optional_request_fields": [
+        "limit",
         "cursor"
       ],
       "protocol_version": 3,
@@ -751,7 +870,10 @@
         "ERR_INVALID_REQUEST"
       ],
       "handler": "ws_profiles_share",
-      "optional_request_fields": [],
+      "optional_request_fields": [
+        "role",
+        "remove"
+      ],
       "protocol_version": 3,
       "required_request_fields": [
         "profile_id",
@@ -841,6 +963,26 @@
         "ERR_STALE_SESSION"
       ],
       "handler": "ws_quiz_answer",
+      "optional_request_fields": [],
+      "protocol_version": 3,
+      "required_request_fields": [
+        "session_id",
+        "expected_version",
+        "question_id",
+        "answer"
+      ],
+      "response": "Home Assistant WebSocket result envelope; payload is handler-defined",
+      "subscription": false
+    },
+    {
+      "access": "session-via-profile-acl",
+      "command": "locklearn/quiz/answer_v04",
+      "errors": [
+        "ERR_INVALID_REQUEST",
+        "ERR_NOT_FOUND",
+        "ERR_STALE_SESSION"
+      ],
+      "handler": "ws_quiz_answer_v04",
       "optional_request_fields": [],
       "protocol_version": 3,
       "required_request_fields": [
@@ -972,6 +1114,26 @@
       "subscription": false
     },
     {
+      "access": "session-via-profile-acl",
+      "command": "locklearn/session/answer_v04",
+      "errors": [
+        "ERR_INVALID_REQUEST",
+        "ERR_NOT_FOUND",
+        "ERR_STALE_SESSION"
+      ],
+      "handler": "ws_session_answer_v04",
+      "optional_request_fields": [],
+      "protocol_version": 3,
+      "required_request_fields": [
+        "session_id",
+        "expected_version",
+        "question_id",
+        "answer"
+      ],
+      "response": "Home Assistant WebSocket result envelope; payload is handler-defined",
+      "subscription": false
+    },
+    {
       "access": "profile-acl",
       "command": "locklearn/session/availability",
       "errors": [
@@ -1029,7 +1191,9 @@
         "ERR_STALE_SESSION"
       ],
       "handler": "ws_session_pause",
-      "optional_request_fields": [],
+      "optional_request_fields": [
+        "paused"
+      ],
       "protocol_version": 3,
       "required_request_fields": [
         "session_id",
@@ -1047,11 +1211,35 @@
       ],
       "handler": "ws_session_start",
       "optional_request_fields": [
-        "track_id"
+        "track_id",
+        "session_type",
+        "strategy",
+        "settings"
       ],
       "protocol_version": 3,
       "required_request_fields": [
         "profile_id"
+      ],
+      "response": "Home Assistant WebSocket result envelope; payload is handler-defined",
+      "subscription": false
+    },
+    {
+      "access": "profile-acl",
+      "command": "locklearn/session/start_v04",
+      "errors": [
+        "ERR_INVALID_REQUEST",
+        "ERR_NOT_FOUND"
+      ],
+      "handler": "ws_session_start_v04",
+      "optional_request_fields": [
+        "strategy",
+        "settings"
+      ],
+      "protocol_version": 3,
+      "required_request_fields": [
+        "profile_id",
+        "track_id",
+        "session_type"
       ],
       "response": "Home Assistant WebSocket result envelope; payload is handler-defined",
       "subscription": false
@@ -1095,7 +1283,10 @@
       ],
       "handler": "ws_stats_get",
       "optional_request_fields": [
-        "track_id"
+        "track_id",
+        "recent_verified_limit",
+        "calibration_days",
+        "confusion_limit"
       ],
       "protocol_version": 3,
       "required_request_fields": [
@@ -1115,6 +1306,9 @@
       "optional_request_fields": [
         "friendly_name",
         "capabilities",
+        "shared_device",
+        "lockscreen_visibility",
+        "enabled",
         "minimum_gap_seconds",
         "maximum_notifications_per_hour",
         "daily_push_budget"
@@ -1135,6 +1329,7 @@
       ],
       "handler": "ws_targets_discover",
       "optional_request_fields": [
+        "limit",
         "cursor"
       ],
       "protocol_version": 3,
@@ -1152,6 +1347,7 @@
       ],
       "handler": "ws_targets_list",
       "optional_request_fields": [
+        "limit",
         "cursor"
       ],
       "protocol_version": 3,
@@ -1213,6 +1409,8 @@
       ],
       "handler": "ws_tracks_create",
       "optional_request_fields": [
+        "target_language",
+        "priority",
         "content_weights",
         "explicit_card_keys",
         "scheduler_settings"
@@ -1268,6 +1466,7 @@
       ],
       "handler": "ws_tracks_list",
       "optional_request_fields": [
+        "limit",
         "cursor"
       ],
       "protocol_version": 3,

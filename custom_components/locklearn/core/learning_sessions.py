@@ -3,12 +3,13 @@
 from __future__ import annotations
 
 import hashlib
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from datetime import datetime, timedelta
 from typing import Any
 
 from ..storage.database import SQLiteStorage, StaleSessionError
 from .clock import Clock, SystemClock
+from .exercise_draws import ExerciseDrawService, ExerciseError
 from .learning import LearningStateMachine
 from .review_policy import ReviewPolicyV1, ReviewTransition
 from .reviews import ReviewEventService
@@ -31,6 +32,7 @@ class LearningSessionService:
         review_policy: ReviewPolicyV1,
         signal_policy: SignalPolicy,
         *,
+        exercises: ExerciseDrawService | None = None,
         dataset_generation: Callable[[], str],
         clock: Clock | None = None,
     ) -> None:
@@ -39,6 +41,7 @@ class LearningSessionService:
         self._reviews = reviews
         self._review_policy = review_policy
         self._signal_policy = signal_policy
+        self._exercises = exercises
         self._dataset_generation = dataset_generation
         self._clock = clock or SystemClock()
         self._learning = LearningStateMachine(clock=self._clock)
@@ -74,10 +77,10 @@ class LearningSessionService:
             raise LearningSessionError("session not found")
         current = session.get("current_question")
         if not isinstance(current, dict) or current.get("question_id") != question_id:
-            if self._same_committed_answer(session, question_id=question_id, answer=answer):
+            if self.same_committed_answer(session, question_id=question_id, answer=answer):
                 return session
             raise LearningSessionError("question is no longer current")
-        self._require_question_available(current, allow_early=force_early)
+        self.require_question_available(current, allow_early=force_early)
         profile_id = str(session["profile_id"])
         track_raw = session.get("track_id")
         if not isinstance(track_raw, str) or not track_raw:
@@ -90,12 +93,10 @@ class LearningSessionService:
             "prompt_facet_id": str(current["prompt_facet_id"]),
             "answer_facet_id": str(current["answer_facet_id"]),
         }
-        pre = await self._storage.repositories.progress.async_get(
-            profile_id=profile_id,
-            track_id=track_raw,
-            card_key=identity["card_key"],
-        )
-        pre = self._normalized_pre(pre, identity)
+        pre = await self.async_snapshot(identity)
+        exercise = dict(current.get("payload") or {}).get("exercise")
+        if exercise is not None and action in {"known", "review", "idk"}:
+            raise LearningSessionError("an exercise is graded from its answer")
         follow_up: dict[str, Any] | None = None
 
         if action == "introduce":
@@ -103,6 +104,8 @@ class LearningSessionService:
                 raise LearningSessionError("only a new card can be introduced")
             transition = self._learning.introduce(pre)
             follow_up = self._first_retrieval_question(current, transition.post_state)
+            if exercise is not None:
+                await self._ask_other_values(follow_up, identity)
             event = await self._reviews.async_record(
                 profile_id=profile_id,
                 track_id=track_raw,
@@ -161,7 +164,7 @@ class LearningSessionService:
             )
         except StaleSessionError:
             canonical = await self._sessions.async_get(session_id)
-            if canonical is not None and self._same_committed_answer(
+            if canonical is not None and self.same_committed_answer(
                 canonical,
                 question_id=question_id,
                 answer=answer,
@@ -172,8 +175,8 @@ class LearningSessionService:
         return state
 
     @staticmethod
-    def _same_committed_answer(
-        session: dict[str, Any],
+    def same_committed_answer(
+        session: Mapping[str, Any],
         *,
         question_id: str,
         answer: object,
@@ -193,7 +196,7 @@ class LearningSessionService:
             for item in answers
         )
 
-    def _require_question_available(
+    def require_question_available(
         self,
         current: dict[str, Any],
         *,
@@ -253,6 +256,23 @@ class LearningSessionService:
             "answer_facet_id": str(current["answer_facet_id"]),
             "payload": payload,
         }
+
+    async def _ask_other_values(self, follow_up: dict[str, Any], identity: dict[str, str]) -> None:
+        """Replace the worked example by a question with other values."""
+        if self._exercises is None:
+            raise LearningSessionError("exercises are not available")
+        try:
+            prepared = await self._exercises.async_prepare(
+                profile_id=identity["profile_id"],
+                track_id=identity["track_id"],
+                card_key=identity["card_key"],
+                learning_item_id=identity["learning_item_id"],
+                example=False,
+            )
+        except ExerciseError as err:
+            raise LearningSessionError(str(err)) from err
+        follow_up["payload"]["exercise"] = prepared.view
+        follow_up["draw"] = prepared.record
 
     async def _known_already_event(
         self,
@@ -381,11 +401,13 @@ class LearningSessionService:
             persist=False,
         )
 
-    def _normalized_pre(
-        self,
-        current: dict[str, Any] | None,
-        identity: dict[str, str],
-    ) -> dict[str, Any]:
+    async def async_snapshot(self, identity: dict[str, str]) -> dict[str, Any]:
+        """Return the progress of one card, complete enough to be replayed."""
+        current = await self._storage.repositories.progress.async_get(
+            profile_id=identity["profile_id"],
+            track_id=identity["track_id"],
+            card_key=identity["card_key"],
+        )
         if current is None:
             return self._new_snapshot(identity)
         pre = dict(current)

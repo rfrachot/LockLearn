@@ -22,7 +22,12 @@ from pathlib import Path, PurePosixPath
 from typing import Any
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-from .const import CONTENT_SCHEMA_VERSION, DB_SCHEMA_VERSION, INTEGRATION_VERSION
+from .const import (
+    CONTENT_SCHEMA_VERSION,
+    DB_SCHEMA_VERSION,
+    INTEGRATION_VERSION,
+    is_private_dataset,
+)
 from .core.profiles import ProfileValidationError, _validate_profile_settings
 from .storage import SQLiteStorage
 
@@ -43,6 +48,7 @@ _ALLOWED_MEMBERS = frozenset(
         "stats.json",
         "reviews.json",
         "sessions.json",
+        "draws.json",
     }
 )
 _REQUIRED_MEMBERS = frozenset(
@@ -593,6 +599,22 @@ def _export_profile_rows(
             review["pre_state_snapshot"] = json.loads(str(review["pre_state_snapshot"]))
             review["post_state_snapshot"] = json.loads(str(review["post_state_snapshot"]))
 
+        # An open question keeps its seed here: it would give the answer away.
+        draws = (
+            [
+                _shareable_draw(row)
+                for row in _select_dicts(
+                    connection,
+                    """SELECT * FROM exercise_draws
+                       WHERE profile_id = ? AND purpose = 'question' AND status = 'answered'
+                       ORDER BY created_at_utc, draw_id""",
+                    (profile_id,),
+                )
+            ]
+            if include_reviews
+            else []
+        )
+
         sessions_document: dict[str, object] | None = None
         if include_sessions:
             sessions = _select_dicts(
@@ -616,7 +638,9 @@ def _export_profile_rows(
                     tuple(session_ids),
                 )
                 for item in items:
-                    item["payload_json"] = json.loads(str(item["payload_json"]))
+                    item["payload_json"] = _shareable_payload(
+                        str(item["learning_item_id"]), json.loads(str(item["payload_json"]))
+                    )
                 for answer in answers:
                     answer["answer_json"] = json.loads(str(answer["answer_json"]))
                 exams = _select_dicts(
@@ -654,6 +678,46 @@ def _export_profile_rows(
         "stats": stats,
         "reviews": reviews if include_reviews else None,
         "sessions": sessions_document,
+        "draws": draws,
+    }
+
+
+def _shareable_payload(learning_item_id: str, payload: Any) -> Any:
+    """Take the words of an exercise or of a private Pack out of an exported question."""
+    if not isinstance(payload, dict):
+        return payload
+    exercise = payload.get("exercise")
+    if not is_private_dataset(learning_item_id) and not isinstance(exercise, dict):
+        return payload
+    kept = {
+        key: payload[key]
+        for key in ("selection", "available_at_utc", "dataset_generation")
+        if key in payload
+    }
+    if isinstance(exercise, dict):
+        kept["exercise"] = {key: exercise.get(key) for key in ("draw_id", "kind")}
+    return {**kept, "text_left_out": True}
+
+
+def _shareable_draw(row: dict[str, Any]) -> dict[str, Any]:
+    """Keep what is needed to compute an answered exercise again, and no text of the Pack."""
+    values = json.loads(str(row["document_json"])).get("values", {})
+    grading = json.loads(str(row["grading_json"]))
+    grading.pop("answers", None)
+    for item in grading.get("fields", ()):
+        item.pop("message", None)
+        item.pop("details", None)
+    return {
+        **row,
+        "document_json": {
+            "values": {
+                name: value
+                for name, value in values.items()
+                if not (isinstance(value, dict) and "text" in value)
+            }
+        },
+        "answer_json": json.loads(str(row["answer_json"])),
+        "grading_json": grading,
     }
 
 
@@ -681,6 +745,8 @@ def _build_archive(payload: dict[str, Any]) -> bytes:
         members["reviews.json"] = _json_bytes(payload["reviews"])
     if payload["sessions"] is not None:
         members["sessions.json"] = _json_bytes(payload["sessions"])
+    if payload["draws"]:
+        members["draws.json"] = _json_bytes(payload["draws"])
 
     manifest = {
         "schema_version": PROFILE_EXPORT_SCHEMA_VERSION,
@@ -983,6 +1049,7 @@ def _validate_document(document: dict[str, Any]) -> None:
     _require_list(document, "annotations")
     _require_list(document, "stats")
     _optional_list(document, "reviews")
+    _optional_list(document, "draws")
     sessions = document.get("sessions")
     if sessions is not None:
         obj = _require_object(sessions, "sessions")
@@ -1061,6 +1128,7 @@ def _import_profile_rows(
     tracks = _require_list(document, "tracks")
     progress = _require_list(document, "progress")
     reviews = _optional_list(document, "reviews")
+    draws = _optional_list(document, "draws")
     annotations = _require_list(document, "annotations")
     stats = _require_list(document, "stats")
     sessions_doc = document.get("sessions")
@@ -1083,6 +1151,16 @@ def _import_profile_rows(
         str(session["id"]): str(uuid.uuid4())
         for session in sessions
         if isinstance(session, dict) and isinstance(session.get("id"), str)
+    }
+    draw_map = {str(draw.get("draw_id", "")): uuid.uuid4().hex for draw in draws}
+    # A question exported without its text cannot be asked: its session is over.
+    unusable_sessions = {
+        str(item.get("session_id", ""))
+        for item in items
+        if isinstance(item, dict)
+        and item.get("status") != "answered"
+        and isinstance(item.get("payload_json"), dict)
+        and item["payload_json"].get("text_left_out")
     }
     now = datetime.now(UTC).isoformat()
 
@@ -1246,7 +1324,10 @@ def _import_profile_rows(
             row["track_id"] = (
                 track_map.get(str(session_track_ref)) if session_track_ref is not None else None
             )
-            if row.get("status") == "active":
+            if row.get("status") in {"active", "paused"} and source_session in unusable_sessions:
+                row["status"] = "completed"
+                row["completed_at_utc"] = now
+            elif row.get("status") == "active":
                 row["status"] = "paused"
             _insert_row(connection, "sessions", row, frozenset(session_columns))
 
@@ -1261,6 +1342,13 @@ def _import_profile_rows(
                 continue
             row = dict(raw)
             row["session_id"] = session_map[source_session]
+            exercise = (
+                row["payload_json"].get("exercise")
+                if isinstance(row.get("payload_json"), dict)
+                else None
+            )
+            if isinstance(exercise, dict):
+                exercise["draw_id"] = draw_map.get(str(exercise.get("draw_id", "")))
             _insert_row(connection, "session_items", row, frozenset(item_columns))
 
         answer_columns = {
@@ -1322,7 +1410,24 @@ def _import_profile_rows(
             row["session_id"] = (
                 session_map.get(str(review_session_ref)) if review_session_ref is not None else None
             )
+            if row.get("draw_id") is not None:
+                row["draw_id"] = draw_map.get(str(row["draw_id"]))
             _insert_row(connection, "review_events", row, frozenset(review_columns))
+
+        draw_columns = {
+            str(row[1])
+            for row in connection.execute("PRAGMA table_info(exercise_draws)").fetchall()
+        }
+        for raw in draws:
+            row = dict(raw)
+            source_track = str(row.get("track_id", ""))
+            if source_track not in track_map:
+                continue
+            row["draw_id"] = draw_map[str(raw.get("draw_id", ""))]
+            row["profile_id"] = new_profile_id
+            row["track_id"] = track_map[source_track]
+            row["session_id"] = session_map.get(str(row.get("session_id", "")))
+            _insert_row(connection, "exercise_draws", row, frozenset(draw_columns))
 
         connection.commit()
     except Exception:

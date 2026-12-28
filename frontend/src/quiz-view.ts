@@ -3,6 +3,8 @@ import { property, state } from "lit/decorators.js";
 import { keyed } from "lit/directives/keyed.js";
 
 import "./concerned-cards";
+import "./exercise-view";
+import { exercisePayload, type ExerciseCorrection } from "./exercise-model";
 
 import { renderContentBlock } from "./content-renderer";
 import { languageFallback, translate, type UiLanguage } from "./i18n";
@@ -1093,7 +1095,9 @@ export class LockLearnQuizView extends LitElement {
         onLeave: () => this.leave(),
         disabled: this.loading,
       })}
-      ${payload === undefined
+      ${exercisePayload(question) !== undefined
+        ? keyed(question.question_id, this.renderExercise(question))
+        : payload === undefined
         ? html`<ll-card><p>${this.t("quiz.invalidQuestion")}</p></ll-card>`
         : keyed(question.question_id, this.renderQuestion(payload))}
     `;
@@ -1153,6 +1157,37 @@ export class LockLearnQuizView extends LitElement {
         </section>
       </ll-card>
     `;
+  }
+
+  private renderExercise(question: SessionQuestion) {
+    return html`<ll-card lit class="enter">
+      <locklearn-exercise
+        .hass=${this.hass}
+        .session=${this.session}
+        .question=${question}
+        .language=${this.locale()}
+        .streak=${this.streak}
+        @ll-exercise-session=${(event: CustomEvent<{ session: SessionState }>) =>
+          this.applySession(event.detail.session)}
+        @ll-exercise-graded=${(
+          event: CustomEvent<{ session: SessionState; correction: ExerciseCorrection }>,
+        ) => {
+          const right = event.detail.correction.grading.result === "correct";
+          this.streak = right ? this.streak + 1 : 0;
+          this.pendingSession = event.detail.session;
+        }}
+        @ll-exercise-done=${() => void this.advanceCommitted()}
+      >
+        <div class="actions">
+          <ll-button
+            variant="quiet"
+            @click=${() => void this.reportCurrentQuestion()}
+            ?disabled=${this.loading}
+            >${this.t("quiz.report")}</ll-button
+          >
+        </div>
+      </locklearn-exercise>
+    </ll-card>`;
   }
 
   private renderQuestion(payload: QuizQuestionPayload) {

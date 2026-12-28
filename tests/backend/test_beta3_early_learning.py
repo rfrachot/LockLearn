@@ -43,9 +43,9 @@ def test_post_introduction_learning_step_can_be_explicitly_continued_early() -> 
     service = _service()
 
     with pytest.raises(LearningSessionError, match="not due yet"):
-        service._require_question_available(_question(reason="learning_step"))
+        service.require_question_available(_question(reason="learning_step"))
 
-    service._require_question_available(
+    service.require_question_available(
         _question(reason="learning_step"),
         allow_early=True,
     )
@@ -66,7 +66,7 @@ def test_early_override_never_bypasses_non_introduction_cooldowns(
     service = _service()
 
     with pytest.raises(LearningSessionError, match="not due yet"):
-        service._require_question_available(
+        service.require_question_available(
             _question(progress_state=progress_state, reason=reason),
             allow_early=True,
         )

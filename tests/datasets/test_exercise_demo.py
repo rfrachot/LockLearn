@@ -27,6 +27,7 @@ from custom_components.locklearn.storage import SQLiteStorage
 from custom_components.locklearn.storage import content as content_module
 from datasets.pipeline import DatasetBuildError
 from scripts.add_development_dataset import add_dataset
+from scripts.generate_exercise_fixture import TARGET, build
 
 from .authored_helpers import (
     COMPONENT,
@@ -74,7 +75,7 @@ async def _track(storage: SQLiteStorage, language: str = "fr") -> tuple[str, str
 
 def test_the_build_config_matches_the_source() -> None:
     config = json.loads(DEMO_CONFIG.read_text(encoding="utf-8"))
-    assert config["added_count"] == len(NOTIONS)
+    assert config["added_count"] == len(RECORDS) - 1
     named = {notion["image"]["asset_id"] for notion in NOTIONS if "image" in notion}
     assert named == {asset.asset_id for asset in demo_assets()}
 
@@ -210,6 +211,10 @@ def test_a_faulty_notion_is_refused(
         build_pack(tmp_path, source=_changed(tmp_path, change))
 
 
+def test_the_browser_tests_show_what_the_engine_sends() -> None:
+    assert json.loads(TARGET.read_text(encoding="utf-8")) == json.loads(json.dumps(build()))
+
+
 def test_the_engine_knows_no_subject() -> None:
     """The words of a subject live in Packs, never in the code that runs them."""
     words = {
@@ -220,7 +225,7 @@ def test_the_engine_knows_no_subject() -> None:
     }
     assert "perimeter" in words
     code = "\n".join(
-        path.read_text(encoding="utf-8").casefold() for path in (COMPONENT / "core").glob("*.py")
+        path.read_text(encoding="utf-8").casefold() for path in (COMPONENT / "core").rglob("*.py")
     )
     found = {word for word in words if re.search(rf"\b{word}\b", code)}
     # Ordinary programming words are not a subject.

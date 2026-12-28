@@ -15,6 +15,7 @@ class SignalMode(StrEnum):
     VERIFIED_MCQ = "verified_mcq"
     VERIFIED_FREE_TEXT = "verified_free_text"
     VERIFIED_CLOZE = "verified_cloze"
+    VERIFIED_EXERCISE = "verified_exercise"
     EXAM_RETRIEVAL = "exam_retrieval"
 
 
@@ -68,6 +69,11 @@ class SignalPolicy:
             raise ValueError("verified_gate_box must be >= 0")
         self._review_policy = review_policy
         self._verified_gate_box = verified_gate_box
+
+    @property
+    def review_policy(self) -> ReviewPolicyV1:
+        """Return the long-review policy these signals drive."""
+        return self._review_policy
 
     def evaluate(
         self,

@@ -192,7 +192,9 @@ CREATE TABLE IF NOT EXISTS review_events (
     created_at_utc TEXT NOT NULL,
     local_date TEXT NOT NULL,
     timezone_name TEXT NOT NULL,
-    utc_offset_minutes INTEGER NOT NULL
+    utc_offset_minutes INTEGER NOT NULL,
+    draw_id TEXT,
+    score REAL CHECK (score IS NULL OR (score >= 0 AND score <= 1))
 );
 CREATE INDEX IF NOT EXISTS review_events_card_created
 ON review_events(card_key, created_at_utc DESC);
@@ -273,6 +275,35 @@ CREATE TABLE IF NOT EXISTS exam_attempts (
 );
 CREATE INDEX IF NOT EXISTS exam_attempts_profile_started
 ON exam_attempts(profile_id, started_at_utc DESC);
+
+CREATE TABLE IF NOT EXISTS exercise_draws (
+    draw_id TEXT PRIMARY KEY,
+    profile_id TEXT NOT NULL REFERENCES profiles(profile_id) ON DELETE CASCADE,
+    track_id TEXT NOT NULL,
+    card_key TEXT NOT NULL,
+    learning_item_id TEXT NOT NULL,
+    session_id TEXT,
+    question_id TEXT,
+    purpose TEXT NOT NULL CHECK (purpose IN ('example', 'question')),
+    status TEXT NOT NULL DEFAULT 'open' CHECK (status IN ('open', 'answered')),
+    generator_version INTEGER NOT NULL CHECK (generator_version >= 1),
+    model_version INTEGER NOT NULL CHECK (model_version >= 1),
+    model_sha256 TEXT NOT NULL CHECK (length(model_sha256) = 64),
+    dataset_generation TEXT NOT NULL,
+    seed TEXT NOT NULL,
+    fingerprint TEXT NOT NULL,
+    document_json TEXT NOT NULL,
+    hints_used INTEGER NOT NULL DEFAULT 0 CHECK (hints_used >= 0),
+    answer_json TEXT,
+    grading_json TEXT,
+    score REAL CHECK (score IS NULL OR (score >= 0 AND score <= 1)),
+    created_at_utc TEXT NOT NULL,
+    answered_at_utc TEXT
+);
+CREATE INDEX IF NOT EXISTS exercise_draws_card
+ON exercise_draws(profile_id, card_key, created_at_utc DESC);
+CREATE INDEX IF NOT EXISTS exercise_draws_session
+ON exercise_draws(session_id, question_id);
 
 CREATE TABLE IF NOT EXISTS scheduler_config (
     profile_id TEXT PRIMARY KEY REFERENCES profiles(profile_id) ON DELETE CASCADE,
@@ -377,6 +408,8 @@ CREATE TABLE IF NOT EXISTS stats_daily (
     relearning_cards INTEGER NOT NULL DEFAULT 0 CHECK (relearning_cards >= 0),
     leech_cards INTEGER NOT NULL DEFAULT 0 CHECK (leech_cards >= 0),
     active_seconds INTEGER NOT NULL DEFAULT 0 CHECK (active_seconds >= 0),
+    verified_partial INTEGER NOT NULL DEFAULT 0 CHECK (verified_partial >= 0),
+    partial_score REAL NOT NULL DEFAULT 0 CHECK (partial_score >= 0),
     PRIMARY KEY(profile_id, track_id, local_date)
 );
 CREATE INDEX IF NOT EXISTS stats_daily_profile_date
@@ -449,6 +482,7 @@ STATE_REQUIRED_TABLES = frozenset(
         "session_items",
         "session_answers",
         "exam_attempts",
+        "exercise_draws",
         "scheduler_config",
         "scheduled_slots",
         "notification_interactions",
@@ -477,6 +511,8 @@ STATE_REQUIRED_INDEXES = frozenset(
         "sessions_profile_status_activity",
         "session_items_card",
         "exam_attempts_profile_started",
+        "exercise_draws_card",
+        "exercise_draws_session",
         "scheduled_slots_profile_scheduled_status",
         "notification_interactions_target_status_expires",
         "notification_interactions_profile_created",

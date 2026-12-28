@@ -8,12 +8,11 @@ from datetime import UTC, date, datetime, time, timedelta
 from typing import Any, Protocol
 from zoneinfo import ZoneInfo
 
+from ..const import GRADED_RESULTS, VERIFIED_RETRIEVAL_MODES
 from .clock import Clock, SystemClock
 from .review_policy import ReviewPolicyV1
 
-_VERIFIED_MODES = frozenset(
-    {"verified_mcq", "verified_free_text", "verified_cloze", "exam_retrieval"}
-)
+_VERIFIED_MODES = frozenset(VERIFIED_RETRIEVAL_MODES)
 _TRUSTED_QUALITIES = frozenset({"verified", "weak", "medium", "strong"})
 _SELF_KNOWN_RESULTS = frozenset({"correct", "known", "knew", "easy", "hard"})
 _FORECAST_DAYS = 7
@@ -193,6 +192,8 @@ class StatsService:
         )
 
         recent_correct = sum(str(event["result"]) == "correct" for event in recent_verified)
+        recent_partial = sum(str(event["result"]) == "partial" for event in recent_verified)
+        recent_credit = sum(self._credit(event) for event in recent_verified)
         latest_verified = verified[-1] if verified else None
         mastery_values = [
             self._review_policy.mastery(dict(snapshot), at=now)
@@ -245,7 +246,7 @@ class StatsService:
                 if latest_verified is None
                 else {
                     "result": str(latest_verified["result"]),
-                    "retained": str(latest_verified["result"]) == "correct",
+                    "retained": self._retained(latest_verified),
                     "card_key": str(latest_verified["card_key"]),
                     "created_at_utc": str(latest_verified["created_at_utc"]),
                     "local_date": str(latest_verified["local_date"]),
@@ -253,9 +254,10 @@ class StatsService:
             ),
             "recent_verified_accuracy": {
                 "correct": recent_correct,
+                "partial": recent_partial,
                 "total": len(recent_verified),
                 "accuracy": (
-                    None if not recent_verified else round(recent_correct / len(recent_verified), 6)
+                    None if not recent_verified else round(recent_credit / len(recent_verified), 6)
                 ),
                 "window_limit": recent_verified_limit,
             },
@@ -406,7 +408,7 @@ class StatsService:
             if next_verified is None:
                 continue
             verified_later += 1
-            if str(next_verified["result"]) == "correct":
+            if self._retained(next_verified):
                 later_correct += 1
             else:
                 later_wrong += 1
@@ -656,8 +658,21 @@ class StatsService:
             bool(event.get("retrieval_occurred"))
             and str(event.get("mode")) in _VERIFIED_MODES
             and str(event.get("signal_quality")) in _TRUSTED_QUALITIES
-            and str(event.get("result")) in {"correct", "wrong", "idk"}
+            and str(event.get("result")) in GRADED_RESULTS
         )
+
+    @staticmethod
+    def _credit(event: dict[str, Any]) -> float:
+        """Count a partial answer as its score (ADR-0072)."""
+        result = str(event["result"])
+        if result == "partial":
+            return float(event.get("score") or 0.0)
+        return float(result == "correct")
+
+    @staticmethod
+    def _retained(event: dict[str, Any]) -> bool:
+        """Tell whether the skill held: a partial answer that kept its box counts."""
+        return str(event["result"]) == "correct" or event.get("grading_result") == "hold"
 
     @staticmethod
     def _event_local_date(event: dict[str, Any]) -> date:

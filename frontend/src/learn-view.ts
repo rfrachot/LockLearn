@@ -4,6 +4,8 @@ import { keyed } from "lit/directives/keyed.js";
 
 import "./concerned-cards";
 import "./draw-practice";
+import "./exercise-view";
+import { exercisePayload } from "./exercise-model";
 import { scriptOf } from "./practice-model";
 
 import { renderContentBlock } from "./content-renderer";
@@ -1221,7 +1223,9 @@ export class LockLearnLearnView extends LitElement {
         question.question_id,
         this.waitingUntil !== undefined
           ? this.renderWaiting(this.waitingUntil)
-          : isIntroductionQuestion(question)
+          : exercisePayload(question) !== undefined
+            ? this.renderExercise(question)
+            : isIntroductionQuestion(question)
             ? this.renderIntroduction(question)
             : this.renderRetrieval(question),
       )}
@@ -1290,6 +1294,56 @@ export class LockLearnLearnView extends LitElement {
         language: block.language_tag,
       })),
     );
+  }
+
+  private async exerciseDone(event: CustomEvent<{ session: SessionState }>): Promise<void> {
+    this.loading = true;
+    try {
+      this.applySession(await this.finalizeIfDone(event.detail.session));
+      await this.refreshAvailability();
+    } catch (error) {
+      await this.recover(error);
+    } finally {
+      this.loading = false;
+    }
+  }
+
+  private renderExercise(question: SessionQuestion) {
+    const example = isIntroductionQuestion(question);
+    return html`<ll-card lit class="enter">
+      ${example
+        ? html`<div class="chips"><ll-chip tone="active">${this.t("learn.introduction")}</ll-chip></div>`
+        : nothing}
+      <locklearn-exercise
+        .hass=${this.hass}
+        .session=${this.session}
+        .question=${question}
+        .language=${this.locale()}
+        .early=${this.forceEarlyCurrent}
+        @ll-exercise-session=${(event: CustomEvent<{ session: SessionState }>) =>
+          this.applySession(event.detail.session)}
+        @ll-exercise-done=${(event: CustomEvent<{ session: SessionState }>) =>
+          void this.exerciseDone(event)}
+      >
+        ${example
+          ? html`<p class="muted">${this.t("exercise.exampleHelp")}</p>
+              <div class="actions">
+                <ll-button
+                  variant="primary"
+                  @click=${() => void this.learningAction("introduce")}
+                  ?disabled=${this.loading}
+                  >${this.t("exercise.startLabel")}</ll-button
+                >
+                <ll-button
+                  @click=${() => void this.markKnownAlready(question)}
+                  ?disabled=${this.loading}
+                  >${this.t("learn.knownAlready")}</ll-button
+                >
+              </div>`
+          : nothing}
+        ${this.renderCardOptions()}
+      </locklearn-exercise>
+    </ll-card>`;
   }
 
   private renderIntroduction(question: SessionQuestion) {

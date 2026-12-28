@@ -11,6 +11,8 @@ from homeassistant.helpers import config_validation as cv
 
 from .const import DATA_RUNTIME, DOMAIN
 from .core.acl import ProfileAccessDenied, ProfilePermission
+from .core.presentation import PresentationError
+from .core.quiz_sessions import QuizSessionError
 from .core.scheduler import SchedulerValidationError
 from .core.security import (
     ActionForbiddenError,
@@ -103,16 +105,12 @@ async def _start_session(hass: HomeAssistant, call: ServiceCall) -> None:
                 session_type=session_type,
                 settings=settings,
             )
-            prepared_questions = tuple(
-                SessionQuestion(
-                    question_id=f"q-{position + 1}-{candidate.card_key}",
-                    card_key=candidate.card_key,
-                    learning_item_id=candidate.learning_item_id,
-                    prompt_facet_id=candidate.prompt_facet_id,
-                    answer_facet_id=candidate.answer_facet_id,
-                    payload=dict(candidate.payload),
-                )
-                for position, candidate in enumerate(selected)
+            prepared_questions = await runtime.session_questions.async_prepare(
+                profile_id=profile_id,
+                track_id=track_id,
+                session_type=session_type,
+                selected=selected,
+                settings=settings,
             )
         else:
             runtime.session_selection.validate_session_settings(settings)
@@ -124,7 +122,12 @@ async def _start_session(hass: HomeAssistant, call: ServiceCall) -> None:
             settings=settings,
             questions=prepared_questions,
         )
-    except (SessionSelectionError, SessionValidationError) as err:
+    except (
+        PresentationError,
+        QuizSessionError,
+        SessionSelectionError,
+        SessionValidationError,
+    ) as err:
         raise HomeAssistantError(str(err)) from err
 
 

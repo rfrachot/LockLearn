@@ -8,6 +8,7 @@ from typing import Any
 from uuid import uuid4
 
 from ..storage.database import SQLiteStorage
+from ..storage.exercise_draws import DrawRecord
 
 SessionListener = Callable[[dict[str, Any]], None]
 
@@ -26,6 +27,8 @@ class SessionQuestion:
     prompt_facet_id: str
     answer_facet_id: str
     payload: dict[str, Any]
+    # Server side only: a draw never travels with the payload.
+    draw: DrawRecord | None = None
 
     def as_storage_dict(self) -> dict[str, Any]:
         """Return the stable storage representation."""
@@ -116,6 +119,7 @@ class SessionService:
             payload = dict(item["payload"])
             payload["dataset_generation"] = active_generation
             item["payload"] = payload
+            item["draw"] = question.draw
             persisted_items.append(item)
 
         return await self._storage.async_create_session(

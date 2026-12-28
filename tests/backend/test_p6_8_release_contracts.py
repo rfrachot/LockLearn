@@ -7,7 +7,7 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-WEBSOCKET_PATH = ROOT / "custom_components" / "locklearn" / "api" / "websocket.py"
+API_ROOT = ROOT / "custom_components" / "locklearn" / "api"
 CORE_ROOT = ROOT / "custom_components" / "locklearn" / "core"
 CI_PATH = ROOT / ".github" / "workflows" / "ci.yml"
 HACS_PATH = ROOT / "hacs.json"
@@ -76,6 +76,10 @@ PROFILE_GUARDED_COMMANDS = frozenset(
         "locklearn/session/start",
         "locklearn/exam/start",
         "locklearn/exam/history",
+        "locklearn/session/start_v04",
+        "locklearn/calibration/followup/status",
+        "locklearn/calibration/followup/start",
+        "locklearn/exercise/replay",
     }
 )
 TRACK_GUARDED_COMMANDS = frozenset(
@@ -101,6 +105,10 @@ SESSION_GUARDED_COMMANDS = frozenset(
         "locklearn/session/complete",
         "locklearn/session/undo",
         "locklearn/session/subscribe",
+        "locklearn/session/answer_v04",
+        "locklearn/quiz/answer_v04",
+        "locklearn/exercise/answer",
+        "locklearn/exercise/hint",
     }
 )
 ADMIN_GUARDED_COMMANDS = frozenset(
@@ -131,7 +139,14 @@ COMMAND_GROUPS = (
 )
 
 
-def _command_blocks(source: str) -> dict[str, str]:
+def _command_blocks() -> dict[str, str]:
+    blocks: dict[str, str] = {}
+    for path in sorted(API_ROOT.glob("*.py")):
+        blocks.update(_module_command_blocks(path.read_text(encoding="utf-8")))
+    return blocks
+
+
+def _module_command_blocks(source: str) -> dict[str, str]:
     blocks: dict[str, str] = {}
     starts = [
         match.start() for match in re.finditer(r"(?=@websocket_api\.websocket_command)", source)
@@ -146,8 +161,7 @@ def _command_blocks(source: str) -> dict[str, str]:
 
 
 def test_every_websocket_command_has_one_explicit_access_classification() -> None:
-    source = WEBSOCKET_PATH.read_text(encoding="utf-8")
-    blocks = _command_blocks(source)
+    blocks = _command_blocks()
     classified = set().union(*COMMAND_GROUPS)
 
     assert len(classified) == sum(len(group) for group in COMMAND_GROUPS)
@@ -155,7 +169,7 @@ def test_every_websocket_command_has_one_explicit_access_classification() -> Non
 
 
 def test_every_protected_websocket_command_has_the_expected_guard() -> None:
-    blocks = _command_blocks(WEBSOCKET_PATH.read_text(encoding="utf-8"))
+    blocks = _command_blocks()
 
     for command in PROFILE_GUARDED_COMMANDS:
         assert "_require_profile_permission(" in blocks[command], command

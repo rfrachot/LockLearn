@@ -16,6 +16,7 @@ from homeassistant.components import websocket_api
 from homeassistant.components.websocket_api import ActiveConnection
 from homeassistant.core import HomeAssistant
 
+from ..const import VERIFIED_QUIZ_MODES, sql_texts
 from ..core.acl import ProfilePermission
 from ..core.learning_sessions import LearningSessionError
 from ..core.presentation import PresentationError
@@ -103,7 +104,7 @@ async def _calibration_results(
 
     def read(connection: Any) -> tuple[tuple[str, str], ...]:
         rows = connection.execute(
-            """SELECT re.card_key, re.result, si.position,
+            f"""SELECT re.card_key, re.result, si.position,
                       re.created_at_utc, re.id
                FROM review_events AS re
                JOIN session_items AS si
@@ -111,9 +112,7 @@ async def _calibration_results(
                 AND si.card_key = re.card_key
                WHERE re.session_id = ?
                  AND re.retrieval_occurred = 1
-                 AND re.mode IN (
-                     'verified_mcq', 'verified_free_text', 'verified_cloze'
-                 )
+                 AND re.mode IN ({sql_texts(VERIFIED_QUIZ_MODES)})
                  AND re.result IN ('correct', 'wrong', 'idk', 'unrecognized')
                ORDER BY si.position ASC, re.created_at_utc DESC, re.id DESC""",
             (session_id,),
@@ -266,32 +265,13 @@ async def ws_session_start_v04(
             settings=settings,
         )
         selected = _vary_equivalent_order(selected, seed=seed)
-        if msg["session_type"] in {"quiz", "calibration"}:
-            questions = await runtime.quiz_sessions.async_prepare_questions(
-                track_id=track_id,
-                selected=selected,
-                settings=settings,
-                session_type=msg["session_type"],
-            )
-        else:
-            questions_list: list[SessionQuestion] = []
-            for position, candidate in enumerate(selected):
-                payload = dict(candidate.payload)
-                payload["presentation"] = await runtime.presentation.async_for_card(
-                    track_id=track_id,
-                    card_key=candidate.card_key,
-                )
-                questions_list.append(
-                    SessionQuestion(
-                        question_id=f"q-{position + 1}-{candidate.card_key}",
-                        card_key=candidate.card_key,
-                        learning_item_id=candidate.learning_item_id,
-                        prompt_facet_id=candidate.prompt_facet_id,
-                        answer_facet_id=candidate.answer_facet_id,
-                        payload=payload,
-                    )
-                )
-            questions = tuple(questions_list)
+        questions = await runtime.session_questions.async_prepare(
+            profile_id=profile_id,
+            track_id=track_id,
+            session_type=msg["session_type"],
+            selected=selected,
+            settings=settings,
+        )
         state = await runtime.sessions.async_start(
             profile_id,
             track_id,

@@ -16,8 +16,8 @@ execution against an unknown contract.
 
 ## Command contract
 
-Every command is registered in
-`custom_components/locklearn/api/websocket.py` and has:
+Every command is registered in a module of
+`custom_components/locklearn/api/` and has:
 
 - request schema (required/optional fields);
 - handler;

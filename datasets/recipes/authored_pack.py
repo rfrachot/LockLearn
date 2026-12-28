@@ -5,7 +5,9 @@ The Pack brings every word. This recipe knows the record kinds, not the subject:
 - ``pack_metadata`` (one): ``pack_id``, ``version``, ``name``, ``languages``,
   ``attribution`` and ``tags`` (id to label);
 - ``notion``: a question and its answer in each language, with an optional detail and
-  picture. Each language gives its own item, so that a Track holds one language only.
+  picture. Each language gives its own item, so that a Track holds one language only;
+- ``exercise``: a ``title`` and a ``model`` whose values change at each question
+  (``docs/data/EXERCISE_MODEL.md``). The model is run on many draws before it is written.
 """
 
 from __future__ import annotations
@@ -20,12 +22,21 @@ from custom_components.locklearn.core.content import (
     derive_card_key,
     make_stable_id,
 )
+from custom_components.locklearn.core.exercises import (
+    EXERCISE_DOCUMENT_FORMAT,
+    ExerciseCheckError,
+    ExerciseModelError,
+    check_model,
+    document_sha256,
+    parse_model,
+)
 from custom_components.locklearn.core.localization import canonicalize_language_tag
 from custom_components.locklearn.core.packs import derive_pack_version_id
 from datasets.adapters import NormalizedRecord
 from datasets.pipeline import BuildContext, DatasetBuildError
 
 _METADATA_FIELDS = {"pack_id", "version", "name", "languages", "attribution", "tags"}
+_EXERCISE_FIELDS = {"title", "model", "tags", "after"}
 _NOTION_FIELDS = {"ask", "answer", "detail", "image", "tags", "both_ways", "typed", "after"}
 
 
@@ -179,7 +190,7 @@ class AuthoredPackRecipe:
         if len(headers) != 1:
             raise DatasetBuildError("an authored Pack needs one pack_metadata record")
         draft = _start(connection, context, headers[0])
-        writers = {"notion": _write_notion}
+        writers = {"notion": _write_notion, "exercise": _write_exercise}
         links: list[NormalizedRecord] = []
         for record in records:
             if record.kind == "pack_metadata":
@@ -336,6 +347,58 @@ def _write_notion(draft: PackDraft, record: NormalizedRecord) -> None:
                 semantics="single_value",
                 grading="any_of",
             )
+
+
+def _write_exercise(draft: PackDraft, record: NormalizedRecord) -> None:
+    """Write one item per language, all with the same model."""
+    _only(record, _EXERCISE_FIELDS)
+    key = record.source_record_id
+    title = _texts(draft, record, "title")
+    try:
+        model = parse_model(record.payload.get("model"))
+        if set(model.languages) != set(draft.languages):
+            raise ExerciseModelError("the model and the Pack must have the same languages")
+        for language in draft.languages:
+            check_model(model, exercise_id=draft.stable_id("exercise", key, language))
+    except (ExerciseModelError, ExerciseCheckError) as err:
+        raise DatasetBuildError(f"{key}: {err}") from err
+    document = _json(record.payload["model"])
+    known = {
+        str(row[0])
+        for row in draft.connection.execute(
+            "SELECT asset_id FROM assets_metadata WHERE kind = 'image'"
+        )
+    }
+    if model.assets - known:
+        raise DatasetBuildError(f"{key}: unknown image {sorted(model.assets - known)}")
+    for language in draft.languages:
+        item_id = draft.stable_id("exercise", key, language)
+        draft.item_ids[(key, language)] = item_id
+        draft.add_item(record, item_id, "exercise")
+        draft.connection.execute(
+            """INSERT INTO exercise_models(
+                   learning_item_id, model_version, document_format, document_sha256,
+                   document_json
+               ) VALUES (?, ?, ?, ?, ?)""",
+            (
+                item_id,
+                model.model_version,
+                EXERCISE_DOCUMENT_FORMAT,
+                document_sha256(document),
+                document,
+            ),
+        )
+        # The title names the exercise in lists. It is not the question.
+        draft.add_block(
+            record, item_id, 0, kind="text", role="prompt", payload={"text": title[language]}
+        )
+        draft.first_cards[(key, language)] = draft.add_card(
+            item_id,
+            draft.add_facet(item_id, "statement", "structured", language),
+            draft.add_facet(item_id, "response", "structured", language),
+            semantics="reserved_rule_based",
+            grading="rule_based_reserved",
+        )
 
 
 def _write_order(draft: PackDraft, record: NormalizedRecord) -> None:

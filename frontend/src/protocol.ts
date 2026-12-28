@@ -1,3 +1,4 @@
+import type { ExerciseCorrection, ExerciseQuestion } from "./exercise-model";
 import type {
   CharacterResultPayload,
   StrokeModelPayload,
@@ -1177,6 +1178,7 @@ export interface SessionQuestion {
     };
     presentation?: LearnCardPresentation;
     quiz?: QuizQuestionPayload;
+    exercise?: ExerciseQuestion;
     [key: string]: unknown;
   };
 }
@@ -1511,6 +1513,46 @@ export async function answerSession(
   });
 }
 
+export type ExerciseReply =
+  | { session: SessionState; recorded: true; correction: ExerciseCorrection }
+  | { session: SessionState; recorded: false; unrecognized_fields: string[] };
+
+/** The backend grades: it alone knows the expected answers. */
+export async function answerExercise(
+  hass: HomeAssistantLike,
+  session: SessionState,
+  questionId: string,
+  options: {
+    answers: Record<string, unknown>;
+    language: string;
+    early: boolean;
+    elapsedMs: number;
+  },
+): Promise<ExerciseReply> {
+  return hass.callWS<ExerciseReply>({
+    type: "locklearn/exercise/answer",
+    session_id: session.id,
+    expected_version: session.version,
+    question_id: questionId,
+    answers: options.answers,
+    language: options.language,
+    ...(options.early ? { force_early: true } : {}),
+    presentation_to_answer_ms: options.elapsedMs,
+  });
+}
+
+export async function revealExerciseHint(
+  hass: HomeAssistantLike,
+  sessionId: string,
+  questionId: string,
+): Promise<SessionState> {
+  return hass.callWS<SessionState>({
+    type: "locklearn/exercise/hint",
+    session_id: sessionId,
+    question_id: questionId,
+  });
+}
+
 export async function completeSession(
   hass: HomeAssistantLike,
   session: SessionState,
@@ -1654,6 +1696,9 @@ export async function reportQuestion(
     prompt_facet_id: question.prompt_facet_id,
     answer_facet_id: question.answer_facet_id,
     reason: "user_reported_question",
+    ...(question.payload.exercise === undefined
+      ? {}
+      : { draw_id: question.payload.exercise.draw_id }),
     ...(message === undefined || message.trim() === "" ? {} : { message: message.trim() }),
   });
 }

@@ -44,6 +44,7 @@ After a canonical ReviewEvent+Progress commit, LockLearn may emit:
 
 - `locklearn_answered`
 - `locklearn_quiz_correct`
+- `locklearn_quiz_partial` (exercises only: some of the answers are right)
 - `locklearn_quiz_wrong`
 - `locklearn_quiz_idk`
 - `locklearn_card_entered_relearning`

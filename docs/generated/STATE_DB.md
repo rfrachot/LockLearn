@@ -7,6 +7,7 @@
 
 ```mermaid
 erDiagram
+    profiles ||--o{ exercise_draws : references
     profiles ||--o{ notification_targets : references
     profiles ||--o{ profile_members : references
     profiles ||--o{ scheduler_config : references
@@ -266,7 +267,9 @@ CREATE TABLE IF NOT EXISTS review_events (
     created_at_utc TEXT NOT NULL,
     local_date TEXT NOT NULL,
     timezone_name TEXT NOT NULL,
-    utc_offset_minutes INTEGER NOT NULL
+    utc_offset_minutes INTEGER NOT NULL,
+    draw_id TEXT,
+    score REAL CHECK (score IS NULL OR (score >= 0 AND score <= 1))
 );
 ```
 
@@ -376,6 +379,40 @@ CREATE TABLE IF NOT EXISTS exam_attempts (
 Indexes:
 
 - `exam_attempts_profile_started` on `profile_id, started_at_utc DESC`
+
+### `exercise_draws`
+
+```sql
+CREATE TABLE IF NOT EXISTS exercise_draws (
+    draw_id TEXT PRIMARY KEY,
+    profile_id TEXT NOT NULL REFERENCES profiles(profile_id) ON DELETE CASCADE,
+    track_id TEXT NOT NULL,
+    card_key TEXT NOT NULL,
+    learning_item_id TEXT NOT NULL,
+    session_id TEXT,
+    question_id TEXT,
+    purpose TEXT NOT NULL CHECK (purpose IN ('example', 'question')),
+    status TEXT NOT NULL DEFAULT 'open' CHECK (status IN ('open', 'answered')),
+    generator_version INTEGER NOT NULL CHECK (generator_version >= 1),
+    model_version INTEGER NOT NULL CHECK (model_version >= 1),
+    model_sha256 TEXT NOT NULL CHECK (length(model_sha256) = 64),
+    dataset_generation TEXT NOT NULL,
+    seed TEXT NOT NULL,
+    fingerprint TEXT NOT NULL,
+    document_json TEXT NOT NULL,
+    hints_used INTEGER NOT NULL DEFAULT 0 CHECK (hints_used >= 0),
+    answer_json TEXT,
+    grading_json TEXT,
+    score REAL CHECK (score IS NULL OR (score >= 0 AND score <= 1)),
+    created_at_utc TEXT NOT NULL,
+    answered_at_utc TEXT
+);
+```
+
+Indexes:
+
+- `exercise_draws_card` on `profile_id, card_key, created_at_utc DESC`
+- `exercise_draws_session` on `session_id, question_id`
 
 ### `scheduler_config`
 
@@ -504,6 +541,8 @@ CREATE TABLE IF NOT EXISTS stats_daily (
     relearning_cards INTEGER NOT NULL DEFAULT 0 CHECK (relearning_cards >= 0),
     leech_cards INTEGER NOT NULL DEFAULT 0 CHECK (leech_cards >= 0),
     active_seconds INTEGER NOT NULL DEFAULT 0 CHECK (active_seconds >= 0),
+    verified_partial INTEGER NOT NULL DEFAULT 0 CHECK (verified_partial >= 0),
+    partial_score REAL NOT NULL DEFAULT 0 CHECK (partial_score >= 0),
     PRIMARY KEY(profile_id, track_id, local_date)
 );
 ```

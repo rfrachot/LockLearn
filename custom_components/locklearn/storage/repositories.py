@@ -8,6 +8,14 @@ from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from typing import Any, Protocol, TypeVar
 
+from ..const import (
+    GRADED_RESULTS,
+    VERIFIED_QUIZ_MODES,
+    VERIFIED_RETRIEVAL_MODES,
+    sql_texts,
+)
+from .exercise_draws import ExerciseDrawsRepository
+
 T = TypeVar("T")
 
 
@@ -173,6 +181,64 @@ class ReviewEventRecord:
     delivery_to_action_ms: int | None = None
     session_id: str | None = None
     notification_id: str | None = None
+    draw_id: str | None = None
+    score: float | None = None
+
+
+def insert_review_event(
+    connection: sqlite3.Connection, event: ReviewEventRecord, pre_json: str, post_json: str
+) -> None:
+    """Append one immutable event inside the transaction of the caller."""
+    connection.execute(
+        """INSERT INTO review_events(
+               id, profile_id, track_id, learning_item_id,
+               prompt_facet_id, answer_facet_id, card_key, mode,
+               question_type, result, answer_id, expected_answer_id,
+               hint_used, retrieval_occurred, scheduled_interval_days,
+               elapsed_days, grading_result, signal_quality,
+               policy_version, dataset_generation, normalization_version,
+               pre_state_snapshot, post_state_snapshot,
+               presentation_to_answer_ms, delivery_to_action_ms,
+               session_id, notification_id, created_at_utc, local_date,
+               timezone_name, utc_offset_minutes, draw_id, score
+           ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
+                     ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+        (
+            event.id,
+            event.profile_id,
+            event.track_id,
+            event.learning_item_id,
+            event.prompt_facet_id,
+            event.answer_facet_id,
+            event.card_key,
+            event.mode,
+            event.question_type,
+            event.result,
+            event.answer_id,
+            event.expected_answer_id,
+            int(event.hint_used),
+            int(event.retrieval_occurred),
+            event.scheduled_interval_days,
+            event.elapsed_days,
+            event.grading_result,
+            event.signal_quality,
+            event.policy_version,
+            event.dataset_generation,
+            event.normalization_version,
+            pre_json,
+            post_json,
+            event.presentation_to_answer_ms,
+            event.delivery_to_action_ms,
+            event.session_id,
+            event.notification_id,
+            event.created_at_utc,
+            event.local_date,
+            event.timezone_name,
+            event.utc_offset_minutes,
+            event.draw_id,
+            event.score,
+        ),
+    )
 
 
 def _profile_dict(row: tuple[Any, ...], *, role: str | None = None) -> dict[str, Any]:
@@ -423,6 +489,7 @@ class ProfilesRepository:
                     "scheduled_slots",
                     "stats_daily",
                     "exam_attempts",
+                    "exercise_draws",
                     "review_events",
                     "progress",
                     "sessions",
@@ -909,6 +976,7 @@ class TracksRepository:
                     "scheduled_slots",
                     "stats_daily",
                     "exam_attempts",
+                    "exercise_draws",
                     "review_events",
                     "progress",
                     "sessions",
@@ -2041,7 +2109,7 @@ class ReviewEventsRepository:
             """SELECT id, timezone_name, utc_offset_minutes, policy_version,
                       mode, result, hint_used, retrieval_occurred, signal_quality,
                       question_type, pre_state_snapshot, post_state_snapshot,
-                      presentation_to_answer_ms
+                      presentation_to_answer_ms, score
                FROM review_events
                WHERE profile_id = ? AND track_id = ? AND local_date = ?
                ORDER BY created_at_utc, id""",
@@ -2066,6 +2134,8 @@ class ReviewEventsRepository:
                     "self_known": 0,
                     "verified_correct": 0,
                     "verified_wrong": 0,
+                    "verified_partial": 0,
+                    "partial_score": 0.0,
                     "quiz_total": 0,
                     "free_text_total": 0,
                     "hints_used": 0,
@@ -2089,20 +2159,17 @@ class ReviewEventsRepository:
                 item["new_cards"].add(str(post["card_key"]))
             trusted_verified = (
                 retrieval
-                and mode
-                in {
-                    "verified_mcq",
-                    "verified_free_text",
-                    "verified_cloze",
-                    "exam_retrieval",
-                }
+                and mode in VERIFIED_RETRIEVAL_MODES
                 and quality in {"verified", "weak", "medium", "strong"}
-                and result in {"correct", "wrong", "idk"}
+                and result in GRADED_RESULTS
             )
             if trusted_verified:
                 item["verified_retrievals"] += 1
                 if result == "correct":
                     item["verified_correct"] += 1
+                elif result == "partial":
+                    item["verified_partial"] += 1
+                    item["partial_score"] += 0.0 if row[13] is None else float(row[13])
                 else:
                     item["verified_wrong"] += 1
             if mode == "known_already" or (
@@ -2138,8 +2205,8 @@ class ReviewEventsRepository:
                    verified_retrievals, self_known, verified_correct,
                    verified_wrong, quiz_total, free_text_total, hints_used,
                    new_cards, reviewed_cards, relearning_cards, leech_cards,
-                   active_seconds
-               ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                   active_seconds, verified_partial, partial_score
+               ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
             (
                 profile_id,
                 track_id,
@@ -2160,6 +2227,8 @@ class ReviewEventsRepository:
                 len(item["relearning_cards"]),
                 len(item["leech_cards"]),
                 item["active_seconds"],
+                item["verified_partial"],
+                item["partial_score"],
             ),
         )
         return True
@@ -2183,54 +2252,7 @@ class ReviewEventsRepository:
             separators=(",", ":"),
             sort_keys=True,
         )
-        connection.execute(
-            """INSERT INTO review_events(
-                   id, profile_id, track_id, learning_item_id,
-                   prompt_facet_id, answer_facet_id, card_key, mode,
-                   question_type, result, answer_id, expected_answer_id,
-                   hint_used, retrieval_occurred, scheduled_interval_days,
-                   elapsed_days, grading_result, signal_quality,
-                   policy_version, dataset_generation, normalization_version,
-                   pre_state_snapshot, post_state_snapshot,
-                   presentation_to_answer_ms, delivery_to_action_ms,
-                   session_id, notification_id, created_at_utc, local_date,
-                   timezone_name, utc_offset_minutes
-               ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
-                 ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
-            (
-                event.id,
-                event.profile_id,
-                event.track_id,
-                event.learning_item_id,
-                event.prompt_facet_id,
-                event.answer_facet_id,
-                event.card_key,
-                event.mode,
-                event.question_type,
-                event.result,
-                event.answer_id,
-                event.expected_answer_id,
-                int(event.hint_used),
-                int(event.retrieval_occurred),
-                event.scheduled_interval_days,
-                event.elapsed_days,
-                event.grading_result,
-                event.signal_quality,
-                event.policy_version,
-                event.dataset_generation,
-                event.normalization_version,
-                pre_json,
-                post_json,
-                event.presentation_to_answer_ms,
-                event.delivery_to_action_ms,
-                event.session_id,
-                event.notification_id,
-                event.created_at_utc,
-                event.local_date,
-                event.timezone_name,
-                event.utc_offset_minutes,
-            ),
-        )
+        insert_review_event(connection, event, pre_json, post_json)
         cls._upsert_progress(connection, event.post_state_snapshot)
         cls._rebuild_stats_day_in_connection(
             connection,
@@ -2497,18 +2519,13 @@ class ReviewEventsRepository:
 
         def read(connection: sqlite3.Connection) -> tuple[str, ...]:
             rows = connection.execute(
-                """SELECT result
+                f"""SELECT result
                    FROM review_events
                    WHERE session_id = ?
                      AND retrieval_occurred = 1
-                     AND mode IN (
-                         'verified_mcq',
-                         'verified_free_text',
-                         'verified_cloze',
-                         'exam_retrieval'
-                     )
+                     AND mode IN ({sql_texts(VERIFIED_RETRIEVAL_MODES)})
                      AND signal_quality IN ('weak', 'medium', 'strong')
-                     AND result IN ('correct', 'wrong', 'idk')
+                     AND result IN ({sql_texts(GRADED_RESULTS)})
                    ORDER BY created_at_utc DESC, id DESC
                    LIMIT ?""",
                 (session_id, limit),
@@ -2525,15 +2542,11 @@ class ReviewEventsRepository:
 
         def read(connection: sqlite3.Connection) -> dict[str, int]:
             rows = connection.execute(
-                """SELECT result, COUNT(*)
+                f"""SELECT result, COUNT(*)
                    FROM review_events
                    WHERE session_id = ?
                      AND retrieval_occurred = 1
-                     AND mode IN (
-                         'verified_mcq',
-                         'verified_free_text',
-                         'verified_cloze'
-                     )
+                     AND mode IN ({sql_texts(VERIFIED_QUIZ_MODES)})
                    GROUP BY result""",
                 (session_id,),
             ).fetchall()
@@ -2562,20 +2575,15 @@ class ReviewEventsRepository:
 
         def read(connection: sqlite3.Connection) -> tuple[dict[str, Any], ...]:
             rows = connection.execute(
-                """SELECT mode, result, retrieval_occurred, signal_quality,
+                f"""SELECT mode, result, retrieval_occurred, signal_quality,
                           pre_state_snapshot, post_state_snapshot, created_at_utc
                    FROM review_events
                    WHERE profile_id = ? AND track_id = ? AND card_key = ?
                      AND created_at_utc >= ?
                      AND retrieval_occurred = 1
-                     AND mode IN (
-                         'verified_mcq',
-                         'verified_free_text',
-                         'verified_cloze',
-                         'exam_retrieval'
-                     )
+                     AND mode IN ({sql_texts(VERIFIED_RETRIEVAL_MODES)})
                      AND signal_quality IN ('weak', 'medium', 'strong')
-                     AND result IN ('correct', 'wrong', 'idk')
+                     AND result IN ({sql_texts(GRADED_RESULTS)})
                    ORDER BY created_at_utc DESC, id DESC""",
                 (profile_id, track_id, card_key, since_utc),
             ).fetchall()
@@ -2690,7 +2698,7 @@ class ReviewEventsRepository:
                            verified_retrievals, self_known, verified_correct,
                            verified_wrong, quiz_total, free_text_total, hints_used,
                            new_cards, reviewed_cards, relearning_cards, leech_cards,
-                           active_seconds
+                           active_seconds, verified_partial, partial_score
                     FROM stats_daily
                     WHERE {" AND ".join(clauses)}
                     ORDER BY local_date, track_id""",
@@ -2716,6 +2724,8 @@ class ReviewEventsRepository:
                 "relearning_cards",
                 "leech_cards",
                 "active_seconds",
+                "verified_partial",
+                "partial_score",
             )
             return tuple(dict(zip(keys, row, strict=True)) for row in rows)
 
@@ -2828,7 +2838,7 @@ class ReviewEventsRepository:
                            pre_state_snapshot, post_state_snapshot,
                            presentation_to_answer_ms, delivery_to_action_ms,
                            session_id, notification_id, created_at_utc, local_date,
-                           timezone_name, utc_offset_minutes
+                           timezone_name, utc_offset_minutes, draw_id, score
                     FROM review_events{where}
                     ORDER BY created_at_utc, id""",
                 tuple(params),
@@ -2865,6 +2875,8 @@ class ReviewEventsRepository:
                 "local_date",
                 "timezone_name",
                 "utc_offset_minutes",
+                "draw_id",
+                "score",
             )
             result: list[dict[str, Any]] = []
             for row in rows:
@@ -2987,11 +2999,11 @@ class ReviewEventsRepository:
                         as_of_event_id,
                     )
                 totals = connection.execute(
-                    """SELECT COUNT(*),
+                    f"""SELECT COUNT(*),
                               SUM(CASE WHEN result = 'correct' THEN 1 ELSE 0 END)
                        FROM review_events
                        WHERE profile_id = ? AND track_id = ? AND session_id = ?
-                         AND result IN ('correct', 'wrong', 'idk')"""
+                         AND result IN ({sql_texts(GRADED_RESULTS)})"""
                     + session_as_of_clause,
                     (profile_id, track_id, session_id, *session_as_of_params),
                 ).fetchone()
@@ -3168,54 +3180,7 @@ class ReviewEventsRepository:
                     for column in self._PROGRESS_COLUMNS
                 ):
                     raise StateRepositoryError("progress changed during undo")
-                connection.execute(
-                    """INSERT INTO review_events(
-                           id, profile_id, track_id, learning_item_id,
-                           prompt_facet_id, answer_facet_id, card_key, mode,
-                           question_type, result, answer_id, expected_answer_id,
-                           hint_used, retrieval_occurred, scheduled_interval_days,
-                           elapsed_days, grading_result, signal_quality,
-                           policy_version, dataset_generation, normalization_version,
-                           pre_state_snapshot, post_state_snapshot,
-                           presentation_to_answer_ms, delivery_to_action_ms,
-                           session_id, notification_id, created_at_utc, local_date,
-                           timezone_name, utc_offset_minutes
-                       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
-                                 ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
-                    (
-                        event.id,
-                        event.profile_id,
-                        event.track_id,
-                        event.learning_item_id,
-                        event.prompt_facet_id,
-                        event.answer_facet_id,
-                        event.card_key,
-                        event.mode,
-                        event.question_type,
-                        event.result,
-                        event.answer_id,
-                        event.expected_answer_id,
-                        int(event.hint_used),
-                        int(event.retrieval_occurred),
-                        event.scheduled_interval_days,
-                        event.elapsed_days,
-                        event.grading_result,
-                        event.signal_quality,
-                        event.policy_version,
-                        event.dataset_generation,
-                        event.normalization_version,
-                        pre_json,
-                        post_json,
-                        event.presentation_to_answer_ms,
-                        event.delivery_to_action_ms,
-                        event.session_id,
-                        event.notification_id,
-                        event.created_at_utc,
-                        event.local_date,
-                        event.timezone_name,
-                        event.utc_offset_minutes,
-                    ),
-                )
+                insert_review_event(connection, event, pre_json, post_json)
                 self._upsert_progress(connection, event.post_state_snapshot)
                 audit_payload = json.dumps(
                     {
@@ -3648,6 +3613,7 @@ class ContentReportsRepository:
         reason: str,
         message: str | None,
         created_at_utc: str,
+        draw_id: str | None = None,
     ) -> int:
         """Append one generic question-quality report to the private audit log."""
         valid = await self._storage.async_validate_card_reference(
@@ -3669,6 +3635,7 @@ class ContentReportsRepository:
                 "dataset_generation": dataset_generation,
                 "reason": reason,
                 "message": message,
+                **({} if draw_id is None else {"draw_id": draw_id}),
             },
             ensure_ascii=False,
             separators=(",", ":"),
@@ -3690,6 +3657,16 @@ class ContentReportsRepository:
             ).fetchone()
             if selected is None:
                 raise StateRepositoryError("card is not enabled in track")
+            if (
+                draw_id is not None
+                and connection.execute(
+                    """SELECT 1 FROM exercise_draws
+                       WHERE draw_id = ? AND profile_id = ? AND card_key = ?""",
+                    (draw_id, profile_id, card.card_key),
+                ).fetchone()
+                is None
+            ):
+                raise StateRepositoryError("draw does not belong to this card")
             cursor = connection.execute(
                 """INSERT INTO audit_events(
                        event_type, actor_user_id, profile_id, payload_json, created_at_utc
@@ -5284,6 +5261,7 @@ class StateRepositories:
     notification_warnings: NotificationWarningsRepository
     scheduler: SchedulerRepository
     settings: SettingsRepository
+    exercise_draws: ExerciseDrawsRepository
 
     @classmethod
     def for_storage(cls, storage: RepositoryStorage) -> StateRepositories:
@@ -5299,4 +5277,5 @@ class StateRepositories:
             notification_warnings=NotificationWarningsRepository(storage),
             scheduler=SchedulerRepository(storage),
             settings=SettingsRepository(storage),
+            exercise_draws=ExerciseDrawsRepository(storage),
         )

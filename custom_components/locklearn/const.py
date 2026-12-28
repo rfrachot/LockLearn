@@ -4,7 +4,7 @@ DOMAIN = "locklearn"
 INTEGRATION_VERSION = "1.0.0-beta.4"
 FRONTEND_PROTOCOL_VERSION = 3
 CONFIG_ENTRY_VERSION = 1
-DB_SCHEMA_VERSION = 6
+DB_SCHEMA_VERSION = 7
 CONTENT_SCHEMA_VERSION = 3
 SUPPORTED_CONTENT_SCHEMA_VERSIONS = frozenset({1, 2, CONTENT_SCHEMA_VERSION})
 
@@ -45,3 +45,20 @@ PRIVATE_DATASET_PREFIX = "private:"
 def is_private_dataset(dataset_id: str) -> bool:
     """Tell whether an id is reserved for content that must never be shared."""
     return dataset_id.startswith(PRIVATE_DATASET_PREFIX)
+
+
+# Review modes where the answer was checked by LockLearn. Every place that counts,
+# replays or trusts verified answers uses these lists.
+VERIFIED_QUIZ_MODES = (
+    "verified_mcq",
+    "verified_free_text",
+    "verified_cloze",
+    "verified_exercise",
+)
+VERIFIED_RETRIEVAL_MODES = (*VERIFIED_QUIZ_MODES, "exam_retrieval")
+GRADED_RESULTS = ("correct", "partial", "wrong", "idk")
+
+
+def sql_texts(values: tuple[str, ...]) -> str:
+    """Write constants of this module as a SQL list. Never use it with outside data."""
+    return ", ".join(f"'{value}'" for value in values)

@@ -68,6 +68,8 @@ class ReviewEventService:
         delivery_to_action_ms: int | None = None,
         session_id: str | None = None,
         notification_id: str | None = None,
+        draw_id: str | None = None,
+        score: float | None = None,
         persist: bool = True,
     ) -> ReviewEventRecord:
         """Build one audit event and optionally append its canonical projection."""
@@ -185,6 +187,8 @@ class ReviewEventService:
             delivery_to_action_ms=delivery_to_action_ms,
             session_id=session_id,
             notification_id=notification_id,
+            draw_id=draw_id,
+            score=score,
             created_at_utc=now.isoformat(),
             local_date=local.date().isoformat(),
             timezone_name=timezone_name,

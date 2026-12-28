@@ -6,15 +6,15 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta
 from typing import Any
 
+from ..const import GRADED_RESULTS, VERIFIED_RETRIEVAL_MODES
+
 LEECH_POLICY_VERSION_V1 = 1
 LEECH_WINDOW_DAYS_V1 = 60
 LEECH_RECENT_ATTEMPTS_V1 = 10
 LEECH_FAILURES_V1 = 6
 LEECH_RELAPSES_V1 = 8
 
-_VERIFIED_MODES = frozenset(
-    {"verified_mcq", "verified_free_text", "verified_cloze", "exam_retrieval"}
-)
+_VERIFIED_MODES = frozenset(VERIFIED_RETRIEVAL_MODES)
 _TRUSTED_QUALITIES = frozenset({"weak", "medium", "strong"})
 _FAILURE_RESULTS = frozenset({"wrong", "idk"})
 
@@ -83,16 +83,20 @@ class LeechPolicyV1:
             bool(event.get("retrieval_occurred"))
             and str(event.get("mode")) in _VERIFIED_MODES
             and str(event.get("signal_quality")) in _TRUSTED_QUALITIES
-            and str(event.get("result")) in {"correct", "wrong", "idk"}
+            and str(event.get("result")) in GRADED_RESULTS
         )
 
     @classmethod
     def _is_verified_relapse(cls, event: dict[str, Any]) -> bool:
         if not cls.is_trusted_verified(event):
             return False
-        if str(event.get("result")) not in _FAILURE_RESULTS:
+        pre, post = event.get("pre_state_snapshot"), event.get("post_state_snapshot")
+        if str(event.get("result")) == "partial":
+            # A partial answer is a relapse only when the card had to be learned again.
+            if not isinstance(post, dict) or str(post.get("state")) != "relearning":
+                return False
+        elif str(event.get("result")) not in _FAILURE_RESULTS:
             return False
-        pre = event.get("pre_state_snapshot")
         return isinstance(pre, dict) and str(pre.get("state")) in {"review", "leech"}
 
     @staticmethod

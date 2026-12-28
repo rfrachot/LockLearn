@@ -27,7 +27,7 @@ When the Config Entry data shape changes:
 
 `state.db` is persistent user state and is not reconstructible from datasets.
 
-Current schema version: `5`.
+Current schema version: `7`.
 
 Historical path:
 
@@ -37,6 +37,8 @@ Historical path:
 | 2 | 3 | Add the `leech` progress state. |
 | 3 | 4 | Add scheduler deferral and receptivity state. |
 | 4 | 5 | Add send-time notification-selection metadata. |
+| 5 | 6 | Add the durable outbox of mobile answer events. |
+| 6 | 7 | Add exercise draws, partial results and scores (ADR-0071, ADR-0072). |
 
 Migrations are registered as exact sequential steps. Opening a database at `N` runs `N -> N+1 -> ... -> current`; missing steps fail explicitly. A future schema version is never downgraded.
 

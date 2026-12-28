@@ -12,6 +12,7 @@ from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.typing import ConfigType
 
 from .api.beta5_polish import async_register_beta5_polish_commands
+from .api.exercises import async_register_exercise_commands
 from .api.websocket import async_register_commands
 from .asset_http import register_asset_view
 from .const import (
@@ -66,6 +67,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
         await async_register_standalone_app(hass)
         async_register_commands(hass)
         async_register_beta5_polish_commands(hass)
+        async_register_exercise_commands(hass)
         register_profile_transfer_views(hass)
         register_asset_view(hass)
         domain_data[DATA_STATIC_REGISTERED] = True

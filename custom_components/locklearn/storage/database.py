@@ -26,7 +26,13 @@ from .content import (
     ContentGenerationManager,
     GenerationMetadata,
 )
-from .repositories import ReviewEventRecord, ReviewEventsRepository, StateRepositories
+from .exercise_draws import DrawAnswer, DrawRecord, close_draw, insert_draw, reopen_draw
+from .repositories import (
+    ReviewEventRecord,
+    ReviewEventsRepository,
+    StateRepositories,
+    insert_review_event,
+)
 from .schema import STATE_REQUIRED_INDEXES, STATE_REQUIRED_TABLES, STATE_SCHEMA
 
 T = TypeVar("T")
@@ -628,12 +634,74 @@ def _migrate_state_v5_to_v6(path: Path, schema: str) -> None:
     _run_transactional_state_migration(path, 5, 6, migrate)
 
 
+def _migrate_state_v6_to_v7(path: Path, schema: str) -> None:
+    """Add the draws of generated exercises and the score of an answer (ADR-0071)."""
+    del schema
+
+    def migrate(connection: sqlite3.Connection) -> None:
+        connection.execute(
+            """CREATE TABLE IF NOT EXISTS exercise_draws (
+                draw_id TEXT PRIMARY KEY,
+                profile_id TEXT NOT NULL REFERENCES profiles(profile_id) ON DELETE CASCADE,
+                track_id TEXT NOT NULL,
+                card_key TEXT NOT NULL,
+                learning_item_id TEXT NOT NULL,
+                session_id TEXT,
+                question_id TEXT,
+                purpose TEXT NOT NULL CHECK (purpose IN ('example', 'question')),
+                status TEXT NOT NULL DEFAULT 'open' CHECK (status IN ('open', 'answered')),
+                generator_version INTEGER NOT NULL CHECK (generator_version >= 1),
+                model_version INTEGER NOT NULL CHECK (model_version >= 1),
+                model_sha256 TEXT NOT NULL CHECK (length(model_sha256) = 64),
+                dataset_generation TEXT NOT NULL,
+                seed TEXT NOT NULL,
+                fingerprint TEXT NOT NULL,
+                document_json TEXT NOT NULL,
+                hints_used INTEGER NOT NULL DEFAULT 0 CHECK (hints_used >= 0),
+                answer_json TEXT,
+                grading_json TEXT,
+                score REAL CHECK (score IS NULL OR (score >= 0 AND score <= 1)),
+                created_at_utc TEXT NOT NULL,
+                answered_at_utc TEXT
+            )"""
+        )
+        connection.execute(
+            """CREATE INDEX IF NOT EXISTS exercise_draws_card
+            ON exercise_draws(profile_id, card_key, created_at_utc DESC)"""
+        )
+        connection.execute(
+            """CREATE INDEX IF NOT EXISTS exercise_draws_session
+            ON exercise_draws(session_id, question_id)"""
+        )
+        score = "REAL CHECK (score IS NULL OR (score >= 0 AND score <= 1))"
+        for table, column, definition in (
+            ("review_events", "draw_id", "TEXT"),
+            ("review_events", "score", score),
+            (
+                "stats_daily",
+                "verified_partial",
+                "INTEGER NOT NULL DEFAULT 0 CHECK (verified_partial >= 0)",
+            ),
+            (
+                "stats_daily",
+                "partial_score",
+                "REAL NOT NULL DEFAULT 0 CHECK (partial_score >= 0)",
+            ),
+        ):
+            existing = {str(row[1]) for row in connection.execute(f"PRAGMA table_info({table})")}
+            if column not in existing:
+                connection.execute(f"ALTER TABLE {table} ADD COLUMN {column} {definition}")
+
+    _run_transactional_state_migration(path, 6, 7, migrate)
+
+
 _STATE_MIGRATIONS: dict[int, StateMigration] = {
     1: _migrate_state_v1_to_v2,
     2: _migrate_state_v2_to_v3,
     3: _migrate_state_v3_to_v4,
     4: _migrate_state_v4_to_v5,
     5: _migrate_state_v5_to_v6,
+    6: _migrate_state_v6_to_v7,
 }
 
 
@@ -831,6 +899,16 @@ class SQLiteStorage:
                         for position, item in enumerate(items)
                     ),
                 )
+                for item in items:
+                    draw = item.get("draw")
+                    if isinstance(draw, DrawRecord):
+                        insert_draw(
+                            connection,
+                            draw,
+                            session_id=session_id,
+                            question_id=str(item["question_id"]),
+                            created_at_utc=now,
+                        )
                 if exam_attempt is not None:
                     connection.execute(
                         """INSERT INTO exam_attempts(
@@ -1116,6 +1194,7 @@ class SQLiteStorage:
         question_id: str,
         answer: Any,
         follow_up: dict[str, Any] | None = None,
+        draw_answer: DrawAnswer | None = None,
     ) -> dict[str, Any]:
         """Atomically append a ReviewEvent projection and advance one session question."""
         valid = await self.async_validate_card_reference(
@@ -1202,54 +1281,9 @@ class SQLiteStorage:
                     connection.rollback()
                     raise StaleSessionError(str(event.session_id))
 
-                connection.execute(
-                    """INSERT INTO review_events(
-                           id, profile_id, track_id, learning_item_id,
-                           prompt_facet_id, answer_facet_id, card_key, mode,
-                           question_type, result, answer_id, expected_answer_id,
-                           hint_used, retrieval_occurred, scheduled_interval_days,
-                           elapsed_days, grading_result, signal_quality,
-                           policy_version, dataset_generation, normalization_version,
-                           pre_state_snapshot, post_state_snapshot,
-                           presentation_to_answer_ms, delivery_to_action_ms,
-                           session_id, notification_id, created_at_utc, local_date,
-                           timezone_name, utc_offset_minutes
-                       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
-                                 ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
-                    (
-                        event.id,
-                        event.profile_id,
-                        event.track_id,
-                        event.learning_item_id,
-                        event.prompt_facet_id,
-                        event.answer_facet_id,
-                        event.card_key,
-                        event.mode,
-                        event.question_type,
-                        event.result,
-                        event.answer_id,
-                        event.expected_answer_id,
-                        int(event.hint_used),
-                        int(event.retrieval_occurred),
-                        event.scheduled_interval_days,
-                        event.elapsed_days,
-                        event.grading_result,
-                        event.signal_quality,
-                        event.policy_version,
-                        event.dataset_generation,
-                        event.normalization_version,
-                        pre_json,
-                        post_json,
-                        event.presentation_to_answer_ms,
-                        event.delivery_to_action_ms,
-                        event.session_id,
-                        event.notification_id,
-                        event.created_at_utc,
-                        event.local_date,
-                        event.timezone_name,
-                        event.utc_offset_minutes,
-                    ),
-                )
+                insert_review_event(connection, event, pre_json, post_json)
+                if draw_answer is not None:
+                    close_draw(connection, draw_answer, answered_at_utc=now)
                 ReviewEventsRepository._upsert_progress(connection, event.post_state_snapshot)
                 ReviewEventsRepository._rebuild_stats_day_in_connection(
                     connection,
@@ -1286,6 +1320,15 @@ class SQLiteStorage:
                             follow_up_json,
                         ),
                     )
+                    draw = follow_up.get("draw")
+                    if isinstance(draw, DrawRecord):
+                        insert_draw(
+                            connection,
+                            draw,
+                            session_id=event.session_id,
+                            question_id=str(follow_up["question_id"]),
+                            created_at_utc=now,
+                        )
                     effective_question_count += 1
                 if next_position < effective_question_count:
                     connection.execute(
@@ -1539,6 +1582,7 @@ class SQLiteStorage:
                     connection.rollback()
                     raise StaleSessionError(session_id)
                 question_id = str(item[0])
+                reopen_draw(connection, session_id=session_id, question_id=question_id)
                 connection.execute(
                     """UPDATE session_items SET status = 'presented'
                        WHERE session_id = ? AND position = ?""",

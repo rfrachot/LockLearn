@@ -23,6 +23,7 @@ class LearningStepAction(StrEnum):
     INTRODUCTION = "introduction"
     SUCCESS = "success"
     FAILURE = "failure"
+    HOLD = "hold"
 
 
 @dataclass(frozen=True, slots=True)
@@ -147,6 +148,33 @@ class LearningStateMachine:
             success=success,
             steps=self._relearning_steps,
             failure_state="relearning",
+        )
+
+    def hold(self, snapshot: dict[str, Any]) -> LearningStepTransition:
+        """Ask the same short step again: neither passed nor failed (ADR-0072)."""
+        state = str(snapshot.get("state"))
+        if state not in {"learning", "relearning"}:
+            raise LearningStateError("only a short step can be held")
+        steps = self._learning_steps if state == "learning" else self._relearning_steps
+        delay = steps[min(int(snapshot.get("streak_correct", 0)), len(steps) - 1)]
+        now = self._clock.now()
+        post = dict(snapshot)
+        post.update(
+            {
+                "seen_count": int(snapshot.get("seen_count", 0)) + 1,
+                "last_seen_at_utc": now.isoformat(),
+                "last_result": "partial",
+                "next_due_at_utc": (now + timedelta(minutes=delay)).isoformat(),
+                "updated_at_utc": now.isoformat(),
+            }
+        )
+        return LearningStepTransition(
+            pre_state=dict(snapshot),
+            post_state=post,
+            action=LearningStepAction.HOLD,
+            mode=f"{state}_step",
+            retrieval_occurred=True,
+            next_due_in_minutes=delay,
         )
 
     def _short_step_result(

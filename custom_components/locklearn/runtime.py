@@ -19,8 +19,11 @@ from .core.content_reports import ContentReportService
 from .core.dashboard import DashboardService
 from .core.difficulties import DifficultyService
 from .core.exams import ExamService
+from .core.exercise_draws import ExerciseDrawService
+from .core.exercise_sessions import ExerciseSessionService
 from .core.grading import FreeTextGrader
 from .core.integrity import IntegrityService
+from .core.learning import LearningStateMachine
 from .core.learning_sessions import LearningSessionService
 from .core.notification_selection import NotificationSelectionService
 from .core.operations import OperationRegistry
@@ -38,6 +41,7 @@ from .core.review_policy import ReviewPolicyV1
 from .core.reviews import ReviewEventService
 from .core.scheduler import SchedulerService, SchedulerValidationError
 from .core.selection import SelectionConstraintService
+from .core.session_questions import SessionQuestionBuilder
 from .core.session_selection import SessionSelectionService
 from .core.sessions import SessionService
 from .core.signals import SignalPolicy
@@ -72,6 +76,8 @@ class LockLearnRuntime:
     storage: SQLiteStorage
     sessions: SessionService
     learning_sessions: LearningSessionService
+    session_questions: SessionQuestionBuilder
+    exercise_sessions: ExerciseSessionService
     presentation: CardPresentationService
     operations: OperationRegistry
     profiles: ProfileService
@@ -240,15 +246,32 @@ class LockLearnRuntime:
                 receptive_evaluator=evaluate_receptive_when,
             )
             sessions = SessionService(storage)
+            exercise_draws = ExerciseDrawService(
+                storage,
+                dataset_generation=lambda: (
+                    storage.content_generations.active_metadata.generation_id
+                ),
+            )
             learning_sessions = LearningSessionService(
                 storage,
                 sessions,
                 reviews,
                 review_policy,
                 signal_policy,
+                exercises=exercise_draws,
                 dataset_generation=lambda: (
                     storage.content_generations.active_metadata.generation_id
                 ),
+            )
+            exercise_sessions = ExerciseSessionService(
+                storage,
+                sessions,
+                learning_sessions,
+                exercise_draws,
+                reviews,
+                signal_policy,
+                LearningStateMachine(),
+                event_emitter=lambda event_type, data: hass.bus.async_fire(event_type, data),
             )
             presentation = CardPresentationService(storage)
             grading = FreeTextGrader()
@@ -331,6 +354,10 @@ class LockLearnRuntime:
                 storage=storage,
                 sessions=sessions,
                 learning_sessions=learning_sessions,
+                session_questions=SessionQuestionBuilder(
+                    presentation, quiz_sessions, exercise_draws
+                ),
+                exercise_sessions=exercise_sessions,
                 presentation=presentation,
                 operations=OperationRegistry(),
                 profiles=ProfileService(

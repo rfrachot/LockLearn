@@ -9,10 +9,13 @@ from typing import Any, Protocol
 from uuid import uuid4
 from zoneinfo import ZoneInfo
 
+from ..const import VERIFIED_RETRIEVAL_MODES
 from ..storage.repositories import ReviewEventRecord, StateRepositoryError
 from .clock import Clock, SystemClock
+from .exercises import Verdict
 from .learning import LearningStateMachine
 from .leeches import LeechPolicyV1
+from .partial_credit import apply_partial_credit
 from .review_policy import POLICY_VERSION_V1, ReviewPolicyV1
 from .signals import SignalDecision, SignalMode, SignalOutcome, SignalPolicy, SignalQuality
 
@@ -461,11 +464,19 @@ class IntegrityService:
                 snapshot,
                 success=result in {"correct", "known", "knew"},
             ).post_state
+        elif mode == "verified_exercise":
+            decision = IntegrityService._decision_from_event(event)
+            post = apply_partial_credit(
+                snapshot,
+                # The verdict is stored, so that old answers keep the rule of their day.
+                verdict=Verdict(str(event["grading_result"])),
+                decision=decision,
+                hint_used=bool(event["hint_used"]),
+                learning=learning,
+                signals=signals,
+            ).post_state
         elif mode in {
-            "verified_mcq",
-            "verified_free_text",
-            "verified_cloze",
-            "exam_retrieval",
+            *(name for name in VERIFIED_RETRIEVAL_MODES if name != "verified_exercise"),
             "self_assessment_after_retrieval",
         }:
             decision = IntegrityService._decision_from_event(event)
@@ -501,12 +512,7 @@ class IntegrityService:
             if negative
             else SignalOutcome.NEUTRAL
         )
-        verified_mode = mode in {
-            SignalMode.VERIFIED_MCQ,
-            SignalMode.VERIFIED_FREE_TEXT,
-            SignalMode.VERIFIED_CLOZE,
-            SignalMode.EXAM_RETRIEVAL,
-        }
+        verified_mode = mode.value in VERIFIED_RETRIEVAL_MODES
         trusted = (
             verified_mode
             and bool(event["retrieval_occurred"])

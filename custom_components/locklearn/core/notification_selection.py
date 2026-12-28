@@ -8,6 +8,7 @@ from typing import Any, Protocol
 from zoneinfo import ZoneInfo
 
 from .clock import Clock, SystemClock
+from .exercise_draws import EXERCISE_CONTENT_TYPE
 
 DEFAULT_NEW_TEASER_BUDGET = 2
 
@@ -217,6 +218,9 @@ class NotificationSelectionService:
         )
         candidates: list[_Candidate] = []
         for row in raw_candidates:
+            if str(row.get("content_type")) == EXERCISE_CONTENT_TYPE:
+                # A phone notification cannot hold a calculation and its fields.
+                continue
             candidate = _Candidate.from_row(row)
             if self._user_state_available(candidate, now=now):
                 candidates.append(candidate)

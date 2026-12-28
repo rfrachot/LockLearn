@@ -230,6 +230,7 @@ async def test_daily_projection_and_metacognitive_calibration(tmp_path: Path) ->
         )
         assert payload["recent_verified_accuracy"] == {
             "correct": 0,
+            "partial": 0,
             "total": 1,
             "accuracy": 0.0,
             "window_limit": 30,

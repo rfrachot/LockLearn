@@ -90,6 +90,7 @@ class ContentReportService:
         dataset_generation: str,
         reason: str = "user_reported_question",
         message: str | None = None,
+        draw_id: str | None = None,
     ) -> ContentReportReceipt:
         """Persist generic question-quality feedback without touching SRS."""
         if not dataset_generation.strip():
@@ -111,6 +112,7 @@ class ContentReportService:
                 dataset_generation=dataset_generation,
                 reason=reason,
                 message=message,
+                draw_id=draw_id,
                 created_at_utc=self._clock.now().isoformat(),
             )
         except StateRepositoryError as err:

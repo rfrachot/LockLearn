@@ -82,6 +82,10 @@ Types are number, text, date and boolean. They are checked when the Pack is buil
 Numbers are `Decimal`, 34 digits. A step can only refer to names defined before it, so
 there is no loop and no recursion.
 
+A value written directly in `situations.set` or in a table is a literal: `{"num": "5"}`,
+`{"date": "2026-01-31"}`, a text or a text per language. A lookup table is
+`{"rows": [[key, value], ...]}`. A constraint may read steps: it is checked after them.
+
 ### Limits
 
 | Limit | Value † |
@@ -109,7 +113,7 @@ a node, never a piece of text to substitute:
 
 The client receives the value and its format and writes it in the interface language.
 A statement may only show variables, situation values and steps that are not the answer of
-a field. The build refuses the others.
+a field. The build refuses the others, and a value with more decimals than it shows.
 
 ## 5. Fields
 

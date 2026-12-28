@@ -656,7 +656,10 @@ class SessionSelectionService:
             limit=FATIGUE_WINDOW_SIZE,
         )
         accuracy = (
-            None if not results else sum(result == "correct" for result in results) / len(results)
+            None
+            if not results
+            else sum({"correct": 1.0, "partial": 0.5}.get(result, 0.0) for result in results)
+            / len(results)
         )
         if len(results) < FATIGUE_WINDOW_SIZE:
             return FatigueAdvice(

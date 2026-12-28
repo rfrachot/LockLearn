@@ -5,6 +5,11 @@ All notable changes will be documented here.
 ## [Unreleased]
 
 ### Added
+- Add exercises with new values each time. Learn shows a solved example, then asks the
+  same exercise with other values. Hints come one at a time, the correction shows the
+  reasoning, and an error carried from an earlier answer costs only once. A partly right
+  answer keeps the card in its box or brings it back the same day, according to its score
+  (ADR-0071, ADR-0072). The event `locklearn_quiz_partial` is new.
 - Accept Packs without a language pair: a Track then has one language, that of its
   content. Notion cards ask and answer in it (ADR-0073).
 - Show the pictures of a Pack in Learn, with a description. Only a user who studies the

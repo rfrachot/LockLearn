@@ -30,6 +30,12 @@ from ..core.content_blocks import (
     TextContent,
     parse_rich_text_ast,
 )
+from ..core.exercises import (
+    EXERCISE_DOCUMENT_FORMAT,
+    ExerciseModelError,
+    document_sha256,
+    parse_model_json,
+)
 from .schema import (
     CONTENT_REQUIRED_INDEXES,
     CONTENT_REQUIRED_INDEXES_V1,
@@ -53,7 +59,7 @@ _TABLES_WIDENED_IN_V3 = ("learning_items", "provenance_records")
 # Tables with a JSON body, and the body formats this version can check. A package
 # with another format is refused: nothing unchecked reaches the catalog.
 _DOCUMENT_FORMATS: dict[str, frozenset[int]] = {
-    "exercise_models": frozenset(),
+    "exercise_models": frozenset({EXERCISE_DOCUMENT_FORMAT}),
     "lesson_sections": frozenset(),
     "case_studies": frozenset(),
     "exam_papers": frozenset(),
@@ -675,6 +681,36 @@ class ContentGenerationValidator:
                     raise ContentValidationError(
                         f"unsupported document format in {table}: {document_format}"
                     )
+        for item_id, version, sha256, document in connection.execute(
+            """SELECT learning_item_id, model_version, document_sha256, document_json
+               FROM exercise_models"""
+        ):
+            try:
+                model = parse_model_json(str(document))
+            except ExerciseModelError as err:
+                raise ContentValidationError(f"invalid exercise {item_id}: {err}") from err
+            if model.model_version != int(version) or document_sha256(str(document)) != sha256:
+                raise ContentValidationError(f"exercise {item_id} does not match its version")
+            known = {
+                str(row[0])
+                for row in connection.execute(
+                    """SELECT asset.asset_id FROM assets_metadata AS asset
+                       JOIN learning_items AS item ON item.dataset_id = asset.dataset_id
+                       WHERE item.learning_item_id = ? AND asset.kind = 'image'""",
+                    (item_id,),
+                )
+            }
+            if model.assets - known:
+                raise ContentValidationError(f"exercise {item_id} shows an unknown image")
+        orphan = connection.execute(
+            """SELECT item.learning_item_id FROM learning_items AS item
+               LEFT JOIN exercise_models AS model USING (learning_item_id)
+               WHERE item.lifecycle_status = 'active'
+                 AND (item.content_type = 'exercise') != (model.learning_item_id IS NOT NULL)
+               LIMIT 1"""
+        ).fetchone()
+        if orphan is not None:
+            raise ContentValidationError(f"exercise and model do not match: {orphan[0]}")
 
     @staticmethod
     def _validate_assets(connection: sqlite3.Connection, *, schema_version: int) -> None:

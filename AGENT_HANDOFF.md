@@ -78,6 +78,11 @@ Earlier mission logs are in the Git history of this file (up to `2a105509`).
 - EX.1 is done on the local branch `feat/ex1-private-packs`, stacked on
   `docs/ex0-exercise-mechanics`. A state made by `22f74b3` was opened by the new code: same
   100 Japanese cards. Not run yet: CI on Linux, and a trial on a real Home Assistant.
+- EX.2 is done on the local branch `feat/ex2-generated-exercise`, stacked on EX.1: state
+  schema v7, generated exercises with number fields, partial score, replay, export. An
+  instance that ran it cannot go back to older code. Same checks left as for EX.1.
+- `frontend/e2e/exercise-data.json` comes from `scripts/generate_exercise_fixture.py`:
+  run it again after a change of the demonstration Pack or of the engine.
 - Private course material never enters this repository, tests and commits included. A
   local folder under `docs/` is excluded by `.git/info/exclude` only: never force-add it.
 

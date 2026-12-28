@@ -57,3 +57,17 @@ Two facts found in the code shape the decision:
 - Generated exercises need the server: they are left out of offline sessions (ADR-0061)
   and, at first, of notifications and games.
 - Deleting a Profile deletes its draws; diagnostics report counts only.
+
+## Details settled in EX.2
+
+- An exercise is one LearningItem per language, written from one model that holds them
+  all. The languages of the model are those of the Pack.
+- A new question avoids the values of the last five draws of the card, within 20 tries.
+- An exercise that cannot be drawn is left out of the session, with a warning in the log.
+- If a Pack update changes the model while a question is open, the question is graded with
+  its stored answers, without looking for carried errors.
+- "Undo" opens the same draw again. The server counts the hints.
+- "I know it" and "to review" are refused on an exercise: only an answer counts.
+- Calibration, the earlier exams, games and notifications leave exercises out.
+- The export holds answered draws only. The seed of an open question never leaves the
+  server. An imported draw is computed again from its seed, if the model is the same.

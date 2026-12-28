@@ -44,11 +44,11 @@ One package, one branch, one merged change, with something usable at the end. Re
 
 **ADR:** 0071, 0072.
 
-- [ ] One constant for the verified review modes, before anything else.
-- [ ] Formula tree, limits, draw, build checks on 1 000 seeds.
-- [ ] State schema v7, prepared session, hint command, grading of one number, SRS signal,
+- [x] One constant for the verified review modes, before anything else.
+- [x] Formula tree, limits, draw, build checks on 1 000 seeds.
+- [x] State schema v7, prepared session, hint command, grading of one number, SRS signal,
       replay, content report.
-- [ ] Number typed the French way; worked example as introduction.
+- [x] Number typed the French way; worked example as introduction.
 - **Usable at the end:** the exercise of the format document, new values each time.
 
 ## EX.3 — Other answers, partial score, carried errors
