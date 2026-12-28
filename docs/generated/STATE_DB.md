@@ -8,10 +8,12 @@
 ```mermaid
 erDiagram
     case_attempts ||--o{ case_answers : references
+    paper_attempts ||--o{ case_attempts : references
     profiles ||--o{ case_attempts : references
     profiles ||--o{ exercise_draws : references
     profiles ||--o{ lesson_progress : references
     profiles ||--o{ notification_targets : references
+    profiles ||--o{ paper_attempts : references
     profiles ||--o{ profile_members : references
     profiles ||--o{ scheduler_config : references
     profiles ||--o{ tracks : references
@@ -22,6 +24,7 @@ erDiagram
     sessions ||--o{ session_items : references
     tracks ||--o{ case_attempts : references
     tracks ||--o{ lesson_progress : references
+    tracks ||--o{ paper_attempts : references
     tracks ||--o{ track_card_rules : references
     tracks ||--o{ track_content_weights : references
     tracks ||--o{ track_pack_versions : references
@@ -433,6 +436,33 @@ CREATE TABLE IF NOT EXISTS lesson_progress (
 );
 ```
 
+### `paper_attempts`
+
+```sql
+CREATE TABLE IF NOT EXISTS paper_attempts (
+    attempt_id TEXT PRIMARY KEY,
+    profile_id TEXT NOT NULL REFERENCES profiles(profile_id) ON DELETE CASCADE,
+    track_id TEXT NOT NULL REFERENCES tracks(track_id) ON DELETE CASCADE,
+    exam_paper_id TEXT NOT NULL,
+    title_json TEXT NOT NULL,
+    language TEXT NOT NULL,
+    answer_language TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'open' CHECK (status IN ('open', 'finished')),
+    end_reason TEXT CHECK (end_reason IS NULL OR end_reason IN ('handed_in', 'time_up')),
+    labels INTEGER NOT NULL CHECK (labels IN (0, 1)),
+    scale REAL CHECK (scale IS NULL OR scale > 0),
+    points REAL CHECK (points IS NULL OR points >= 0),
+    max_points REAL NOT NULL CHECK (max_points > 0),
+    started_at_utc TEXT NOT NULL,
+    ends_at_utc TEXT NOT NULL,
+    finished_at_utc TEXT
+);
+```
+
+Indexes:
+
+- `paper_attempts_profile_started` on `profile_id, started_at_utc DESC`
+
 ### `case_attempts`
 
 ```sql
@@ -455,13 +485,15 @@ CREATE TABLE IF NOT EXISTS case_attempts (
     max_points REAL NOT NULL CHECK (max_points > 0),
     started_at_utc TEXT NOT NULL,
     updated_at_utc TEXT NOT NULL,
-    finished_at_utc TEXT
+    finished_at_utc TEXT,
+    paper_attempt_id TEXT REFERENCES paper_attempts(attempt_id) ON DELETE CASCADE,
+    paper_part INTEGER CHECK (paper_part IS NULL OR paper_part >= 0)
 );
 ```
 
 Indexes:
 
-- `case_attempts_profile_started` on `profile_id, started_at_utc DESC`
+- `case_attempts_paper` on `paper_attempt_id) WHERE paper_attempt_id IS NOT NULL; CREATE INDEX IF NOT EXISTS case_attempts_profile_started ON case_attempts(profile_id, started_at_utc DESC`
 
 ### `case_answers`
 

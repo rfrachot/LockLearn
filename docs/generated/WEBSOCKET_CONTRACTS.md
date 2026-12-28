@@ -49,6 +49,12 @@ describes the additional LockLearn authorization boundary enforced by the backen
 | `locklearn/exam/history` | `ws_exam_history` | profile-acl | `profile_id` | `limit`, `cursor` | `ERR_INVALID_REQUEST` |
 | `locklearn/exam/result` | `ws_exam_result` | session-via-profile-acl | `session_id` | — | `ERR_INVALID_REQUEST` |
 | `locklearn/exam/start` | `ws_exam_start` | profile-acl | `profile_id`, `track_id` | `requested_cards`, `content_types`, `direction`, `pack_id`, `pack_version_id`, `levels`, `tags`, `shuffle`, `option_count` | `ERR_INVALID_REQUEST` |
+| `locklearn/exam_paper/finish` | `ws_paper_finish` | authenticated | `attempt_id` | `force` | — |
+| `locklearn/exam_paper/get` | `ws_paper_get` | authenticated | `attempt_id` | — | — |
+| `locklearn/exam_paper/list` | `ws_paper_list` | authenticated | `profile_id`, `track_id` | — | — |
+| `locklearn/exam_paper/reference` | `ws_paper_reference` | authenticated | `attempt_id`, `part`, `field_id` | — | — |
+| `locklearn/exam_paper/save` | `ws_paper_save` | authenticated | `attempt_id`, `part`, `question_key`, `answers` | — | — |
+| `locklearn/exam_paper/start` | `ws_paper_start` | authenticated | `profile_id`, `track_id`, `exam_paper_id`, `language` | `labels` | — |
 | `locklearn/exercise/answer` | `ws_exercise_answer` | session-via-profile-acl | `session_id`, `expected_version`, `question_id`, `answers`, `language` | `force_early`, `presentation_to_answer_ms` | `ERR_INVALID_REQUEST`, `ERR_NOT_FOUND`, `ERR_STALE_SESSION` |
 | `locklearn/exercise/hint` | `ws_exercise_hint` | session-via-profile-acl | `session_id`, `question_id` | — | `ERR_INVALID_REQUEST` |
 | `locklearn/exercise/reference` | `ws_exercise_reference` | profile-acl | `draw_id`, `field_id` | — | `ERR_INVALID_REQUEST`, `ERR_NOT_FOUND` |

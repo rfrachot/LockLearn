@@ -10,6 +10,7 @@ import "./case-view";
 import "./quiz-view";
 import "./draw-view";
 import "./exam-view";
+import "./paper-view";
 import "./play-view";
 import { scrollToTop } from "./scroll";
 import "./management-view";
@@ -963,13 +964,21 @@ export class LockLearnPanel extends LitElement {
                       @locklearn-open-session=${this.openTargetedSession}
                     ></locklearn-quiz-view>`
                   : this.activeRoute === "exam"
-                    ? html`<locklearn-exam-view
+                    ? html`<locklearn-paper-view
                         .hass=${hass}
                         .profile=${this.profiles.find(
                           (profile) => profile.profile_id === this.selectedProfileId,
                         )}
                         .dashboard=${this.dashboard}
-                      ></locklearn-exam-view>`
+                      >
+                        <locklearn-exam-view
+                          .hass=${hass}
+                          .profile=${this.profiles.find(
+                            (profile) => profile.profile_id === this.selectedProfileId,
+                          )}
+                          .dashboard=${this.dashboard}
+                        ></locklearn-exam-view>
+                      </locklearn-paper-view>`
                   : this.activeRoute === "draw"
                     ? html`<locklearn-draw-view
                         .hass=${hass}

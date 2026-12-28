@@ -13,6 +13,7 @@ from homeassistant.helpers.typing import ConfigType
 
 from .api.beta5_polish import async_register_beta5_polish_commands
 from .api.cases import async_register_case_commands
+from .api.exam_papers import async_register_exam_paper_commands
 from .api.exercises import async_register_exercise_commands
 from .api.lessons import async_register_lesson_commands
 from .api.websocket import async_register_commands
@@ -72,6 +73,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
         async_register_exercise_commands(hass)
         async_register_lesson_commands(hass)
         async_register_case_commands(hass)
+        async_register_exam_paper_commands(hass)
         register_profile_transfer_views(hass)
         register_asset_view(hass)
         domain_data[DATA_STATIC_REGISTERED] = True

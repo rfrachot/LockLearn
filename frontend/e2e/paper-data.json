@@ -1,0 +1,5286 @@
+{
+ "en": {
+  "finished": {
+   "attempt_id": "exam-1",
+   "end_reason": "handed_in",
+   "ends_at_utc": "2026-12-28T09:45:00+00:00",
+   "exam_paper_id": "workshop-test",
+   "finished_at_utc": "2026-12-28T09:00:00+00:00",
+   "labels": true,
+   "language": "en",
+   "mark": 12.17,
+   "max_points": 20.0,
+   "parts": [
+    {
+     "attempt_id": "part-1",
+     "case_id": "village-planters",
+     "correction": "end",
+     "current": null,
+     "documents": [
+      {
+       "annex": false,
+       "blocks": [
+        {
+         "children": [
+          {
+           "text": "The village wants ",
+           "type": "text"
+          },
+          {
+           "format": "number",
+           "places": 0,
+           "type": "value",
+           "value": "12"
+          },
+          {
+           "text": " identical planters. Each one takes ",
+           "type": "text"
+          },
+          {
+           "format": "number",
+           "places": 0,
+           "type": "value",
+           "value": "4"
+          },
+          {
+           "text": " boards.",
+           "type": "text"
+          }
+         ],
+         "type": "paragraph"
+        },
+        {
+         "children": [
+          {
+           "text": "The planters travel by cargo bike: ",
+           "type": "text"
+          },
+          {
+           "format": "number",
+           "places": 0,
+           "type": "value",
+           "unit": "km",
+           "value": "48"
+          },
+          {
+           "text": " in ",
+           "type": "text"
+          },
+          {
+           "format": "number",
+           "places": 0,
+           "type": "value",
+           "unit": "h",
+           "value": "4"
+          },
+          {
+           "text": ".",
+           "type": "text"
+          }
+         ],
+         "type": "paragraph"
+        }
+       ],
+       "key": "order",
+       "title": "The order"
+      },
+      {
+       "annex": true,
+       "blocks": [
+        {
+         "caption": "Prices of the season",
+         "header": [
+          [
+           {
+            "text": "Article",
+            "type": "text"
+           }
+          ],
+          [
+           {
+            "text": "Price of one",
+            "type": "text"
+           }
+          ],
+          [
+           {
+            "text": "Mass of one",
+            "type": "text"
+           }
+          ]
+         ],
+         "rows": [
+          [
+           [
+            {
+             "text": "Oak board",
+             "type": "text"
+            }
+           ],
+           [
+            {
+             "format": "number",
+             "places": 2,
+             "type": "value",
+             "unit": "€",
+             "value": "11.00"
+            }
+           ],
+           [
+            {
+             "format": "number",
+             "places": 1,
+             "type": "value",
+             "unit": "kg",
+             "value": "2.5"
+            }
+           ]
+          ]
+         ],
+         "type": "table"
+        },
+        {
+         "children": [
+          {
+           "text": "Discount for the whole order: ",
+           "type": "text"
+          },
+          {
+           "format": "number",
+           "places": 0,
+           "type": "value",
+           "unit": "%",
+           "value": "10"
+          },
+          {
+           "text": ".",
+           "type": "text"
+          }
+         ],
+         "type": "paragraph"
+        }
+       ],
+       "key": "prices",
+       "title": "Price list of the sawmill"
+      },
+      {
+       "annex": true,
+       "blocks": [
+        {
+         "children": [
+          {
+           "text": "One planter takes 0.5 kg of screws.",
+           "type": "text"
+          }
+         ],
+         "type": "paragraph"
+        },
+        {
+         "children": [
+          {
+           "text": "Cutting turns ",
+           "type": "text"
+          },
+          {
+           "format": "number",
+           "places": 0,
+           "type": "value",
+           "unit": "%",
+           "value": "12"
+          },
+          {
+           "text": " of the mass of the wood into sawdust.",
+           "type": "text"
+          }
+         ],
+         "type": "paragraph"
+        },
+        {
+         "children": [
+          {
+           "children": [
+            {
+             "text": "What comes in weighs as much as what goes out.",
+             "type": "text"
+            }
+           ],
+           "type": "paragraph"
+          }
+         ],
+         "title": "Reminder",
+         "tone": "info",
+         "type": "callout"
+        }
+       ],
+       "key": "habits",
+       "title": "Notes of the workshop"
+      }
+     ],
+     "finished_at_utc": "2026-12-28T09:00:00+00:00",
+     "language": "en",
+     "max_points": 12.5,
+     "points": 9.67,
+     "profile_id": "profile-e2e",
+     "questions": [
+      {
+       "counts": false,
+       "draft": {
+        "boards": "48"
+       },
+       "exercise": {
+        "answered_at_utc": "2026-12-28T09:00:00+00:00",
+        "answers": {
+         "boards": {
+          "places": 0,
+          "type": "number",
+          "unit": null,
+          "value": "48"
+         }
+        },
+        "draw_id": "part-1/boards",
+        "fields": [
+         {
+          "id": "boards",
+          "label": "Boards",
+          "places": 0,
+          "type": "number",
+          "unit": null
+         }
+        ],
+        "grading": {
+         "fields": [
+          {
+           "earned": 1.0,
+           "given": {
+            "places": 0,
+            "type": "number",
+            "unit": null,
+            "value": "48"
+           },
+           "id": "boards",
+           "message": null,
+           "status": "correct",
+           "weight": 1.0
+          }
+         ],
+         "language": "en",
+         "result": "correct",
+         "rule_version": 1,
+         "score": 1.0,
+         "verdict": "success"
+        },
+        "hint_count": 0,
+        "hints": [],
+        "hints_used": 0,
+        "kind": "correction",
+        "language": "en",
+        "solution": [
+         {
+          "children": [
+           {
+            "format": "number",
+            "places": 0,
+            "type": "value",
+            "value": "12"
+           },
+           {
+            "text": " × ",
+            "type": "text"
+           },
+           {
+            "format": "number",
+            "places": 0,
+            "type": "value",
+            "value": "4"
+           },
+           {
+            "text": " = ",
+            "type": "text"
+           },
+           {
+            "format": "number",
+            "places": 0,
+            "type": "value",
+            "value": "48"
+           }
+          ],
+          "type": "paragraph"
+         }
+        ],
+        "statement": [
+         {
+          "children": [
+           {
+            "text": "How many boards does the order take?",
+            "type": "text"
+           }
+          ],
+          "type": "paragraph"
+         }
+        ],
+        "title": "Count the boards"
+       },
+       "key": "boards",
+       "max_points": 2.0,
+       "points": 2.0,
+       "saved_at_utc": "2026-12-28T09:00:00+00:00",
+       "sections": [],
+       "status": "answered"
+      },
+      {
+       "counts": true,
+       "draft": {
+        "discount": "52.80",
+        "gross": "528.00",
+        "net": "1"
+       },
+       "exercise": {
+        "answered_at_utc": "2026-12-28T09:00:00+00:00",
+        "answers": {
+         "discount": {
+          "places": 2,
+          "type": "number",
+          "unit": "€",
+          "value": "52.80"
+         },
+         "gross": {
+          "places": 2,
+          "type": "number",
+          "unit": "€",
+          "value": "528.00"
+         },
+         "net": {
+          "places": 2,
+          "type": "number",
+          "unit": "€",
+          "value": "475.20"
+         }
+        },
+        "draw_id": "part-1/bill",
+        "fields": [
+         {
+          "id": "gross",
+          "label": "Total before discount",
+          "places": 2,
+          "type": "number",
+          "unit": "€"
+         },
+         {
+          "id": "discount",
+          "label": "Discount",
+          "places": 2,
+          "type": "number",
+          "unit": "€"
+         },
+         {
+          "id": "net",
+          "label": "To pay",
+          "places": 2,
+          "type": "number",
+          "unit": "€"
+         }
+        ],
+        "grading": {
+         "fields": [
+          {
+           "earned": 1.0,
+           "given": {
+            "places": 2,
+            "type": "number",
+            "unit": "€",
+            "value": "528.00"
+           },
+           "id": "gross",
+           "message": null,
+           "status": "correct",
+           "weight": 1.0
+          },
+          {
+           "earned": 1.0,
+           "given": {
+            "places": 2,
+            "type": "number",
+            "unit": "€",
+            "value": "52.80"
+           },
+           "id": "discount",
+           "message": null,
+           "status": "correct",
+           "weight": 1.0
+          },
+          {
+           "earned": 0.0,
+           "given": {
+            "places": 2,
+            "type": "number",
+            "unit": "€",
+            "value": "1"
+           },
+           "id": "net",
+           "message": null,
+           "status": "wrong",
+           "weight": 1.0
+          }
+         ],
+         "language": "en",
+         "result": "partial",
+         "rule_version": 1,
+         "score": 0.6666666666666666,
+         "verdict": "relearn"
+        },
+        "hint_count": 1,
+        "hints": [],
+        "hints_used": 0,
+        "kind": "correction",
+        "language": "en",
+        "solution": [
+         {
+          "children": [
+           {
+            "format": "number",
+            "places": 0,
+            "type": "value",
+            "value": "48"
+           },
+           {
+            "text": " × ",
+            "type": "text"
+           },
+           {
+            "format": "number",
+            "places": 2,
+            "type": "value",
+            "unit": "€",
+            "value": "11.00"
+           },
+           {
+            "text": " = ",
+            "type": "text"
+           },
+           {
+            "format": "number",
+            "places": 2,
+            "type": "value",
+            "unit": "€",
+            "value": "528.00"
+           }
+          ],
+          "type": "paragraph"
+         },
+         {
+          "children": [
+           {
+            "format": "number",
+            "places": 2,
+            "type": "value",
+            "value": "528.00"
+           },
+           {
+            "text": " − ",
+            "type": "text"
+           },
+           {
+            "format": "number",
+            "places": 2,
+            "type": "value",
+            "value": "52.80"
+           },
+           {
+            "text": " = ",
+            "type": "text"
+           },
+           {
+            "format": "number",
+            "places": 2,
+            "type": "value",
+            "unit": "€",
+            "value": "475.20"
+           }
+          ],
+          "type": "paragraph"
+         }
+        ],
+        "statement": [
+         {
+          "children": [
+           {
+            "text": "Work out what the workshop pays for the boards.",
+            "type": "text"
+           }
+          ],
+          "type": "paragraph"
+         }
+        ],
+        "title": "Check the bill"
+       },
+       "key": "bill",
+       "max_points": 4.0,
+       "points": 2.67,
+       "saved_at_utc": "2026-12-28T09:00:00+00:00",
+       "sections": [],
+       "status": "answered"
+      },
+      {
+       "counts": false,
+       "draft": {
+        "balance": [
+         {
+          "key": "101",
+          "left": "120.0"
+         },
+         {
+          "key": "201",
+          "left": "6.0"
+         },
+         {
+          "key": "301",
+          "right": "111.6"
+         },
+         {
+          "key": "401",
+          "right": "14.4"
+         }
+        ]
+       },
+       "exercise": {
+        "answered_at_utc": "2026-12-28T09:00:00+00:00",
+        "answers": {
+         "balance": {
+          "solutions": [
+           [
+            {
+             "amount": "120.0",
+             "key": "101",
+             "side": "left"
+            },
+            {
+             "amount": "6.0",
+             "key": "201",
+             "side": "left"
+            },
+            {
+             "amount": "111.6",
+             "key": "301",
+             "side": "right"
+            },
+            {
+             "amount": "14.4",
+             "key": "401",
+             "side": "right"
+            }
+           ]
+          ],
+          "type": "rows"
+         }
+        },
+        "draw_id": "part-1/weights",
+        "fields": [
+         {
+          "id": "balance",
+          "key_label": "Material",
+          "label": "Balance of the order",
+          "left_label": "Comes in",
+          "places": 1,
+          "reference": "materials",
+          "right_label": "Goes out",
+          "type": "balanced_table",
+          "unit": "kg"
+         }
+        ],
+        "grading": {
+         "fields": [
+          {
+           "details": {
+            "balanced": true,
+            "rows": [
+             "right",
+             "right",
+             "right",
+             "right"
+            ],
+            "solution": 0,
+            "turned": false
+           },
+           "earned": 1.0,
+           "given": {
+            "rows": [
+             {
+              "amount": "120.0",
+              "key": "101",
+              "side": "left"
+             },
+             {
+              "amount": "6.0",
+              "key": "201",
+              "side": "left"
+             },
+             {
+              "amount": "111.6",
+              "key": "301",
+              "side": "right"
+             },
+             {
+              "amount": "14.4",
+              "key": "401",
+              "side": "right"
+             }
+            ],
+            "type": "rows"
+           },
+           "id": "balance",
+           "message": null,
+           "status": "correct",
+           "weight": 1.0
+          }
+         ],
+         "language": "en",
+         "result": "correct",
+         "rule_version": 1,
+         "score": 1.0,
+         "verdict": "success"
+        },
+        "hint_count": 1,
+        "hints": [],
+        "hints_used": 0,
+        "kind": "correction",
+        "language": "en",
+        "solution": [
+         {
+          "key_label": "Material",
+          "layout": "list",
+          "left_label": "Comes in",
+          "right_label": "Goes out",
+          "rows": [
+           {
+            "key": "101",
+            "label": "Oak",
+            "left": [
+             {
+              "format": "number",
+              "places": 1,
+              "type": "value",
+              "unit": "kg",
+              "value": "120.0"
+             }
+            ],
+            "type": "node"
+           },
+           {
+            "key": "201",
+            "label": "Screws",
+            "left": [
+             {
+              "format": "number",
+              "places": 1,
+              "type": "value",
+              "unit": "kg",
+              "value": "6.0"
+             }
+            ],
+            "type": "node"
+           },
+           {
+            "key": "301",
+            "label": "Tables",
+            "right": [
+             {
+              "format": "number",
+              "places": 1,
+              "type": "value",
+              "unit": "kg",
+              "value": "111.6"
+             }
+            ],
+            "type": "node"
+           },
+           {
+            "key": "401",
+            "label": "Sawdust",
+            "right": [
+             {
+              "format": "number",
+              "places": 1,
+              "type": "value",
+              "unit": "kg",
+              "value": "14.4"
+             }
+            ],
+            "type": "node"
+           }
+          ],
+          "title": "Balance of the order",
+          "total": {
+           "label": "Total",
+           "left": [
+            {
+             "format": "number",
+             "places": 1,
+             "type": "value",
+             "unit": "kg",
+             "value": "126.0"
+            }
+           ],
+           "right": [
+            {
+             "format": "number",
+             "places": 1,
+             "type": "value",
+             "unit": "kg",
+             "value": "126.0"
+            }
+           ],
+           "type": "node"
+          },
+          "type": "two_sided"
+         }
+        ],
+        "statement": [
+         {
+          "children": [
+           {
+            "text": "Fill the balance of the order. The finished planters count as tables.",
+            "type": "text"
+           }
+          ],
+          "type": "paragraph"
+         }
+        ],
+        "title": "Weigh what comes in and goes out"
+       },
+       "key": "weights",
+       "max_points": 5.0,
+       "points": 5.0,
+       "saved_at_utc": "2026-12-28T09:00:00+00:00",
+       "sections": [
+        {
+         "lesson_title": "What comes in, what goes out",
+         "section_id": "workshop-balance/equal-totals",
+         "title": "Two equal totals"
+        }
+       ],
+       "status": "answered"
+      },
+      {
+       "counts": false,
+       "draft": {},
+       "exercise": {
+        "answered_at_utc": "2026-12-28T09:00:00+00:00",
+        "answers": {
+         "pace": {
+          "places": 0,
+          "type": "number",
+          "unit": "km/h",
+          "value": "12"
+         }
+        },
+        "draw_id": "part-1/delivery",
+        "fields": [
+         {
+          "id": "pace",
+          "label": "Average speed",
+          "places": 0,
+          "type": "number",
+          "unit": "km/h"
+         }
+        ],
+        "grading": {
+         "fields": [
+          {
+           "earned": 0.0,
+           "given": null,
+           "id": "pace",
+           "message": null,
+           "status": "blank",
+           "weight": 1.0
+          }
+         ],
+         "language": "en",
+         "result": "idk",
+         "rule_version": 1,
+         "score": 0.0,
+         "verdict": "idk"
+        },
+        "hint_count": 0,
+        "hints": [],
+        "hints_used": 0,
+        "kind": "correction",
+        "language": "en",
+        "solution": [
+         {
+          "children": [
+           {
+            "format": "number",
+            "places": 0,
+            "type": "value",
+            "value": "48"
+           },
+           {
+            "text": " ÷ ",
+            "type": "text"
+           },
+           {
+            "format": "number",
+            "places": 0,
+            "type": "value",
+            "value": "4"
+           },
+           {
+            "text": " = ",
+            "type": "text"
+           },
+           {
+            "format": "number",
+            "places": 0,
+            "type": "value",
+            "unit": "km/h",
+            "value": "12"
+           }
+          ],
+          "type": "paragraph"
+         }
+        ],
+        "statement": [
+         {
+          "children": [
+           {
+            "text": "What is the average speed of the cargo bike?",
+            "type": "text"
+           }
+          ],
+          "type": "paragraph"
+         }
+        ],
+        "title": "Plan the delivery"
+       },
+       "key": "delivery",
+       "max_points": 1.5,
+       "points": 0.0,
+       "saved_at_utc": "2026-12-28T09:00:00+00:00",
+       "sections": [],
+       "status": "answered"
+      }
+     ],
+     "started_at_utc": "2026-12-28T09:00:00+00:00",
+     "statement": [
+      {
+       "children": [
+        {
+         "text": "A village orders planters for its square. The workshop has to count the boards, check the bill, weigh what it uses and plan the delivery.",
+         "type": "text"
+        }
+       ],
+       "type": "paragraph"
+      }
+     ],
+     "status": "finished",
+     "title": "Planters for the village",
+     "track_id": "track-ja"
+    },
+    {
+     "attempt_id": "part-2",
+     "case_id": "open-day",
+     "correction": "end",
+     "current": null,
+     "documents": [
+      {
+       "annex": false,
+       "blocks": [
+        {
+         "children": [
+          {
+           "text": "In the morning: ",
+           "type": "text"
+          },
+          {
+           "format": "number",
+           "places": 0,
+           "type": "value",
+           "value": "22"
+          },
+          {
+           "text": " visitors. In the afternoon: ",
+           "type": "text"
+          },
+          {
+           "format": "number",
+           "places": 0,
+           "type": "value",
+           "value": "49"
+          },
+          {
+           "text": ".",
+           "type": "text"
+          }
+         ],
+         "type": "paragraph"
+        }
+       ],
+       "key": "gate",
+       "title": "Notes taken at the gate"
+      },
+      {
+       "annex": false,
+       "blocks": [
+        {
+         "children": [
+          {
+           "text": "One ticket: ",
+           "type": "text"
+          },
+          {
+           "format": "number",
+           "places": 2,
+           "type": "value",
+           "unit": "€",
+           "value": "3.00"
+          },
+          {
+           "text": ". Costs of the day: ",
+           "type": "text"
+          },
+          {
+           "format": "number",
+           "places": 2,
+           "type": "value",
+           "unit": "€",
+           "value": "85.00"
+          },
+          {
+           "text": ".",
+           "type": "text"
+          }
+         ],
+         "type": "paragraph"
+        }
+       ],
+       "key": "money",
+       "title": "Money"
+      }
+     ],
+     "finished_at_utc": "2026-12-28T09:00:00+00:00",
+     "language": "en",
+     "max_points": 7.5,
+     "points": 2.5,
+     "profile_id": "profile-e2e",
+     "questions": [
+      {
+       "counts": false,
+       "draft": {
+        "visitors": "71"
+       },
+       "exercise": {
+        "answered_at_utc": "2026-12-28T09:00:00+00:00",
+        "answers": {
+         "visitors": {
+          "places": 0,
+          "type": "number",
+          "unit": null,
+          "value": "71"
+         }
+        },
+        "draw_id": "part-2/visitors",
+        "fields": [
+         {
+          "id": "visitors",
+          "label": "Visitors",
+          "places": 0,
+          "type": "number",
+          "unit": null
+         }
+        ],
+        "grading": {
+         "fields": [
+          {
+           "earned": 1.0,
+           "given": {
+            "places": 0,
+            "type": "number",
+            "unit": null,
+            "value": "71"
+           },
+           "id": "visitors",
+           "message": null,
+           "status": "correct",
+           "weight": 1.0
+          }
+         ],
+         "language": "en",
+         "result": "correct",
+         "rule_version": 1,
+         "score": 1.0,
+         "verdict": "success"
+        },
+        "hint_count": 0,
+        "hints": [],
+        "hints_used": 0,
+        "kind": "correction",
+        "language": "en",
+        "solution": [
+         {
+          "children": [
+           {
+            "format": "number",
+            "places": 0,
+            "type": "value",
+            "value": "22"
+           },
+           {
+            "text": " + ",
+            "type": "text"
+           },
+           {
+            "format": "number",
+            "places": 0,
+            "type": "value",
+            "value": "49"
+           },
+           {
+            "text": " = ",
+            "type": "text"
+           },
+           {
+            "format": "number",
+            "places": 0,
+            "type": "value",
+            "value": "71"
+           }
+          ],
+          "type": "paragraph"
+         }
+        ],
+        "statement": [
+         {
+          "children": [
+           {
+            "text": "How many visitors came during the day?",
+            "type": "text"
+           }
+          ],
+          "type": "paragraph"
+         }
+        ],
+        "title": "Count the visitors"
+       },
+       "key": "visitors",
+       "max_points": 2.5,
+       "points": 2.5,
+       "saved_at_utc": "2026-12-28T09:00:00+00:00",
+       "sections": [],
+       "status": "answered"
+      },
+      {
+       "counts": false,
+       "draft": {},
+       "exercise": {
+        "answered_at_utc": "2026-12-28T09:00:00+00:00",
+        "answers": {
+         "left": {
+          "places": 2,
+          "type": "number",
+          "unit": "€",
+          "value": "128.00"
+         },
+         "takings": {
+          "places": 2,
+          "type": "number",
+          "unit": "€",
+          "value": "213.00"
+         }
+        },
+        "draw_id": "part-2/result",
+        "fields": [
+         {
+          "id": "takings",
+          "label": "Takings",
+          "places": 2,
+          "type": "number",
+          "unit": "€"
+         },
+         {
+          "id": "left",
+          "label": "Left",
+          "places": 2,
+          "type": "number",
+          "unit": "€"
+         }
+        ],
+        "grading": {
+         "fields": [
+          {
+           "earned": 0.0,
+           "given": null,
+           "id": "takings",
+           "message": null,
+           "status": "blank",
+           "weight": 1.0
+          },
+          {
+           "earned": 0.0,
+           "given": null,
+           "id": "left",
+           "message": null,
+           "status": "blank",
+           "weight": 1.0
+          }
+         ],
+         "language": "en",
+         "result": "idk",
+         "rule_version": 1,
+         "score": 0.0,
+         "verdict": "idk"
+        },
+        "hint_count": 0,
+        "hints": [],
+        "hints_used": 0,
+        "kind": "correction",
+        "language": "en",
+        "solution": [
+         {
+          "children": [
+           {
+            "format": "number",
+            "places": 0,
+            "type": "value",
+            "value": "71"
+           },
+           {
+            "text": " × ",
+            "type": "text"
+           },
+           {
+            "format": "number",
+            "places": 2,
+            "type": "value",
+            "unit": "€",
+            "value": "3.00"
+           },
+           {
+            "text": " = ",
+            "type": "text"
+           },
+           {
+            "format": "number",
+            "places": 2,
+            "type": "value",
+            "unit": "€",
+            "value": "213.00"
+           }
+          ],
+          "type": "paragraph"
+         },
+         {
+          "children": [
+           {
+            "format": "number",
+            "places": 2,
+            "type": "value",
+            "value": "213.00"
+           },
+           {
+            "text": " − ",
+            "type": "text"
+           },
+           {
+            "format": "number",
+            "places": 2,
+            "type": "value",
+            "value": "85.00"
+           },
+           {
+            "text": " = ",
+            "type": "text"
+           },
+           {
+            "format": "number",
+            "places": 2,
+            "type": "value",
+            "unit": "€",
+            "value": "128.00"
+           }
+          ],
+          "type": "paragraph"
+         }
+        ],
+        "statement": [
+         {
+          "children": [
+           {
+            "text": "What is left once the costs are paid?",
+            "type": "text"
+           }
+          ],
+          "type": "paragraph"
+         }
+        ],
+        "title": "Work out what is left"
+       },
+       "key": "result",
+       "max_points": 5.0,
+       "points": 0.0,
+       "saved_at_utc": "2026-12-28T09:00:00+00:00",
+       "sections": [],
+       "status": "answered"
+      }
+     ],
+     "started_at_utc": "2026-12-28T09:00:00+00:00",
+     "statement": [
+      {
+       "children": [
+        {
+         "text": "The workshop opens its doors for a day. Each visitor buys a ticket.",
+         "type": "text"
+        }
+       ],
+       "type": "paragraph"
+      }
+     ],
+     "status": "finished",
+     "title": "The open day",
+     "track_id": "track-ja"
+    }
+   ],
+   "points": 12.17,
+   "profile_id": "profile-e2e",
+   "remaining_seconds": 0,
+   "scale": 20.0,
+   "started_at_utc": "2026-12-28T09:00:00+00:00",
+   "status": "finished",
+   "title": "Test of the workshop",
+   "track_id": "track-ja"
+  },
+  "given": [
+   {
+    "bill": {
+     "discount": "52.80",
+     "gross": "528.00",
+     "net": "1"
+    },
+    "boards": {
+     "boards": "48"
+    },
+    "delivery": {},
+    "weights": {
+     "balance": [
+      {
+       "key": "101",
+       "left": "120.0"
+      },
+      {
+       "key": "201",
+       "left": "6.0"
+      },
+      {
+       "key": "301",
+       "right": "111.6"
+      },
+      {
+       "key": "401",
+       "right": "14.4"
+      }
+     ]
+    }
+   },
+   {
+    "result": {},
+    "visitors": {
+     "visitors": "71"
+    }
+   }
+  ],
+  "list": {
+   "language": "en",
+   "papers": [
+    {
+     "duration_minutes": 45,
+     "exam_paper_id": "workshop-test",
+     "labels": true,
+     "max_points": 20.0,
+     "open": null,
+     "part_count": 2,
+     "question_count": 6,
+     "results": [],
+     "scale": 20.0,
+     "title": "Test of the workshop",
+     "validity": null
+    }
+   ],
+   "track_id": "track-ja"
+  },
+  "listed_after": {
+   "language": "en",
+   "papers": [
+    {
+     "duration_minutes": 45,
+     "exam_paper_id": "workshop-test",
+     "labels": true,
+     "max_points": 20.0,
+     "open": null,
+     "part_count": 2,
+     "question_count": 6,
+     "results": [
+      {
+       "answer_language": "en",
+       "attempt_id": "exam-1",
+       "end_reason": "handed_in",
+       "ends_at_utc": "2026-12-28T09:45:00+00:00",
+       "exam_paper_id": "workshop-test",
+       "finished_at_utc": "2026-12-28T09:00:00+00:00",
+       "labels": true,
+       "language": "en",
+       "mark": 12.17,
+       "max_points": 20.0,
+       "parts": [
+        "part-1",
+        "part-2"
+       ],
+       "points": 12.17,
+       "profile_id": "profile-e2e",
+       "scale": 20.0,
+       "started_at_utc": "2026-12-28T09:00:00+00:00",
+       "status": "finished",
+       "title_json": "{\"en\": \"Test of the workshop\", \"fr\": \"\\u00c9preuve de l\\u2019atelier\"}",
+       "track_id": "track-ja"
+      }
+     ],
+     "scale": 20.0,
+     "title": "Test of the workshop",
+     "validity": null
+    }
+   ],
+   "track_id": "track-ja"
+  },
+  "reference": {
+   "entries": [
+    {
+     "key": "10",
+     "label": "Wood"
+    },
+    {
+     "key": "101",
+     "label": "Oak",
+     "parent": "10"
+    },
+    {
+     "key": "1011",
+     "label": "Oak boards",
+     "parent": "101"
+    },
+    {
+     "key": "102",
+     "label": "Pine",
+     "parent": "10"
+    },
+    {
+     "key": "20",
+     "label": "Metal"
+    },
+    {
+     "key": "201",
+     "label": "Screws",
+     "parent": "20"
+    },
+    {
+     "key": "202",
+     "label": "Hinges",
+     "parent": "20"
+    },
+    {
+     "key": "30",
+     "label": "Finished pieces"
+    },
+    {
+     "key": "301",
+     "label": "Tables",
+     "parent": "30"
+    },
+    {
+     "key": "302",
+     "label": "Stools",
+     "parent": "30"
+    },
+    {
+     "key": "40",
+     "label": "Losses"
+    },
+    {
+     "key": "401",
+     "label": "Sawdust",
+     "parent": "40"
+    },
+    {
+     "key": "402",
+     "label": "Offcuts",
+     "parent": "40"
+    }
+   ],
+   "title": "Materials of the workshop"
+  },
+  "start": {
+   "attempt_id": "exam-1",
+   "end_reason": null,
+   "ends_at_utc": "2026-12-28T09:45:00+00:00",
+   "exam_paper_id": "workshop-test",
+   "finished_at_utc": null,
+   "labels": true,
+   "language": "en",
+   "mark": null,
+   "max_points": 20.0,
+   "parts": [
+    {
+     "attempt_id": "part-1",
+     "case_id": "village-planters",
+     "correction": "end",
+     "current": "boards",
+     "documents": [
+      {
+       "annex": false,
+       "blocks": [
+        {
+         "children": [
+          {
+           "text": "The village wants ",
+           "type": "text"
+          },
+          {
+           "format": "number",
+           "places": 0,
+           "type": "value",
+           "value": "12"
+          },
+          {
+           "text": " identical planters. Each one takes ",
+           "type": "text"
+          },
+          {
+           "format": "number",
+           "places": 0,
+           "type": "value",
+           "value": "4"
+          },
+          {
+           "text": " boards.",
+           "type": "text"
+          }
+         ],
+         "type": "paragraph"
+        },
+        {
+         "children": [
+          {
+           "text": "The planters travel by cargo bike: ",
+           "type": "text"
+          },
+          {
+           "format": "number",
+           "places": 0,
+           "type": "value",
+           "unit": "km",
+           "value": "48"
+          },
+          {
+           "text": " in ",
+           "type": "text"
+          },
+          {
+           "format": "number",
+           "places": 0,
+           "type": "value",
+           "unit": "h",
+           "value": "4"
+          },
+          {
+           "text": ".",
+           "type": "text"
+          }
+         ],
+         "type": "paragraph"
+        }
+       ],
+       "key": "order",
+       "title": "The order"
+      },
+      {
+       "annex": true,
+       "blocks": [
+        {
+         "caption": "Prices of the season",
+         "header": [
+          [
+           {
+            "text": "Article",
+            "type": "text"
+           }
+          ],
+          [
+           {
+            "text": "Price of one",
+            "type": "text"
+           }
+          ],
+          [
+           {
+            "text": "Mass of one",
+            "type": "text"
+           }
+          ]
+         ],
+         "rows": [
+          [
+           [
+            {
+             "text": "Oak board",
+             "type": "text"
+            }
+           ],
+           [
+            {
+             "format": "number",
+             "places": 2,
+             "type": "value",
+             "unit": "€",
+             "value": "11.00"
+            }
+           ],
+           [
+            {
+             "format": "number",
+             "places": 1,
+             "type": "value",
+             "unit": "kg",
+             "value": "2.5"
+            }
+           ]
+          ]
+         ],
+         "type": "table"
+        },
+        {
+         "children": [
+          {
+           "text": "Discount for the whole order: ",
+           "type": "text"
+          },
+          {
+           "format": "number",
+           "places": 0,
+           "type": "value",
+           "unit": "%",
+           "value": "10"
+          },
+          {
+           "text": ".",
+           "type": "text"
+          }
+         ],
+         "type": "paragraph"
+        }
+       ],
+       "key": "prices",
+       "title": "Price list of the sawmill"
+      },
+      {
+       "annex": true,
+       "blocks": [
+        {
+         "children": [
+          {
+           "text": "One planter takes 0.5 kg of screws.",
+           "type": "text"
+          }
+         ],
+         "type": "paragraph"
+        },
+        {
+         "children": [
+          {
+           "text": "Cutting turns ",
+           "type": "text"
+          },
+          {
+           "format": "number",
+           "places": 0,
+           "type": "value",
+           "unit": "%",
+           "value": "12"
+          },
+          {
+           "text": " of the mass of the wood into sawdust.",
+           "type": "text"
+          }
+         ],
+         "type": "paragraph"
+        },
+        {
+         "children": [
+          {
+           "children": [
+            {
+             "text": "What comes in weighs as much as what goes out.",
+             "type": "text"
+            }
+           ],
+           "type": "paragraph"
+          }
+         ],
+         "title": "Reminder",
+         "tone": "info",
+         "type": "callout"
+        }
+       ],
+       "key": "habits",
+       "title": "Notes of the workshop"
+      }
+     ],
+     "finished_at_utc": null,
+     "language": "en",
+     "max_points": 12.5,
+     "points": null,
+     "profile_id": "profile-e2e",
+     "questions": [
+      {
+       "counts": false,
+       "draft": {},
+       "exercise": {
+        "draw_id": "part-1/boards",
+        "fields": [
+         {
+          "id": "boards",
+          "label": "Boards",
+          "places": 0,
+          "type": "number",
+          "unit": null
+         }
+        ],
+        "hint_count": 0,
+        "hints": [],
+        "kind": "question",
+        "language": "en",
+        "statement": [
+         {
+          "children": [
+           {
+            "text": "How many boards does the order take?",
+            "type": "text"
+           }
+          ],
+          "type": "paragraph"
+         }
+        ],
+        "title": "Count the boards"
+       },
+       "key": "boards",
+       "max_points": 2.0,
+       "points": null,
+       "saved_at_utc": null,
+       "sections": [],
+       "status": "open"
+      },
+      {
+       "counts": false,
+       "draft": {},
+       "exercise": {
+        "draw_id": "part-1/bill",
+        "fields": [
+         {
+          "id": "gross",
+          "label": "Total before discount",
+          "places": 2,
+          "type": "number",
+          "unit": "€"
+         },
+         {
+          "id": "discount",
+          "label": "Discount",
+          "places": 2,
+          "type": "number",
+          "unit": "€"
+         },
+         {
+          "id": "net",
+          "label": "To pay",
+          "places": 2,
+          "type": "number",
+          "unit": "€"
+         }
+        ],
+        "hint_count": 0,
+        "hints": [],
+        "kind": "question",
+        "language": "en",
+        "statement": [
+         {
+          "children": [
+           {
+            "text": "Work out what the workshop pays for the boards.",
+            "type": "text"
+           }
+          ],
+          "type": "paragraph"
+         }
+        ],
+        "title": "Check the bill"
+       },
+       "key": "bill",
+       "max_points": 4.0,
+       "points": null,
+       "saved_at_utc": null,
+       "sections": [],
+       "status": "open"
+      },
+      {
+       "counts": false,
+       "draft": {},
+       "exercise": {
+        "draw_id": "part-1/weights",
+        "fields": [
+         {
+          "id": "balance",
+          "key_label": "Material",
+          "label": "Balance of the order",
+          "left_label": "Comes in",
+          "places": 1,
+          "reference": "materials",
+          "right_label": "Goes out",
+          "type": "balanced_table",
+          "unit": "kg"
+         }
+        ],
+        "hint_count": 0,
+        "hints": [],
+        "kind": "question",
+        "language": "en",
+        "statement": [
+         {
+          "children": [
+           {
+            "text": "Fill the balance of the order. The finished planters count as tables.",
+            "type": "text"
+           }
+          ],
+          "type": "paragraph"
+         }
+        ],
+        "title": "Weigh what comes in and goes out"
+       },
+       "key": "weights",
+       "max_points": 5.0,
+       "points": null,
+       "saved_at_utc": null,
+       "sections": [],
+       "status": "open"
+      },
+      {
+       "counts": false,
+       "draft": {},
+       "exercise": {
+        "draw_id": "part-1/delivery",
+        "fields": [
+         {
+          "id": "pace",
+          "label": "Average speed",
+          "places": 0,
+          "type": "number",
+          "unit": "km/h"
+         }
+        ],
+        "hint_count": 0,
+        "hints": [],
+        "kind": "question",
+        "language": "en",
+        "statement": [
+         {
+          "children": [
+           {
+            "text": "What is the average speed of the cargo bike?",
+            "type": "text"
+           }
+          ],
+          "type": "paragraph"
+         }
+        ],
+        "title": "Plan the delivery"
+       },
+       "key": "delivery",
+       "max_points": 1.5,
+       "points": null,
+       "saved_at_utc": null,
+       "sections": [],
+       "status": "open"
+      }
+     ],
+     "started_at_utc": "2026-12-28T09:00:00+00:00",
+     "statement": [
+      {
+       "children": [
+        {
+         "text": "A village orders planters for its square. The workshop has to count the boards, check the bill, weigh what it uses and plan the delivery.",
+         "type": "text"
+        }
+       ],
+       "type": "paragraph"
+      }
+     ],
+     "status": "open",
+     "title": "Planters for the village",
+     "track_id": "track-ja"
+    },
+    {
+     "attempt_id": "part-2",
+     "case_id": "open-day",
+     "correction": "end",
+     "current": "visitors",
+     "documents": [
+      {
+       "annex": false,
+       "blocks": [
+        {
+         "children": [
+          {
+           "text": "In the morning: ",
+           "type": "text"
+          },
+          {
+           "format": "number",
+           "places": 0,
+           "type": "value",
+           "value": "22"
+          },
+          {
+           "text": " visitors. In the afternoon: ",
+           "type": "text"
+          },
+          {
+           "format": "number",
+           "places": 0,
+           "type": "value",
+           "value": "49"
+          },
+          {
+           "text": ".",
+           "type": "text"
+          }
+         ],
+         "type": "paragraph"
+        }
+       ],
+       "key": "gate",
+       "title": "Notes taken at the gate"
+      },
+      {
+       "annex": false,
+       "blocks": [
+        {
+         "children": [
+          {
+           "text": "One ticket: ",
+           "type": "text"
+          },
+          {
+           "format": "number",
+           "places": 2,
+           "type": "value",
+           "unit": "€",
+           "value": "3.00"
+          },
+          {
+           "text": ". Costs of the day: ",
+           "type": "text"
+          },
+          {
+           "format": "number",
+           "places": 2,
+           "type": "value",
+           "unit": "€",
+           "value": "85.00"
+          },
+          {
+           "text": ".",
+           "type": "text"
+          }
+         ],
+         "type": "paragraph"
+        }
+       ],
+       "key": "money",
+       "title": "Money"
+      }
+     ],
+     "finished_at_utc": null,
+     "language": "en",
+     "max_points": 7.5,
+     "points": null,
+     "profile_id": "profile-e2e",
+     "questions": [
+      {
+       "counts": false,
+       "draft": {},
+       "exercise": {
+        "draw_id": "part-2/visitors",
+        "fields": [
+         {
+          "id": "visitors",
+          "label": "Visitors",
+          "places": 0,
+          "type": "number",
+          "unit": null
+         }
+        ],
+        "hint_count": 0,
+        "hints": [],
+        "kind": "question",
+        "language": "en",
+        "statement": [
+         {
+          "children": [
+           {
+            "text": "How many visitors came during the day?",
+            "type": "text"
+           }
+          ],
+          "type": "paragraph"
+         }
+        ],
+        "title": "Count the visitors"
+       },
+       "key": "visitors",
+       "max_points": 2.5,
+       "points": null,
+       "saved_at_utc": null,
+       "sections": [],
+       "status": "open"
+      },
+      {
+       "counts": false,
+       "draft": {},
+       "exercise": {
+        "draw_id": "part-2/result",
+        "fields": [
+         {
+          "id": "takings",
+          "label": "Takings",
+          "places": 2,
+          "type": "number",
+          "unit": "€"
+         },
+         {
+          "id": "left",
+          "label": "Left",
+          "places": 2,
+          "type": "number",
+          "unit": "€"
+         }
+        ],
+        "hint_count": 0,
+        "hints": [],
+        "kind": "question",
+        "language": "en",
+        "statement": [
+         {
+          "children": [
+           {
+            "text": "What is left once the costs are paid?",
+            "type": "text"
+           }
+          ],
+          "type": "paragraph"
+         }
+        ],
+        "title": "Work out what is left"
+       },
+       "key": "result",
+       "max_points": 5.0,
+       "points": null,
+       "saved_at_utc": null,
+       "sections": [],
+       "status": "open"
+      }
+     ],
+     "started_at_utc": "2026-12-28T09:00:00+00:00",
+     "statement": [
+      {
+       "children": [
+        {
+         "text": "The workshop opens its doors for a day. Each visitor buys a ticket.",
+         "type": "text"
+        }
+       ],
+       "type": "paragraph"
+      }
+     ],
+     "status": "open",
+     "title": "The open day",
+     "track_id": "track-ja"
+    }
+   ],
+   "points": null,
+   "profile_id": "profile-e2e",
+   "remaining_seconds": 2700,
+   "scale": 20.0,
+   "started_at_utc": "2026-12-28T09:00:00+00:00",
+   "status": "open",
+   "title": "Test of the workshop",
+   "track_id": "track-ja"
+  },
+  "unread": {
+   "exam": {
+    "attempt_id": "exam-1",
+    "end_reason": null,
+    "ends_at_utc": "2026-12-28T09:45:00+00:00",
+    "exam_paper_id": "workshop-test",
+    "finished_at_utc": null,
+    "labels": true,
+    "language": "en",
+    "mark": null,
+    "max_points": 20.0,
+    "parts": [
+     {
+      "attempt_id": "part-1",
+      "case_id": "village-planters",
+      "correction": "end",
+      "current": "boards",
+      "documents": [
+       {
+        "annex": false,
+        "blocks": [
+         {
+          "children": [
+           {
+            "text": "The village wants ",
+            "type": "text"
+           },
+           {
+            "format": "number",
+            "places": 0,
+            "type": "value",
+            "value": "12"
+           },
+           {
+            "text": " identical planters. Each one takes ",
+            "type": "text"
+           },
+           {
+            "format": "number",
+            "places": 0,
+            "type": "value",
+            "value": "4"
+           },
+           {
+            "text": " boards.",
+            "type": "text"
+           }
+          ],
+          "type": "paragraph"
+         },
+         {
+          "children": [
+           {
+            "text": "The planters travel by cargo bike: ",
+            "type": "text"
+           },
+           {
+            "format": "number",
+            "places": 0,
+            "type": "value",
+            "unit": "km",
+            "value": "48"
+           },
+           {
+            "text": " in ",
+            "type": "text"
+           },
+           {
+            "format": "number",
+            "places": 0,
+            "type": "value",
+            "unit": "h",
+            "value": "4"
+           },
+           {
+            "text": ".",
+            "type": "text"
+           }
+          ],
+          "type": "paragraph"
+         }
+        ],
+        "key": "order",
+        "title": "The order"
+       },
+       {
+        "annex": true,
+        "blocks": [
+         {
+          "caption": "Prices of the season",
+          "header": [
+           [
+            {
+             "text": "Article",
+             "type": "text"
+            }
+           ],
+           [
+            {
+             "text": "Price of one",
+             "type": "text"
+            }
+           ],
+           [
+            {
+             "text": "Mass of one",
+             "type": "text"
+            }
+           ]
+          ],
+          "rows": [
+           [
+            [
+             {
+              "text": "Oak board",
+              "type": "text"
+             }
+            ],
+            [
+             {
+              "format": "number",
+              "places": 2,
+              "type": "value",
+              "unit": "€",
+              "value": "11.00"
+             }
+            ],
+            [
+             {
+              "format": "number",
+              "places": 1,
+              "type": "value",
+              "unit": "kg",
+              "value": "2.5"
+             }
+            ]
+           ]
+          ],
+          "type": "table"
+         },
+         {
+          "children": [
+           {
+            "text": "Discount for the whole order: ",
+            "type": "text"
+           },
+           {
+            "format": "number",
+            "places": 0,
+            "type": "value",
+            "unit": "%",
+            "value": "10"
+           },
+           {
+            "text": ".",
+            "type": "text"
+           }
+          ],
+          "type": "paragraph"
+         }
+        ],
+        "key": "prices",
+        "title": "Price list of the sawmill"
+       },
+       {
+        "annex": true,
+        "blocks": [
+         {
+          "children": [
+           {
+            "text": "One planter takes 0.5 kg of screws.",
+            "type": "text"
+           }
+          ],
+          "type": "paragraph"
+         },
+         {
+          "children": [
+           {
+            "text": "Cutting turns ",
+            "type": "text"
+           },
+           {
+            "format": "number",
+            "places": 0,
+            "type": "value",
+            "unit": "%",
+            "value": "12"
+           },
+           {
+            "text": " of the mass of the wood into sawdust.",
+            "type": "text"
+           }
+          ],
+          "type": "paragraph"
+         },
+         {
+          "children": [
+           {
+            "children": [
+             {
+              "text": "What comes in weighs as much as what goes out.",
+              "type": "text"
+             }
+            ],
+            "type": "paragraph"
+           }
+          ],
+          "title": "Reminder",
+          "tone": "info",
+          "type": "callout"
+         }
+        ],
+        "key": "habits",
+        "title": "Notes of the workshop"
+       }
+      ],
+      "finished_at_utc": null,
+      "language": "en",
+      "max_points": 12.5,
+      "points": null,
+      "profile_id": "profile-e2e",
+      "questions": [
+       {
+        "counts": false,
+        "draft": {},
+        "exercise": {
+         "draw_id": "part-1/boards",
+         "fields": [
+          {
+           "id": "boards",
+           "label": "Boards",
+           "places": 0,
+           "type": "number",
+           "unit": null
+          }
+         ],
+         "hint_count": 0,
+         "hints": [],
+         "kind": "question",
+         "language": "en",
+         "statement": [
+          {
+           "children": [
+            {
+             "text": "How many boards does the order take?",
+             "type": "text"
+            }
+           ],
+           "type": "paragraph"
+          }
+         ],
+         "title": "Count the boards"
+        },
+        "key": "boards",
+        "max_points": 2.0,
+        "points": null,
+        "saved_at_utc": null,
+        "sections": [],
+        "status": "open"
+       },
+       {
+        "counts": false,
+        "draft": {},
+        "exercise": {
+         "draw_id": "part-1/bill",
+         "fields": [
+          {
+           "id": "gross",
+           "label": "Total before discount",
+           "places": 2,
+           "type": "number",
+           "unit": "€"
+          },
+          {
+           "id": "discount",
+           "label": "Discount",
+           "places": 2,
+           "type": "number",
+           "unit": "€"
+          },
+          {
+           "id": "net",
+           "label": "To pay",
+           "places": 2,
+           "type": "number",
+           "unit": "€"
+          }
+         ],
+         "hint_count": 0,
+         "hints": [],
+         "kind": "question",
+         "language": "en",
+         "statement": [
+          {
+           "children": [
+            {
+             "text": "Work out what the workshop pays for the boards.",
+             "type": "text"
+            }
+           ],
+           "type": "paragraph"
+          }
+         ],
+         "title": "Check the bill"
+        },
+        "key": "bill",
+        "max_points": 4.0,
+        "points": null,
+        "saved_at_utc": null,
+        "sections": [],
+        "status": "open"
+       },
+       {
+        "counts": false,
+        "draft": {},
+        "exercise": {
+         "draw_id": "part-1/weights",
+         "fields": [
+          {
+           "id": "balance",
+           "key_label": "Material",
+           "label": "Balance of the order",
+           "left_label": "Comes in",
+           "places": 1,
+           "reference": "materials",
+           "right_label": "Goes out",
+           "type": "balanced_table",
+           "unit": "kg"
+          }
+         ],
+         "hint_count": 0,
+         "hints": [],
+         "kind": "question",
+         "language": "en",
+         "statement": [
+          {
+           "children": [
+            {
+             "text": "Fill the balance of the order. The finished planters count as tables.",
+             "type": "text"
+            }
+           ],
+           "type": "paragraph"
+          }
+         ],
+         "title": "Weigh what comes in and goes out"
+        },
+        "key": "weights",
+        "max_points": 5.0,
+        "points": null,
+        "saved_at_utc": null,
+        "sections": [],
+        "status": "open"
+       },
+       {
+        "counts": false,
+        "draft": {},
+        "exercise": {
+         "draw_id": "part-1/delivery",
+         "fields": [
+          {
+           "id": "pace",
+           "label": "Average speed",
+           "places": 0,
+           "type": "number",
+           "unit": "km/h"
+          }
+         ],
+         "hint_count": 0,
+         "hints": [],
+         "kind": "question",
+         "language": "en",
+         "statement": [
+          {
+           "children": [
+            {
+             "text": "What is the average speed of the cargo bike?",
+             "type": "text"
+            }
+           ],
+           "type": "paragraph"
+          }
+         ],
+         "title": "Plan the delivery"
+        },
+        "key": "delivery",
+        "max_points": 1.5,
+        "points": null,
+        "saved_at_utc": null,
+        "sections": [],
+        "status": "open"
+       }
+      ],
+      "started_at_utc": "2026-12-28T09:00:00+00:00",
+      "statement": [
+       {
+        "children": [
+         {
+          "text": "A village orders planters for its square. The workshop has to count the boards, check the bill, weigh what it uses and plan the delivery.",
+          "type": "text"
+         }
+        ],
+        "type": "paragraph"
+       }
+      ],
+      "status": "open",
+      "title": "Planters for the village",
+      "track_id": "track-ja"
+     },
+     {
+      "attempt_id": "part-2",
+      "case_id": "open-day",
+      "correction": "end",
+      "current": "visitors",
+      "documents": [
+       {
+        "annex": false,
+        "blocks": [
+         {
+          "children": [
+           {
+            "text": "In the morning: ",
+            "type": "text"
+           },
+           {
+            "format": "number",
+            "places": 0,
+            "type": "value",
+            "value": "22"
+           },
+           {
+            "text": " visitors. In the afternoon: ",
+            "type": "text"
+           },
+           {
+            "format": "number",
+            "places": 0,
+            "type": "value",
+            "value": "49"
+           },
+           {
+            "text": ".",
+            "type": "text"
+           }
+          ],
+          "type": "paragraph"
+         }
+        ],
+        "key": "gate",
+        "title": "Notes taken at the gate"
+       },
+       {
+        "annex": false,
+        "blocks": [
+         {
+          "children": [
+           {
+            "text": "One ticket: ",
+            "type": "text"
+           },
+           {
+            "format": "number",
+            "places": 2,
+            "type": "value",
+            "unit": "€",
+            "value": "3.00"
+           },
+           {
+            "text": ". Costs of the day: ",
+            "type": "text"
+           },
+           {
+            "format": "number",
+            "places": 2,
+            "type": "value",
+            "unit": "€",
+            "value": "85.00"
+           },
+           {
+            "text": ".",
+            "type": "text"
+           }
+          ],
+          "type": "paragraph"
+         }
+        ],
+        "key": "money",
+        "title": "Money"
+       }
+      ],
+      "finished_at_utc": null,
+      "language": "en",
+      "max_points": 7.5,
+      "points": null,
+      "profile_id": "profile-e2e",
+      "questions": [
+       {
+        "counts": false,
+        "draft": {
+         "visitors": "many"
+        },
+        "exercise": {
+         "draw_id": "part-2/visitors",
+         "fields": [
+          {
+           "id": "visitors",
+           "label": "Visitors",
+           "places": 0,
+           "type": "number",
+           "unit": null
+          }
+         ],
+         "hint_count": 0,
+         "hints": [],
+         "kind": "question",
+         "language": "en",
+         "statement": [
+          {
+           "children": [
+            {
+             "text": "How many visitors came during the day?",
+             "type": "text"
+            }
+           ],
+           "type": "paragraph"
+          }
+         ],
+         "title": "Count the visitors"
+        },
+        "key": "visitors",
+        "max_points": 2.5,
+        "points": null,
+        "saved_at_utc": "2026-12-28T09:00:00+00:00",
+        "sections": [],
+        "status": "open"
+       },
+       {
+        "counts": false,
+        "draft": {},
+        "exercise": {
+         "draw_id": "part-2/result",
+         "fields": [
+          {
+           "id": "takings",
+           "label": "Takings",
+           "places": 2,
+           "type": "number",
+           "unit": "€"
+          },
+          {
+           "id": "left",
+           "label": "Left",
+           "places": 2,
+           "type": "number",
+           "unit": "€"
+          }
+         ],
+         "hint_count": 0,
+         "hints": [],
+         "kind": "question",
+         "language": "en",
+         "statement": [
+          {
+           "children": [
+            {
+             "text": "What is left once the costs are paid?",
+             "type": "text"
+            }
+           ],
+           "type": "paragraph"
+          }
+         ],
+         "title": "Work out what is left"
+        },
+        "key": "result",
+        "max_points": 5.0,
+        "points": null,
+        "saved_at_utc": null,
+        "sections": [],
+        "status": "open"
+       }
+      ],
+      "started_at_utc": "2026-12-28T09:00:00+00:00",
+      "statement": [
+       {
+        "children": [
+         {
+          "text": "The workshop opens its doors for a day. Each visitor buys a ticket.",
+          "type": "text"
+         }
+        ],
+        "type": "paragraph"
+       }
+      ],
+      "status": "open",
+      "title": "The open day",
+      "track_id": "track-ja"
+     }
+    ],
+    "points": null,
+    "profile_id": "profile-e2e",
+    "remaining_seconds": 2700,
+    "scale": 20.0,
+    "started_at_utc": "2026-12-28T09:00:00+00:00",
+    "status": "open",
+    "title": "Test of the workshop",
+    "track_id": "track-ja"
+   },
+   "unrecognized": [
+    {
+     "fields": [
+      "visitors"
+     ],
+     "part": 1,
+     "question_key": "visitors"
+    }
+   ]
+  }
+ },
+ "fr": {
+  "finished": {
+   "attempt_id": "exam-1",
+   "end_reason": "handed_in",
+   "ends_at_utc": "2026-12-28T09:45:00+00:00",
+   "exam_paper_id": "workshop-test",
+   "finished_at_utc": "2026-12-28T09:00:00+00:00",
+   "labels": true,
+   "language": "fr",
+   "mark": 12.17,
+   "max_points": 20.0,
+   "parts": [
+    {
+     "attempt_id": "part-1",
+     "case_id": "village-planters",
+     "correction": "end",
+     "current": null,
+     "documents": [
+      {
+       "annex": false,
+       "blocks": [
+        {
+         "children": [
+          {
+           "text": "Le village veut ",
+           "type": "text"
+          },
+          {
+           "format": "number",
+           "places": 0,
+           "type": "value",
+           "value": "12"
+          },
+          {
+           "text": " jardinières identiques. Chacune demande ",
+           "type": "text"
+          },
+          {
+           "format": "number",
+           "places": 0,
+           "type": "value",
+           "value": "4"
+          },
+          {
+           "text": " planches.",
+           "type": "text"
+          }
+         ],
+         "type": "paragraph"
+        },
+        {
+         "children": [
+          {
+           "text": "Les jardinières voyagent en vélo cargo : ",
+           "type": "text"
+          },
+          {
+           "format": "number",
+           "places": 0,
+           "type": "value",
+           "unit": "km",
+           "value": "48"
+          },
+          {
+           "text": " en ",
+           "type": "text"
+          },
+          {
+           "format": "number",
+           "places": 0,
+           "type": "value",
+           "unit": "h",
+           "value": "4"
+          },
+          {
+           "text": ".",
+           "type": "text"
+          }
+         ],
+         "type": "paragraph"
+        }
+       ],
+       "key": "order",
+       "title": "La commande"
+      },
+      {
+       "annex": true,
+       "blocks": [
+        {
+         "caption": "Prix de la saison",
+         "header": [
+          [
+           {
+            "text": "Article",
+            "type": "text"
+           }
+          ],
+          [
+           {
+            "text": "Prix à la pièce",
+            "type": "text"
+           }
+          ],
+          [
+           {
+            "text": "Masse d’une pièce",
+            "type": "text"
+           }
+          ]
+         ],
+         "rows": [
+          [
+           [
+            {
+             "text": "Planche de chêne",
+             "type": "text"
+            }
+           ],
+           [
+            {
+             "format": "number",
+             "places": 2,
+             "type": "value",
+             "unit": "€",
+             "value": "11.00"
+            }
+           ],
+           [
+            {
+             "format": "number",
+             "places": 1,
+             "type": "value",
+             "unit": "kg",
+             "value": "2.5"
+            }
+           ]
+          ]
+         ],
+         "type": "table"
+        },
+        {
+         "children": [
+          {
+           "text": "Remise sur toute la commande : ",
+           "type": "text"
+          },
+          {
+           "format": "number",
+           "places": 0,
+           "type": "value",
+           "unit": "%",
+           "value": "10"
+          },
+          {
+           "text": ".",
+           "type": "text"
+          }
+         ],
+         "type": "paragraph"
+        }
+       ],
+       "key": "prices",
+       "title": "Tarif de la scierie"
+      },
+      {
+       "annex": true,
+       "blocks": [
+        {
+         "children": [
+          {
+           "text": "Une jardinière demande 0,5 kg de vis.",
+           "type": "text"
+          }
+         ],
+         "type": "paragraph"
+        },
+        {
+         "children": [
+          {
+           "text": "La coupe change ",
+           "type": "text"
+          },
+          {
+           "format": "number",
+           "places": 0,
+           "type": "value",
+           "unit": "%",
+           "value": "12"
+          },
+          {
+           "text": " de la masse du bois en sciure.",
+           "type": "text"
+          }
+         ],
+         "type": "paragraph"
+        },
+        {
+         "children": [
+          {
+           "children": [
+            {
+             "text": "Ce qui entre pèse autant que ce qui sort.",
+             "type": "text"
+            }
+           ],
+           "type": "paragraph"
+          }
+         ],
+         "title": "Rappel",
+         "tone": "info",
+         "type": "callout"
+        }
+       ],
+       "key": "habits",
+       "title": "Notes de l’atelier"
+      }
+     ],
+     "finished_at_utc": "2026-12-28T09:00:00+00:00",
+     "language": "fr",
+     "max_points": 12.5,
+     "points": 9.67,
+     "profile_id": "profile-e2e",
+     "questions": [
+      {
+       "counts": false,
+       "draft": {
+        "boards": "48"
+       },
+       "exercise": {
+        "answered_at_utc": "2026-12-28T09:00:00+00:00",
+        "answers": {
+         "boards": {
+          "places": 0,
+          "type": "number",
+          "unit": null,
+          "value": "48"
+         }
+        },
+        "draw_id": "part-1/boards",
+        "fields": [
+         {
+          "id": "boards",
+          "label": "Planches",
+          "places": 0,
+          "type": "number",
+          "unit": null
+         }
+        ],
+        "grading": {
+         "fields": [
+          {
+           "earned": 1.0,
+           "given": {
+            "places": 0,
+            "type": "number",
+            "unit": null,
+            "value": "48"
+           },
+           "id": "boards",
+           "message": null,
+           "status": "correct",
+           "weight": 1.0
+          }
+         ],
+         "language": "en",
+         "result": "correct",
+         "rule_version": 1,
+         "score": 1.0,
+         "verdict": "success"
+        },
+        "hint_count": 0,
+        "hints": [],
+        "hints_used": 0,
+        "kind": "correction",
+        "language": "fr",
+        "solution": [
+         {
+          "children": [
+           {
+            "format": "number",
+            "places": 0,
+            "type": "value",
+            "value": "12"
+           },
+           {
+            "text": " × ",
+            "type": "text"
+           },
+           {
+            "format": "number",
+            "places": 0,
+            "type": "value",
+            "value": "4"
+           },
+           {
+            "text": " = ",
+            "type": "text"
+           },
+           {
+            "format": "number",
+            "places": 0,
+            "type": "value",
+            "value": "48"
+           }
+          ],
+          "type": "paragraph"
+         }
+        ],
+        "statement": [
+         {
+          "children": [
+           {
+            "text": "Combien de planches la commande demande-t-elle ?",
+            "type": "text"
+           }
+          ],
+          "type": "paragraph"
+         }
+        ],
+        "title": "Compter les planches"
+       },
+       "key": "boards",
+       "max_points": 2.0,
+       "points": 2.0,
+       "saved_at_utc": "2026-12-28T09:00:00+00:00",
+       "sections": [],
+       "status": "answered"
+      },
+      {
+       "counts": true,
+       "draft": {
+        "discount": "52.80",
+        "gross": "528.00",
+        "net": "1"
+       },
+       "exercise": {
+        "answered_at_utc": "2026-12-28T09:00:00+00:00",
+        "answers": {
+         "discount": {
+          "places": 2,
+          "type": "number",
+          "unit": "€",
+          "value": "52.80"
+         },
+         "gross": {
+          "places": 2,
+          "type": "number",
+          "unit": "€",
+          "value": "528.00"
+         },
+         "net": {
+          "places": 2,
+          "type": "number",
+          "unit": "€",
+          "value": "475.20"
+         }
+        },
+        "draw_id": "part-1/bill",
+        "fields": [
+         {
+          "id": "gross",
+          "label": "Total avant remise",
+          "places": 2,
+          "type": "number",
+          "unit": "€"
+         },
+         {
+          "id": "discount",
+          "label": "Remise",
+          "places": 2,
+          "type": "number",
+          "unit": "€"
+         },
+         {
+          "id": "net",
+          "label": "À payer",
+          "places": 2,
+          "type": "number",
+          "unit": "€"
+         }
+        ],
+        "grading": {
+         "fields": [
+          {
+           "earned": 1.0,
+           "given": {
+            "places": 2,
+            "type": "number",
+            "unit": "€",
+            "value": "528.00"
+           },
+           "id": "gross",
+           "message": null,
+           "status": "correct",
+           "weight": 1.0
+          },
+          {
+           "earned": 1.0,
+           "given": {
+            "places": 2,
+            "type": "number",
+            "unit": "€",
+            "value": "52.80"
+           },
+           "id": "discount",
+           "message": null,
+           "status": "correct",
+           "weight": 1.0
+          },
+          {
+           "earned": 0.0,
+           "given": {
+            "places": 2,
+            "type": "number",
+            "unit": "€",
+            "value": "1"
+           },
+           "id": "net",
+           "message": null,
+           "status": "wrong",
+           "weight": 1.0
+          }
+         ],
+         "language": "en",
+         "result": "partial",
+         "rule_version": 1,
+         "score": 0.6666666666666666,
+         "verdict": "relearn"
+        },
+        "hint_count": 1,
+        "hints": [],
+        "hints_used": 0,
+        "kind": "correction",
+        "language": "fr",
+        "solution": [
+         {
+          "children": [
+           {
+            "format": "number",
+            "places": 0,
+            "type": "value",
+            "value": "48"
+           },
+           {
+            "text": " × ",
+            "type": "text"
+           },
+           {
+            "format": "number",
+            "places": 2,
+            "type": "value",
+            "unit": "€",
+            "value": "11.00"
+           },
+           {
+            "text": " = ",
+            "type": "text"
+           },
+           {
+            "format": "number",
+            "places": 2,
+            "type": "value",
+            "unit": "€",
+            "value": "528.00"
+           }
+          ],
+          "type": "paragraph"
+         },
+         {
+          "children": [
+           {
+            "format": "number",
+            "places": 2,
+            "type": "value",
+            "value": "528.00"
+           },
+           {
+            "text": " − ",
+            "type": "text"
+           },
+           {
+            "format": "number",
+            "places": 2,
+            "type": "value",
+            "value": "52.80"
+           },
+           {
+            "text": " = ",
+            "type": "text"
+           },
+           {
+            "format": "number",
+            "places": 2,
+            "type": "value",
+            "unit": "€",
+            "value": "475.20"
+           }
+          ],
+          "type": "paragraph"
+         }
+        ],
+        "statement": [
+         {
+          "children": [
+           {
+            "text": "Calculez ce que l’atelier paie pour les planches.",
+            "type": "text"
+           }
+          ],
+          "type": "paragraph"
+         }
+        ],
+        "title": "Vérifier la facture"
+       },
+       "key": "bill",
+       "max_points": 4.0,
+       "points": 2.67,
+       "saved_at_utc": "2026-12-28T09:00:00+00:00",
+       "sections": [],
+       "status": "answered"
+      },
+      {
+       "counts": false,
+       "draft": {
+        "balance": [
+         {
+          "key": "101",
+          "left": "120.0"
+         },
+         {
+          "key": "201",
+          "left": "6.0"
+         },
+         {
+          "key": "301",
+          "right": "111.6"
+         },
+         {
+          "key": "401",
+          "right": "14.4"
+         }
+        ]
+       },
+       "exercise": {
+        "answered_at_utc": "2026-12-28T09:00:00+00:00",
+        "answers": {
+         "balance": {
+          "solutions": [
+           [
+            {
+             "amount": "120.0",
+             "key": "101",
+             "side": "left"
+            },
+            {
+             "amount": "6.0",
+             "key": "201",
+             "side": "left"
+            },
+            {
+             "amount": "111.6",
+             "key": "301",
+             "side": "right"
+            },
+            {
+             "amount": "14.4",
+             "key": "401",
+             "side": "right"
+            }
+           ]
+          ],
+          "type": "rows"
+         }
+        },
+        "draw_id": "part-1/weights",
+        "fields": [
+         {
+          "id": "balance",
+          "key_label": "Matière",
+          "label": "Bilan de la commande",
+          "left_label": "Entre",
+          "places": 1,
+          "reference": "materials",
+          "right_label": "Sort",
+          "type": "balanced_table",
+          "unit": "kg"
+         }
+        ],
+        "grading": {
+         "fields": [
+          {
+           "details": {
+            "balanced": true,
+            "rows": [
+             "right",
+             "right",
+             "right",
+             "right"
+            ],
+            "solution": 0,
+            "turned": false
+           },
+           "earned": 1.0,
+           "given": {
+            "rows": [
+             {
+              "amount": "120.0",
+              "key": "101",
+              "side": "left"
+             },
+             {
+              "amount": "6.0",
+              "key": "201",
+              "side": "left"
+             },
+             {
+              "amount": "111.6",
+              "key": "301",
+              "side": "right"
+             },
+             {
+              "amount": "14.4",
+              "key": "401",
+              "side": "right"
+             }
+            ],
+            "type": "rows"
+           },
+           "id": "balance",
+           "message": null,
+           "status": "correct",
+           "weight": 1.0
+          }
+         ],
+         "language": "en",
+         "result": "correct",
+         "rule_version": 1,
+         "score": 1.0,
+         "verdict": "success"
+        },
+        "hint_count": 1,
+        "hints": [],
+        "hints_used": 0,
+        "kind": "correction",
+        "language": "fr",
+        "solution": [
+         {
+          "key_label": "Matière",
+          "layout": "list",
+          "left_label": "Entre",
+          "right_label": "Sort",
+          "rows": [
+           {
+            "key": "101",
+            "label": "Chêne",
+            "left": [
+             {
+              "format": "number",
+              "places": 1,
+              "type": "value",
+              "unit": "kg",
+              "value": "120.0"
+             }
+            ],
+            "type": "node"
+           },
+           {
+            "key": "201",
+            "label": "Vis",
+            "left": [
+             {
+              "format": "number",
+              "places": 1,
+              "type": "value",
+              "unit": "kg",
+              "value": "6.0"
+             }
+            ],
+            "type": "node"
+           },
+           {
+            "key": "301",
+            "label": "Tables",
+            "right": [
+             {
+              "format": "number",
+              "places": 1,
+              "type": "value",
+              "unit": "kg",
+              "value": "111.6"
+             }
+            ],
+            "type": "node"
+           },
+           {
+            "key": "401",
+            "label": "Sciure",
+            "right": [
+             {
+              "format": "number",
+              "places": 1,
+              "type": "value",
+              "unit": "kg",
+              "value": "14.4"
+             }
+            ],
+            "type": "node"
+           }
+          ],
+          "title": "Bilan de la commande",
+          "total": {
+           "label": "Total",
+           "left": [
+            {
+             "format": "number",
+             "places": 1,
+             "type": "value",
+             "unit": "kg",
+             "value": "126.0"
+            }
+           ],
+           "right": [
+            {
+             "format": "number",
+             "places": 1,
+             "type": "value",
+             "unit": "kg",
+             "value": "126.0"
+            }
+           ],
+           "type": "node"
+          },
+          "type": "two_sided"
+         }
+        ],
+        "statement": [
+         {
+          "children": [
+           {
+            "text": "Remplissez le bilan de la commande. Les jardinières finies comptent comme des tables.",
+            "type": "text"
+           }
+          ],
+          "type": "paragraph"
+         }
+        ],
+        "title": "Peser ce qui entre et ce qui sort"
+       },
+       "key": "weights",
+       "max_points": 5.0,
+       "points": 5.0,
+       "saved_at_utc": "2026-12-28T09:00:00+00:00",
+       "sections": [
+        {
+         "lesson_title": "Ce qui entre, ce qui sort",
+         "section_id": "workshop-balance/equal-totals",
+         "title": "Deux totaux égaux"
+        }
+       ],
+       "status": "answered"
+      },
+      {
+       "counts": false,
+       "draft": {},
+       "exercise": {
+        "answered_at_utc": "2026-12-28T09:00:00+00:00",
+        "answers": {
+         "pace": {
+          "places": 0,
+          "type": "number",
+          "unit": "km/h",
+          "value": "12"
+         }
+        },
+        "draw_id": "part-1/delivery",
+        "fields": [
+         {
+          "id": "pace",
+          "label": "Vitesse moyenne",
+          "places": 0,
+          "type": "number",
+          "unit": "km/h"
+         }
+        ],
+        "grading": {
+         "fields": [
+          {
+           "earned": 0.0,
+           "given": null,
+           "id": "pace",
+           "message": null,
+           "status": "blank",
+           "weight": 1.0
+          }
+         ],
+         "language": "en",
+         "result": "idk",
+         "rule_version": 1,
+         "score": 0.0,
+         "verdict": "idk"
+        },
+        "hint_count": 0,
+        "hints": [],
+        "hints_used": 0,
+        "kind": "correction",
+        "language": "fr",
+        "solution": [
+         {
+          "children": [
+           {
+            "format": "number",
+            "places": 0,
+            "type": "value",
+            "value": "48"
+           },
+           {
+            "text": " ÷ ",
+            "type": "text"
+           },
+           {
+            "format": "number",
+            "places": 0,
+            "type": "value",
+            "value": "4"
+           },
+           {
+            "text": " = ",
+            "type": "text"
+           },
+           {
+            "format": "number",
+            "places": 0,
+            "type": "value",
+            "unit": "km/h",
+            "value": "12"
+           }
+          ],
+          "type": "paragraph"
+         }
+        ],
+        "statement": [
+         {
+          "children": [
+           {
+            "text": "Quelle est la vitesse moyenne du vélo cargo ?",
+            "type": "text"
+           }
+          ],
+          "type": "paragraph"
+         }
+        ],
+        "title": "Prévoir la livraison"
+       },
+       "key": "delivery",
+       "max_points": 1.5,
+       "points": 0.0,
+       "saved_at_utc": "2026-12-28T09:00:00+00:00",
+       "sections": [],
+       "status": "answered"
+      }
+     ],
+     "started_at_utc": "2026-12-28T09:00:00+00:00",
+     "statement": [
+      {
+       "children": [
+        {
+         "text": "Un village commande des jardinières pour sa place. L’atelier doit compter les planches, vérifier la facture, peser ce qu’il utilise et prévoir la livraison.",
+         "type": "text"
+        }
+       ],
+       "type": "paragraph"
+      }
+     ],
+     "status": "finished",
+     "title": "Des jardinières pour le village",
+     "track_id": "track-ja"
+    },
+    {
+     "attempt_id": "part-2",
+     "case_id": "open-day",
+     "correction": "end",
+     "current": null,
+     "documents": [
+      {
+       "annex": false,
+       "blocks": [
+        {
+         "children": [
+          {
+           "text": "Le matin : ",
+           "type": "text"
+          },
+          {
+           "format": "number",
+           "places": 0,
+           "type": "value",
+           "value": "22"
+          },
+          {
+           "text": " personnes. L’après-midi : ",
+           "type": "text"
+          },
+          {
+           "format": "number",
+           "places": 0,
+           "type": "value",
+           "value": "49"
+          },
+          {
+           "text": ".",
+           "type": "text"
+          }
+         ],
+         "type": "paragraph"
+        }
+       ],
+       "key": "gate",
+       "title": "Notes prises à l’entrée"
+      },
+      {
+       "annex": false,
+       "blocks": [
+        {
+         "children": [
+          {
+           "text": "Un billet : ",
+           "type": "text"
+          },
+          {
+           "format": "number",
+           "places": 2,
+           "type": "value",
+           "unit": "€",
+           "value": "3.00"
+          },
+          {
+           "text": ". Frais de la journée : ",
+           "type": "text"
+          },
+          {
+           "format": "number",
+           "places": 2,
+           "type": "value",
+           "unit": "€",
+           "value": "85.00"
+          },
+          {
+           "text": ".",
+           "type": "text"
+          }
+         ],
+         "type": "paragraph"
+        }
+       ],
+       "key": "money",
+       "title": "Argent"
+      }
+     ],
+     "finished_at_utc": "2026-12-28T09:00:00+00:00",
+     "language": "fr",
+     "max_points": 7.5,
+     "points": 2.5,
+     "profile_id": "profile-e2e",
+     "questions": [
+      {
+       "counts": false,
+       "draft": {
+        "visitors": "71"
+       },
+       "exercise": {
+        "answered_at_utc": "2026-12-28T09:00:00+00:00",
+        "answers": {
+         "visitors": {
+          "places": 0,
+          "type": "number",
+          "unit": null,
+          "value": "71"
+         }
+        },
+        "draw_id": "part-2/visitors",
+        "fields": [
+         {
+          "id": "visitors",
+          "label": "Personnes",
+          "places": 0,
+          "type": "number",
+          "unit": null
+         }
+        ],
+        "grading": {
+         "fields": [
+          {
+           "earned": 1.0,
+           "given": {
+            "places": 0,
+            "type": "number",
+            "unit": null,
+            "value": "71"
+           },
+           "id": "visitors",
+           "message": null,
+           "status": "correct",
+           "weight": 1.0
+          }
+         ],
+         "language": "en",
+         "result": "correct",
+         "rule_version": 1,
+         "score": 1.0,
+         "verdict": "success"
+        },
+        "hint_count": 0,
+        "hints": [],
+        "hints_used": 0,
+        "kind": "correction",
+        "language": "fr",
+        "solution": [
+         {
+          "children": [
+           {
+            "format": "number",
+            "places": 0,
+            "type": "value",
+            "value": "22"
+           },
+           {
+            "text": " + ",
+            "type": "text"
+           },
+           {
+            "format": "number",
+            "places": 0,
+            "type": "value",
+            "value": "49"
+           },
+           {
+            "text": " = ",
+            "type": "text"
+           },
+           {
+            "format": "number",
+            "places": 0,
+            "type": "value",
+            "value": "71"
+           }
+          ],
+          "type": "paragraph"
+         }
+        ],
+        "statement": [
+         {
+          "children": [
+           {
+            "text": "Combien de personnes sont venues dans la journée ?",
+            "type": "text"
+           }
+          ],
+          "type": "paragraph"
+         }
+        ],
+        "title": "Compter les personnes venues"
+       },
+       "key": "visitors",
+       "max_points": 2.5,
+       "points": 2.5,
+       "saved_at_utc": "2026-12-28T09:00:00+00:00",
+       "sections": [],
+       "status": "answered"
+      },
+      {
+       "counts": false,
+       "draft": {},
+       "exercise": {
+        "answered_at_utc": "2026-12-28T09:00:00+00:00",
+        "answers": {
+         "left": {
+          "places": 2,
+          "type": "number",
+          "unit": "€",
+          "value": "128.00"
+         },
+         "takings": {
+          "places": 2,
+          "type": "number",
+          "unit": "€",
+          "value": "213.00"
+         }
+        },
+        "draw_id": "part-2/result",
+        "fields": [
+         {
+          "id": "takings",
+          "label": "Recette",
+          "places": 2,
+          "type": "number",
+          "unit": "€"
+         },
+         {
+          "id": "left",
+          "label": "Reste",
+          "places": 2,
+          "type": "number",
+          "unit": "€"
+         }
+        ],
+        "grading": {
+         "fields": [
+          {
+           "earned": 0.0,
+           "given": null,
+           "id": "takings",
+           "message": null,
+           "status": "blank",
+           "weight": 1.0
+          },
+          {
+           "earned": 0.0,
+           "given": null,
+           "id": "left",
+           "message": null,
+           "status": "blank",
+           "weight": 1.0
+          }
+         ],
+         "language": "en",
+         "result": "idk",
+         "rule_version": 1,
+         "score": 0.0,
+         "verdict": "idk"
+        },
+        "hint_count": 0,
+        "hints": [],
+        "hints_used": 0,
+        "kind": "correction",
+        "language": "fr",
+        "solution": [
+         {
+          "children": [
+           {
+            "format": "number",
+            "places": 0,
+            "type": "value",
+            "value": "71"
+           },
+           {
+            "text": " × ",
+            "type": "text"
+           },
+           {
+            "format": "number",
+            "places": 2,
+            "type": "value",
+            "unit": "€",
+            "value": "3.00"
+           },
+           {
+            "text": " = ",
+            "type": "text"
+           },
+           {
+            "format": "number",
+            "places": 2,
+            "type": "value",
+            "unit": "€",
+            "value": "213.00"
+           }
+          ],
+          "type": "paragraph"
+         },
+         {
+          "children": [
+           {
+            "format": "number",
+            "places": 2,
+            "type": "value",
+            "value": "213.00"
+           },
+           {
+            "text": " − ",
+            "type": "text"
+           },
+           {
+            "format": "number",
+            "places": 2,
+            "type": "value",
+            "value": "85.00"
+           },
+           {
+            "text": " = ",
+            "type": "text"
+           },
+           {
+            "format": "number",
+            "places": 2,
+            "type": "value",
+            "unit": "€",
+            "value": "128.00"
+           }
+          ],
+          "type": "paragraph"
+         }
+        ],
+        "statement": [
+         {
+          "children": [
+           {
+            "text": "Que reste-t-il une fois les frais payés ?",
+            "type": "text"
+           }
+          ],
+          "type": "paragraph"
+         }
+        ],
+        "title": "Calculer ce qui reste"
+       },
+       "key": "result",
+       "max_points": 5.0,
+       "points": 0.0,
+       "saved_at_utc": "2026-12-28T09:00:00+00:00",
+       "sections": [],
+       "status": "answered"
+      }
+     ],
+     "started_at_utc": "2026-12-28T09:00:00+00:00",
+     "statement": [
+      {
+       "children": [
+        {
+         "text": "L’atelier ouvre ses portes pour une journée. Chaque personne achète un billet.",
+         "type": "text"
+        }
+       ],
+       "type": "paragraph"
+      }
+     ],
+     "status": "finished",
+     "title": "La journée portes ouvertes",
+     "track_id": "track-ja"
+    }
+   ],
+   "points": 12.17,
+   "profile_id": "profile-e2e",
+   "remaining_seconds": 0,
+   "scale": 20.0,
+   "started_at_utc": "2026-12-28T09:00:00+00:00",
+   "status": "finished",
+   "title": "Épreuve de l’atelier",
+   "track_id": "track-ja"
+  },
+  "given": [
+   {
+    "bill": {
+     "discount": "52.80",
+     "gross": "528.00",
+     "net": "1"
+    },
+    "boards": {
+     "boards": "48"
+    },
+    "delivery": {},
+    "weights": {
+     "balance": [
+      {
+       "key": "101",
+       "left": "120.0"
+      },
+      {
+       "key": "201",
+       "left": "6.0"
+      },
+      {
+       "key": "301",
+       "right": "111.6"
+      },
+      {
+       "key": "401",
+       "right": "14.4"
+      }
+     ]
+    }
+   },
+   {
+    "result": {},
+    "visitors": {
+     "visitors": "71"
+    }
+   }
+  ],
+  "list": {
+   "language": "fr",
+   "papers": [
+    {
+     "duration_minutes": 45,
+     "exam_paper_id": "workshop-test",
+     "labels": true,
+     "max_points": 20.0,
+     "open": null,
+     "part_count": 2,
+     "question_count": 6,
+     "results": [],
+     "scale": 20.0,
+     "title": "Épreuve de l’atelier",
+     "validity": null
+    }
+   ],
+   "track_id": "track-ja"
+  },
+  "listed_after": {
+   "language": "fr",
+   "papers": [
+    {
+     "duration_minutes": 45,
+     "exam_paper_id": "workshop-test",
+     "labels": true,
+     "max_points": 20.0,
+     "open": null,
+     "part_count": 2,
+     "question_count": 6,
+     "results": [
+      {
+       "answer_language": "en",
+       "attempt_id": "exam-1",
+       "end_reason": "handed_in",
+       "ends_at_utc": "2026-12-28T09:45:00+00:00",
+       "exam_paper_id": "workshop-test",
+       "finished_at_utc": "2026-12-28T09:00:00+00:00",
+       "labels": true,
+       "language": "fr",
+       "mark": 12.17,
+       "max_points": 20.0,
+       "parts": [
+        "part-1",
+        "part-2"
+       ],
+       "points": 12.17,
+       "profile_id": "profile-e2e",
+       "scale": 20.0,
+       "started_at_utc": "2026-12-28T09:00:00+00:00",
+       "status": "finished",
+       "title_json": "{\"en\": \"Test of the workshop\", \"fr\": \"\\u00c9preuve de l\\u2019atelier\"}",
+       "track_id": "track-ja"
+      }
+     ],
+     "scale": 20.0,
+     "title": "Épreuve de l’atelier",
+     "validity": null
+    }
+   ],
+   "track_id": "track-ja"
+  },
+  "reference": {
+   "entries": [
+    {
+     "key": "10",
+     "label": "Bois"
+    },
+    {
+     "key": "101",
+     "label": "Chêne",
+     "parent": "10"
+    },
+    {
+     "key": "1011",
+     "label": "Planches de chêne",
+     "parent": "101"
+    },
+    {
+     "key": "102",
+     "label": "Pin",
+     "parent": "10"
+    },
+    {
+     "key": "20",
+     "label": "Métal"
+    },
+    {
+     "key": "201",
+     "label": "Vis",
+     "parent": "20"
+    },
+    {
+     "key": "202",
+     "label": "Charnières",
+     "parent": "20"
+    },
+    {
+     "key": "30",
+     "label": "Pièces finies"
+    },
+    {
+     "key": "301",
+     "label": "Tables",
+     "parent": "30"
+    },
+    {
+     "key": "302",
+     "label": "Tabourets",
+     "parent": "30"
+    },
+    {
+     "key": "40",
+     "label": "Pertes"
+    },
+    {
+     "key": "401",
+     "label": "Sciure",
+     "parent": "40"
+    },
+    {
+     "key": "402",
+     "label": "Chutes",
+     "parent": "40"
+    }
+   ],
+   "title": "Matières de l’atelier"
+  },
+  "start": {
+   "attempt_id": "exam-1",
+   "end_reason": null,
+   "ends_at_utc": "2026-12-28T09:45:00+00:00",
+   "exam_paper_id": "workshop-test",
+   "finished_at_utc": null,
+   "labels": true,
+   "language": "fr",
+   "mark": null,
+   "max_points": 20.0,
+   "parts": [
+    {
+     "attempt_id": "part-1",
+     "case_id": "village-planters",
+     "correction": "end",
+     "current": "boards",
+     "documents": [
+      {
+       "annex": false,
+       "blocks": [
+        {
+         "children": [
+          {
+           "text": "Le village veut ",
+           "type": "text"
+          },
+          {
+           "format": "number",
+           "places": 0,
+           "type": "value",
+           "value": "12"
+          },
+          {
+           "text": " jardinières identiques. Chacune demande ",
+           "type": "text"
+          },
+          {
+           "format": "number",
+           "places": 0,
+           "type": "value",
+           "value": "4"
+          },
+          {
+           "text": " planches.",
+           "type": "text"
+          }
+         ],
+         "type": "paragraph"
+        },
+        {
+         "children": [
+          {
+           "text": "Les jardinières voyagent en vélo cargo : ",
+           "type": "text"
+          },
+          {
+           "format": "number",
+           "places": 0,
+           "type": "value",
+           "unit": "km",
+           "value": "48"
+          },
+          {
+           "text": " en ",
+           "type": "text"
+          },
+          {
+           "format": "number",
+           "places": 0,
+           "type": "value",
+           "unit": "h",
+           "value": "4"
+          },
+          {
+           "text": ".",
+           "type": "text"
+          }
+         ],
+         "type": "paragraph"
+        }
+       ],
+       "key": "order",
+       "title": "La commande"
+      },
+      {
+       "annex": true,
+       "blocks": [
+        {
+         "caption": "Prix de la saison",
+         "header": [
+          [
+           {
+            "text": "Article",
+            "type": "text"
+           }
+          ],
+          [
+           {
+            "text": "Prix à la pièce",
+            "type": "text"
+           }
+          ],
+          [
+           {
+            "text": "Masse d’une pièce",
+            "type": "text"
+           }
+          ]
+         ],
+         "rows": [
+          [
+           [
+            {
+             "text": "Planche de chêne",
+             "type": "text"
+            }
+           ],
+           [
+            {
+             "format": "number",
+             "places": 2,
+             "type": "value",
+             "unit": "€",
+             "value": "11.00"
+            }
+           ],
+           [
+            {
+             "format": "number",
+             "places": 1,
+             "type": "value",
+             "unit": "kg",
+             "value": "2.5"
+            }
+           ]
+          ]
+         ],
+         "type": "table"
+        },
+        {
+         "children": [
+          {
+           "text": "Remise sur toute la commande : ",
+           "type": "text"
+          },
+          {
+           "format": "number",
+           "places": 0,
+           "type": "value",
+           "unit": "%",
+           "value": "10"
+          },
+          {
+           "text": ".",
+           "type": "text"
+          }
+         ],
+         "type": "paragraph"
+        }
+       ],
+       "key": "prices",
+       "title": "Tarif de la scierie"
+      },
+      {
+       "annex": true,
+       "blocks": [
+        {
+         "children": [
+          {
+           "text": "Une jardinière demande 0,5 kg de vis.",
+           "type": "text"
+          }
+         ],
+         "type": "paragraph"
+        },
+        {
+         "children": [
+          {
+           "text": "La coupe change ",
+           "type": "text"
+          },
+          {
+           "format": "number",
+           "places": 0,
+           "type": "value",
+           "unit": "%",
+           "value": "12"
+          },
+          {
+           "text": " de la masse du bois en sciure.",
+           "type": "text"
+          }
+         ],
+         "type": "paragraph"
+        },
+        {
+         "children": [
+          {
+           "children": [
+            {
+             "text": "Ce qui entre pèse autant que ce qui sort.",
+             "type": "text"
+            }
+           ],
+           "type": "paragraph"
+          }
+         ],
+         "title": "Rappel",
+         "tone": "info",
+         "type": "callout"
+        }
+       ],
+       "key": "habits",
+       "title": "Notes de l’atelier"
+      }
+     ],
+     "finished_at_utc": null,
+     "language": "fr",
+     "max_points": 12.5,
+     "points": null,
+     "profile_id": "profile-e2e",
+     "questions": [
+      {
+       "counts": false,
+       "draft": {},
+       "exercise": {
+        "draw_id": "part-1/boards",
+        "fields": [
+         {
+          "id": "boards",
+          "label": "Planches",
+          "places": 0,
+          "type": "number",
+          "unit": null
+         }
+        ],
+        "hint_count": 0,
+        "hints": [],
+        "kind": "question",
+        "language": "fr",
+        "statement": [
+         {
+          "children": [
+           {
+            "text": "Combien de planches la commande demande-t-elle ?",
+            "type": "text"
+           }
+          ],
+          "type": "paragraph"
+         }
+        ],
+        "title": "Compter les planches"
+       },
+       "key": "boards",
+       "max_points": 2.0,
+       "points": null,
+       "saved_at_utc": null,
+       "sections": [],
+       "status": "open"
+      },
+      {
+       "counts": false,
+       "draft": {},
+       "exercise": {
+        "draw_id": "part-1/bill",
+        "fields": [
+         {
+          "id": "gross",
+          "label": "Total avant remise",
+          "places": 2,
+          "type": "number",
+          "unit": "€"
+         },
+         {
+          "id": "discount",
+          "label": "Remise",
+          "places": 2,
+          "type": "number",
+          "unit": "€"
+         },
+         {
+          "id": "net",
+          "label": "À payer",
+          "places": 2,
+          "type": "number",
+          "unit": "€"
+         }
+        ],
+        "hint_count": 0,
+        "hints": [],
+        "kind": "question",
+        "language": "fr",
+        "statement": [
+         {
+          "children": [
+           {
+            "text": "Calculez ce que l’atelier paie pour les planches.",
+            "type": "text"
+           }
+          ],
+          "type": "paragraph"
+         }
+        ],
+        "title": "Vérifier la facture"
+       },
+       "key": "bill",
+       "max_points": 4.0,
+       "points": null,
+       "saved_at_utc": null,
+       "sections": [],
+       "status": "open"
+      },
+      {
+       "counts": false,
+       "draft": {},
+       "exercise": {
+        "draw_id": "part-1/weights",
+        "fields": [
+         {
+          "id": "balance",
+          "key_label": "Matière",
+          "label": "Bilan de la commande",
+          "left_label": "Entre",
+          "places": 1,
+          "reference": "materials",
+          "right_label": "Sort",
+          "type": "balanced_table",
+          "unit": "kg"
+         }
+        ],
+        "hint_count": 0,
+        "hints": [],
+        "kind": "question",
+        "language": "fr",
+        "statement": [
+         {
+          "children": [
+           {
+            "text": "Remplissez le bilan de la commande. Les jardinières finies comptent comme des tables.",
+            "type": "text"
+           }
+          ],
+          "type": "paragraph"
+         }
+        ],
+        "title": "Peser ce qui entre et ce qui sort"
+       },
+       "key": "weights",
+       "max_points": 5.0,
+       "points": null,
+       "saved_at_utc": null,
+       "sections": [],
+       "status": "open"
+      },
+      {
+       "counts": false,
+       "draft": {},
+       "exercise": {
+        "draw_id": "part-1/delivery",
+        "fields": [
+         {
+          "id": "pace",
+          "label": "Vitesse moyenne",
+          "places": 0,
+          "type": "number",
+          "unit": "km/h"
+         }
+        ],
+        "hint_count": 0,
+        "hints": [],
+        "kind": "question",
+        "language": "fr",
+        "statement": [
+         {
+          "children": [
+           {
+            "text": "Quelle est la vitesse moyenne du vélo cargo ?",
+            "type": "text"
+           }
+          ],
+          "type": "paragraph"
+         }
+        ],
+        "title": "Prévoir la livraison"
+       },
+       "key": "delivery",
+       "max_points": 1.5,
+       "points": null,
+       "saved_at_utc": null,
+       "sections": [],
+       "status": "open"
+      }
+     ],
+     "started_at_utc": "2026-12-28T09:00:00+00:00",
+     "statement": [
+      {
+       "children": [
+        {
+         "text": "Un village commande des jardinières pour sa place. L’atelier doit compter les planches, vérifier la facture, peser ce qu’il utilise et prévoir la livraison.",
+         "type": "text"
+        }
+       ],
+       "type": "paragraph"
+      }
+     ],
+     "status": "open",
+     "title": "Des jardinières pour le village",
+     "track_id": "track-ja"
+    },
+    {
+     "attempt_id": "part-2",
+     "case_id": "open-day",
+     "correction": "end",
+     "current": "visitors",
+     "documents": [
+      {
+       "annex": false,
+       "blocks": [
+        {
+         "children": [
+          {
+           "text": "Le matin : ",
+           "type": "text"
+          },
+          {
+           "format": "number",
+           "places": 0,
+           "type": "value",
+           "value": "22"
+          },
+          {
+           "text": " personnes. L’après-midi : ",
+           "type": "text"
+          },
+          {
+           "format": "number",
+           "places": 0,
+           "type": "value",
+           "value": "49"
+          },
+          {
+           "text": ".",
+           "type": "text"
+          }
+         ],
+         "type": "paragraph"
+        }
+       ],
+       "key": "gate",
+       "title": "Notes prises à l’entrée"
+      },
+      {
+       "annex": false,
+       "blocks": [
+        {
+         "children": [
+          {
+           "text": "Un billet : ",
+           "type": "text"
+          },
+          {
+           "format": "number",
+           "places": 2,
+           "type": "value",
+           "unit": "€",
+           "value": "3.00"
+          },
+          {
+           "text": ". Frais de la journée : ",
+           "type": "text"
+          },
+          {
+           "format": "number",
+           "places": 2,
+           "type": "value",
+           "unit": "€",
+           "value": "85.00"
+          },
+          {
+           "text": ".",
+           "type": "text"
+          }
+         ],
+         "type": "paragraph"
+        }
+       ],
+       "key": "money",
+       "title": "Argent"
+      }
+     ],
+     "finished_at_utc": null,
+     "language": "fr",
+     "max_points": 7.5,
+     "points": null,
+     "profile_id": "profile-e2e",
+     "questions": [
+      {
+       "counts": false,
+       "draft": {},
+       "exercise": {
+        "draw_id": "part-2/visitors",
+        "fields": [
+         {
+          "id": "visitors",
+          "label": "Personnes",
+          "places": 0,
+          "type": "number",
+          "unit": null
+         }
+        ],
+        "hint_count": 0,
+        "hints": [],
+        "kind": "question",
+        "language": "fr",
+        "statement": [
+         {
+          "children": [
+           {
+            "text": "Combien de personnes sont venues dans la journée ?",
+            "type": "text"
+           }
+          ],
+          "type": "paragraph"
+         }
+        ],
+        "title": "Compter les personnes venues"
+       },
+       "key": "visitors",
+       "max_points": 2.5,
+       "points": null,
+       "saved_at_utc": null,
+       "sections": [],
+       "status": "open"
+      },
+      {
+       "counts": false,
+       "draft": {},
+       "exercise": {
+        "draw_id": "part-2/result",
+        "fields": [
+         {
+          "id": "takings",
+          "label": "Recette",
+          "places": 2,
+          "type": "number",
+          "unit": "€"
+         },
+         {
+          "id": "left",
+          "label": "Reste",
+          "places": 2,
+          "type": "number",
+          "unit": "€"
+         }
+        ],
+        "hint_count": 0,
+        "hints": [],
+        "kind": "question",
+        "language": "fr",
+        "statement": [
+         {
+          "children": [
+           {
+            "text": "Que reste-t-il une fois les frais payés ?",
+            "type": "text"
+           }
+          ],
+          "type": "paragraph"
+         }
+        ],
+        "title": "Calculer ce qui reste"
+       },
+       "key": "result",
+       "max_points": 5.0,
+       "points": null,
+       "saved_at_utc": null,
+       "sections": [],
+       "status": "open"
+      }
+     ],
+     "started_at_utc": "2026-12-28T09:00:00+00:00",
+     "statement": [
+      {
+       "children": [
+        {
+         "text": "L’atelier ouvre ses portes pour une journée. Chaque personne achète un billet.",
+         "type": "text"
+        }
+       ],
+       "type": "paragraph"
+      }
+     ],
+     "status": "open",
+     "title": "La journée portes ouvertes",
+     "track_id": "track-ja"
+    }
+   ],
+   "points": null,
+   "profile_id": "profile-e2e",
+   "remaining_seconds": 2700,
+   "scale": 20.0,
+   "started_at_utc": "2026-12-28T09:00:00+00:00",
+   "status": "open",
+   "title": "Épreuve de l’atelier",
+   "track_id": "track-ja"
+  },
+  "unread": {
+   "exam": {
+    "attempt_id": "exam-1",
+    "end_reason": null,
+    "ends_at_utc": "2026-12-28T09:45:00+00:00",
+    "exam_paper_id": "workshop-test",
+    "finished_at_utc": null,
+    "labels": true,
+    "language": "fr",
+    "mark": null,
+    "max_points": 20.0,
+    "parts": [
+     {
+      "attempt_id": "part-1",
+      "case_id": "village-planters",
+      "correction": "end",
+      "current": "boards",
+      "documents": [
+       {
+        "annex": false,
+        "blocks": [
+         {
+          "children": [
+           {
+            "text": "Le village veut ",
+            "type": "text"
+           },
+           {
+            "format": "number",
+            "places": 0,
+            "type": "value",
+            "value": "12"
+           },
+           {
+            "text": " jardinières identiques. Chacune demande ",
+            "type": "text"
+           },
+           {
+            "format": "number",
+            "places": 0,
+            "type": "value",
+            "value": "4"
+           },
+           {
+            "text": " planches.",
+            "type": "text"
+           }
+          ],
+          "type": "paragraph"
+         },
+         {
+          "children": [
+           {
+            "text": "Les jardinières voyagent en vélo cargo : ",
+            "type": "text"
+           },
+           {
+            "format": "number",
+            "places": 0,
+            "type": "value",
+            "unit": "km",
+            "value": "48"
+           },
+           {
+            "text": " en ",
+            "type": "text"
+           },
+           {
+            "format": "number",
+            "places": 0,
+            "type": "value",
+            "unit": "h",
+            "value": "4"
+           },
+           {
+            "text": ".",
+            "type": "text"
+           }
+          ],
+          "type": "paragraph"
+         }
+        ],
+        "key": "order",
+        "title": "La commande"
+       },
+       {
+        "annex": true,
+        "blocks": [
+         {
+          "caption": "Prix de la saison",
+          "header": [
+           [
+            {
+             "text": "Article",
+             "type": "text"
+            }
+           ],
+           [
+            {
+             "text": "Prix à la pièce",
+             "type": "text"
+            }
+           ],
+           [
+            {
+             "text": "Masse d’une pièce",
+             "type": "text"
+            }
+           ]
+          ],
+          "rows": [
+           [
+            [
+             {
+              "text": "Planche de chêne",
+              "type": "text"
+             }
+            ],
+            [
+             {
+              "format": "number",
+              "places": 2,
+              "type": "value",
+              "unit": "€",
+              "value": "11.00"
+             }
+            ],
+            [
+             {
+              "format": "number",
+              "places": 1,
+              "type": "value",
+              "unit": "kg",
+              "value": "2.5"
+             }
+            ]
+           ]
+          ],
+          "type": "table"
+         },
+         {
+          "children": [
+           {
+            "text": "Remise sur toute la commande : ",
+            "type": "text"
+           },
+           {
+            "format": "number",
+            "places": 0,
+            "type": "value",
+            "unit": "%",
+            "value": "10"
+           },
+           {
+            "text": ".",
+            "type": "text"
+           }
+          ],
+          "type": "paragraph"
+         }
+        ],
+        "key": "prices",
+        "title": "Tarif de la scierie"
+       },
+       {
+        "annex": true,
+        "blocks": [
+         {
+          "children": [
+           {
+            "text": "Une jardinière demande 0,5 kg de vis.",
+            "type": "text"
+           }
+          ],
+          "type": "paragraph"
+         },
+         {
+          "children": [
+           {
+            "text": "La coupe change ",
+            "type": "text"
+           },
+           {
+            "format": "number",
+            "places": 0,
+            "type": "value",
+            "unit": "%",
+            "value": "12"
+           },
+           {
+            "text": " de la masse du bois en sciure.",
+            "type": "text"
+           }
+          ],
+          "type": "paragraph"
+         },
+         {
+          "children": [
+           {
+            "children": [
+             {
+              "text": "Ce qui entre pèse autant que ce qui sort.",
+              "type": "text"
+             }
+            ],
+            "type": "paragraph"
+           }
+          ],
+          "title": "Rappel",
+          "tone": "info",
+          "type": "callout"
+         }
+        ],
+        "key": "habits",
+        "title": "Notes de l’atelier"
+       }
+      ],
+      "finished_at_utc": null,
+      "language": "fr",
+      "max_points": 12.5,
+      "points": null,
+      "profile_id": "profile-e2e",
+      "questions": [
+       {
+        "counts": false,
+        "draft": {},
+        "exercise": {
+         "draw_id": "part-1/boards",
+         "fields": [
+          {
+           "id": "boards",
+           "label": "Planches",
+           "places": 0,
+           "type": "number",
+           "unit": null
+          }
+         ],
+         "hint_count": 0,
+         "hints": [],
+         "kind": "question",
+         "language": "fr",
+         "statement": [
+          {
+           "children": [
+            {
+             "text": "Combien de planches la commande demande-t-elle ?",
+             "type": "text"
+            }
+           ],
+           "type": "paragraph"
+          }
+         ],
+         "title": "Compter les planches"
+        },
+        "key": "boards",
+        "max_points": 2.0,
+        "points": null,
+        "saved_at_utc": null,
+        "sections": [],
+        "status": "open"
+       },
+       {
+        "counts": false,
+        "draft": {},
+        "exercise": {
+         "draw_id": "part-1/bill",
+         "fields": [
+          {
+           "id": "gross",
+           "label": "Total avant remise",
+           "places": 2,
+           "type": "number",
+           "unit": "€"
+          },
+          {
+           "id": "discount",
+           "label": "Remise",
+           "places": 2,
+           "type": "number",
+           "unit": "€"
+          },
+          {
+           "id": "net",
+           "label": "À payer",
+           "places": 2,
+           "type": "number",
+           "unit": "€"
+          }
+         ],
+         "hint_count": 0,
+         "hints": [],
+         "kind": "question",
+         "language": "fr",
+         "statement": [
+          {
+           "children": [
+            {
+             "text": "Calculez ce que l’atelier paie pour les planches.",
+             "type": "text"
+            }
+           ],
+           "type": "paragraph"
+          }
+         ],
+         "title": "Vérifier la facture"
+        },
+        "key": "bill",
+        "max_points": 4.0,
+        "points": null,
+        "saved_at_utc": null,
+        "sections": [],
+        "status": "open"
+       },
+       {
+        "counts": false,
+        "draft": {},
+        "exercise": {
+         "draw_id": "part-1/weights",
+         "fields": [
+          {
+           "id": "balance",
+           "key_label": "Matière",
+           "label": "Bilan de la commande",
+           "left_label": "Entre",
+           "places": 1,
+           "reference": "materials",
+           "right_label": "Sort",
+           "type": "balanced_table",
+           "unit": "kg"
+          }
+         ],
+         "hint_count": 0,
+         "hints": [],
+         "kind": "question",
+         "language": "fr",
+         "statement": [
+          {
+           "children": [
+            {
+             "text": "Remplissez le bilan de la commande. Les jardinières finies comptent comme des tables.",
+             "type": "text"
+            }
+           ],
+           "type": "paragraph"
+          }
+         ],
+         "title": "Peser ce qui entre et ce qui sort"
+        },
+        "key": "weights",
+        "max_points": 5.0,
+        "points": null,
+        "saved_at_utc": null,
+        "sections": [],
+        "status": "open"
+       },
+       {
+        "counts": false,
+        "draft": {},
+        "exercise": {
+         "draw_id": "part-1/delivery",
+         "fields": [
+          {
+           "id": "pace",
+           "label": "Vitesse moyenne",
+           "places": 0,
+           "type": "number",
+           "unit": "km/h"
+          }
+         ],
+         "hint_count": 0,
+         "hints": [],
+         "kind": "question",
+         "language": "fr",
+         "statement": [
+          {
+           "children": [
+            {
+             "text": "Quelle est la vitesse moyenne du vélo cargo ?",
+             "type": "text"
+            }
+           ],
+           "type": "paragraph"
+          }
+         ],
+         "title": "Prévoir la livraison"
+        },
+        "key": "delivery",
+        "max_points": 1.5,
+        "points": null,
+        "saved_at_utc": null,
+        "sections": [],
+        "status": "open"
+       }
+      ],
+      "started_at_utc": "2026-12-28T09:00:00+00:00",
+      "statement": [
+       {
+        "children": [
+         {
+          "text": "Un village commande des jardinières pour sa place. L’atelier doit compter les planches, vérifier la facture, peser ce qu’il utilise et prévoir la livraison.",
+          "type": "text"
+         }
+        ],
+        "type": "paragraph"
+       }
+      ],
+      "status": "open",
+      "title": "Des jardinières pour le village",
+      "track_id": "track-ja"
+     },
+     {
+      "attempt_id": "part-2",
+      "case_id": "open-day",
+      "correction": "end",
+      "current": "visitors",
+      "documents": [
+       {
+        "annex": false,
+        "blocks": [
+         {
+          "children": [
+           {
+            "text": "Le matin : ",
+            "type": "text"
+           },
+           {
+            "format": "number",
+            "places": 0,
+            "type": "value",
+            "value": "22"
+           },
+           {
+            "text": " personnes. L’après-midi : ",
+            "type": "text"
+           },
+           {
+            "format": "number",
+            "places": 0,
+            "type": "value",
+            "value": "49"
+           },
+           {
+            "text": ".",
+            "type": "text"
+           }
+          ],
+          "type": "paragraph"
+         }
+        ],
+        "key": "gate",
+        "title": "Notes prises à l’entrée"
+       },
+       {
+        "annex": false,
+        "blocks": [
+         {
+          "children": [
+           {
+            "text": "Un billet : ",
+            "type": "text"
+           },
+           {
+            "format": "number",
+            "places": 2,
+            "type": "value",
+            "unit": "€",
+            "value": "3.00"
+           },
+           {
+            "text": ". Frais de la journée : ",
+            "type": "text"
+           },
+           {
+            "format": "number",
+            "places": 2,
+            "type": "value",
+            "unit": "€",
+            "value": "85.00"
+           },
+           {
+            "text": ".",
+            "type": "text"
+           }
+          ],
+          "type": "paragraph"
+         }
+        ],
+        "key": "money",
+        "title": "Argent"
+       }
+      ],
+      "finished_at_utc": null,
+      "language": "fr",
+      "max_points": 7.5,
+      "points": null,
+      "profile_id": "profile-e2e",
+      "questions": [
+       {
+        "counts": false,
+        "draft": {
+         "visitors": "many"
+        },
+        "exercise": {
+         "draw_id": "part-2/visitors",
+         "fields": [
+          {
+           "id": "visitors",
+           "label": "Personnes",
+           "places": 0,
+           "type": "number",
+           "unit": null
+          }
+         ],
+         "hint_count": 0,
+         "hints": [],
+         "kind": "question",
+         "language": "fr",
+         "statement": [
+          {
+           "children": [
+            {
+             "text": "Combien de personnes sont venues dans la journée ?",
+             "type": "text"
+            }
+           ],
+           "type": "paragraph"
+          }
+         ],
+         "title": "Compter les personnes venues"
+        },
+        "key": "visitors",
+        "max_points": 2.5,
+        "points": null,
+        "saved_at_utc": "2026-12-28T09:00:00+00:00",
+        "sections": [],
+        "status": "open"
+       },
+       {
+        "counts": false,
+        "draft": {},
+        "exercise": {
+         "draw_id": "part-2/result",
+         "fields": [
+          {
+           "id": "takings",
+           "label": "Recette",
+           "places": 2,
+           "type": "number",
+           "unit": "€"
+          },
+          {
+           "id": "left",
+           "label": "Reste",
+           "places": 2,
+           "type": "number",
+           "unit": "€"
+          }
+         ],
+         "hint_count": 0,
+         "hints": [],
+         "kind": "question",
+         "language": "fr",
+         "statement": [
+          {
+           "children": [
+            {
+             "text": "Que reste-t-il une fois les frais payés ?",
+             "type": "text"
+            }
+           ],
+           "type": "paragraph"
+          }
+         ],
+         "title": "Calculer ce qui reste"
+        },
+        "key": "result",
+        "max_points": 5.0,
+        "points": null,
+        "saved_at_utc": null,
+        "sections": [],
+        "status": "open"
+       }
+      ],
+      "started_at_utc": "2026-12-28T09:00:00+00:00",
+      "statement": [
+       {
+        "children": [
+         {
+          "text": "L’atelier ouvre ses portes pour une journée. Chaque personne achète un billet.",
+          "type": "text"
+         }
+        ],
+        "type": "paragraph"
+       }
+      ],
+      "status": "open",
+      "title": "La journée portes ouvertes",
+      "track_id": "track-ja"
+     }
+    ],
+    "points": null,
+    "profile_id": "profile-e2e",
+    "remaining_seconds": 2700,
+    "scale": 20.0,
+    "started_at_utc": "2026-12-28T09:00:00+00:00",
+    "status": "open",
+    "title": "Épreuve de l’atelier",
+    "track_id": "track-ja"
+   },
+   "unrecognized": [
+    {
+     "fields": [
+      "visitors"
+     ],
+     "part": 1,
+     "question_key": "visitors"
+    }
+   ]
+  }
+ }
+}

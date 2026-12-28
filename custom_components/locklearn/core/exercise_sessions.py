@@ -272,11 +272,14 @@ class ExerciseSessionService:
         *,
         title: str,
     ) -> dict[str, Any]:
-        view = solved_view(draw, answers, draw_id=str(stored["draw_id"]), title=title)
+        hints_used = int(stored["hints_used"])
+        view = solved_view(
+            draw, answers, draw_id=str(stored["draw_id"]), title=title, hints_used=hints_used
+        )
         return {
             **view,
             "kind": "correction",
-            "hints_used": int(stored["hints_used"]),
+            "hints_used": hints_used,
             "answered_at_utc": stored["answered_at_utc"],
             "grading": grading,
         }

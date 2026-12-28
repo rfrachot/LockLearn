@@ -51,7 +51,8 @@ Names of fields and mistakes are unique in the whole case.
 - More than 256 KiB, 256 fields, 256 steps or 8192 nodes for the whole case.
 - A model that fails on one of the 1000 draws of the build, as for an exercise.
 
-The installation checks the case again, without the draws.
+The installation checks the case again, without the draws. A case can also be a part of a
+timed exam: see `EXAM_FORMAT.md`.
 
 ## 5. How it is graded
 

@@ -1,5 +1,6 @@
 import type { ReferenceTable } from "./balance-model";
 import type { CaseCorrectionMode, CaseList, CaseReply, CaseState } from "./case-model";
+import type { PaperList, PaperReply, PaperState } from "./paper-model";
 import type { CourseNode, ExerciseCorrection, ExerciseQuestion } from "./exercise-model";
 import type {
   CharacterResultPayload,
@@ -1106,6 +1107,8 @@ export interface DashboardTrack {
   has_lessons?: boolean;
   /** Its Pack has case studies. */
   has_cases?: boolean;
+  /** Its Pack has timed exams made of cases. */
+  has_exam_papers?: boolean;
   last_session: DashboardSession | null;
   next_notification: DashboardNotification | null;
 }
@@ -1746,6 +1749,81 @@ export async function getCaseReference(
   return hass.callWS<ReferenceTable>({
     type: "locklearn/case/reference",
     attempt_id: attemptId,
+    field_id: fieldId,
+  });
+}
+
+export async function getPapers(
+  hass: HomeAssistantLike,
+  profileId: string,
+  trackId: string,
+): Promise<PaperList> {
+  return hass.callWS<PaperList>({
+    type: "locklearn/exam_paper/list",
+    profile_id: profileId,
+    track_id: trackId,
+  });
+}
+
+/** Starts the clock of the server, or goes back to the exam under way. */
+export async function startPaper(
+  hass: HomeAssistantLike,
+  profileId: string,
+  trackId: string,
+  paperId: string,
+  options: { labels: boolean; language: string },
+): Promise<PaperState> {
+  return hass.callWS<PaperState>({
+    type: "locklearn/exam_paper/start",
+    profile_id: profileId,
+    track_id: trackId,
+    exam_paper_id: paperId,
+    ...options,
+  });
+}
+
+export async function getPaper(hass: HomeAssistantLike, attemptId: string): Promise<PaperState> {
+  return hass.callWS<PaperState>({ type: "locklearn/exam_paper/get", attempt_id: attemptId });
+}
+
+export async function savePaperDraft(
+  hass: HomeAssistantLike,
+  attemptId: string,
+  part: number,
+  questionKey: string,
+  answers: Record<string, unknown>,
+): Promise<void> {
+  await hass.callWS<{ saved_at_utc: string }>({
+    type: "locklearn/exam_paper/save",
+    attempt_id: attemptId,
+    part,
+    question_key: questionKey,
+    answers,
+  });
+}
+
+export async function finishPaper(
+  hass: HomeAssistantLike,
+  attemptId: string,
+  force: boolean,
+): Promise<PaperReply> {
+  return hass.callWS<PaperReply>({
+    type: "locklearn/exam_paper/finish",
+    attempt_id: attemptId,
+    force,
+  });
+}
+
+export async function getPaperReference(
+  hass: HomeAssistantLike,
+  attemptId: string,
+  part: number,
+  fieldId: string,
+): Promise<ReferenceTable> {
+  return hass.callWS<ReferenceTable>({
+    type: "locklearn/exam_paper/reference",
+    attempt_id: attemptId,
+    part,
     field_id: fieldId,
   });
 }

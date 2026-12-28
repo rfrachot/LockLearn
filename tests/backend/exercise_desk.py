@@ -124,7 +124,7 @@ def demo_source(target: Path, kept: frozenset[str]) -> Path:
     source = target / "source.jsonl"
     with source.open("w", encoding="utf-8") as file:
         for row in rows:
-            if row["kind"] == "case_study" and kept:
+            if row["kind"] in {"case_study", "exam_paper"} and kept:
                 continue
             if row["kind"] == "exercise":
                 if kept and row["id"] not in kept:

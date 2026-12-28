@@ -338,3 +338,18 @@ async def test_persisted_selection_is_idempotent_across_retry() -> None:
 
     assert first == second
     assert scheduler.bind_count == 1
+
+
+async def test_an_exercise_never_travels_in_a_notification() -> None:
+    due = "2026-09-24T08:00:00+00:00"
+    exercise = {**candidate("exercise", state="relearning", due=due), "content_type": "exercise"}
+    word = candidate("word", state="review", due=due, position=1)
+
+    selector, _scheduler, _reviews = service((exercise, word))
+    selected = await selector.async_select_for_slot("slot-1")
+    assert selected is not None
+    assert selected.card.card_key == "word"
+
+    selector, scheduler, _reviews = service((exercise,))
+    assert await selector.async_select_for_slot("slot-1") is None
+    assert scheduler.bind_count == 0

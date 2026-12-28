@@ -19,6 +19,7 @@ from .core.cases import CaseService
 from .core.content_reports import ContentReportService
 from .core.dashboard import DashboardService
 from .core.difficulties import DifficultyService
+from .core.exam_papers import ExamPaperService
 from .core.exams import ExamService
 from .core.exercise_draws import ExerciseDrawService
 from .core.exercise_sessions import ExerciseSessionService
@@ -59,6 +60,7 @@ from .datasets.manager import (
 )
 from .datasets.policy import RuntimeRegistryPolicy
 from .datasets.transport import HomeAssistantDatasetTransport
+from .exam_clock import ExamClock
 from .notifications.actions import NotificationActionProcessor
 from .notifications.delivery import NotificationDeliveryService
 from .notifications.ha_bridge import NotificationHomeAssistantBridge
@@ -82,6 +84,8 @@ class LockLearnRuntime:
     exercise_sessions: ExerciseSessionService
     lessons: LessonService
     cases: CaseService
+    exam_papers: ExamPaperService
+    exam_clock: ExamClock
     presentation: CardPresentationService
     operations: OperationRegistry
     profiles: ProfileService
@@ -278,6 +282,15 @@ class LockLearnRuntime:
                 event_emitter=lambda event_type, data: hass.bus.async_fire(event_type, data),
             )
             lessons = LessonService(storage.repositories.lessons)
+            cases = CaseService(
+                storage,
+                exercise_sessions,
+                lessons,
+                dataset_generation=lambda: (
+                    storage.content_generations.active_metadata.generation_id
+                ),
+            )
+            exam_papers = ExamPaperService(storage, cases)
             presentation = CardPresentationService(storage)
             grading = FreeTextGrader()
             quiz = QuizEngine()
@@ -367,14 +380,9 @@ class LockLearnRuntime:
                 ),
                 exercise_sessions=exercise_sessions,
                 lessons=lessons,
-                cases=CaseService(
-                    storage,
-                    exercise_sessions,
-                    lessons,
-                    dataset_generation=lambda: (
-                        storage.content_generations.active_metadata.generation_id
-                    ),
-                ),
+                cases=cases,
+                exam_papers=exam_papers,
+                exam_clock=ExamClock(hass, exam_papers),
                 presentation=presentation,
                 operations=OperationRegistry(),
                 profiles=ProfileService(
@@ -455,6 +463,7 @@ class LockLearnRuntime:
             runtime.notification_outbox.start(runtime.notification_actions.async_recover_outbox)
             await runtime.notification_ha.async_start()
             await runtime.ready_reminders.async_start()
+            await runtime.exam_clock.async_start()
             return runtime
         except Exception:
             if "datasets" in locals():
@@ -465,6 +474,7 @@ class LockLearnRuntime:
 
     async def async_close(self) -> None:
         """Cancel callbacks/operations, then drain and close SQLite."""
+        self.exam_clock.close()
         self.notification_ha.close()
         await self.notification_outbox.async_close()
         self.ready_reminders.close()

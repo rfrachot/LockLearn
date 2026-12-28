@@ -6,7 +6,7 @@
   "build_tool_version": "1.0.0",
   "signing_key_id": "locklearn-dev-2026-12",
   "recipe": "datasets.recipes.authored_pack:AuthoredPackRecipe",
-  "added_count": 27,
+  "added_count": 29,
   "changed_count": 0,
   "removed_count": 0,
   "required_free_disk": 10485760,

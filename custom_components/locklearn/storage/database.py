@@ -38,6 +38,13 @@ from .schema import STATE_REQUIRED_INDEXES, STATE_REQUIRED_TABLES, STATE_SCHEMA
 
 T = TypeVar("T")
 _MAX_MIGRATION_SNAPSHOTS = 3
+# Totals for the diagnostics: how much, never what.
+_EXERCISE_COUNTS = (
+    ("exercise_draw_count", "exercise_draws"),
+    ("lesson_progress_count", "lesson_progress"),
+    ("case_attempt_count", "case_attempts"),
+    ("exam_attempt_count", "paper_attempts"),
+)
 
 
 class SessionNotFoundError(LookupError):
@@ -774,6 +781,59 @@ def _migrate_state_v8_to_v9(path: Path, schema: str) -> None:
     _run_transactional_state_migration(path, 8, 9, migrate)
 
 
+def _migrate_state_v9_to_v10(path: Path, schema: str) -> None:
+    """Add timed exams made of case studies (ADR-0073)."""
+    del schema
+
+    def migrate(connection: sqlite3.Connection) -> None:
+        connection.execute(
+            """CREATE TABLE IF NOT EXISTS paper_attempts (
+                attempt_id TEXT PRIMARY KEY,
+                profile_id TEXT NOT NULL REFERENCES profiles(profile_id) ON DELETE CASCADE,
+                track_id TEXT NOT NULL REFERENCES tracks(track_id) ON DELETE CASCADE,
+                exam_paper_id TEXT NOT NULL,
+                title_json TEXT NOT NULL,
+                language TEXT NOT NULL,
+                answer_language TEXT NOT NULL,
+                status TEXT NOT NULL DEFAULT 'open' CHECK (status IN ('open', 'finished')),
+                end_reason TEXT CHECK (end_reason IS NULL OR end_reason IN ('handed_in', 'time_up')),
+                labels INTEGER NOT NULL CHECK (labels IN (0, 1)),
+                scale REAL CHECK (scale IS NULL OR scale > 0),
+                points REAL CHECK (points IS NULL OR points >= 0),
+                max_points REAL NOT NULL CHECK (max_points > 0),
+                started_at_utc TEXT NOT NULL,
+                ends_at_utc TEXT NOT NULL,
+                finished_at_utc TEXT
+            )"""
+        )
+        # A state older than v6 already went through the whole current schema.
+        existing = {str(row[1]) for row in connection.execute("PRAGMA table_info(case_attempts)")}
+        for column, definition in (
+            (
+                "paper_attempt_id",
+                "TEXT REFERENCES paper_attempts(attempt_id) ON DELETE CASCADE",
+            ),
+            ("paper_part", "INTEGER CHECK (paper_part IS NULL OR paper_part >= 0)"),
+        ):
+            if column not in existing:
+                connection.execute(f"ALTER TABLE case_attempts ADD COLUMN {column} {definition}")
+        # A case may be practised while an exam holds the same one.
+        connection.execute("DROP INDEX IF EXISTS case_attempts_one_open")
+        for statement in (
+            """CREATE UNIQUE INDEX IF NOT EXISTS paper_attempts_one_open
+            ON paper_attempts(track_id, exam_paper_id) WHERE status = 'open'""",
+            """CREATE INDEX IF NOT EXISTS paper_attempts_profile_started
+            ON paper_attempts(profile_id, started_at_utc DESC)""",
+            """CREATE UNIQUE INDEX IF NOT EXISTS case_attempts_one_open
+            ON case_attempts(track_id, case_study_id) WHERE status = 'open' AND paper_attempt_id IS NULL""",
+            """CREATE INDEX IF NOT EXISTS case_attempts_paper
+            ON case_attempts(paper_attempt_id) WHERE paper_attempt_id IS NOT NULL""",
+        ):
+            connection.execute(statement)
+
+    _run_transactional_state_migration(path, 9, 10, migrate)
+
+
 _STATE_MIGRATIONS: dict[int, StateMigration] = {
     1: _migrate_state_v1_to_v2,
     2: _migrate_state_v2_to_v3,
@@ -783,6 +843,7 @@ _STATE_MIGRATIONS: dict[int, StateMigration] = {
     6: _migrate_state_v6_to_v7,
     7: _migrate_state_v7_to_v8,
     8: _migrate_state_v8_to_v9,
+    9: _migrate_state_v9_to_v10,
 }
 
 
@@ -1186,6 +1247,10 @@ class SQLiteStorage:
                 "pack_count": int(
                     connection.execute("SELECT COUNT(*) FROM content.packs").fetchone()[0]
                 ),
+                **{
+                    name: int(connection.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0])
+                    for name, table in _EXERCISE_COUNTS
+                },
             }
 
         status = await self._async_reader(inspect)

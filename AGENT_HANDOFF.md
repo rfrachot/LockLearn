@@ -90,8 +90,13 @@ Earlier mission logs are in the Git history of this file (up to `2a105509`).
   older code. Same checks left.
 - EX.6 is done on the local branch `feat/ex6-case-studies`, stacked on EX.5: case studies
   under Review, state schema v9 (no way back to older code). Format:
-  `docs/data/CASE_FORMAT.md`; browser data: `scripts/generate_case_fixture.py`. Next: EX.7,
-  exams and the full pass over the new data.
+  `docs/data/CASE_FORMAT.md`; browser data: `scripts/generate_case_fixture.py`.
+- EX.7 is done on the local branch `feat/ex7-exams`, stacked on EX.6: timed exams made of
+  cases, state schema v10 (no way back to older code), and the full pass over the new data.
+  Format: `docs/data/EXAM_FORMAT.md`; `scripts/generate_case_fixture.py` also writes
+  `frontend/e2e/paper-data.json`. All EX packages are now built. Left: CI on Linux, a trial
+  on a real Home Assistant on a phone and a computer, then push and merge in order from
+  EX.0, once the maintainer agrees.
 - `frontend/e2e/exercise-data.json` and `lesson-data.json` come from
   `scripts/generate_exercise_fixture.py` and `scripts/generate_lesson_fixture.py`:
   run both again after a change of the demonstration Pack or of the engine.

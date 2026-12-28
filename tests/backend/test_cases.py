@@ -105,7 +105,7 @@ async def test_a_case_is_worked_through_question_by_question(desk: Desk) -> None
     card_key = await introduce(desk, "discount")
     before = await _count(desk, "review_events")
     listed = await desk.send("case/list", profile_id=desk.profile_id, track_id=desk.track_id)
-    [row] = listed["cases"]
+    row = listed["cases"][0]
     assert (row["title"], row["question_count"], row["max_points"]) == (
         "Des jardinières pour le village",
         4,
@@ -151,9 +151,9 @@ async def test_a_case_is_worked_through_question_by_question(desk: Desk) -> None
     assert again["case"]["questions"][1] == last["questions"][1]
     await answer(desk, case, "bill", {}, ok=False)
     assert await _count(desk, "review_events") == before + 1
-    [row] = (await desk.send("case/list", profile_id=desk.profile_id, track_id=desk.track_id))[
+    row = (await desk.send("case/list", profile_id=desk.profile_id, track_id=desk.track_id))[
         "cases"
-    ]
+    ][0]
     assert row["open"] is None
     assert row["last"]["points"] == 11
 
@@ -199,7 +199,7 @@ async def test_a_draft_waits_on_another_device(
 
     # The Pack changes meanwhile: the case goes on as it began.
     rows = [json.loads(line) for line in DEMO_SOURCE.read_text(encoding="utf-8").splitlines()]
-    rows = [row for row in rows if row["kind"] != "case_study"]
+    rows = [row for row in rows if row["kind"] not in {"case_study", "exam_paper"}]
     rows[0]["payload"]["version"] = "1.1.0"
     source = tmp_path / "next.jsonl"
     source.write_text("".join(json.dumps(row) + "\n" for row in rows), encoding="utf-8")
@@ -388,7 +388,7 @@ async def test_state_v8_gains_the_cases_and_keeps_its_rows(tmp_path: Path) -> No
     connection = sqlite3.connect(state_path)
     connection.executescript(STATE_SCHEMA)
     connection.executescript(
-        """DROP TABLE case_answers; DROP TABLE case_attempts;
+        """DROP TABLE case_answers; DROP TABLE case_attempts; DROP TABLE paper_attempts;
            INSERT INTO schema_version(version) VALUES (8);
            INSERT INTO profiles(profile_id, name, preset, timezone, status, settings_json,
                                 created_at_utc, updated_at_utc)
@@ -545,7 +545,8 @@ def test_the_recipe_refuses_an_unknown_name(
     tmp_path: Path, change: dict[str, Any], message: str
 ) -> None:
     rows = [json.loads(line) for line in DEMO_SOURCE.read_text(encoding="utf-8").splitlines()]
-    rows[-1]["payload"]["questions"][0].update(change)
+    case = next(row for row in rows if row["id"] == "village-planters")
+    case["payload"]["questions"][0].update(change)
     source = tmp_path / "rows.jsonl"
     source.write_text("".join(json.dumps(row) + "\n" for row in rows), encoding="utf-8")
     with pytest.raises(DatasetBuildError, match=message):

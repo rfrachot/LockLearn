@@ -76,6 +76,10 @@ async def _unloaded_database_status(paths: StoragePaths) -> dict[str, object]:
         "profile_count": None,
         "dataset_count": None,
         "pack_count": None,
+        "exercise_draw_count": None,
+        "lesson_progress_count": None,
+        "case_attempt_count": None,
+        "exam_attempt_count": None,
         "writer_initialized": False,
         "backup_active": False,
     }

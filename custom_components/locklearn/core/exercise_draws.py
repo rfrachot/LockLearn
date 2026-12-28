@@ -67,11 +67,16 @@ def question_view(
 
 
 def solved_view(
-    draw: ExerciseDraw, model_answers: dict[str, Any], *, draw_id: str, title: str
+    draw: ExerciseDraw,
+    model_answers: dict[str, Any],
+    *,
+    draw_id: str,
+    title: str,
+    hints_used: int = 0,
 ) -> dict[str, Any]:
     """Return a whole exercise with its answers: a worked example, or an old question."""
     return {
-        **question_view(draw, draw_id=draw_id, title=title, hints_used=len(draw.hints)),
+        **question_view(draw, draw_id=draw_id, title=title, hints_used=hints_used),
         "kind": "example",
         "answers": model_answers,
         "solution": draw.solution,

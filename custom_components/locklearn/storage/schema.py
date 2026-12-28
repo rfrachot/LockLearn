@@ -315,6 +315,29 @@ CREATE TABLE IF NOT EXISTS lesson_progress (
     PRIMARY KEY(track_id, section_id)
 );
 
+CREATE TABLE IF NOT EXISTS paper_attempts (
+    attempt_id TEXT PRIMARY KEY,
+    profile_id TEXT NOT NULL REFERENCES profiles(profile_id) ON DELETE CASCADE,
+    track_id TEXT NOT NULL REFERENCES tracks(track_id) ON DELETE CASCADE,
+    exam_paper_id TEXT NOT NULL,
+    title_json TEXT NOT NULL,
+    language TEXT NOT NULL,
+    answer_language TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'open' CHECK (status IN ('open', 'finished')),
+    end_reason TEXT CHECK (end_reason IS NULL OR end_reason IN ('handed_in', 'time_up')),
+    labels INTEGER NOT NULL CHECK (labels IN (0, 1)),
+    scale REAL CHECK (scale IS NULL OR scale > 0),
+    points REAL CHECK (points IS NULL OR points >= 0),
+    max_points REAL NOT NULL CHECK (max_points > 0),
+    started_at_utc TEXT NOT NULL,
+    ends_at_utc TEXT NOT NULL,
+    finished_at_utc TEXT
+);
+CREATE UNIQUE INDEX IF NOT EXISTS paper_attempts_one_open
+ON paper_attempts(track_id, exam_paper_id) WHERE status = 'open';
+CREATE INDEX IF NOT EXISTS paper_attempts_profile_started
+ON paper_attempts(profile_id, started_at_utc DESC);
+
 CREATE TABLE IF NOT EXISTS case_attempts (
     attempt_id TEXT PRIMARY KEY,
     profile_id TEXT NOT NULL REFERENCES profiles(profile_id) ON DELETE CASCADE,
@@ -334,10 +357,14 @@ CREATE TABLE IF NOT EXISTS case_attempts (
     max_points REAL NOT NULL CHECK (max_points > 0),
     started_at_utc TEXT NOT NULL,
     updated_at_utc TEXT NOT NULL,
-    finished_at_utc TEXT
+    finished_at_utc TEXT,
+    paper_attempt_id TEXT REFERENCES paper_attempts(attempt_id) ON DELETE CASCADE,
+    paper_part INTEGER CHECK (paper_part IS NULL OR paper_part >= 0)
 );
 CREATE UNIQUE INDEX IF NOT EXISTS case_attempts_one_open
-ON case_attempts(track_id, case_study_id) WHERE status = 'open';
+ON case_attempts(track_id, case_study_id) WHERE status = 'open' AND paper_attempt_id IS NULL;
+CREATE INDEX IF NOT EXISTS case_attempts_paper
+ON case_attempts(paper_attempt_id) WHERE paper_attempt_id IS NOT NULL;
 CREATE INDEX IF NOT EXISTS case_attempts_profile_started
 ON case_attempts(profile_id, started_at_utc DESC);
 
@@ -538,6 +565,7 @@ STATE_REQUIRED_TABLES = frozenset(
         "exercise_draws",
         "lesson_progress",
         "case_attempts",
+        "paper_attempts",
         "case_answers",
         "scheduler_config",
         "scheduled_slots",
@@ -570,6 +598,9 @@ STATE_REQUIRED_INDEXES = frozenset(
         "exercise_draws_card",
         "exercise_draws_session",
         "case_attempts_one_open",
+        "case_attempts_paper",
+        "paper_attempts_one_open",
+        "paper_attempts_profile_started",
         "case_attempts_profile_started",
         "scheduled_slots_profile_scheduled_status",
         "notification_interactions_target_status_expires",

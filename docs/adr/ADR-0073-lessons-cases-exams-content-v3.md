@@ -82,8 +82,8 @@ those enabled by default. Tracks with a direction do not change.
 ### State schema
 
 Each package adds only what it uses: v7 in EX.2 (`exercise_draws`, two columns), v8 in EX.5
-(`lesson_progress`), v9 in EX.6 (`case_attempts`, `case_answers`), v10 in EX.7 (exam
-end time and scale). Each has its migration and its test from v6.
+(`lesson_progress`), v9 in EX.6 (`case_attempts`, `case_answers`), v10 in EX.7
+(`paper_attempts`, two columns). Each has its migration and its test from v6.
 
 ### Added while building EX.1
 
@@ -123,6 +123,23 @@ end time and scale). Each has its migration and its test from v6.
   Repeating a case would otherwise push the same card up several times in one evening.
 - One attempt is open per Track and case. Starting over leaves it without a result.
 - An export holds finished cases only, with their seed and no text of the Pack.
+
+### Added while building EX.7
+
+- The format is in `docs/data/EXAM_FORMAT.md`.
+- An exam is a list of cases corrected at the end, under one clock. Each part is a case
+  attempt, so drawing, drafts, grading and carried errors have no second version. The
+  commands of cases do not find a part while its exam is open.
+- The table is `paper_attempts`: `exam_attempts` already holds the exams made of cards.
+- The server closes an exam: a Home Assistant timer, a check at startup, and a check at each
+  reading. A lock keeps a late save and the closing apart. There is no pause.
+- Five seconds of grace cover the last save of a slow phone.
+- Cases and exams fire no Home Assistant event of their own. Only the review of a card does,
+  as anywhere else, and it holds no text.
+- Diagnostics count draws, sections read, cases and exams, and name none.
+- Notifications leave exercises out, and games and writing hold simple pairs only.
+- The standalone app keeps its shell only: exercises, cases and exams need the server. If
+  UX-R.12 adds offline cards, it has to leave them out.
 
 ## Consequences
 

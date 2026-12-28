@@ -14,9 +14,10 @@ The Pack brings every word. This recipe knows the record kinds, not the subject:
   its ``blocks`` and ``links`` to the records that practise it. An exercise can name
   sections too, as ``lesson/section`` in the ``links`` of its model;
 - ``case_study``: a ``title``, a ``model`` (statement, ``documents``, calculation) and
-  ``questions``: ``key``, ``points``, ``skill`` (an exercise), and the body of an exercise.
+  ``questions``: ``key``, ``points``, ``skill`` (an exercise), and the body of an exercise;
+- ``exam_paper``: a ``title``, ``minutes``, ``cases``, and maybe a ``scale`` and ``labels``.
 
-A notion, an exercise, a lesson or a case may have a ``validity``: ``valid_from``,
+Every record but the tables may have a ``validity``: ``valid_from``,
 ``valid_until``, ``edition``, ``after_end`` (``flag`` or ``retire``) and ``replaced_by``, another record.
 """
 
@@ -32,6 +33,12 @@ from custom_components.locklearn.core.content import (
     derive_card_definition_id,
     derive_card_key,
     make_stable_id,
+)
+from custom_components.locklearn.core.exam_documents import (
+    EXAM_DOCUMENT_FORMAT,
+    MAX_MINUTES,
+    ExamPaperError,
+    parse_exam_paper,
 )
 from custom_components.locklearn.core.exercises import (
     EXERCISE_DOCUMENT_FORMAT,
@@ -65,6 +72,7 @@ MAX_SECTIONS = 200
 _EXERCISE_FIELDS = {"title", "model", "tags", "after", "validity"}
 _LESSON_FIELDS = {"title", "sections", "validity"}
 _CASE_FIELDS = {"title", "model", "questions", "validity"}
+_PAPER_FIELDS = {"title", "minutes", "cases", "scale", "labels", "validity"}
 _QUESTION_FIELDS = {"key", "points", "skill"}
 _SECTION_FIELDS = {"key", "title", "level", "blocks", "links"}
 _VALIDITY_FIELDS = {"valid_from", "valid_until", "edition", "after_end", "replaced_by"}
@@ -102,6 +110,7 @@ class PackDraft:
     sections: dict[str, str] = field(default_factory=dict)
     lesson_ids: dict[str, str] = field(default_factory=dict)
     case_ids: dict[str, str] = field(default_factory=dict)
+    paper_ids: dict[str, str] = field(default_factory=dict)
     exercise_links: dict[str, tuple[str, ...]] = field(default_factory=dict)
 
     @property
@@ -255,19 +264,28 @@ class AuthoredPackRecipe:
                 draft.case_ids[key] = draft.stable_id("case", key)
                 links.append(record)
                 continue
+            if record.kind == "exam_paper":
+                key = record.source_record_id
+                draft.paper_ids[key] = draft.stable_id("exam", key)
+                links.append(record)
+                continue
             writer = writers.get(record.kind)
             if writer is None:
                 raise DatasetBuildError(f"unsupported record kind: {record.kind}")
             writer(draft, record)
             links.append(record)
         for record in links:
-            if record.kind != "case_study":
+            if record.kind not in {"case_study", "exam_paper"}:
                 _write_order(draft, record)
                 _write_validity(draft, record)
         _write_links(draft, links)
         for record in links:
             if record.kind == "case_study":
                 _write_case(draft, record)
+                _write_validity(draft, record)
+        for record in links:
+            if record.kind == "exam_paper":
+                _write_paper(draft, record)
                 _write_validity(draft, record)
         if draft.position == 0:
             raise DatasetBuildError("an authored Pack needs at least one item")
@@ -683,6 +701,48 @@ def _write_case(draft: PackDraft, record: NormalizedRecord) -> None:
     draft.provenance(record, "case_study", case_id)
 
 
+def _write_paper(draft: PackDraft, record: NormalizedRecord) -> None:
+    """Write one exam: its cases, its time and its scale."""
+    _only(record, _PAPER_FIELDS)
+    key = record.source_record_id
+    names, minutes = record.payload.get("cases"), record.payload.get("minutes")
+    if not isinstance(names, list) or not set(map(str, names)) <= set(draft.case_ids):
+        raise DatasetBuildError(f"{key}: an exam names cases of the Pack")
+    if isinstance(minutes, bool) or not isinstance(minutes, int) or not 1 <= minutes <= MAX_MINUTES:
+        raise DatasetBuildError(f"{key}: minutes goes from 1 to {MAX_MINUTES}")
+    body: dict[str, object] = {
+        "format": EXAM_DOCUMENT_FORMAT,
+        "cases": [draft.case_ids[str(name)] for name in names],
+    }
+    body.update(
+        (name, record.payload[name]) for name in ("scale", "labels") if name in record.payload
+    )
+    document = _json(body)
+    try:
+        parse_exam_paper(document)
+    except ExamPaperError as err:
+        raise DatasetBuildError(f"{key}: {err}") from err
+    paper_id = draft.paper_ids[key]
+    draft.connection.execute(
+        """INSERT INTO exam_papers(
+               exam_paper_id, pack_version_id, paper_key, position, title_json,
+               duration_minutes, document_format, document_json
+           ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
+        (
+            paper_id,
+            draft.pack_version_id,
+            key,
+            list(draft.paper_ids).index(key),
+            _json(_texts(draft, record, "title")),
+            minutes,
+            EXAM_DOCUMENT_FORMAT,
+            document,
+        ),
+    )
+    draft.count("exam_papers")
+    draft.provenance(record, "exam_paper", paper_id)
+
+
 def _write_links(draft: PackDraft, records: list[NormalizedRecord]) -> None:
     """Link sections and cards, whichever of the two names the other."""
     known = set(draft.sections.values())
@@ -720,9 +780,13 @@ def _write_validity(draft: PackDraft, record: NormalizedRecord) -> None:
     other = raw.get("replaced_by")
 
     def ids(name: object) -> dict[str, str]:
-        if record.kind in {"lesson", "case_study"}:
-            known = draft.lesson_ids if record.kind == "lesson" else draft.case_ids
-            found = known.get(str(name))
+        kept = {
+            "lesson": draft.lesson_ids,
+            "case_study": draft.case_ids,
+            "exam_paper": draft.paper_ids,
+        }
+        if record.kind in kept:
+            found = kept[record.kind].get(str(name))
             return {} if found is None else {"": found}
         return {language: item for (at, language), item in draft.item_ids.items() if at == name}
 
@@ -743,7 +807,9 @@ def _write_validity(draft: PackDraft, record: NormalizedRecord) -> None:
                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
             (
                 draft.context.dataset_id,
-                record.kind if record.kind in {"lesson", "case_study"} else "learning_item",
+                record.kind
+                if record.kind in {"lesson", "case_study", "exam_paper"}
+                else "learning_item",
                 object_id,
                 *values.values(),
                 targets.get(language),

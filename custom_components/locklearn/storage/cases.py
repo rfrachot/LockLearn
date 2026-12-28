@@ -133,6 +133,7 @@ class CasesRepository:
                                            OR answer.saved_at_utc IS NOT NULL)) AS written
                             FROM case_attempts AS attempt
                             WHERE track_id = ? AND case_study_id = ? AND status = ?
+                              AND paper_attempt_id IS NULL
                             ORDER BY {order} DESC, rowid DESC LIMIT 1""",
                         (scope.track_id, case_id, status),
                     )
@@ -198,7 +199,8 @@ class CasesRepository:
         def read(connection: sqlite3.Connection) -> str | None:
             row = connection.execute(
                 """SELECT attempt_id FROM case_attempts
-                   WHERE track_id = ? AND case_study_id = ? AND status = 'open'""",
+                   WHERE track_id = ? AND case_study_id = ? AND status = 'open'
+                     AND paper_attempt_id IS NULL""",
                 (track_id, case_study_id),
             ).fetchone()
             return None if row is None else str(row[0])
@@ -213,51 +215,72 @@ class CasesRepository:
         def write(connection: sqlite3.Connection) -> None:
             connection.execute(
                 """UPDATE case_attempts SET status = 'abandoned', updated_at_utc = ?
-                   WHERE track_id = ? AND case_study_id = ? AND status = 'open'""",
+                   WHERE track_id = ? AND case_study_id = ? AND status = 'open'
+                     AND paper_attempt_id IS NULL""",
                 (now, attempt.track_id, attempt.case_study_id),
             )
-            connection.execute(
-                """INSERT INTO case_attempts(
-                       attempt_id, profile_id, track_id, case_study_id, correction,
-                       generator_version, model_version, model_sha256, dataset_generation,
-                       language, seed, fingerprint, document_json, max_points,
-                       started_at_utc, updated_at_utc
-                   ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
-                (
-                    attempt.attempt_id,
-                    attempt.profile_id,
-                    attempt.track_id,
-                    attempt.case_study_id,
-                    attempt.correction,
-                    attempt.generator_version,
-                    attempt.model_version,
-                    attempt.model_sha256,
-                    attempt.dataset_generation,
-                    attempt.language,
-                    attempt.seed,
-                    attempt.fingerprint,
-                    attempt.document_json,
-                    attempt.max_points,
-                    now,
-                    now,
-                ),
-            )
-            connection.executemany(
-                "INSERT INTO case_answers(attempt_id, question_key, position) VALUES (?, ?, ?)",
-                [
-                    (attempt.attempt_id, key, position)
-                    for position, key in enumerate(attempt.question_keys)
-                ],
-            )
+            self.insert_attempt(connection, attempt, now)
 
         await self._write(write)
+
+    @staticmethod
+    def insert_attempt(
+        connection: sqlite3.Connection,
+        attempt: AttemptRecord,
+        now: str,
+        *,
+        paper_attempt_id: str | None = None,
+        part: int | None = None,
+    ) -> None:
+        """Write one attempt and its empty answers, alone or as a part of an exam."""
+        connection.execute(
+            """INSERT INTO case_attempts(
+                   attempt_id, profile_id, track_id, case_study_id, correction,
+                   generator_version, model_version, model_sha256, dataset_generation,
+                   language, seed, fingerprint, document_json, max_points,
+                   started_at_utc, updated_at_utc, paper_attempt_id, paper_part
+               ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+            (
+                attempt.attempt_id,
+                attempt.profile_id,
+                attempt.track_id,
+                attempt.case_study_id,
+                attempt.correction,
+                attempt.generator_version,
+                attempt.model_version,
+                attempt.model_sha256,
+                attempt.dataset_generation,
+                attempt.language,
+                attempt.seed,
+                attempt.fingerprint,
+                attempt.document_json,
+                attempt.max_points,
+                now,
+                now,
+                paper_attempt_id,
+                part,
+            ),
+        )
+        connection.executemany(
+            "INSERT INTO case_answers(attempt_id, question_key, position) VALUES (?, ?, ?)",
+            [
+                (attempt.attempt_id, key, position)
+                for position, key in enumerate(attempt.question_keys)
+            ],
+        )
 
     async def async_get(self, attempt_id: str) -> dict[str, Any] | None:
         """Return a whole attempt. The service decides what may be sent."""
 
         def read(connection: sqlite3.Connection) -> dict[str, Any] | None:
             found = _rows(
-                connection, "SELECT * FROM case_attempts WHERE attempt_id = ?", (attempt_id,)
+                connection,
+                """SELECT attempt.*, paper.status = 'open' AS exam_open
+                   FROM case_attempts AS attempt
+                   LEFT JOIN paper_attempts AS paper
+                     ON paper.attempt_id = attempt.paper_attempt_id
+                   WHERE attempt.attempt_id = ?""",
+                (attempt_id,),
             )
             if not found:
                 return None

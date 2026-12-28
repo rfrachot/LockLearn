@@ -51,6 +51,7 @@ _ALLOWED_MEMBERS = frozenset(
         "draws.json",
         "lessons.json",
         "cases.json",
+        "exam_papers.json",
     }
 )
 _REQUIRED_MEMBERS = frozenset(
@@ -630,6 +631,22 @@ def _export_profile_rows(
                 for row in _select_dicts(
                     connection,
                     """SELECT * FROM case_attempts WHERE profile_id = ? AND status = 'finished'
+                         AND (paper_attempt_id IS NULL OR paper_attempt_id IN (
+                             SELECT attempt_id FROM paper_attempts WHERE status = 'finished'
+                         ))
+                       ORDER BY started_at_utc, attempt_id""",
+                    (profile_id,),
+                )
+            ]
+            if include_reviews
+            else []
+        )
+        exam_papers = (
+            [
+                {**row, "title_json": {}}
+                for row in _select_dicts(
+                    connection,
+                    """SELECT * FROM paper_attempts WHERE profile_id = ? AND status = 'finished'
                        ORDER BY started_at_utc, attempt_id""",
                     (profile_id,),
                 )
@@ -717,6 +734,7 @@ def _export_profile_rows(
         "draws": draws,
         "lessons": lessons,
         "cases": cases,
+        "exam_papers": exam_papers,
     }
 
 
@@ -794,6 +812,8 @@ def _build_archive(payload: dict[str, Any]) -> bytes:
         members["lessons.json"] = _json_bytes(payload["lessons"])
     if payload["cases"]:
         members["cases.json"] = _json_bytes(payload["cases"])
+    if payload["exam_papers"]:
+        members["exam_papers.json"] = _json_bytes(payload["exam_papers"])
 
     manifest = {
         "schema_version": PROFILE_EXPORT_SCHEMA_VERSION,
@@ -1099,6 +1119,7 @@ def _validate_document(document: dict[str, Any]) -> None:
     _optional_list(document, "draws")
     _optional_list(document, "lessons")
     _optional_list(document, "cases")
+    _optional_list(document, "exam_papers")
     sessions = document.get("sessions")
     if sessions is not None:
         obj = _require_object(sessions, "sessions")
@@ -1185,6 +1206,7 @@ def _import_profile_rows(
     draws = _optional_list(document, "draws")
     lessons = _optional_list(document, "lessons")
     cases = _optional_list(document, "cases")
+    exam_papers = _optional_list(document, "exam_papers")
     annotations = _require_list(document, "annotations")
     stats = _require_list(document, "stats")
     sessions_doc = document.get("sessions")
@@ -1491,12 +1513,27 @@ def _import_profile_rows(
                 row = {**raw, "profile_id": new_profile_id, "track_id": track_map[source_track]}
                 _insert_row(connection, "lesson_progress", row, _LESSON_COLUMNS)
 
-        case_columns, case_answer_columns = (
+        case_columns, case_answer_columns, paper_columns = (
             frozenset(str(item[1]) for item in connection.execute(f"PRAGMA table_info({name})"))
-            for name in ("case_attempts", "case_answers")
+            for name in ("case_attempts", "case_answers", "paper_attempts")
         )
+        paper_map: dict[str, str] = {}
+        for raw in exam_papers:
+            source_track = str(raw.get("track_id", ""))
+            if source_track not in track_map:
+                continue
+            new_id = paper_map[str(raw.get("attempt_id", ""))] = uuid.uuid4().hex
+            row = {
+                **raw,
+                "attempt_id": new_id,
+                "profile_id": new_profile_id,
+                "track_id": track_map[source_track],
+            }
+            _insert_row(connection, "paper_attempts", row, paper_columns)
         for raw in cases:
             row = dict(raw)
+            if row.get("paper_attempt_id") is not None:
+                row["paper_attempt_id"] = paper_map.get(str(row["paper_attempt_id"]))
             answers_of = row.pop("answers", [])
             source_track = str(row.get("track_id", ""))
             if source_track not in track_map or not isinstance(answers_of, list):

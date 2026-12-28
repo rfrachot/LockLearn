@@ -30,6 +30,7 @@ from ..core.content_blocks import (
     TextContent,
     parse_rich_text_ast,
 )
+from ..core.exam_documents import EXAM_DOCUMENT_FORMAT, ExamPaperError, parse_exam_paper
 from ..core.exercises import (
     EXERCISE_DOCUMENT_FORMAT,
     ExerciseModelError,
@@ -69,7 +70,7 @@ _DOCUMENT_FORMATS: dict[str, frozenset[int]] = {
     "exercise_models": frozenset({EXERCISE_DOCUMENT_FORMAT}),
     "lesson_sections": frozenset({LESSON_DOCUMENT_FORMAT}),
     "case_studies": frozenset({CASE_DOCUMENT_FORMAT}),
-    "exam_papers": frozenset(),
+    "exam_papers": frozenset({EXAM_DOCUMENT_FORMAT}),
 }
 
 
@@ -733,6 +734,7 @@ class ContentGenerationValidator:
             raise ContentValidationError(f"exercise and model do not match: {orphan[0]}")
         ContentGenerationValidator._validate_lessons(connection)
         ContentGenerationValidator._validate_cases(connection)
+        ContentGenerationValidator._validate_exam_papers(connection)
         ContentGenerationValidator._validate_periods(connection)
 
     @staticmethod
@@ -762,6 +764,7 @@ class ContentGenerationValidator:
             ("lessons", "lesson_id"),
             ("lesson_sections", "section_id"),
             ("case_studies", "case_study_id"),
+            ("exam_papers", "exam_paper_id"),
         ):
             for object_id, title in connection.execute(f"SELECT {column}, title_json FROM {table}"):
                 try:
@@ -829,6 +832,27 @@ class ContentGenerationValidator:
                     is None
                 ):
                     raise ContentValidationError(f"case {case_id} names an unknown object: {name}")
+
+    @staticmethod
+    def _validate_exam_papers(connection: sqlite3.Connection) -> None:
+        """Refuse a paper whose cases are not in the same Pack."""
+        for paper_id, pack_version_id, document in connection.execute(
+            "SELECT exam_paper_id, pack_version_id, document_json FROM exam_papers"
+        ).fetchall():
+            try:
+                paper = parse_exam_paper(str(document))
+            except ExamPaperError as err:
+                raise ContentValidationError(f"invalid paper {paper_id}: {err}") from err
+            for case_id in paper.cases:
+                if (
+                    connection.execute(
+                        """SELECT 1 FROM case_studies
+                           WHERE case_study_id = ? AND pack_version_id = ?""",
+                        (case_id, pack_version_id),
+                    ).fetchone()
+                    is None
+                ):
+                    raise ContentValidationError(f"paper {paper_id} names an unknown case")
 
     @staticmethod
     def _validate_periods(connection: sqlite3.Connection) -> None:

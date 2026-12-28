@@ -664,6 +664,97 @@
       "subscription": false
     },
     {
+      "access": "authenticated",
+      "command": "locklearn/exam_paper/finish",
+      "errors": [],
+      "handler": "ws_paper_finish",
+      "optional_request_fields": [
+        "force"
+      ],
+      "protocol_version": 3,
+      "required_request_fields": [
+        "attempt_id"
+      ],
+      "response": "Home Assistant WebSocket result envelope; payload is handler-defined",
+      "subscription": false
+    },
+    {
+      "access": "authenticated",
+      "command": "locklearn/exam_paper/get",
+      "errors": [],
+      "handler": "ws_paper_get",
+      "optional_request_fields": [],
+      "protocol_version": 3,
+      "required_request_fields": [
+        "attempt_id"
+      ],
+      "response": "Home Assistant WebSocket result envelope; payload is handler-defined",
+      "subscription": false
+    },
+    {
+      "access": "authenticated",
+      "command": "locklearn/exam_paper/list",
+      "errors": [],
+      "handler": "ws_paper_list",
+      "optional_request_fields": [],
+      "protocol_version": 3,
+      "required_request_fields": [
+        "profile_id",
+        "track_id"
+      ],
+      "response": "Home Assistant WebSocket result envelope; payload is handler-defined",
+      "subscription": false
+    },
+    {
+      "access": "authenticated",
+      "command": "locklearn/exam_paper/reference",
+      "errors": [],
+      "handler": "ws_paper_reference",
+      "optional_request_fields": [],
+      "protocol_version": 3,
+      "required_request_fields": [
+        "attempt_id",
+        "part",
+        "field_id"
+      ],
+      "response": "Home Assistant WebSocket result envelope; payload is handler-defined",
+      "subscription": false
+    },
+    {
+      "access": "authenticated",
+      "command": "locklearn/exam_paper/save",
+      "errors": [],
+      "handler": "ws_paper_save",
+      "optional_request_fields": [],
+      "protocol_version": 3,
+      "required_request_fields": [
+        "attempt_id",
+        "part",
+        "question_key",
+        "answers"
+      ],
+      "response": "Home Assistant WebSocket result envelope; payload is handler-defined",
+      "subscription": false
+    },
+    {
+      "access": "authenticated",
+      "command": "locklearn/exam_paper/start",
+      "errors": [],
+      "handler": "ws_paper_start",
+      "optional_request_fields": [
+        "labels"
+      ],
+      "protocol_version": 3,
+      "required_request_fields": [
+        "profile_id",
+        "track_id",
+        "exam_paper_id",
+        "language"
+      ],
+      "response": "Home Assistant WebSocket result envelope; payload is handler-defined",
+      "subscription": false
+    },
+    {
       "access": "session-via-profile-acl",
       "command": "locklearn/exercise/answer",
       "errors": [

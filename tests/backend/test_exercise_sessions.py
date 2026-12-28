@@ -78,6 +78,7 @@ async def test_an_exercise_from_its_example_to_a_second_review(desk: Desk) -> No
     assert correction["grading"]["score"] == 1.0
     assert correction["statement"] == question["statement"]
     assert correction["hints_used"] == 1
+    assert len(correction["hints"]) == 1
     card_key = state["current_question"]["card_key"]
     assert (await desk.progress(card_key))["verified_correct_count"] == 1
 
@@ -309,6 +310,7 @@ async def test_state_v6_gains_the_draws_and_keeps_its_rows(tmp_path: Path) -> No
     connection.execute("DROP TABLE lesson_progress")
     connection.execute("DROP TABLE case_answers")
     connection.execute("DROP TABLE case_attempts")
+    connection.execute("DROP TABLE paper_attempts")
     for table, column in (
         ("review_events", "draw_id"),
         ("review_events", "score"),

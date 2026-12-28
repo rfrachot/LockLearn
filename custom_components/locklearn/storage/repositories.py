@@ -16,6 +16,7 @@ from ..const import (
     sql_texts,
 )
 from .cases import CasesRepository
+from .exam_papers import ExamPapersRepository
 from .exercise_draws import ExerciseDrawsRepository
 from .lessons import LessonsRepository, local_day, retired_items
 
@@ -496,6 +497,7 @@ class ProfilesRepository:
                     "exercise_draws",
                     "lesson_progress",
                     "case_attempts",
+                    "paper_attempts",
                     "review_events",
                     "progress",
                     "sessions",
@@ -1005,6 +1007,7 @@ class TracksRepository:
                     "exercise_draws",
                     "lesson_progress",
                     "case_attempts",
+                    "paper_attempts",
                     "review_events",
                     "progress",
                     "sessions",
@@ -5304,6 +5307,7 @@ class StateRepositories:
     settings: SettingsRepository
     exercise_draws: ExerciseDrawsRepository
     cases: CasesRepository
+    exam_papers: ExamPapersRepository
     lessons: LessonsRepository
 
     @classmethod
@@ -5322,5 +5326,6 @@ class StateRepositories:
             settings=SettingsRepository(storage),
             exercise_draws=ExerciseDrawsRepository(storage),
             cases=CasesRepository(storage),
+            exam_papers=ExamPapersRepository(storage),
             lessons=LessonsRepository(storage),
         )

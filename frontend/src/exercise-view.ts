@@ -183,7 +183,11 @@ export class LockLearnExercise extends LitElement {
     if (draw === this.shownDraw) {
       if (this.desk === undefined) return;
       // The same question comes back corrected, or with fields that could not be read.
-      if (kind === "correction" && this.shownKind !== kind) this.focusOn = ".verdict h3";
+      if (kind === "correction" && this.shownKind !== kind) {
+        this.focusOn = ".verdict h3";
+        // An exam without the names gives them with its correction.
+        void this.loadReferences();
+      }
       this.shownKind = kind;
       this.takeUnread(this.desk.unread);
       return;

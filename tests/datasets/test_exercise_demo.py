@@ -223,6 +223,8 @@ def test_the_browser_tests_show_what_the_engine_sends() -> None:
     for script in (generate_case_fixture, generate_exercise_fixture, generate_lesson_fixture):
         saved = json.loads(script.TARGET.read_text(encoding="utf-8"))
         assert saved == json.loads(json.dumps(script.build()))
+    saved = json.loads(generate_case_fixture.PAPER_TARGET.read_text(encoding="utf-8"))
+    assert saved == json.loads(json.dumps(generate_case_fixture.build_papers()))
 
 
 def test_the_engine_knows_no_subject() -> None:

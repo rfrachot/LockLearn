@@ -84,10 +84,12 @@ One package, one branch, one merged change, with something usable at the end. Re
 
 ## EX.7 — Exams and finishing
 
-- [ ] Exam papers, points, server timer, automatic closing, error review. Schema v10.
-- [ ] Labels help that can be turned off in an exam.
-- [ ] Export, deletion, statistics, diagnostics, events: full pass over the new data.
-- [ ] Notifications limited to short questions, games to simple pairs.
+- [x] Exam papers, points, server timer, automatic closing, error review. Schema v10.
+- [x] Labels help that can be turned off in an exam.
+- [x] Export, deletion, statistics, diagnostics, events: full pass over the new data.
+- [x] Notifications limited to short questions, games to simple pairs.
+- **Usable at the end:** the exam `workshop-test` of the demonstration Pack.
+- [ ] Trial on a real Home Assistant, on a phone and a computer.
 
 ## Exit criteria
 

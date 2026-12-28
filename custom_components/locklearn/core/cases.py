@@ -42,6 +42,7 @@ from .exercises.cases import (
 )
 from .exercises.draw import draw_document, load_draw
 from .exercises.fields import FieldStatus
+from .exercises.grading import ExerciseGrade
 from .lesson_documents import Validity
 from .lessons import LessonService
 
@@ -204,11 +205,21 @@ class CaseService:
         """Return the attempt under way, or a new one with values not seen lately."""
         if correction not in CORRECTIONS:
             raise ExerciseError("unknown correction mode")
-        scope = await self._scope(track_id)
         if not restart:
             current = await self._repository.async_open_attempt(track_id, case_id)
             if current is not None:
                 return await self.async_state(current)
+        attempt = await self.async_draw(
+            profile_id=profile_id, track_id=track_id, case_id=case_id, correction=correction
+        )
+        await self._repository.async_create(attempt)
+        return await self.async_state(attempt.attempt_id)
+
+    async def async_draw(
+        self, *, profile_id: str, track_id: str, case_id: str, correction: str
+    ) -> AttemptRecord:
+        """Prepare an attempt with values not seen lately. Nothing is stored yet."""
+        scope = await self._scope(track_id)
         source = await self._repository.async_source(case_id, scope.pack_version_id or "")
         if source is None:
             raise ExerciseError("this case is not installed")
@@ -223,36 +234,35 @@ class CaseService:
                 profile_id=profile_id, case_study_id=case_id, limit=RECENT_DRAWS
             ),
         )
-        attempt_id = uuid4().hex
-        await self._repository.async_create(
-            AttemptRecord(
-                attempt_id=attempt_id,
-                profile_id=profile_id,
-                track_id=track_id,
-                case_study_id=case_id,
-                correction=correction,
-                generator_version=GENERATOR_VERSION,
-                model_version=case.model.model_version,
-                model_sha256=case.sha256,
-                dataset_generation=self._dataset_generation(),
-                language=language,
-                seed=draw.seed,
-                fingerprint=draw.fingerprint,
-                document_json=json.dumps(
-                    {"draw": json.loads(draw_document(draw)), "source": source},
-                    ensure_ascii=False,
-                    separators=(",", ":"),
-                ),
-                max_points=float(case.max_points),
-                question_keys=tuple(item.key for item in case.questions),
-            )
+        return AttemptRecord(
+            attempt_id=uuid4().hex,
+            profile_id=profile_id,
+            track_id=track_id,
+            case_study_id=case_id,
+            correction=correction,
+            generator_version=GENERATOR_VERSION,
+            model_version=case.model.model_version,
+            model_sha256=case.sha256,
+            dataset_generation=self._dataset_generation(),
+            language=language,
+            seed=draw.seed,
+            fingerprint=draw.fingerprint,
+            document_json=json.dumps(
+                {"draw": json.loads(draw_document(draw)), "source": source},
+                ensure_ascii=False,
+                separators=(",", ":"),
+            ),
+            max_points=float(case.max_points),
+            question_keys=tuple(item.key for item in case.questions),
         )
-        return await self.async_state(attempt_id)
 
     async def async_owner(self, attempt_id: str) -> str | None:
-        """Return the Profile of an attempt, for the access check."""
+        """Return the Profile of an attempt, for the access check.
+
+        A part of an exam under way does not exist here: these commands correct and help.
+        """
         row = await self._repository.async_get(attempt_id)
-        return None if row is None else str(row["profile_id"])
+        return None if row is None or row["exam_open"] else str(row["profile_id"])
 
     async def _load(self, attempt_id: str) -> LoadedAttempt:
         row = await self._repository.async_get(attempt_id)
@@ -359,10 +369,9 @@ class CaseService:
         # The panel shows a question of a case with the same element as an exercise.
         view_id = f"{attempt.row['attempt_id']}/{question.key}"
         title = text(question.title)
+        hints_used = int(answer["hints_used"])
         if answer["status"] != "answered":
-            return question_view(
-                part, draw_id=view_id, title=title, hints_used=int(answer["hints_used"])
-            )
+            return question_view(part, draw_id=view_id, title=title, hints_used=hints_used)
         model = attempt.case.model
         return {
             **solved_view(
@@ -373,9 +382,10 @@ class CaseService:
                 },
                 draw_id=view_id,
                 title=title,
+                hints_used=hints_used,
             ),
             "kind": "correction",
-            "hints_used": int(answer["hints_used"]),
+            "hints_used": hints_used,
             "answered_at_utc": answer["answered_at_utc"],
             "grading": answer["grading"],
         }
@@ -481,16 +491,25 @@ class CaseService:
             accept_unreadable=accept_unreadable,
         )
 
-    async def _correct(
-        self,
+    async def async_unreadable(self, attempt_id: str, *, language: str) -> dict[str, list[str]]:
+        """Return the fields that nobody could grade. Nothing is recorded."""
+        attempt = await self._load(attempt_id)
+        return _unread(
+            self._grades(
+                attempt,
+                {key: attempt.answer(key)["draft"] for key in attempt.open_keys},
+                language=language,
+            )
+        )
+
+    @staticmethod
+    def _grades(
         attempt: LoadedAttempt,
         answers: Mapping[str, Mapping[str, Any]],
         *,
         language: str,
         accept_unreadable: bool = False,
-    ) -> dict[str, Any]:
-        """Grade questions together. One that cannot be read stops everything."""
-        attempt_id = str(attempt.row["attempt_id"])
+    ) -> dict[str, ExerciseGrade]:
         written = attempt.written
         for given in answers.values():
             written.update(given)
@@ -498,7 +517,7 @@ class CaseService:
             for field_id in attempt.case.question(question_key).field_ids:
                 if field_id not in answers[question_key]:
                     written.pop(field_id, None)
-        grades = {
+        return {
             key: grade_question(
                 attempt.case,
                 attempt.draw,
@@ -510,12 +529,21 @@ class CaseService:
             )
             for key in answers
         }
-        unread = {
-            key: list(grade.unrecognized)
-            for key, grade in grades.items()
-            if grade.verdict is Verdict.UNRECOGNIZED
-        }
-        if unread:
+
+    async def _correct(
+        self,
+        attempt: LoadedAttempt,
+        answers: Mapping[str, Mapping[str, Any]],
+        *,
+        language: str,
+        accept_unreadable: bool = False,
+    ) -> dict[str, Any]:
+        """Grade questions together. One that cannot be read stops everything."""
+        attempt_id = str(attempt.row["attempt_id"])
+        grades = self._grades(
+            attempt, answers, language=language, accept_unreadable=accept_unreadable
+        )
+        if unread := _unread(grades):
             return {"case": await self.async_state(attempt_id), "unrecognized": unread}
 
         skills = await self._skills(attempt)
@@ -553,6 +581,14 @@ class CaseService:
         for event in events:
             self._exercises.emit(event, None)
         return {"case": await self.async_state(attempt_id), "unrecognized": {}}
+
+
+def _unread(grades: Mapping[str, ExerciseGrade]) -> dict[str, list[str]]:
+    return {
+        key: list(grade.unrecognized)
+        for key, grade in grades.items()
+        if grade.verdict is Verdict.UNRECOGNIZED
+    }
 
 
 def _is_retired(validity: Validity, today: date) -> bool:

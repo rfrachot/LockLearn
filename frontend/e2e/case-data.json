@@ -639,17 +639,7 @@
        "verdict": "success"
       },
       "hint_count": 1,
-      "hints": [
-       {
-        "children": [
-         {
-          "text": "Start with the mass of the boards, then the sawdust.",
-          "type": "text"
-         }
-        ],
-        "type": "paragraph"
-       }
-      ],
+      "hints": [],
       "hints_used": 0,
       "kind": "correction",
       "language": "en",
@@ -1303,17 +1293,7 @@
        "verdict": "success"
       },
       "hint_count": 1,
-      "hints": [
-       {
-        "children": [
-         {
-          "text": "The price list gives the price of one board and the discount.",
-          "type": "text"
-         }
-        ],
-        "type": "paragraph"
-       }
-      ],
+      "hints": [],
       "hints_used": 0,
       "kind": "correction",
       "language": "en",
@@ -1524,17 +1504,7 @@
        "verdict": "success"
       },
       "hint_count": 1,
-      "hints": [
-       {
-        "children": [
-         {
-          "text": "Start with the mass of the boards, then the sawdust.",
-          "type": "text"
-         }
-        ],
-        "type": "paragraph"
-       }
-      ],
+      "hints": [],
       "hints_used": 0,
       "kind": "correction",
       "language": "en",
@@ -5333,17 +5303,7 @@
         "verdict": "success"
        },
        "hint_count": 1,
-       "hints": [
-        {
-         "children": [
-          {
-           "text": "Start with the mass of the boards, then the sawdust.",
-           "type": "text"
-          }
-         ],
-         "type": "paragraph"
-        }
-       ],
+       "hints": [],
        "hints_used": 0,
        "kind": "correction",
        "language": "en",
@@ -6218,17 +6178,7 @@
         "verdict": "success"
        },
        "hint_count": 1,
-       "hints": [
-        {
-         "children": [
-          {
-           "text": "Start with the mass of the boards, then the sawdust.",
-           "type": "text"
-          }
-         ],
-         "type": "paragraph"
-        }
-       ],
+       "hints": [],
        "hints_used": 0,
        "kind": "correction",
        "language": "en",
@@ -7450,17 +7400,7 @@
        "verdict": "success"
       },
       "hint_count": 1,
-      "hints": [
-       {
-        "children": [
-         {
-          "text": "Commencez par la masse des planches, puis la sciure.",
-          "type": "text"
-         }
-        ],
-        "type": "paragraph"
-       }
-      ],
+      "hints": [],
       "hints_used": 0,
       "kind": "correction",
       "language": "fr",
@@ -8114,17 +8054,7 @@
        "verdict": "success"
       },
       "hint_count": 1,
-      "hints": [
-       {
-        "children": [
-         {
-          "text": "Le tarif donne le prix d’une planche et la remise.",
-          "type": "text"
-         }
-        ],
-        "type": "paragraph"
-       }
-      ],
+      "hints": [],
       "hints_used": 0,
       "kind": "correction",
       "language": "fr",
@@ -8335,17 +8265,7 @@
        "verdict": "success"
       },
       "hint_count": 1,
-      "hints": [
-       {
-        "children": [
-         {
-          "text": "Commencez par la masse des planches, puis la sciure.",
-          "type": "text"
-         }
-        ],
-        "type": "paragraph"
-       }
-      ],
+      "hints": [],
       "hints_used": 0,
       "kind": "correction",
       "language": "fr",
@@ -12144,17 +12064,7 @@
         "verdict": "success"
        },
        "hint_count": 1,
-       "hints": [
-        {
-         "children": [
-          {
-           "text": "Commencez par la masse des planches, puis la sciure.",
-           "type": "text"
-          }
-         ],
-         "type": "paragraph"
-        }
-       ],
+       "hints": [],
        "hints_used": 0,
        "kind": "correction",
        "language": "fr",
@@ -13029,17 +12939,7 @@
         "verdict": "success"
        },
        "hint_count": 1,
-       "hints": [
-        {
-         "children": [
-          {
-           "text": "Commencez par la masse des planches, puis la sciure.",
-           "type": "text"
-          }
-         ],
-         "type": "paragraph"
-        }
-       ],
+       "hints": [],
        "hints_used": 0,
        "kind": "correction",
        "language": "fr",

@@ -4596,26 +4596,7 @@
      "verdict": "success"
     },
     "hint_count": 2,
-    "hints": [
-     {
-      "children": [
-       {
-        "text": "The volume is length × width × height.",
-        "type": "text"
-       }
-      ],
-      "type": "paragraph"
-     },
-     {
-      "children": [
-       {
-        "text": "Each cubic centimetre adds the same mass.",
-        "type": "text"
-       }
-      ],
-      "type": "paragraph"
-     }
-    ],
+    "hints": [],
     "hints_used": 0,
     "kind": "correction",
     "language": "en",
@@ -4793,26 +4774,7 @@
      }
     ],
     "hint_count": 2,
-    "hints": [
-     {
-      "children": [
-       {
-        "text": "The volume is length × width × height.",
-        "type": "text"
-       }
-      ],
-      "type": "paragraph"
-     },
-     {
-      "children": [
-       {
-        "text": "Each cubic centimetre adds the same mass.",
-        "type": "text"
-       }
-      ],
-      "type": "paragraph"
-     }
-    ],
+    "hints": [],
     "kind": "example",
     "language": "en",
     "solution": [
@@ -5120,26 +5082,7 @@
      "verdict": "failure"
     },
     "hint_count": 2,
-    "hints": [
-     {
-      "children": [
-       {
-        "text": "The volume is length × width × height.",
-        "type": "text"
-       }
-      ],
-      "type": "paragraph"
-     },
-     {
-      "children": [
-       {
-        "text": "Each cubic centimetre adds the same mass.",
-        "type": "text"
-       }
-      ],
-      "type": "paragraph"
-     }
-    ],
+    "hints": [],
     "hints_used": 0,
     "kind": "correction",
     "language": "en",
@@ -5433,26 +5376,7 @@
      "verdict": "idk"
     },
     "hint_count": 2,
-    "hints": [
-     {
-      "children": [
-       {
-        "text": "The volume is length × width × height.",
-        "type": "text"
-       }
-      ],
-      "type": "paragraph"
-     },
-     {
-      "children": [
-       {
-        "text": "Each cubic centimetre adds the same mass.",
-        "type": "text"
-       }
-      ],
-      "type": "paragraph"
-     }
-    ],
+    "hints": [],
     "hints_used": 0,
     "kind": "correction",
     "language": "en",
@@ -5670,26 +5594,7 @@
      "verdict": "success"
     },
     "hint_count": 2,
-    "hints": [
-     {
-      "children": [
-       {
-        "text": "Le volume est longueur × largeur × hauteur.",
-        "type": "text"
-       }
-      ],
-      "type": "paragraph"
-     },
-     {
-      "children": [
-       {
-        "text": "Chaque centimètre cube ajoute la même masse.",
-        "type": "text"
-       }
-      ],
-      "type": "paragraph"
-     }
-    ],
+    "hints": [],
     "hints_used": 0,
     "kind": "correction",
     "language": "fr",
@@ -5867,26 +5772,7 @@
      }
     ],
     "hint_count": 2,
-    "hints": [
-     {
-      "children": [
-       {
-        "text": "Le volume est longueur × largeur × hauteur.",
-        "type": "text"
-       }
-      ],
-      "type": "paragraph"
-     },
-     {
-      "children": [
-       {
-        "text": "Chaque centimètre cube ajoute la même masse.",
-        "type": "text"
-       }
-      ],
-      "type": "paragraph"
-     }
-    ],
+    "hints": [],
     "kind": "example",
     "language": "fr",
     "solution": [
@@ -6194,26 +6080,7 @@
      "verdict": "failure"
     },
     "hint_count": 2,
-    "hints": [
-     {
-      "children": [
-       {
-        "text": "Le volume est longueur × largeur × hauteur.",
-        "type": "text"
-       }
-      ],
-      "type": "paragraph"
-     },
-     {
-      "children": [
-       {
-        "text": "Chaque centimètre cube ajoute la même masse.",
-        "type": "text"
-       }
-      ],
-      "type": "paragraph"
-     }
-    ],
+    "hints": [],
     "hints_used": 0,
     "kind": "correction",
     "language": "fr",
@@ -6507,26 +6374,7 @@
      "verdict": "idk"
     },
     "hint_count": 2,
-    "hints": [
-     {
-      "children": [
-       {
-        "text": "Le volume est longueur × largeur × hauteur.",
-        "type": "text"
-       }
-      ],
-      "type": "paragraph"
-     },
-     {
-      "children": [
-       {
-        "text": "Chaque centimètre cube ajoute la même masse.",
-        "type": "text"
-       }
-      ],
-      "type": "paragraph"
-     }
-    ],
+    "hints": [],
     "hints_used": 0,
     "kind": "correction",
     "language": "fr",
@@ -6772,17 +6620,7 @@
      "verdict": "success"
     },
     "hint_count": 1,
-    "hints": [
-     {
-      "children": [
-       {
-        "text": "Start with the total before discount.",
-        "type": "text"
-       }
-      ],
-      "type": "paragraph"
-     }
-    ],
+    "hints": [],
     "hints_used": 0,
     "kind": "correction",
     "language": "en",
@@ -6919,17 +6757,7 @@
      }
     ],
     "hint_count": 1,
-    "hints": [
-     {
-      "children": [
-       {
-        "text": "Start with the total before discount.",
-        "type": "text"
-       }
-      ],
-      "type": "paragraph"
-     }
-    ],
+    "hints": [],
     "kind": "example",
     "language": "en",
     "solution": [
@@ -7204,17 +7032,7 @@
      "verdict": "relearn"
     },
     "hint_count": 1,
-    "hints": [
-     {
-      "children": [
-       {
-        "text": "Start with the total before discount.",
-        "type": "text"
-       }
-      ],
-      "type": "paragraph"
-     }
-    ],
+    "hints": [],
     "hints_used": 0,
     "kind": "correction",
     "language": "en",
@@ -7471,17 +7289,7 @@
      "verdict": "idk"
     },
     "hint_count": 1,
-    "hints": [
-     {
-      "children": [
-       {
-        "text": "Start with the total before discount.",
-        "type": "text"
-       }
-      ],
-      "type": "paragraph"
-     }
-    ],
+    "hints": [],
     "hints_used": 0,
     "kind": "correction",
     "language": "en",
@@ -7672,17 +7480,7 @@
      "verdict": "success"
     },
     "hint_count": 1,
-    "hints": [
-     {
-      "children": [
-       {
-        "text": "Commencez par le total avant remise.",
-        "type": "text"
-       }
-      ],
-      "type": "paragraph"
-     }
-    ],
+    "hints": [],
     "hints_used": 0,
     "kind": "correction",
     "language": "fr",
@@ -7819,17 +7617,7 @@
      }
     ],
     "hint_count": 1,
-    "hints": [
-     {
-      "children": [
-       {
-        "text": "Commencez par le total avant remise.",
-        "type": "text"
-       }
-      ],
-      "type": "paragraph"
-     }
-    ],
+    "hints": [],
     "kind": "example",
     "language": "fr",
     "solution": [
@@ -8104,17 +7892,7 @@
      "verdict": "relearn"
     },
     "hint_count": 1,
-    "hints": [
-     {
-      "children": [
-       {
-        "text": "Commencez par le total avant remise.",
-        "type": "text"
-       }
-      ],
-      "type": "paragraph"
-     }
-    ],
+    "hints": [],
     "hints_used": 0,
     "kind": "correction",
     "language": "fr",
@@ -8371,17 +8149,7 @@
      "verdict": "idk"
     },
     "hint_count": 1,
-    "hints": [
-     {
-      "children": [
-       {
-        "text": "Commencez par le total avant remise.",
-        "type": "text"
-       }
-      ],
-      "type": "paragraph"
-     }
-    ],
+    "hints": [],
     "hints_used": 0,
     "kind": "correction",
     "language": "fr",
@@ -10827,17 +10595,7 @@
      "verdict": "success"
     },
     "hint_count": 1,
-    "hints": [
-     {
-      "children": [
-       {
-        "text": "Add up what comes in, then take away the tables.",
-        "type": "text"
-       }
-      ],
-      "type": "paragraph"
-     }
-    ],
+    "hints": [],
     "hints_used": 0,
     "kind": "correction",
     "language": "en",
@@ -11117,17 +10875,7 @@
      }
     ],
     "hint_count": 1,
-    "hints": [
-     {
-      "children": [
-       {
-        "text": "Add up what comes in, then take away the tables.",
-        "type": "text"
-       }
-      ],
-      "type": "paragraph"
-     }
-    ],
+    "hints": [],
     "kind": "example",
     "language": "en",
     "solution": [
@@ -11561,17 +11309,7 @@
      "verdict": "relearn"
     },
     "hint_count": 1,
-    "hints": [
-     {
-      "children": [
-       {
-        "text": "Add up what comes in, then take away the tables.",
-        "type": "text"
-       }
-      ],
-      "type": "paragraph"
-     }
-    ],
+    "hints": [],
     "hints_used": 0,
     "kind": "correction",
     "language": "en",
@@ -12045,17 +11783,7 @@
      "verdict": "idk"
     },
     "hint_count": 1,
-    "hints": [
-     {
-      "children": [
-       {
-        "text": "Add up what comes in, then take away the tables.",
-        "type": "text"
-       }
-      ],
-      "type": "paragraph"
-     }
-    ],
+    "hints": [],
     "hints_used": 0,
     "kind": "correction",
     "language": "en",
@@ -12422,17 +12150,7 @@
      "verdict": "success"
     },
     "hint_count": 1,
-    "hints": [
-     {
-      "children": [
-       {
-        "text": "Additionnez ce qui entre, puis retirez les tables.",
-        "type": "text"
-       }
-      ],
-      "type": "paragraph"
-     }
-    ],
+    "hints": [],
     "hints_used": 0,
     "kind": "correction",
     "language": "fr",
@@ -12712,17 +12430,7 @@
      }
     ],
     "hint_count": 1,
-    "hints": [
-     {
-      "children": [
-       {
-        "text": "Additionnez ce qui entre, puis retirez les tables.",
-        "type": "text"
-       }
-      ],
-      "type": "paragraph"
-     }
-    ],
+    "hints": [],
     "kind": "example",
     "language": "fr",
     "solution": [
@@ -13156,17 +12864,7 @@
      "verdict": "relearn"
     },
     "hint_count": 1,
-    "hints": [
-     {
-      "children": [
-       {
-        "text": "Additionnez ce qui entre, puis retirez les tables.",
-        "type": "text"
-       }
-      ],
-      "type": "paragraph"
-     }
-    ],
+    "hints": [],
     "hints_used": 0,
     "kind": "correction",
     "language": "fr",
@@ -13640,17 +13338,7 @@
      "verdict": "idk"
     },
     "hint_count": 1,
-    "hints": [
-     {
-      "children": [
-       {
-        "text": "Additionnez ce qui entre, puis retirez les tables.",
-        "type": "text"
-       }
-      ],
-      "type": "paragraph"
-     }
-    ],
+    "hints": [],
     "hints_used": 0,
     "kind": "correction",
     "language": "fr",
@@ -16396,17 +16084,7 @@
      "verdict": "success"
     },
     "hint_count": 1,
-    "hints": [
-     {
-      "children": [
-       {
-        "text": "Each amount is the quantity times the price of one piece.",
-        "type": "text"
-       }
-      ],
-      "type": "paragraph"
-     }
-    ],
+    "hints": [],
     "hints_used": 0,
     "kind": "correction",
     "language": "en",
@@ -16671,17 +16349,7 @@
      }
     ],
     "hint_count": 1,
-    "hints": [
-     {
-      "children": [
-       {
-        "text": "Each amount is the quantity times the price of one piece.",
-        "type": "text"
-       }
-      ],
-      "type": "paragraph"
-     }
-    ],
+    "hints": [],
     "kind": "example",
     "language": "en",
     "solution": [
@@ -17209,17 +16877,7 @@
      "verdict": "relearn"
     },
     "hint_count": 1,
-    "hints": [
-     {
-      "children": [
-       {
-        "text": "Each amount is the quantity times the price of one piece.",
-        "type": "text"
-       }
-      ],
-      "type": "paragraph"
-     }
-    ],
+    "hints": [],
     "hints_used": 0,
     "kind": "correction",
     "language": "en",
@@ -17725,17 +17383,7 @@
      "verdict": "idk"
     },
     "hint_count": 1,
-    "hints": [
-     {
-      "children": [
-       {
-        "text": "Each amount is the quantity times the price of one piece.",
-        "type": "text"
-       }
-      ],
-      "type": "paragraph"
-     }
-    ],
+    "hints": [],
     "hints_used": 0,
     "kind": "correction",
     "language": "en",
@@ -18068,17 +17716,7 @@
      "verdict": "success"
     },
     "hint_count": 1,
-    "hints": [
-     {
-      "children": [
-       {
-        "text": "Chaque montant est la quantité fois le prix d’une pièce.",
-        "type": "text"
-       }
-      ],
-      "type": "paragraph"
-     }
-    ],
+    "hints": [],
     "hints_used": 0,
     "kind": "correction",
     "language": "fr",
@@ -18343,17 +17981,7 @@
      }
     ],
     "hint_count": 1,
-    "hints": [
-     {
-      "children": [
-       {
-        "text": "Chaque montant est la quantité fois le prix d’une pièce.",
-        "type": "text"
-       }
-      ],
-      "type": "paragraph"
-     }
-    ],
+    "hints": [],
     "kind": "example",
     "language": "fr",
     "solution": [
@@ -18881,17 +18509,7 @@
      "verdict": "relearn"
     },
     "hint_count": 1,
-    "hints": [
-     {
-      "children": [
-       {
-        "text": "Chaque montant est la quantité fois le prix d’une pièce.",
-        "type": "text"
-       }
-      ],
-      "type": "paragraph"
-     }
-    ],
+    "hints": [],
     "hints_used": 0,
     "kind": "correction",
     "language": "fr",
@@ -19397,17 +19015,7 @@
      "verdict": "idk"
     },
     "hint_count": 1,
-    "hints": [
-     {
-      "children": [
-       {
-        "text": "Chaque montant est la quantité fois le prix d’une pièce.",
-        "type": "text"
-       }
-      ],
-      "type": "paragraph"
-     }
-    ],
+    "hints": [],
     "hints_used": 0,
     "kind": "correction",
     "language": "fr",
@@ -19714,17 +19322,7 @@
      "verdict": "success"
     },
     "hint_count": 1,
-    "hints": [
-     {
-      "children": [
-       {
-        "text": "Write the four lengths in centimetres first.",
-        "type": "text"
-       }
-      ],
-      "type": "paragraph"
-     }
-    ],
+    "hints": [],
     "hints_used": 0,
     "kind": "correction",
     "language": "en",
@@ -19863,17 +19461,7 @@
      }
     ],
     "hint_count": 1,
-    "hints": [
-     {
-      "children": [
-       {
-        "text": "Write the four lengths in centimetres first.",
-        "type": "text"
-       }
-      ],
-      "type": "paragraph"
-     }
-    ],
+    "hints": [],
     "kind": "example",
     "language": "en",
     "solution": [
@@ -20121,17 +19709,7 @@
      "verdict": "relearn"
     },
     "hint_count": 1,
-    "hints": [
-     {
-      "children": [
-       {
-        "text": "Write the four lengths in centimetres first.",
-        "type": "text"
-       }
-      ],
-      "type": "paragraph"
-     }
-    ],
+    "hints": [],
     "hints_used": 0,
     "kind": "correction",
     "language": "en",
@@ -20371,17 +19949,7 @@
      "verdict": "idk"
     },
     "hint_count": 1,
-    "hints": [
-     {
-      "children": [
-       {
-        "text": "Write the four lengths in centimetres first.",
-        "type": "text"
-       }
-      ],
-      "type": "paragraph"
-     }
-    ],
+    "hints": [],
     "hints_used": 0,
     "kind": "correction",
     "language": "en",
@@ -20554,17 +20122,7 @@
      "verdict": "success"
     },
     "hint_count": 1,
-    "hints": [
-     {
-      "children": [
-       {
-        "text": "Écrivez d’abord les quatre longueurs en centimètres.",
-        "type": "text"
-       }
-      ],
-      "type": "paragraph"
-     }
-    ],
+    "hints": [],
     "hints_used": 0,
     "kind": "correction",
     "language": "fr",
@@ -20703,17 +20261,7 @@
      }
     ],
     "hint_count": 1,
-    "hints": [
-     {
-      "children": [
-       {
-        "text": "Écrivez d’abord les quatre longueurs en centimètres.",
-        "type": "text"
-       }
-      ],
-      "type": "paragraph"
-     }
-    ],
+    "hints": [],
     "kind": "example",
     "language": "fr",
     "solution": [
@@ -20961,17 +20509,7 @@
      "verdict": "relearn"
     },
     "hint_count": 1,
-    "hints": [
-     {
-      "children": [
-       {
-        "text": "Écrivez d’abord les quatre longueurs en centimètres.",
-        "type": "text"
-       }
-      ],
-      "type": "paragraph"
-     }
-    ],
+    "hints": [],
     "hints_used": 0,
     "kind": "correction",
     "language": "fr",
@@ -21211,17 +20749,7 @@
      "verdict": "idk"
     },
     "hint_count": 1,
-    "hints": [
-     {
-      "children": [
-       {
-        "text": "Écrivez d’abord les quatre longueurs en centimètres.",
-        "type": "text"
-       }
-      ],
-      "type": "paragraph"
-     }
-    ],
+    "hints": [],
     "hints_used": 0,
     "kind": "correction",
     "language": "fr",

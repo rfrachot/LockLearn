@@ -24,6 +24,12 @@ All notable changes will be documented here.
   values beside the answers, and several questions on the same values. What is typed is kept
   on the server and found again on another device. The correction comes after each question
   or all at the end, then the case can be done again with other values (ADR-0073).
+- Add timed exams under Review, for Packs that have some: several cases, one clock kept by
+  the server, points and a mark, and no correction before the end. The exam closes by itself
+  when the time is up, even with no page open. The questions to look at again are listed with
+  their corrections. The names behind the numbers in tables can be turned off (ADR-0073).
+- Show in a correction only the hints that were asked for.
+- Add totals of exercises, lessons, cases and exams to the diagnostics, without content.
 - Show the edition and the period of dated content. Content that is no longer valid is
   marked, or no longer asked; its progress is kept and what replaces it is named.
 - Accept Packs without a language pair: a Track then has one language, that of its
